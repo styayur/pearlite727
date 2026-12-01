@@ -1,5 +1,6 @@
 import { CONST, equilibrium, slowCooled } from './science.js';
 import { isPureIron, preset } from './material-recipes.js';
+import { quenchedProduct, temperReduction } from './material-temper.js';
 
 const catalog = {
   alpha: ['铁素体', '#bacbd0', 'phase', '体心立方的铁基固相，碳在晶格间隙中的溶解度很低。'],
@@ -40,7 +41,23 @@ export function constituents(item) {
     if (s.solidFraction < 1) result.push(section('liquid'));
     return result;
   }
-  if (['martensite', 'tempered', 'quenching', 'unresolved'].includes(s.structure)) return [section(s.structure)];
+  if (quenchedProduct(s.structure)) {
+    const legacy = s.legacyTemperProgress != null;
+    const q = s.temperProgress;
+    const reduction = temperReduction(s);
+    const id = reduction > 0 ? 'tempered' : s.structure;
+    const row = section(id);
+    const label = legacy ? `旧版进度 ${s.legacyTemperProgress.toFixed(3)}，新增处理量` : '示意处理量';
+    row.name += `（${label} ${q.toFixed(3)}）`;
+    // Discrete tint also keys the section atlas cache. Use the same visual
+    // bin for lath contrast so a cached diagram never outlives its inputs.
+    const band = reduction > 0 ? Math.max(1, Math.round(reduction * 16)) : 0;
+    row.temperBand = band;
+    const rgb = [114 + 2 * band, 136 + band, 152 - band];
+    row.color = '#' + rgb.map(x => x.toString(16).padStart(2, '0')).join('');
+    return [row];
+  }
+  if (['quenching', 'unresolved'].includes(s.structure)) return [section(s.structure)];
   if (!isPureIron(r) && s.structure === 'slow-cooled' && s.temperature < CONST.T_EUTECTOID) {
     const c = r.carbon;
     if (c === CONST.C_CEMENTITE) return [section('cementite')];

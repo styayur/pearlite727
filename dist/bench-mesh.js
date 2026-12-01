@@ -170,7 +170,7 @@ export function sectionAtlas(item, features) {
       tone*=.87+.13*Math.cos(across*44);
     } else if (feature?.id==='martensite' || feature?.id==='tempered') {
       const lath=clamp(Math.cos(across*55+2*Math.sin(v*4)),0,1);
-      tone*=1-(feature.id==='martensite' ? .22 : .09)*lath**4;
+      tone*=1-(.25-.20*feature.temperBand/16)*lath**4;
     } else if (feature?.id==='liquid' || feature?.kind==='unknown') {
       tone=.97+.035*Math.cos(x/width*5+y/height*2);
     }

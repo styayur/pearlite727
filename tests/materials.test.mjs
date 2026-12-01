@@ -6,6 +6,7 @@ import { simulateCooling } from '../dist/thermal.js';
 import { applyCommand, byId, freshScene } from '../dist/workshop.js';
 import { mass, surfaceOffset } from '../dist/contact.js';
 import { decodeScene, encodeScene } from '../dist/storage.js';
+import { sectionAtlas } from '../dist/bench-mesh.js';
 
 function stock(id, carbon) {
   const r = recipe(id, carbon), seed = 37;
@@ -25,6 +26,75 @@ function run(item, mode, options) {
   return finish(item);
 }
 const ids = item => constituents(item).map(row => row.id);
+
+test('slow-cooled composition neighbourhoods and same-geometry net contact depth', () => {
+  for (const {id, carbon} of presets.filter(p => p.family === 'steel')) {
+    const expected = resistance(stock(id));
+    for (const source of ['low', 'medium', 'high']) {
+      const base = resistance(stock(source, carbon));
+      assert.equal(base, expected);
+      const left = resistance(stock(source, carbon - 0.0001));
+      const right = resistance(stock(source, carbon + 0.0001));
+      assert.ok(left < base && base < right && right - left < 0.0002);
+    }
+  }
+  for (const c of [0, 0.0001, 0.022]) assert.equal(resistance(stock('low', c)), resistance(stock('iron')));
+  for (const c of [2.1401, 4.3, 6.67]) assert.equal(resistance(stock('low', c)), 1);
+  assert.ok(resistance(stock('high', 2.14)) > 1.55);
+  const scene = freshScene();
+  const hammer = applyCommand(scene, 'assemble', {id:'p1', other:'p3'});
+  applyCommand(scene, 'take', {id:hammer});
+  const depths = {};
+  for (const {id: material} of presets) {
+    const id = applyCommand(scene, 'create', {material, shape:'block', size:[6,2,3], position:[4,4]});
+    applyCommand(scene, 'strike', {id, u:0.5, v:0.5});
+    const item = byId(scene, id);
+    depths[material] = -surfaceOffset(item, 0.5, 0.5);
+    assert.ok(depths[material] > 0 && depths[material] < item.marks[0].depth);
+  }
+  assert.ok(depths.aluminium > 2 * depths.high);
+});
+
+test('tempering integrates the thermal path across saves, reheating and renewed austenitization', () => {
+  const scene = freshScene(), start = byId(scene, 'p1');
+  run(start, 'heat', {target:850});
+  run(start, 'quench');
+  const responses = [], images = [];
+  for (const target of [350, 500, 650]) {
+    const path = structuredClone(scene), item = byId(path, 'p1');
+    startThermal(item, 'temper', {target});
+    while (item.thermal.process.hold < 8) stepThermal(item);
+    const resumed = byId(decodeScene(encodeScene(path)), 'p1');
+    finish(item);
+    finish(resumed);
+    assert.deepEqual(resumed, item);
+    const q = item.thermal.temperProgress;
+    assert.ok(q > 0 && q < 1);
+    assert.equal(resistance(item), 2.5 - q);
+    responses.push(resistance(item));
+    const features = constituents(item);
+    assert.equal(features[0].id, 'tempered');
+    assert.ok(features[0].name.includes(q.toFixed(3)));
+    images.push(sectionAtlas(item, features).pixels);
+    run(item, 'heat', {target:300});
+    assert.equal(item.thermal.temperProgress, q);
+    run(item, 'heat', {target:450});
+    assert.ok(item.thermal.temperProgress > q);
+    const beforeRepeat = item.thermal.temperProgress;
+    run(item, 'temper', {target:500});
+    assert.ok(item.thermal.temperProgress > beforeRepeat && item.thermal.temperProgress <= 1);
+    run(item, 'heat', {target:850});
+    assert.equal(item.thermal.temperProgress, 0);
+    run(item, 'quench');
+    assert.equal(resistance(item), 2.5);
+    run(item, 'heat', {target:1600});
+    assert.equal(item.thermal.structure, 'liquid');
+    assert.equal(item.thermal.legacyTemperProgress, null);
+  }
+  assert.ok(responses[0] > responses[1] && responses[1] > responses[2]);
+  assert.notDeepEqual(images[0], images[1]);
+  assert.notDeepEqual(images[1], images[2]);
+});
 
 test('material identity, composition basis and room-temperature mass references', () => {
   assert.deepEqual(presets.map(p => p.id), ['iron', 'low', 'medium', 'high', 'copper', 'aluminium']);

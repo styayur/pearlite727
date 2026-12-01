@@ -1,7 +1,8 @@
 import { recipe, initialThermal, startThermal, stepThermal } from './materials.js';
 import { contact } from './contact.js';
 
-export const modelVersion = 'workshop-1';
+export const modelVersion = 'workshop-2';
+export const sceneVersion = 3;
 export const shapes = {block:[5,2.8,3.4], rod:[8.5,1.3,1.3], sheet:[6.2,0.75,4.4]};
 export const limit = 64;
 
@@ -46,7 +47,7 @@ function create(scene,p) {
   return item.id;
 }
 export function freshScene() {
-  const scene={application:'PearLite727',version:2,modelVersion,next:1,items:[],held:null,section:null,paused:false,muted:true,speed:1,effort:0.7};
+  const scene={application:'PearLite727',version:sceneVersion,modelVersion,next:1,items:[],held:null,section:null,paused:false,muted:true,speed:1,effort:0.7};
   for (const [material,shape,pos] of [['medium','block',[-5,1]],['copper','sheet',[4.8,2]],['low','rod',[1,-4.1]]])
     create(scene,{material,shape,position:pos});
   return scene;

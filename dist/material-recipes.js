@@ -1,6 +1,7 @@
 import { CONST } from './science.js';
 
-export const materialVersion = 'reforge-materials-1';
+export const materialVersion = 'reforge-materials-2';
+export const legacyMaterialVersion = 'reforge-materials-1';
 const steel = { family: 'steel', condition: '理想缓冷的二元教学配方', density: 7.8,
   sourceUrl: 'https://steelnavigator.ovako.com/steel-grades/c45/',
   densityEvidence: 'illustrative', meltingPoint: null };

@@ -1,7 +1,8 @@
-import { CONST, equilibrium } from './science.js';
+import { CONST, equilibrium, slowCooled } from './science.js';
 import { simulateCooling } from './thermal.js';
-import { materialVersion, preset, recipe, supportsQuench, isPureIron } from './material-recipes.js';
-export { presets, recipe, density, supportsQuench } from './material-recipes.js';
+import { quenchedProduct, temperStep, temperReduction } from './material-temper.js';
+import { materialVersion, legacyMaterialVersion, preset, recipe, supportsQuench, isPureIron } from './material-recipes.js';
+export { materialVersion, presets, recipe, density, supportsQuench } from './material-recipes.js';
 export { constituents } from './material-sections.js';
 
 const ROOM = CONST.MIN_T, MAX_T = CONST.MAX_T, HISTORY_LIMIT = 192;
@@ -26,7 +27,7 @@ export function initialThermal(r, seed = 727) {
   validSeed(seed);
   const s = { version: materialVersion, seed, temperature: ROOM, solidFraction: 1,
     structure: r.carbon === null || isPureIron(r) ? 'elemental' : 'slow-cooled',
-    process: null, tick: 0, history: [], coldWork: 0, temperProgress: 0,
+    process: null, tick: 0, history: [], coldWork: 0, temperProgress: 0, legacyTemperProgress: null,
     nuclei: null, grainSize: null, grainSeed: seed, front: null, lastSolidification: null };
   s.history.push(sample(s));
   return s;
@@ -143,15 +144,10 @@ function alloyStep(s, r, p, target, speed, heating) {
     s.structure = 'unresolved';
   } else if (s.temperature > CONST.T_EUTECTOID) {
     s.structure = eq.regionId === 'gamma' ? 'austenite' : 'equilibrium';
-    s.temperProgress = 0;
   } else if (s.temperature === CONST.T_EUTECTOID) {
     s.structure = 'equilibrium';
   } else if (['equilibrium', 'austenite', 'liquid', 'quenching'].includes(s.structure)) {
     s.structure = p.mode === 'slow' && s.structure !== 'quenching' ? 'slow-cooled' : 'unresolved';
-  }
-  if (s.structure === 'martensite' && p.mode !== 'quench' && inRange(s.temperature, 350, 726.99)) {
-    s.temperProgress = Math.min(1, s.temperProgress + (s.temperature - 300) / 1200);
-    if (s.temperProgress === 1) s.structure = 'tempered';
   }
 }
 
@@ -177,13 +173,19 @@ export function stepThermal(item) {
     if (s.solidFraction === 0 || (s.solidFraction !== null && previousFraction !== null && s.solidFraction < previousFraction)) {
       if (s.solidFraction === 0 && previousFraction !== 0) s.grainSeed = (s.grainSeed + 0x9e3779b9) >>> 0;
       s.coldWork *= s.solidFraction ? s.solidFraction / previousFraction : 0;
-      s.temperProgress = 0;
       if (!s.front) {
         s.nuclei = null;
         s.grainSize = null;
       }
     }
     if (isPureIron(r) && s.temperature >= 550) s.coldWork = Math.max(0, s.coldWork - 0.10);
+  }
+  if (quenchedProduct(s.structure)) {
+    s.temperProgress = temperStep(s.temperProgress, s.temperature);
+    if (s.temperProgress > 0) s.structure = 'tempered';
+  } else {
+    s.temperProgress = 0;
+    s.legacyTemperProgress = null;
   }
   if (s.temperature === target) {
     if (p.mode === 'temper' && p.stage === 'ramp') p.stage = 'hold';
@@ -204,17 +206,18 @@ export function applyColdWork(item, amount) {
 }
 
 export function resistance({ recipe: r, thermal: s }) {
-  // Dimensionless tool response. The baseline for custom compositions is fixed:
-  // the contact approximation does not interpolate mechanical properties.
+  // Unresolved states use a neutral contact baseline. Only the slow-cooled
+  // steel route borrows constituent mass fractions just below the eutectoid.
   let base = 1;
   if (r.id === 'copper') base = 0.75;
   else if (r.id === 'aluminium') base = 0.55;
   else if (isPureIron(r)) base = 0.95;
-  else if (s.structure === 'martensite') base = 2.5 - 0.8 * s.temperProgress;
-  else if (s.structure === 'tempered') base = 1.7;
-  else if (r.carbon === 0.18) base = 1.10;
-  else if (r.carbon === 0.45) base = 1.30;
-  else if (r.carbon === 0.90) base = 1.50;
+  else if (quenchedProduct(s.structure)) {
+    base = 2.50 - temperReduction(s);
+  } else if (s.structure === 'slow-cooled' && r.carbon <= CONST.C_AUSTENITE_MAX) {
+    const state = slowCooled(r.carbon);
+    base = 0.95 + 0.60 * state.pearliteFraction + 0.80 * state.proeutectoidCementiteFraction;
+  }
   const hot = 1 - 0.55 * (s.temperature - ROOM) / (MAX_T - ROOM);
   return (base + 0.30 * s.coldWork) * hot;
 }
@@ -224,10 +227,10 @@ const count = x => x === null || integer(x, 0, 512);
 const grainMatches = (n, size) => count(n) && (n ? inRange(size, 0, 1) && Math.abs(size - n ** (-1 / 3)) < 1e-12 : size === null);
 function checkSaved(ok) { requireValue(ok, '热历史、成分与过程状态不一致'); }
 
-export function validateThermal(item) {
+function checkThermal(item, legacy) {
   const { thermal: s, recipe: r } = item;
   recipe(r.id, r.carbon);
-  requireValue(s && s.version === materialVersion, '热模型存档版本不兼容');
+  requireValue(s && s.version === (legacy ? legacyMaterialVersion : materialVersion), '热模型存档版本不兼容');
   validSeed(s.seed);
   validSeed(s.grainSeed);
   checkSaved(s.seed === item.seed && integer(s.tick, 0, Number.MAX_SAFE_INTEGER - 1));
@@ -235,8 +238,15 @@ export function validateThermal(item) {
   checkSaved(inRange(s.coldWork, 0, 1) && inRange(s.temperProgress, 0, 1) && grainMatches(s.nuclei, s.grainSize));
   checkSaved((s.structure === 'liquid') === (s.solidFraction === 0));
   if (['martensite', 'tempered', 'quenching'].includes(s.structure)) checkSaved(supportsQuench(r) && s.solidFraction === 1);
-  if (s.structure === 'martensite') checkSaved(s.temperProgress < 1 && s.temperature < CONST.T_EUTECTOID);
-  if (s.structure === 'tempered') checkSaved(s.temperProgress === 1 && s.temperature < CONST.T_EUTECTOID);
+  if (quenchedProduct(s.structure)) checkSaved(s.temperature < CONST.T_EUTECTOID);
+  if (legacy) {
+    if (s.structure === 'martensite') checkSaved(s.temperProgress < 1);
+    if (s.structure === 'tempered') checkSaved(s.temperProgress === 1);
+  } else {
+    checkSaved(fraction(s.legacyTemperProgress));
+    if (!quenchedProduct(s.structure)) checkSaved(s.temperProgress === 0 && s.legacyTemperProgress === null);
+    if (s.structure === 'tempered') checkSaved(s.temperProgress > 0 || s.legacyTemperProgress === 1);
+  }
   if (isPureIron(r) || r.carbon === null) {
     checkSaved(s.solidFraction !== null && ['elemental', 'liquid'].includes(s.structure));
     const melting = isPureIron(r) ? CONST.T_MELT : preset(r.id).meltingPoint;
@@ -257,7 +267,9 @@ export function validateThermal(item) {
     checkSaved(['ramp', 'hold', 'cool'].includes(p.stage) && integer(p.hold, 0, 24));
     if (p.mode === 'temper') {
       checkSaved(inRange(p.target, 350, 650) && ['martensite', 'tempered'].includes(s.structure));
-      checkSaved(p.stage !== 'hold' || s.temperature === p.target);
+      checkSaved(p.stage !== 'ramp' || p.hold === 0);
+      checkSaved(p.stage !== 'hold' || s.temperature === p.target && p.hold < 24);
+      checkSaved(p.stage !== 'cool' || p.hold === 24 && s.temperature <= p.target);
     } else checkSaved(p.stage === 'ramp' && p.hold === 0);
     if (p.mode === 'slow' || p.mode === 'quench') checkSaved(p.target <= s.temperature);
     else if (p.stage === 'ramp') checkSaved(p.target >= s.temperature);
@@ -298,5 +310,33 @@ export function validateThermal(item) {
   }
   const last = s.history.at(-1);
   checkSaved(last.T === s.temperature && last.solidFraction === s.solidFraction && last.structure === s.structure && last.nuclei === s.nuclei);
+  if (!legacy && quenchedProduct(s.structure)) {
+    const replayed = replayTemper(s.history);
+    if (replayed !== null) checkSaved(s.legacyTemperProgress === null && Math.abs(replayed - s.temperProgress) < 1e-12);
+  }
   return true;
+}
+
+export function validateThermal(item) { return checkThermal(item, false); }
+
+function replayTemper(history) {
+  let first = history.length - 1;
+  while (first > 0 && quenchedProduct(history[first - 1].structure)) first--;
+  if (first === 0 || history[first].structure !== 'martensite' || history[first].T !== ROOM) return null;
+  let q = 0;
+  for (let i = first + 1; i < history.length; i++) q = temperStep(q, history[i].T);
+  return q;
+}
+
+export function migrateLegacyThermal(item) {
+  checkThermal(item, true);
+  const s = item.thermal;
+  const oldProgress = s.temperProgress;
+  s.version = materialVersion;
+  s.temperProgress = 0;
+  s.legacyTemperProgress = null;
+  if (!quenchedProduct(s.structure)) return;
+  const replayed = replayTemper(s.history);
+  if (replayed === null) s.legacyTemperProgress = oldProgress;
+  else s.temperProgress = replayed;
 }

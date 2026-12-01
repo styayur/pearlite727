@@ -1,13 +1,109 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {Workshop, byId, tick} from '../dist/workshop.js';
 import {mass,surfaceOffset} from '../dist/contact.js';
-import {encodeScene,decodeScene,decodeRecipe,encodeRecipe} from '../dist/storage.js';
-import {presets,recipe} from '../dist/materials.js';
+import {encodeScene,decodeScene,decodeRecipe,encodeRecipe,saveKey} from '../dist/storage.js';
+import {presets,recipe,resistance,constituents,materialVersion} from '../dist/materials.js';
 
 const get=(w,id)=>byId(w.scene,id);
 const snapshot=w=>decodeScene(encodeScene(w.scene));
 const nearly=(a,b)=>assert.ok(Math.abs(a-b)<1e-8, a+' ≠ '+b);
+
+// Captured from git archive v0.2.0, running its Workshop, tick, encodeScene,
+// encodeRecipe, mass and surfaceOffset. The truncated copies used 193 active
+// room-temperature steps to roll the original 192-sample history buffer.
+const v020=JSON.parse(readFileSync(new URL('./workshop-v020-fixture.json',import.meta.url),'utf8'));
+const loadOld = doc => decodeScene(JSON.stringify(doc));
+function finishHeat(w,id,mode,target) {
+  w.run(mode,{id,options:{target}});
+  while(get(w,id).thermal.process) tick(w.scene);
+}
+
+test('tagged v0.2.0 hammer, imprint, recipe and active hold survive migration and v3 round trip',()=>{
+  assert.equal(saveKey,'pearlite727.workshop.v2');
+  assert.equal(v020.commit,'d232bc2d7af3effa367729e8a952f4b31e882ea5');
+  const scene=loadOld(v020.scene), w=new Workshop(scene);
+  assert.deepEqual(decodeRecipe(JSON.stringify(v020.recipe)),recipe('medium'));
+  const old=v020.scene.scene;
+  assert.equal(scene.held,old.held);
+  for(const src of old.items) {
+    const dst=get(w,src.id);
+    const {thermal,recipe:mix,...geometry}=dst;
+    const {thermal:prior,recipe:oldMix,...oldGeometry}=src;
+    assert.deepEqual(geometry,oldGeometry);
+    if(prior) {
+      assert.deepEqual(mix,{...oldMix,version:materialVersion});
+      assert.deepEqual(thermal,{...prior,version:materialVersion,temperProgress:thermal.temperProgress,
+        legacyTemperProgress:thermal.legacyTemperProgress});
+    }
+  }
+  nearly(mass(scene,get(w,scene.held)),v020.hammerMass);
+  nearly(mass(scene,get(w,'p2')),v020.targetMass);
+  nearly(surfaceOffset(get(w,'p2'),.45,.55),v020.offset);
+  assert.deepEqual(snapshot(w),scene);
+  const head=get(w,'p1'), copy=get(w,'p4');
+  assert.equal(head.thermal.legacyTemperProgress,null);
+  assert.ok(head.thermal.temperProgress>0 && head.thermal.temperProgress<1);
+  assert.equal(copy.thermal.legacyTemperProgress,1);
+  assert.equal(copy.thermal.temperProgress,0);
+  nearly(resistance(copy),1.70);
+  assert.match(constituents(copy)[0].name,/旧版进度/);
+  const control=new Workshop();
+  finishHeat(control,'p1','heat',850);finishHeat(control,'p1','quench',20);
+  finishHeat(control,'p1','temper',500);
+  finishHeat(control,'p1','temper',350);
+  while(head.thermal.process) tick(scene);
+  nearly(head.thermal.temperProgress,get(control,'p1').thermal.temperProgress);
+  w.run('strike',{id:'p2',u:.8,v:.25});
+  assert.equal(get(w,'p2').marks.length,2);
+  finishHeat(w,'p4','temper',650);
+  assert.ok(resistance(get(w,'p4'))<1.70);
+  finishHeat(w,'p4','heat',850);
+  assert.equal(get(w,'p4').thermal.legacyTemperProgress,null);
+  assert.deepEqual(snapshot(w),w.scene);
+});
+
+test('old partial tempering still named martensite preserves history and has a matching section and contact response',()=>{
+  for (const [doc,truncated] of [[v020.partial,false],[v020.partialTruncated,true]]) {
+    const old=doc.scene.items[0].thermal;
+    assert.equal(old.structure,'martensite');
+    assert.ok(old.temperProgress>0 && old.temperProgress<1);
+    const w=new Workshop(loadOld(doc)), item=get(w,'p1');
+    assert.deepEqual(item.thermal.history,old.history);
+    assert.equal(item.thermal.structure,old.structure);
+    assert.equal(item.thermal.legacyTemperProgress,truncated ? old.temperProgress : null);
+    const reduction=truncated ? .8*old.temperProgress : .005; // one step at 350°C
+    nearly(resistance(item),2.5-reduction);
+    const shown=constituents(item)[0];
+    assert.equal(shown.id,'tempered');
+    assert.equal(shown.temperBand,Math.max(1,Math.round(reduction*16)));
+    assert.equal(shown.name.includes('旧版进度'),truncated);
+    assert.deepEqual(snapshot(w),w.scene);
+    finishHeat(w,'p1','temper',350);
+    assert.ok(resistance(get(w,'p1'))<2.5-reduction);
+    assert.deepEqual(snapshot(w),w.scene);
+  }
+});
+
+test('archive versions, reconstructed treatment and hold coordinates are checked before restore',()=>{
+  const good=encodeScene(loadOld(v020.scene));
+  for(const edit of [
+    d=>{d.scene.modelVersion='workshop-1'}, d=>{d.scene.version=2},
+    d=>{d.scene.items[0].recipe.version='reforge-materials-1'},
+    d=>{d.scene.items[0].thermal.version='reforge-materials-1'},
+    d=>{d.scene.items[0].thermal.temperProgress=.02},
+    d=>{d.scene.items[0].thermal.process.hold=24},
+    d=>{d.scene.items[1].thermal.legacyTemperProgress=.5},
+  ]) {
+    const bad=JSON.parse(good);edit(bad);
+    assert.throws(()=>decodeScene(JSON.stringify(bad)));
+  }
+  const mixed=structuredClone(v020.recipe);mixed.recipe.version=materialVersion;
+  assert.throws(()=>decodeRecipe(JSON.stringify(mixed)));
+  const wrong=structuredClone(v020.scene);wrong.scene.items[0].thermal.version=materialVersion;
+  assert.throws(()=>loadOld(wrong));
+});
 function build() {
   const w=new Workshop(), id=w.run('assemble',{id:'p1',other:'p3'});
   w.run('take',{id});
