@@ -164,6 +164,7 @@ test('pure elements melt with their own plateau; copper and aluminium stay idle 
       if (item.thermal.solidFraction > 0 && item.thermal.solidFraction < 1) {
         assert.equal(item.thermal.temperature, melting);
         assert.deepEqual(ids(item), [id, 'liquid']);
+        assert.equal(item.marks.length, 1);
         observedCoexistence = true;
       }
     }
@@ -173,7 +174,7 @@ test('pure elements melt with their own plateau; copper and aluminium stay idle 
     run(item, 'quench');
     assert.deepEqual(ids(item), [id]);
     assert.equal(item.thermal.nuclei, null);
-    assert.equal(item.marks.length, 1);
+    assert.equal(item.marks.length, 0);
     assert.throws(() => startThermal(item, 'temper'));
   }
 });

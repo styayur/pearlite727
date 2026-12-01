@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>材料手册 · 珠熹 727</title>
+<link rel="stylesheet" href="./guide.css">
+<main id="reader"><a href="./index.html#guide/index">打开材料手册</a></main>
+<script type="module">
+  import { openGuide } from './guide.js';
+  const host = document.getElementById('reader');
+  function openChapter() {
+    openGuide(host, { anchor:location.hash, onClose:() => location.replace('./index.html') });
+  }
+  window.addEventListener('hashchange', openChapter);
+  openChapter();
+</script>
+</html>

@@ -1,0 +1,862 @@
+{
+  "commit": "000102cd61d1bc174a7ace42f4203679fcbd096a",
+  "scene": {
+    "application": "PearLite727",
+    "version": 3,
+    "model": "workshop-2",
+    "type": "scene",
+    "scene": {
+      "application": "PearLite727",
+      "version": 3,
+      "modelVersion": "workshop-2",
+      "next": 7,
+      "items": [
+        {
+          "id": "p1",
+          "seed": 1013904226,
+          "parent": "p4",
+          "parts": [],
+          "stored": false,
+          "marks": [],
+          "history": [
+            {
+              "action": "取材",
+              "detail": "按配方取出新的材料"
+            },
+            {
+              "action": "装配",
+              "detail": "p4"
+            },
+            {
+              "action": "工具接触",
+              "detail": "p2"
+            },
+            {
+              "action": "加热",
+              "detail": ""
+            },
+            {
+              "action": "淬火",
+              "detail": ""
+            },
+            {
+              "action": "回火",
+              "detail": ""
+            }
+          ],
+          "origin": null,
+          "name": "中碳钢",
+          "kind": "stock",
+          "shape": "block",
+          "size": [
+            5,
+            2.8,
+            3.4
+          ],
+          "position": [
+            -5,
+            1
+          ],
+          "recipe": {
+            "id": "medium",
+            "carbon": 0.45,
+            "name": "中碳钢",
+            "color": "#929e9f",
+            "basis": "wt%",
+            "family": "steel",
+            "version": "reforge-materials-2",
+            "condition": "理想缓冷的二元教学配方",
+            "evidence": "illustrative"
+          },
+          "thermal": {
+            "version": "reforge-materials-2",
+            "seed": 1013904226,
+            "temperature": 500,
+            "solidFraction": 1,
+            "structure": "tempered",
+            "process": {
+              "mode": "temper",
+              "target": 500,
+              "cooling": 1,
+              "nucleation": "heterogeneous",
+              "treatment": "none",
+              "stage": "hold",
+              "hold": 6
+            },
+            "tick": 57,
+            "history": [
+              {
+                "t": 0,
+                "T": 20,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 1,
+                "T": 50,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 2,
+                "T": 80,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 3,
+                "T": 110,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 4,
+                "T": 140,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 5,
+                "T": 170,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 6,
+                "T": 200,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 7,
+                "T": 230,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 8,
+                "T": 260,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 9,
+                "T": 290,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 10,
+                "T": 320,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 11,
+                "T": 350,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 12,
+                "T": 380,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 13,
+                "T": 410,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 14,
+                "T": 440,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 15,
+                "T": 470,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 16,
+                "T": 500,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 17,
+                "T": 530,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 18,
+                "T": 560,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 19,
+                "T": 590,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 20,
+                "T": 620,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 21,
+                "T": 650,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 22,
+                "T": 680,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 23,
+                "T": 710,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              },
+              {
+                "t": 24,
+                "T": 740,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "equilibrium"
+              },
+              {
+                "t": 25,
+                "T": 770,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "equilibrium"
+              },
+              {
+                "t": 26,
+                "T": 800,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "equilibrium"
+              },
+              {
+                "t": 27,
+                "T": 830,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "austenite"
+              },
+              {
+                "t": 28,
+                "T": 850,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "austenite"
+              },
+              {
+                "t": 29,
+                "T": 722,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "quenching"
+              },
+              {
+                "t": 30,
+                "T": 594,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "quenching"
+              },
+              {
+                "t": 31,
+                "T": 466,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "quenching"
+              },
+              {
+                "t": 32,
+                "T": 338,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "quenching"
+              },
+              {
+                "t": 33,
+                "T": 210,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "quenching"
+              },
+              {
+                "t": 34,
+                "T": 82,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "quenching"
+              },
+              {
+                "t": 35,
+                "T": 20,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "martensite"
+              },
+              {
+                "t": 36,
+                "T": 50,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "martensite"
+              },
+              {
+                "t": 37,
+                "T": 80,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "martensite"
+              },
+              {
+                "t": 38,
+                "T": 110,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "martensite"
+              },
+              {
+                "t": 39,
+                "T": 140,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "martensite"
+              },
+              {
+                "t": 40,
+                "T": 170,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "martensite"
+              },
+              {
+                "t": 41,
+                "T": 200,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "martensite"
+              },
+              {
+                "t": 42,
+                "T": 230,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "martensite"
+              },
+              {
+                "t": 43,
+                "T": 260,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "martensite"
+              },
+              {
+                "t": 44,
+                "T": 290,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "martensite"
+              },
+              {
+                "t": 45,
+                "T": 320,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "martensite"
+              },
+              {
+                "t": 46,
+                "T": 350,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "tempered"
+              },
+              {
+                "t": 47,
+                "T": 380,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "tempered"
+              },
+              {
+                "t": 48,
+                "T": 410,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "tempered"
+              },
+              {
+                "t": 49,
+                "T": 440,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "tempered"
+              },
+              {
+                "t": 50,
+                "T": 470,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "tempered"
+              },
+              {
+                "t": 51,
+                "T": 500,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "tempered"
+              },
+              {
+                "t": 52,
+                "T": 500,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "tempered"
+              },
+              {
+                "t": 53,
+                "T": 500,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "tempered"
+              },
+              {
+                "t": 54,
+                "T": 500,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "tempered"
+              },
+              {
+                "t": 55,
+                "T": 500,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "tempered"
+              },
+              {
+                "t": 56,
+                "T": 500,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "tempered"
+              },
+              {
+                "t": 57,
+                "T": 500,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "tempered"
+              }
+            ],
+            "coldWork": 0,
+            "temperProgress": 0.1786202208593862,
+            "legacyTemperProgress": null,
+            "nuclei": null,
+            "grainSize": null,
+            "grainSeed": 1013904226,
+            "front": null,
+            "lastSolidification": null
+          }
+        },
+        {
+          "id": "p3",
+          "seed": 2027808452,
+          "parent": "p4",
+          "parts": [],
+          "stored": false,
+          "marks": [],
+          "history": [
+            {
+              "action": "取材",
+              "detail": "按配方取出新的材料"
+            },
+            {
+              "action": "装配",
+              "detail": "p4"
+            }
+          ],
+          "origin": null,
+          "name": "低碳钢",
+          "kind": "stock",
+          "shape": "rod",
+          "size": [
+            8.5,
+            1.3,
+            1.3
+          ],
+          "position": [
+            1,
+            -4.1
+          ],
+          "recipe": {
+            "id": "low",
+            "carbon": 0.18,
+            "name": "低碳钢",
+            "color": "#adb4b3",
+            "basis": "wt%",
+            "family": "steel",
+            "version": "reforge-materials-2",
+            "condition": "理想缓冷的二元教学配方",
+            "evidence": "illustrative"
+          },
+          "thermal": {
+            "version": "reforge-materials-2",
+            "seed": 2027808452,
+            "temperature": 20,
+            "solidFraction": 1,
+            "structure": "slow-cooled",
+            "process": null,
+            "tick": 0,
+            "history": [
+              {
+                "t": 0,
+                "T": 20,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "slow-cooled"
+              }
+            ],
+            "coldWork": 0,
+            "temperProgress": 0,
+            "legacyTemperProgress": null,
+            "nuclei": null,
+            "grainSize": null,
+            "grainSeed": 2027808452,
+            "front": null,
+            "lastSolidification": null
+          }
+        },
+        {
+          "id": "p4",
+          "seed": 387276917,
+          "parent": null,
+          "parts": [
+            "p1",
+            "p3"
+          ],
+          "stored": false,
+          "marks": [],
+          "history": [
+            {
+              "action": "装配",
+              "detail": "p1 + p3"
+            },
+            {
+              "action": "敲击",
+              "detail": "p2"
+            }
+          ],
+          "origin": null,
+          "name": "组合锤",
+          "kind": "hammer",
+          "position": [
+            -5,
+            1
+          ]
+        },
+        {
+          "id": "p5",
+          "seed": 3668339987,
+          "parent": null,
+          "parts": [],
+          "stored": true,
+          "marks": [
+            {
+              "u": 0.75,
+              "v": 0.55,
+              "rx": 1.4810158675719851,
+              "rz": 1.4810158675719851,
+              "radius": 1.4810158675719851,
+              "rim": 0.26091912320183064,
+              "depth": 0.07783364424231981,
+              "tool": "hammer"
+            }
+          ],
+          "history": [
+            {
+              "action": "取材",
+              "detail": "按配方取出新的材料"
+            },
+            {
+              "action": "敲击",
+              "detail": "p4 · 0.058 cm"
+            },
+            {
+              "action": "切开",
+              "detail": "p2 → p5 + p6"
+            }
+          ],
+          "origin": "p2",
+          "name": "铜",
+          "kind": "stock",
+          "shape": "sheet",
+          "size": [
+            3.7199999999999998,
+            0.75,
+            4.4
+          ],
+          "position": [
+            3.26,
+            2
+          ],
+          "recipe": {
+            "id": "copper",
+            "carbon": null,
+            "name": "铜",
+            "color": "#c17d5d",
+            "basis": "wt%",
+            "family": "copper",
+            "version": "reforge-materials-2",
+            "condition": "纯铜，退火态教学起点",
+            "evidence": "illustrative"
+          },
+          "thermal": {
+            "version": "reforge-materials-2",
+            "seed": 3668339987,
+            "temperature": 20,
+            "solidFraction": 1,
+            "structure": "elemental",
+            "process": null,
+            "tick": 0,
+            "history": [
+              {
+                "t": 0,
+                "T": 20,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "elemental"
+              }
+            ],
+            "coldWork": 0.10377819232309309,
+            "temperProgress": 0,
+            "legacyTemperProgress": null,
+            "nuclei": null,
+            "grainSize": null,
+            "grainSeed": 3668339987,
+            "front": null,
+            "lastSolidification": null
+          },
+          "domain": [
+            0,
+            0.6
+          ]
+        },
+        {
+          "id": "p6",
+          "seed": 3668339987,
+          "parent": null,
+          "parts": [],
+          "stored": false,
+          "marks": [
+            {
+              "u": -0.3749999999999999,
+              "v": 0.55,
+              "rx": 1.4810158675719851,
+              "rz": 1.4810158675719851,
+              "radius": 1.4810158675719851,
+              "rim": 0.26091912320183064,
+              "depth": 0.07783364424231981,
+              "tool": "hammer"
+            }
+          ],
+          "history": [
+            {
+              "action": "取材",
+              "detail": "按配方取出新的材料"
+            },
+            {
+              "action": "敲击",
+              "detail": "p4 · 0.058 cm"
+            },
+            {
+              "action": "切开",
+              "detail": "p2 → p5 + p6"
+            }
+          ],
+          "origin": "p2",
+          "name": "铜",
+          "kind": "stock",
+          "shape": "sheet",
+          "size": [
+            2.4800000000000004,
+            0.75,
+            4.4
+          ],
+          "position": [
+            6.96,
+            2
+          ],
+          "recipe": {
+            "id": "copper",
+            "carbon": null,
+            "name": "铜",
+            "color": "#c17d5d",
+            "basis": "wt%",
+            "family": "copper",
+            "version": "reforge-materials-2",
+            "condition": "纯铜，退火态教学起点",
+            "evidence": "illustrative"
+          },
+          "thermal": {
+            "version": "reforge-materials-2",
+            "seed": 3668339987,
+            "temperature": 20,
+            "solidFraction": 1,
+            "structure": "elemental",
+            "process": null,
+            "tick": 0,
+            "history": [
+              {
+                "t": 0,
+                "T": 20,
+                "solidFraction": 1,
+                "nuclei": null,
+                "tau": null,
+                "structure": "elemental"
+              }
+            ],
+            "coldWork": 0.10377819232309309,
+            "temperProgress": 0,
+            "legacyTemperProgress": null,
+            "nuclei": null,
+            "grainSize": null,
+            "grainSeed": 3668339987,
+            "front": null,
+            "lastSolidification": null
+          },
+          "domain": [
+            0.6,
+            1
+          ]
+        }
+      ],
+      "held": "p4",
+      "section": null,
+      "paused": false,
+      "muted": true,
+      "speed": 1,
+      "effort": 0.7
+    }
+  },
+  "recipe": {
+    "application": "PearLite727",
+    "version": 3,
+    "model": "workshop-2",
+    "type": "recipe",
+    "recipe": {
+      "id": "medium",
+      "carbon": 0.45,
+      "name": "中碳钢",
+      "color": "#929e9f",
+      "basis": "wt%",
+      "family": "steel",
+      "version": "reforge-materials-2",
+      "condition": "理想缓冷的二元教学配方",
+      "evidence": "illustrative"
+    }
+  }
+}

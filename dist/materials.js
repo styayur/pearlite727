@@ -1,7 +1,8 @@
 import { CONST, equilibrium, slowCooled } from './science.js';
 import { simulateCooling } from './thermal.js';
 import { quenchedProduct, temperStep, temperReduction } from './material-temper.js';
-import { materialVersion, legacyMaterialVersion, preset, recipe, supportsQuench, isPureIron } from './material-recipes.js';
+import { materialVersion, legacyMaterialVersion, preset, recipe, supportsQuench, isPureIron, density } from './material-recipes.js';
+import { stockMass } from './contact.js';
 export { materialVersion, presets, recipe, density, supportsQuench } from './material-recipes.js';
 export { constituents } from './material-sections.js';
 
@@ -151,6 +152,26 @@ function alloyStep(s, r, p, target, speed, heating) {
   }
 }
 
+// Erase the solid surface only once the last solid has melted. On a cut
+// face the retained rim and hollow can have different integrated volumes.
+function clearMeltedSolid(item) {
+  if (item.marks?.length && item.size) {
+    const volume = stockMass(item) / density(item.recipe);
+    const [length,,width] = item.size;
+    // Prefer moving the level inside the existing footprint. For a sheet at
+    // the minimum thickness or an ingot at the maximum height, adjust the
+    // footprint too so newly level dimensions still round-trip through saves.
+    const clampDimension = n => Math.max(.1, Math.min(32, n));
+    const height = clampDimension(volume / (length * width));
+    const newLength = clampDimension(volume / (width * height));
+    item.size = [newLength, height, volume / (newLength * height)];
+  }
+  if (item.marks?.length) item.marks.length = 0;
+  delete item.domain;
+  item.thermal.coldWork = 0;
+  item.thermal.lastSolidification = null;
+}
+
 export function stepThermal(item) {
   const { thermal: s, recipe: r } = item, p = s.process;
   if (!p) return false;
@@ -159,6 +180,8 @@ export function stepThermal(item) {
   const speed = heating ? 30 : (p.mode === 'quench' ? 64 : 18) * Math.sqrt(p.cooling);
   let tau = null;
   const previousFraction = s.solidFraction;
+  // Older saves can resume from an already molten item with a solid imprint.
+  if (previousFraction === 0) clearMeltedSolid(item);
   if (s.temperature !== target || p.stage === 'hold') {
     if (isPureIron(r) && !heating && !s.front && s.solidFraction === 0 && target < CONST.T_MELT)
       s.front = ironFront(s, p);
@@ -171,7 +194,10 @@ export function stepThermal(item) {
       alloyStep(s, r, p, target, speed, heating);
     }
     if (s.solidFraction === 0 || (s.solidFraction !== null && previousFraction !== null && s.solidFraction < previousFraction)) {
-      if (s.solidFraction === 0 && previousFraction !== 0) s.grainSeed = (s.grainSeed + 0x9e3779b9) >>> 0;
+      if (s.solidFraction === 0 && previousFraction !== 0) {
+        s.grainSeed = (s.grainSeed + 0x9e3779b9) >>> 0;
+        clearMeltedSolid(item);
+      }
       s.coldWork *= s.solidFraction ? s.solidFraction / previousFraction : 0;
       if (!s.front) {
         s.nuclei = null;

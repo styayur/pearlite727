@@ -2,11 +2,10 @@ import { presets, constituents } from './materials.js';
 import { stockMass, surfaceOffset } from './contact.js';
 import { buildMesh, channels, clamp, sectionAtlas, surfaceItem } from './bench-mesh.js';
 import { makeRaster } from './bench-raster.js';
+import { identity, interpolatePose, mix, multiply, offsetPose, smooth, tilt, worldTransform, yaw } from './bench-pose.js';
 import { bindStrike } from './strike-action.js';
 
 const home=()=>({yaw:.48,pitch:.57,zoom:1,target:[0,.7,-.35],heldView:null});
-const mix=(a,b,t)=>a+(b-a)*t;
-const smooth=t=>t*t*(3-2*t);
 const palette=new Map(presets.map(p=>[p.id,channels(p.color)]));
 
 // In the assembly frame the head runs along X. Handle local +X maps to
@@ -16,7 +15,7 @@ function mounting(root,index) {
   if(items.some(p=>!p?.size)) return [];
   return items.map((item,i)=>({
     item,id:root.id,part:root.parts.length?item.id:null,
-    mount:i===1 ? (x,y,z)=>[-z,y,x+(items[0].size[2]+item.size[0])/2] : (x,y,z)=>[x,y,z]
+    offset:i===1 ? [0,0,(items[0].size[2]+item.size[0])/2] : null
   }));
 }
 
@@ -40,9 +39,18 @@ export function createBench(canvas) {
   if(!ctx) throw Error('此浏览器无法创建二维画布');
   const raster=makeRaster(canvas);
   let scene={items:[],held:null,section:null}, camera=home(), hover=null;
-  let width=1,height=1,ratio=1,rasterScale=1,scale=1,eye=[0,1,0],right=[1,0,0],up=[0,1,0];
+  let width=1,height=1,ratio=1,rasterScaleX=1,rasterScaleY=1,scale=1,eye=[0,1,0],right=[1,0,0],up=[0,1,0];
   let bodies=[],frame=0,animation=null,dead=false;
-  const cache=new Map();
+  const cache=new Map(), departures=new Map();
+  let stored=new Set();
+  let poseSource=null,sectionAxis='z',cameraMove=null,transitioning=false;
+  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const shadowLayer=canvas.ownerDocument.createElement('canvas'), shadeCtx=shadowLayer.getContext('2d');
+  function elapsed(start,ms,now) {
+    const t=reduced?.matches ? 1 : clamp((now-start)/ms,0,1);
+    if(t<1)transitioning=true;
+    return smooth(t);
+  }
   function resizeProjection() {
     const rect=canvas.getBoundingClientRect();
     width=Math.max(1,rect.width);height=Math.max(1,rect.height);
@@ -65,25 +73,37 @@ export function createBench(canvas) {
     return [camera.target[0]+r*right[0]-right[2]*forward,
       camera.target[2]+r*right[2]+right[0]*forward];
   }
-  function ground(clientX,clientY) {
+  function ground(clientX,clientY,height=0) {
     const rect=canvas.getBoundingClientRect();
-    return atPlane(clientX-rect.left,clientY-rect.top,0);
+    return atPlane(clientX-rect.left,clientY-rect.top,height);
   }
-  function geometry(item,section,axisLimit) {
-    // State may be replaced on every command, or its marks may be edited in place.
-    const key=JSON.stringify([item.size,item.marks,section,axisLimit]);
+  function geometry(item,section,axis,axisLimit,now) {
+    const key=JSON.stringify([item.size,item.marks,section,axis,axisLimit]);
     let memo=cache.get(item.id);
-    if(!memo || memo.key!==key) {
-      memo={key,mesh:buildMesh(surfaceItem(item),section,axisLimit)};
-      cache.set(item.id,memo);
+    if(!memo) {memo={};cache.set(item.id,memo)}
+    if(memo.key!==key) {
+      memo.key=key;memo.mesh=buildMesh(surfaceItem(item),section,axisLimit,axis);
     }
-    if(section) {
-      const features=constituents(item);
-      const atlasKey=JSON.stringify([item.domain,item.seed,item.thermal?.grainSeed,item.thermal?.seed,item.thermal?.grainSize,
-        Math.round((item.thermal?.solidFraction??1)*64),features.map(f=>[f.id,f.color,f.referenceMassFraction??f.fraction,f.temperBand])]);
-      if(memo.atlasKey!==atlasKey) {
-        memo.atlasKey=atlasKey;
-        memo.atlas=sectionAtlas(item,features);
+    if(!section) {memo.atlas=memo.targetAtlas=memo.mixed=memo.blend=memo.atlasKey=null;return memo}
+    const features=constituents(item), t=item.thermal;
+    const signature=features.map(f=>f.id).join(',');
+    const atlasKey=JSON.stringify([item.domain,t.grainSeed,t.seed,t.nuclei,t.solidFraction,section,axis,
+      features.map(f=>[f.id,f.color,Math.round(1000*(f.referenceMassFraction??f.fraction??0))])]);
+    if(memo.atlasKey!==atlasKey) {
+      const next=sectionAtlas(item,features,section,axis);
+      if(memo.atlas && memo.signature!==signature && memo.atlas.pixels.length===next.pixels.length)
+        memo.blend={from:memo.atlas.pixels.slice(),start:now};
+      memo.signature=signature;memo.atlasKey=atlasKey;memo.targetAtlas=next;
+    }
+    memo.atlas=memo.targetAtlas;
+    if(memo.blend) {
+      const amount=elapsed(memo.blend.start,140,now);
+      if(amount===1 || memo.blend.from.length!==memo.atlas.pixels.length)memo.blend=null;
+      else {
+        const to=memo.atlas.pixels,from=memo.blend.from;
+        if(memo.mixed?.length!==to.length)memo.mixed=new Uint8ClampedArray(to.length);
+        for(let i=0;i<to.length;i++)memo.mixed[i]=mix(from[i],to[i],amount);
+        memo.atlas={...memo.atlas,pixels:memo.mixed};
       }
     }
     return memo;
@@ -116,30 +136,107 @@ export function createBench(canvas) {
       z:mix(rest.z,target[2],reach),tilt:mix(rest.tilt,Math.PI/2,reach)-rise*.52,
       yaw:rest.yaw,tip:rest.tip};
   }
-  function makeBodies() {
+  function rootPose(root,parts,held) {
+    const live=poseSource?.(root.id)??root.motion;
+    if(live)return {position:[...live.position],rotation:[...live.rotation],sleeping:live.sleeping??root.motion?.sleeping};
+    if(!held)return {position:[root.position[0],Math.max(...parts.map(p=>p.item.size[1]))/2,root.position[1]],rotation:identity};
+    const p=heldPose(parts);
+    return offsetPose({position:[p.x,p.y,p.z],rotation:multiply(yaw(p.yaw),tilt(p.tilt))},[-p.tip,0,0]);
+  }
+  function makeBodies(now) {
     const index=new Map(scene.items.map(i=>[i.id,i]));
-    const result=[];
+    const previous=new Map(bodies.map(b=>[b.item.id,b])),result=[];
+    const nextStored=new Set(scene.items.filter(i=>i.stored && !i.parent).map(i=>i.id));
+    for(const id of nextStored) {
+      if(stored.has(id) || reduced?.matches)continue;
+      const last=bodies.find(b=>b.id===id);
+      const sprite=last && raster.snapshot(id);
+      if(sprite) {
+        const anchor=last.pose.position,[x,y]=project(...anchor);
+        departures.set(id,{...sprite,start:now,anchor,
+          dx:sprite.left*width-x,dy:sprite.top*height-y,w:sprite.width*width,h:sprite.height*height,scale});
+      }
+    }
     for(const root of scene.items) {
-      if(root.stored || root.parent!=null) continue;
+      if(root.stored || root.parent!=null)continue;
       const parts=mounting(root,index);
-      if(!parts.length) continue;
-      const held=root.id===scene.held;
-      const pose=held ? heldPose(parts) : {x:root.position[0],y:Math.max(...parts.map(p=>p.item.size[1]))/2,
-        z:root.position[1],tilt:0,yaw:0,tip:0};
-      const cy=Math.cos(pose.yaw),sy=Math.sin(pose.yaw),ct=Math.cos(pose.tilt),st=Math.sin(pose.tilt);
+      if(!parts.length)continue;
+      const held=root.id===scene.held, base=rootPose(root,parts,held);
+      const departing=departures.get(root.id);
+      const resume=departing ? 1-smooth(clamp((now-departing.start)/180,0,1)) : 0;
+      if(departing)releaseDeparture(root.id);
+      const retrieved=stored.has(root.id) ? {start:now,from:resume} : null;
       for(const part of parts) {
-        const {item}=part;
-        const section=scene.section===root.id || scene.section===item.id;
-        function world(x,y,z) {
-          const [a,b,c]=part.mount(x,y,z);
-          const dx=(a-pose.tip)*ct-b*st;
-          return [pose.x+dx*cy+c*sy,pose.y+(a-pose.tip)*st+b*ct,pose.z-dx*sy+c*cy];
+        const source=part.item, old=previous.get(source.id);
+        let arrival=retrieved??old?.arrival,opacity=1;
+        if(arrival) {
+          opacity=mix(arrival.from,1,elapsed(arrival.start,220,now));
+          if(opacity===1)arrival=null;
         }
-        result.push({...part,world,held,section,
+        let pose=part.offset ? offsetPose(base,part.offset,yaw(-Math.PI/2)) : base;
+        let travel=old?.travel, form=old?.form;
+        if(old && old.id!==root.id)travel={from:old.pose,start:now};
+        if(!old && source.domain && !index.has(source.origin)) {
+          const parent=previous.get(source.origin);
+          if(parent) {
+            const [lo,hi]=parent.domain, [a,b]=source.domain;
+            const centre=((a+b)/2-lo)/(hi-lo)-.5;
+            travel={from:offsetPose(parent.pose,[centre*parent.displaySize[0],0,0]),start:now};
+          }
+        }
+        // Taking the tool interrupts any remaining cosmetic mounting travel.
+        if(held && poseSource)travel=null;
+        if(travel) {
+          const t=elapsed(travel.start,380,now);
+          pose=interpolatePose(travel.from,pose,t);
+          if(t===1)travel=null;
+        }
+
+        if(old && source.size.some((n,i)=>n!==old.targetSize[i]))form={from:old.displaySize,start:now};
+        let item=source;
+        if(form) {
+          const t=elapsed(form.start,520,now);
+          if(t===1)form=null;
+          else {
+            // Logarithmic interpolation preserves volume between equal-volume forms.
+            const size=source.size.map((n,i)=>form.from[i]*(n/form.from[i])**t);
+            const [sx,sy,sz]=size.map((n,i)=>n/source.size[i]);
+            item={...source,size,marks:source.marks.map(m=>({...m,rx:(m.rx??m.radius)*sx,rz:(m.rz??m.radius)*sz,depth:m.depth*sy}))};
+          }
+        }
+        const open=scene.section===root.id || scene.section===item.id;
+        let clip=old?.clip, section=open?1:0, axis=sectionAxis;
+        if(old && (open!==old.open || (open && old.targetAxis!==axis)))
+          clip={from:old.section,axis:old.axis,start:now};
+        if(clip) {
+          const flip=clip.axis!==axis && open && clip.from>0;
+          const t=elapsed(clip.start,flip?440:280,now);
+          if(flip && t<.5) {axis=clip.axis;section=clip.from*(1-2*t)}
+          else if(flip)section=2*t-1;
+          else {section=mix(clip.from,open?1:0,t);if(!open)axis=clip.axis}
+          if(t===1)clip=null;
+        }
+        result.push({...part,item,pose,world:worldTransform(pose),held,sleeping:base.sleeping,section,open,axis,targetAxis:sectionAxis,
+          travel,form,clip,arrival,opacity,domain:[...(source.domain??[0,1])],targetSize:[...source.size],displaySize:[...item.size],
           color:palette.get(item.recipe.id)||channels(item.recipe.color),temperature:item.thermal?.temperature??20});
       }
     }
+    stored=nextStored;
     return result;
+  }
+  function releaseDeparture(id) {
+    const {bitmap}=departures.get(id);
+    bitmap.width=bitmap.height=1;departures.delete(id);
+  }
+  function fadeDepartures(now) {
+    for(const [id,s] of departures) {
+      const t=elapsed(s.start,180,now);
+      if(t===1 || !stored.has(id)){releaseDeparture(id);continue}
+      const [x,y]=project(...s.anchor),k=scale/s.scale;
+      ctx.globalAlpha=1-t;
+      ctx.drawImage(s.bitmap,x+k*s.dx,y+k*s.dy-3*t,k*s.w,k*s.h);
+    }
+    ctx.globalAlpha=1;
   }
   function cornersOf(body,allowRims=false) {
     const [l,h,w]=body.item.size, corners=[];
@@ -149,27 +246,56 @@ export function createBench(canvas) {
     return corners;
   }
   function projectedArea(body) {
-    const p=cornersOf(body,true).map(xyz=>project(...xyz));
+    body.corners=cornersOf(body,true);
+    const p=body.corners.map(xyz=>project(...xyz));
     const span=(axis,limit)=>Math.max(0,Math.min(limit,Math.max(...p.map(v=>v[axis])))-
       Math.max(0,Math.min(...p.map(v=>v[axis]))));
     return span(0,width)*span(1,height);
   }
-  function shadow(body) {
-    const corners=cornersOf(body);
+  function shadow(body,dense) {
+    const corners=body.corners;
     const gap=Math.max(0,Math.min(...corners.map(c=>c[1])));
-    function stamp(points,blur,opacity) {
+    function stamp(points,padding,opacity) {
       const path=hull(points);
-      if(!path.length) return;
-      ctx.beginPath();ctx.moveTo(path[0][0],path[0][1]);
-      for(const p of path.slice(1)) ctx.lineTo(p[0],p[1]);
-      ctx.closePath();
-      ctx.filter='blur('+Math.max(.7,blur*ratio)+'px)';
-      ctx.fillStyle='rgba(43,49,42,'+opacity+')';ctx.fill();
+      if(path.length<3)return;
+      const cx=path.reduce((v,p)=>v+p[0],0)/path.length;
+      const cy=path.reduce((v,p)=>v+p[1],0)/path.length;
+      shadeCtx.fillStyle='rgba(43,49,42,'+opacity+')';
+      for(const radius of [padding,0]) {
+        shadeCtx.beginPath();
+        for(const [i,[x,y]] of path.entries()) {
+          const dx=x-cx,dy=y-cy, d=Math.hypot(dx,dy)||1;
+          const px=x+radius*dx/d,py=y+radius*dy/d;
+          if(i===0)shadeCtx.moveTo(px,py);else shadeCtx.lineTo(px,py);
+        }
+        shadeCtx.closePath();shadeCtx.fill();
+      }
     }
-    stamp(corners.map(([x,y,z])=>project(x+.43*y,0,z+.24*y)),scale*(.32+gap*.23),.19/(1+gap*.16));
-    const footprint=corners.filter(p=>p[1]<gap+.015);
-    if(footprint.length>=3) stamp(footprint.map(([x,,z])=>project(x,0,z)),scale*(.07+gap*.23),.35/(1+gap));
-    ctx.filter='none';
+    if(dense) {
+      // One contact footprint per object in crowded moving scenes. The source
+      // dimensions follow the projected cuboid even when it falls on its side.
+      let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+      for(const [x,y,z] of corners) {
+        const [sx,sy]=project(x+.32*y,0,z+.18*y);
+        left=Math.min(left,sx);right=Math.max(right,sx);top=Math.min(top,sy);bottom=Math.max(bottom,sy);
+      }
+      shadeCtx.fillStyle='rgba(43,49,42,'+(.21/(1+gap*.31))+')';
+      shadeCtx.beginPath();
+      shadeCtx.ellipse((left+right)/2,(top+bottom)/2,Math.max(1,(right-left)*.52),Math.max(1,(bottom-top)*.52),0,0,2*Math.PI);
+      shadeCtx.fill();
+    } else {
+      stamp(corners.map(([x,y,z])=>project(x+.43*y,0,z+.24*y)),scale*(.18+gap*.17),.09/(1+gap*.24));
+      const footprint=corners.filter(p=>p[1]<gap+.015);
+      if(footprint.length>=3)stamp(footprint.map(([x,,z])=>project(x,0,z)),scale*.09,.14/(1+gap));
+    }
+    const heat=clamp((body.temperature-680)/900,0,1);
+    if(heat>0) {
+      const [x,y]=project(...body.pose.position),radius=Math.max(3,Math.sqrt(body.area)*.78);
+      const glow=shadeCtx.createRadialGradient(x,y,0,x,y,radius);
+      glow.addColorStop(0,'rgba(255,124,45,'+heat*.29+')');
+      glow.addColorStop(1,'rgba(255,124,45,0)');
+      shadeCtx.fillStyle=glow;shadeCtx.fillRect(x-radius,y-radius,radius*2,radius*2);
+    }
   }
   function cancelFrame() {if(frame) cancelAnimationFrame(frame);frame=0;}
   function advance(now) {
@@ -186,41 +312,66 @@ export function createBench(canvas) {
     } else if(t>=1)animation=null;
     else a.progress=t;
   }
-  function render() {
+  function render(now=performance.now()) {
     if(dead) return;
+    transitioning=false;
+    if(cameraMove) {
+      const {from,to,start}=cameraMove,t=elapsed(start,620,now);
+      camera={yaw:mix(from.yaw,to.yaw,t),pitch:mix(from.pitch,to.pitch,t),zoom:from.zoom*(to.zoom/from.zoom)**t,
+        target:from.target.map((v,i)=>mix(v,to.target[i],t)),heldView:to.heldView};
+      if(t===1)cameraMove=null;
+    }
     resizeProjection();
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
-    bodies=makeBodies();
+    bodies=makeBodies(now);
     const visible=bodies.filter(b=>(b.area=projectedArea(b))>0);
     const ids=new Set(visible.map(b=>b.item.id));
     for(const id of cache.keys()) if(!ids.has(id)) cache.delete(id);
+    const moving=transitioning || visible.some(b=>b.sleeping===false);
+    // A held body may travel outside the viewport while the physics clock still redraws the full bench.
+    const dense=visible.length>=32 && (moving || bodies.some(b=>b.sleeping===false || b.held));
     let markedArea=0, projectedPixels=0;
+    // Rasterize all soft shadows into one small layer. A single upsample replaces
+    // two full-DPR Canvas blur filters per body, especially costly in piles.
+    const shadowScale=dense ? .14 : .24,sw=Math.ceil(width*shadowScale),sh=Math.ceil(height*shadowScale);
+    if(shadowLayer.width!==sw)shadowLayer.width=sw;
+    if(shadowLayer.height!==sh)shadowLayer.height=sh;
+    shadeCtx.setTransform(sw/width,0,0,sh/height,0,0);shadeCtx.clearRect(0,0,width,height);
     for(const body of visible) {
       projectedPixels+=body.area;
       if(body.item.marks.length) markedArea+=body.area;
-      shadow(body);
+      shadeCtx.globalAlpha=body.opacity;
+      shadow(body,dense);
     }
+    ctx.drawImage(shadowLayer,0,0,width,height);
+    fadeDepartures(now);
     // A shared budget bounds grid cells and projected fill even with 64
     // overlapping marked items. Focusing a body gives it a larger share.
-    const fraction=Math.min(1,Math.sqrt(3500000/Math.max(1,projectedPixels))/ratio);
-    rasterScale=ratio*2**(Math.floor(2*Math.log2(fraction))/2);
-    raster.begin(Math.max(1,Math.round(width*rasterScale)),Math.max(1,Math.round(height*rasterScale)));
+    const budget=dense ? 240000 : moving ? 560000 : 1800000;
+    const screenBudget=dense ? 340000 : moving ? 1250000 : 2500000;
+    const fraction=Math.min(1,Math.sqrt(budget/Math.max(1,projectedPixels))/ratio,
+      Math.sqrt(screenBudget/(width*height))/ratio);
+    const rasterScale=ratio*2**(Math.floor(2*Math.log2(fraction))/2);
+    const rw=Math.max(1,Math.round(width*rasterScale)),rh=Math.max(1,Math.round(height*rasterScale));
+    rasterScaleX=rw/width;rasterScaleY=rh/height;
+    raster.begin(rw,rh,visible.some(b=>b.held));
     function projectPixel(x,y,z) {
-      const p=project(x,y,z);return [p[0]*rasterScale,p[1]*rasterScale,p[2]];
+      const p=project(x,y,z);return [p[0]*rasterScaleX,p[1]*rasterScaleY,p[2]];
     }
+    visible.sort((a,b)=>Number(a.held)-Number(b.held));
     for(const body of visible) {
       const limit=body.item.marks.length ? Math.sqrt(12000*body.area/markedArea) : 1;
       const axisLimit=[112,80,56,40,28,20,14,10,7,4].find(n=>n<=limit)??4;
-      const geom=geometry(body.item,body.section,axisLimit);
+      const geom=geometry(body.item,body.section,body.axis,axisLimit,now);
       body.mesh=geom.mesh;body.atlas=geom.atlas;
       raster.paint(body,projectPixel,eye,hover);
     }
     raster.composite(ctx,width,height);
-    if(animation) schedule();
+    if(animation || (transitioning && !poseSource))schedule();
   }
   function schedule() {
     if(!dead && !frame)frame=requestAnimationFrame(now=>{
-      frame=0;advance(now);render();
+      frame=0;advance(now);render(now);
     });
   }
   function draw(next) {
@@ -229,9 +380,9 @@ export function createBench(canvas) {
     if(camera.heldView && camera.heldView.id!==scene.held) camera.heldView=null;
     render();
   }
-  function pick(clientX,clientY) {
+  function pick(clientX,clientY,skipHeld=false) {
     const rect=canvas.getBoundingClientRect();
-    return raster.hit((clientX-rect.left)*rasterScale,(clientY-rect.top)*rasterScale);
+    return raster.hit((clientX-rect.left)*rasterScaleX,(clientY-rect.top)*rasterScaleY,skipHeld);
   }
   function highlight(hit) {
     if(hover?.id===hit?.id && hover?.part===hit?.part && hover?.feature===hit?.feature) return;
@@ -241,10 +392,10 @@ export function createBench(canvas) {
     if(animation) {animation=null;schedule()}
   }
   function strike(hit,onContact) {
-    if(animation || document.hidden)return false;
+    if(poseSource || scene.items.find(p=>p.id===scene.held)?.motion || animation || document.hidden)return false;
     const binding=bindStrike(scene,hit);
     if(!binding)return false;
-    const {tool}=binding,target=bodies.find(b=>b.id===hit.id && b.item===binding.target);
+    const {tool}=binding,target=bodies.find(b=>b.id===hit.id && b.item.id===binding.target.id);
     if(!target)return false;
     const parts=mounting(tool,new Map(scene.items.map(i=>[i.id,i])));
     const [l,h,w]=target.item.size, u=hit.u, v=hit.v;
@@ -263,6 +414,7 @@ export function createBench(canvas) {
   function getCamera() {return {...camera,target:[...camera.target],heldView:camera.heldView ? {...camera.heldView} : null};}
   function setCamera(view) {
     if(!view) return;
+    cameraMove=null;
     const finite=(n,fallback)=>Number.isFinite(n)?n:fallback;
     const held='heldView' in view ? view.heldView : camera.heldView;
     camera={yaw:finite(view.yaw,camera.yaw)%(Math.PI*2),pitch:clamp(finite(view.pitch,camera.pitch),.14,1.42),
@@ -274,21 +426,35 @@ export function createBench(canvas) {
   function orbit(dx,dy) {setCamera({yaw:camera.yaw-dx*.007,pitch:camera.pitch+dy*.006});}
   function zoom(factor) {if(Number.isFinite(factor) && factor>0) setCamera({zoom:camera.zoom*factor});}
   function focus(id) {
-    if(id==null) {setCamera(home());return;}
+    if(id==null) {observe(home());return;}
     const selection=bodies.filter(b=>b.id===id || b.part===id);
     if(!selection.length) return;
-    const held=selection[0].held ? {id:scene.held,...readyPose(bodies.filter(b=>b.held))} : null;
+    const held=selection[0].held && !poseSource && !selection[0].item.motion ? {id:scene.held,...readyPose(bodies.filter(b=>b.held))} : null;
     const corners=selection.flatMap(b=>cornersOf(b,true));
     const target=[0,1,2].map(i=>(Math.min(...corners.map(p=>p[i]))+Math.max(...corners.map(p=>p[i])))/2);
     const points=corners.map(p=>project(...p));
     const span=i=>Math.max(1,Math.max(...points.map(p=>p[i]))-Math.min(...points.map(p=>p[i])));
-    setCamera({target,heldView:held,zoom:camera.zoom*Math.min(width*.69/span(0),height*.62/span(1))});
+    observe({...camera,target,heldView:held,zoom:clamp(camera.zoom*Math.min(width*.69/span(0),height*.62/span(1)),.18,12)});
+  }
+  function observe(to) {
+    const from=getCamera(),d=to.yaw-from.yaw;
+    cameraMove={from,to:{...to,yaw:from.yaw+Math.atan2(Math.sin(d),Math.cos(d))},start:performance.now()};
+    render();
+  }
+  function setPoseSource(fn) {
+    if(fn!=null && typeof fn!=='function')throw TypeError('pose source must be a function');
+    poseSource=fn??null;animation=null;render();
+  }
+  function setSectionAxis(axis) {
+    if(!['x','-x','z','-z'].includes(axis))throw RangeError('unknown section axis');
+    sectionAxis=axis;render();
   }
   const observer=typeof ResizeObserver==='function' ? new ResizeObserver(schedule) : null;
   observer?.observe(canvas);window.addEventListener('resize',schedule);
   function destroy() {
     dead=true;cancelFrame();observer?.disconnect();window.removeEventListener('resize',schedule);
-    raster.dispose();cache.clear();bodies=[];animation=hover=null;scene={items:[],section:null,held:null};
+    for(const id of departures.keys())releaseDeparture(id);
+    stored.clear();raster.dispose();shadowLayer.width=shadowLayer.height=1;cache.clear();bodies=[];animation=hover=null;scene={items:[],section:null,held:null};
   }
-  return {draw,pick,ground,orbit,zoom,highlight,strike,cancelStrike,get striking(){return !!animation},focus,getCamera,setCamera,destroy};
+  return {draw,pick,ground,orbit,zoom,highlight,setPoseSource,setSectionAxis,getSectionAxis:()=>sectionAxis,animating:()=>!dead && (transitioning || !!animation),strike,cancelStrike,get striking(){return !!animation},focus,getCamera,setCamera,destroy};
 }

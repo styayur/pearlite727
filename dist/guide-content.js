@@ -10,6 +10,8 @@ export const references = {
   temper: ['Bhadeshia · 淬火钢中马氏体的回火', 'https://www.phase-trans.msm.cam.ac.uk/2004/Tempered.Martensite/tempered.martensite.html'],
   nuclei: ['Perepezko 与 Uttormark · 过冷、形核与凝固竞争', 'https://doi.org/10.2355/isijinternational.35.580'],
   strength: ['MIT · 位错运动、晶界和强化机制', 'https://ocw.mit.edu/courses/3-40j-physical-metallurgy-fall-2009/pages/lecture-notes/'],
+  copper: ['英国皇家化学学会 · 铜的熔点与密度', 'https://periodic-table.rsc.org/element/29/copper'],
+  aluminium: ['英国皇家化学学会 · 铝的熔点与密度', 'https://periodic-table.rsc.org/element/13/aluminium'],
 };
 
 function chapter(id, title, group, intro, paragraphs, related, sources = [], figure = null) {
@@ -19,12 +21,22 @@ function chapter(id, title, group, intro, paragraphs, related, sources = [], fig
 export const topics = [
   chapter('index', '材料手册', '阅读', '从桌面上的一件材料出发，可以看它留下的压痕，也可以一路看到晶胞里的原子。这里的图都能单独操作。', [
     '指向现场选项按 i，可直接读到相关小节。用目录找一章，或输入术语搜索正文。阅读时可随时返回现场。',
-  ], ['handling', 'phase-diagram', 'structures', 'cooling-curves', 'solidification']),
+  ], ['inventory', 'handling', 'collision', 'phase-diagram', 'structures', 'cooling-curves', 'solidification']),
   chapter('handling', '拿起、放下与移位', '在桌面上', '指向一件物品按 E，菜单会记住这一件。移入菜单再选动作，或指向选项按 i 读说明。触屏可以长按唤出操作。', [
-    '拿起后，它成为手中正在使用的物品。放下把它留在桌面；移位改变它与其他物品的相对位置。观察同一件材料时，可以根据名称、压痕和加工记录辨认它。',
+    '拿起后，移动指针带动物品。Q 和 R 沿不同轴旋转，按住 Shift 可反转方向。Page Up 和 Page Down 调整高度，空格放手。也可以在物品菜单中调整拿持姿态。试着让长棒两端分别靠近障碍物，观察同一次转动扫过的范围。',
     '从锤头菜单进入柄，查看、处理和按 i 阅读的都是柄。退出手册会回到刚才的选项，沿菜单退回锤头后，选项与解释也随之指向锤头。',
     '在空白处打开操作可取新料或找回收起的物品。用 Esc 逐层返回；只想继续观察时，合上菜单即可。',
-  ], ['storage', 'contact', 'scene']),
+  ], ['collision', 'storage', 'scene']),
+  chapter('collision', '碰到障碍以后', '在桌面上', '侧着拿锤靠近一块材料，留意先碰到它的是锤头还是柄。放手后，重心和接触位置会影响它落下时的姿态。', [
+    '刚体用简化的外形判断接触。拿持或转动物品时，移动路径上的明显阻挡会使它脱手。自然下落后，摩擦和碰撞会消耗运动能量，物品落稳后可以休眠。',
+    '对照两次接触。先让工具落到材料上，再拿起工具主动敲击或压入同一处。普通碰撞影响运动，主动加工在确认接触后才记录一次压痕。接触前取消可以收回这一击。',
+    '刚体近似适合观察阻挡、滑动与翻转。浅压痕由独立的表面函数描述。声音提示接触发生，力度和音色只供比较。',
+  ], ['handling', 'contact', 'assembly']),
+  chapter('inventory', '从物品栏取材', '在桌面上', '按 B 打开物品栏。想比较两片铜，可以从资源库连续取两片，各自拿到台面上观察。', [
+    '每次从资源库取用，都会生成一件有独立编号的新物品。材料和成品工具可直接取用，也可以亲自装配。资源库中的选项可按 i 阅读，Esc 返回。',
+    '要接着加工自己敲过的那一片，到个人收藏里找它。重新取出会带回原来的部件、热历史和压痕。复制后，两件可以沿不同路径加工。',
+    '收进收藏的物品退出台面的运动计算。活动物品达到上限时，先挑一件收起，再取下一件。',
+  ], ['storage', 'handling', 'materials']),
   chapter('storage', '收起、取回与复制', '在桌面上', '桌面太挤时可以把一件物品收起。取回后，之前加工出的表面仍属于它。', [
     '复制适合比较。先保留两份相同起点的材料，只给其中一份热处理，再用同一工具在相同位置压入。复制是一次沙盒操作，两件物品从此有各自的记录。',
   ], ['handling', 'quenching', 'saving']),
@@ -35,7 +47,7 @@ export const topics = [
   ], ['section', 'cooling-curves', 'saving']),
   chapter('saving', '保存现场与交换配方', '在桌面上', '想下次拿起同一把锤，保存整个现场。只想重用成分，保存配方就够了。', [
     '现场记录包含物品、部件关系、几何、热状态和加工痕迹。载入时按记录版本恢复这些关系。浏览器本地数据与当前站点有关；导出 JSON 可以把记录带到另一处。',
-    'v0.2.0 的现场和配方可以直接读入。旧锤的头、柄和旧压痕会随现场恢复。配方只用于取新料。若热曲线还记得到达淬火终点的那一步，可以按记录的温度重算示意处理量。',
+    'v0.2.0 和 v0.2.1 的现场可以直接读入。旧台面坐标确定水平位置，缺少的高度和姿态由几何恢复。旧锤的头、柄和旧压痕会随现场恢复。若热曲线还记得到达淬火终点的那一步，可以按记录的温度重算示意处理量。',
     '若近期曲线已丢失淬火起点，查看材料时会标出“旧版进度”。旧进度决定原有接触基线，再回火会从该基线累计新增处理量。保存会写入新版格式，想用旧版重新打开时请保留原始文件。',
   ], ['materials', 'storage']),
   chapter('materials', '取材与碳含量', '在桌面上', '取两块同样大小的材料，换成铜或铝，质量就会改变。质量等于密度乘体积；比较材料时要把尺寸也记下来。', [
@@ -43,8 +55,9 @@ export const topics = [
     '纯铁、低碳钢、中碳钢和高碳钢提供不同起点。改变教学配方可以比较碳含量，它不模拟向冷钢中加入碳后的扩散。铜和铝遵从各自的材料模型；多元合金需要独立资料，不能把元素硬度加权求和。',
   ], ['phase-diagram', 'structures', 'strengthening'], ['diagram']),
   chapter('section', '从剖视到切开', '在桌面上', '想看内部，先选剖视。观察面从物体中穿过，能看见外表遮住的区域，合回视图即可再看外表。', [
-    '剖视只改变可见部分。切开会产生能分别拿起的实体，断面、尺寸与材料去向随之改变。装配也要区分部件；锤头与柄各自保存配方和加工经历。',
+    '剖视只移动观察面，原件的质量、碰撞边界和部件关系保持原状。切开会产生能分别拿起和碰撞的两件材料，各自保留所分到的表面和母件来源。锤头与柄也各自保存配方和加工经历。',
     '观察切面时先辨认尺度。物品表面可定位敲击留下的痕迹；显微组织图用线条和颜色表示相的分布；晶胞图才画出原子占位。各图的放大倍数与颜色不能互相换算。',
+    '剖面按材料种子重建同一组三维晶粒位置，平面经过哪里，就显示哪里的截面。晶界用最近种子点之间的分界近似。形貌用于追踪空间关系，不能从图上量出真实晶粒尺寸、体积分数或硬度。',
   ], ['structures', 'pearlite', 'assembly']),
   chapter('assembly', '成形、装配与换件', '在桌面上', '块、棒、片提供不同的接触面和比例。快速造型可选出需要的几何；用工具压入才会留下相应的加工痕迹。', [
     '把合适的部件用作锤头与柄。装配体的质量来自各部件；换头会改变质量和接触面，也会带入新锤头自己的热处理状态。拆卸后可把一个部件再加工，再接回去。',
@@ -93,6 +106,24 @@ export const topics = [
     '起始组织、加热速度、成分和保温时间都会影响奥氏体化。平衡相图说明哪些相可能存在；实际加热达到转变所需的温度还与过程有关。',
     '完全熔化后，先前固态晶粒的取向和加工硬化状态不能原样带入熔体。重新凝固时会经历新的形核与长大。一次加热也不能据此判断所有真实缺陷都已消失。',
   ], ['solidification', 'quenching', 'phase-diagram'], ['heat']),
+  chapter('copper-thermal', '铜的加热与凝固', '加工经历', '铜片升温后仍可保持固态。达到常压熔点约 1084.62 °C 时，继续输入热量会使更多铜转入液相。', [
+    '先把目标设在熔点以下，再设到熔点以上。在这件铜的热过程曲线上回看熔化的几步，比较温度与固相比例。热量用于改变物态时，模型可以在温度几乎不变时继续熔化。',
+    '缓冷时可看到这个方向反过来，固相比例逐步增加。凝固后的纯铜具有面心立方晶格。铜的曲线记录温度和物态，当前模型未计算铜的形核数或实际晶粒尺寸。',
+  ], ['cooling-curves', 'fcc', 'melting'], ['copper']),
+  chapter('aluminium-thermal', '铝的加热与凝固', '加工经历', '铝的常压熔点约为 660.323 °C。把纯铝片加热到略高于这个温度，可以看到固相逐步消失。', [
+    '打开这片铝的热过程曲线，在熔点前后移动光标。温度刻度相近的两个时刻可以有不同的固相比例。降低目标温度后，再看熔体如何凝固。',
+    '凝固后的纯铝为面心立方结构。模型以均匀温度和示意潜热区间追踪固液状态。形核数、氧化膜厚度和试片内部温差需要其他模型。',
+  ], ['cooling-curves', 'fcc', 'melting'], ['aluminium']),
+  chapter('iron-thermal', '纯铁加热与冷却', '加工经历', '纯铁在熔化前已经可以改变晶格。把剖面与热历史放在一起看，可以将固态转变和开始熔化的时刻分开。', [
+    '常压下，升温经过约 912 °C 和 1394 °C 时可分别进入 γ 铁和 δ 铁区。约 770 °C 的居里转变改变磁性，此时晶格仍为体心立方。',
+    '高于约 1538 °C 使纯铁熔清后，选择缓冷并追踪首次形核。与理想慢冷曲线相比，现场模型还可以出现过冷和潜热引起的回温。曲线的归一化时间和晶粒尺度用于比较条件。',
+  ], ['pure-iron', 'solidification', 'melting'], ['iron', 'nuclei']),
+  chapter('melting', '熔清与受控浇铸', '加工经历', '先看固相比例。固相降到零时，这一批材料已经熔清。它仍有质量、成分和热历史，可以在容器约束下改变外形。', [
+    '普通加热沿用原件的参考外形。受控浇铸则将一整批熔清材料转入一个矩形模腔。模底给定长和宽，液面高度等于参考体积除以模底面积。装不下的整批材料留在原处。',
+    '等加热结束，从材料菜单选择浇入模具。方锭模、长条模和平板模的容量分别为 100、60 和 72 cm³。若铺在模底的料层薄于 0.1 cm，当前几何模型无法保留这一层，可以改用较小的模底。',
+    '最后一部分固相熔化时，旧压痕和冷作硬化消失。若切口只分到压痕的一部分，模型先按留下的凹坑和隆起计算质量，再求液面高度。浇铸保留这一批材料的编号和履历，模壁限定新的外表面。等到固相比例回到一，再比较形状。',
+    '体积按质量和室温参考密度换算。模型省略飞溅、自由液流、氧化损耗和凝固收缩。表面的热色提示温度变化，从颜色读出真实温度还需辐射校准和表面条件。',
+  ], ['cooling-curves', 'solidification', 'boundaries']),
   chapter('slow-cooling', '缓冷留下了什么', '加工经历', '先形成奥氏体，再给碳足够的扩散时间，缓冷钢中可以出现先共析相和珠光体。固定热路径只改成分，可比较两者各占多少。', [
     '以 0.45 wt%C 为例，缓冷到 727 °C 刚上方，先共析铁素体已经形成，剩余奥氏体的成分趋近 0.76 wt%C。继续越过共析线，这部分奥氏体形成珠光体。',
     '用相图页的样点查看“理想缓冷至 727 °C 刚下方”的组织质量分数。这是规定温度一侧的极限估算；继续冷至室温，碳的溶解度还会变化。也可以让相同成分经历淬火，保留热历史来比较。',
@@ -120,11 +151,16 @@ export const topics = [
 ];
 
 const actions = {
-  take: 'handling', drop: 'handling', move: 'handling', store: 'storage', retrieve: 'storage', copy: 'storage',
+  take: 'handling', drop: 'handling', move: 'handling', held: 'handling', rotate: 'handling', release: 'handling',
+  physics: 'collision', impact: 'collision', collection: 'storage', library: 'inventory',
+  supply: 'inventory', forgetRecipe: 'inventory',
+  store: 'storage', retrieve: 'storage', copy: 'storage',
+  melt: 'melting', cast: 'melting', pour: 'melting', mold: 'melting', crucible: 'melting',
+  part: 'assembly', hammer: 'assembly', handle: 'assembly', head: 'assembly',
   create: 'materials', recipe: 'materials', material: 'materials', heat: 'heating', slow: 'slow-cooling',
   quench: 'quenching', temper: 'tempering', shape: 'assembly', assemble: 'assembly', disassemble: 'assembly',
   replace: 'assembly', tool: 'assembly', punch: 'contact', strike: 'contact', contact: 'contact',
-  section: 'section', cut: 'section', inspect: 'section', phase: 'phase-diagram', structure: 'structures',
+  section: 'section', sectionAxis: 'section', cut: 'section', inspect: 'section', phase: 'phase-diagram', structure: 'structures',
   curve: 'cooling-curves', settings: 'scene', time: 'scene', undo: 'scene', restart: 'scene', scene: 'scene',
   save: 'saving', load: 'saving', export: 'saving', import: 'saving', guide: 'index', process: 'heating',
   ferrite: 'ferrite', alpha: 'ferrite', gamma: 'austenite', delta: 'delta-ferrite', hardness: 'contact',

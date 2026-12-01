@@ -20,7 +20,7 @@ function finishHeat(w,id,mode,target) {
   while(get(w,id).thermal.process) tick(w.scene);
 }
 
-test('tagged v0.2.0 hammer, imprint, recipe and active hold survive migration and v3 round trip',()=>{
+test('tagged v0.2.0 hammer, imprint, recipe and active hold survive migration and current round trip',()=>{
   assert.equal(saveKey,'pearlite727.workshop.v2');
   assert.equal(v020.commit,'d232bc2d7af3effa367729e8a952f4b31e882ea5');
   const scene=loadOld(v020.scene), w=new Workshop(scene);
@@ -29,9 +29,12 @@ test('tagged v0.2.0 hammer, imprint, recipe and active hold survive migration an
   assert.equal(scene.held,old.held);
   for(const src of old.items) {
     const dst=get(w,src.id);
-    const {thermal,recipe:mix,...geometry}=dst;
+    const {thermal,recipe:mix,motion,...geometry}=dst;
     const {thermal:prior,recipe:oldMix,...oldGeometry}=src;
     assert.deepEqual(geometry,oldGeometry);
+    const height=src.size?.[1]??Math.max(...src.parts.map(id=>old.items.find(p=>p.id===id).size[1]));
+    assert.deepEqual(motion,{position:[src.position[0],height/2,src.position[1]],rotation:[0,0,0,1],
+      linear:[0,0,0],angular:[0,0,0],sleeping:src.id!==old.held});
     if(prior) {
       assert.deepEqual(mix,{...oldMix,version:materialVersion});
       assert.deepEqual(thermal,{...prior,version:materialVersion,temperProgress:thermal.temperProgress,

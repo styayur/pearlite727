@@ -4,21 +4,37 @@ import { Popover } from './popover.js';
 import { createMenus } from './menus.js';
 import { constituents } from './materials.js';
 
+import { createInventory } from './inventory.js';
+import { createPhysics } from './physics.js';
+import { createSound } from './sound.js';
+import { bindStrike } from './strike-action.js';
+
 const $=s=>document.querySelector(s), canvas=$('#bench'), reader=$('#reader'), hover=$('#hover');
 const world=new Workshop(), bench=createBench(canvas), pop=new Popover($('#menu'),canvas);
-const redraw=()=>bench.draw(world.scene);
-let pointer=[innerWidth/2,innerHeight/2], hit=null, moving=null, reading=false;
+const sound=createSound(()=>world.scene);
+let alpha=1, synced=null, holdHeight=4;
+const physics=await createPhysics({
+  onDrop(){hover.hidden=true;note('碰到阻挡，已脱手')},
+  onContact(event){sound.play('contact',byId(world.scene,event?.id),event?.strength??.35)}
+});
+bench.setPoseSource(id=>physics.pose(id,alpha));
+function sync(reset=false, geometryChanged=false) {
+  if(reset || geometryChanged || synced!==world.scene) {
+    physics.sync(world.scene,{reset});
+    synced=world.scene;
+  }
+}
+function redraw() {sync();bench.draw(world.scene)}
+function rebuild() {
+  interrupt();sync(true);
+  const restored=physics.pose(world.scene.held,1);
+  if(restored)holdHeight=restored.position[1];
+}
+for(const event of ['pointerdown','keydown','click'])document.addEventListener(event,()=>sound.unlock(),{capture:true});
+let pointer=[innerWidth/2,innerHeight/2], hit=null, reading=false;
 let disposeGuide,guideFocus,noticeTimer,longTimer,helpTimer,gesture,pinchDistance,pinchUsed=false;
 const fingers=new Map();
-let keyboardSelection=false,audio;
-function impactSound(kind) {
-  if(world.scene.muted!==false || !audio)return;
-  const tone=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
-  tone.frequency.setValueAtTime(kind==='punch'?360:190,now);
-  tone.frequency.exponentialRampToValueAtTime(82,now+.09);
-  gain.gain.setValueAtTime(.04*world.scene.effort,now);gain.gain.exponentialRampToValueAtTime(.0001,now+.12);
-  tone.connect(gain).connect(audio.destination);tone.onended=()=>{tone.disconnect();gain.disconnect()};tone.start();tone.stop(now+.13);
-}
+let keyboardSelection=false;
 function note(message) {
   clearTimeout(noticeTimer);$('#notice').textContent=message;
   noticeTimer=setTimeout(()=>$('#notice').textContent='',3200);
@@ -38,8 +54,15 @@ function point(x,y,selection) {
 function close() {clearTimeout(helpTimer);pop.close();hover.hidden=true;hit=null;keyboardSelection=false;bench.highlight(null)}
 function act(action,p) {
   try {
-    const id=world.run(action,p);close();redraw();
-    if(action==='take')note(byId(world.scene,id).kind==='stock'?'点台面空处放下':'点另一件材料的上表面使用工具');
+    const id=world.run(action,p);
+    close();redraw();
+    const selected=byId(world.scene,id);
+    if(world.scene.held && ['take','supply','retrieve','copy'].includes(action)) {
+      const pose=physics.pose(world.scene.held,1);
+      holdHeight=Math.min(22,Math.max(3.5,(pose?.position[1]??1)+2.8));
+    }
+    sound.play(action,selected);
+    if(action==='take')note('移动指针把玩 · Q / R 转动 · 滚轮升降 · 点空处放手');
     if(['slow','heat','quench','temper'].includes(action)&&world.scene.paused)note('处理已就绪，台面时间已暂停');
     return true;
   } catch(e) {
@@ -48,55 +71,76 @@ function act(action,p) {
   }
 }
 function interrupt() {
-  bench.cancelStrike();clearTimeout(longTimer);clearTimeout(helpTimer);
+  physics.cancelStrike();clearTimeout(longTimer);clearTimeout(helpTimer);
   gesture=null;pinchUsed=false;fingers.clear();
 }
 async function guide(key='index',p=null,sampleIndex,source) {
   if(reading)return;
   interrupt();
+  const camera=bench.getCamera();
+  bench.setCamera(camera);
   reading=true;guideFocus=source?.closest('button,input,select')??document.activeElement;hover.hidden=true;
-  reader.hidden=false;pop.host.inert=true;canvas.inert=true;
+  reader.hidden=false;pop.host.inert=true;inventory.host.inert=true;canvas.inert=true;
   function leave() {
     disposeGuide?.();disposeGuide=null;reading=false;reader.hidden=true;reader.replaceChildren();
-    pop.host.inert=false;canvas.inert=false;
+    pop.host.inert=inventory.isOpen();inventory.host.inert=false;canvas.inert=inventory.isOpen();
     history.replaceState(history.state,'',location.pathname+location.search);
-    last=performance.now();
+    bench.setCamera(camera);last=performance.now();
     if(!pop.open || menus.ensure())(guideFocus?.isConnected?guideFocus:canvas).focus({preventScroll:true});
   }
   try {
-    const {openGuide,anchorFor}=await import('./guide.js');
-    disposeGuide=openGuide(reader,{anchor:anchorFor(key),item:p,sampleIndex,onClose:leave});
+    const {openGuide}=await import('./guide.js');
+    disposeGuide=openGuide(reader,{anchor:key,item:p,scene:world.scene,sampleIndex,onClose:leave});
   } catch(e) {leave();note(e.message)}
 }
-const menus=createMenus({world,pop,act,close,note,guide,redraw,bench,move:id=>{moving=id;close();note('点台面放置，Esc 取消')}});
+const inventory=createInventory({world,act,close,guide,notice:note,onClose:restoreInventoryOpener});
+function openInventory() {
+  interrupt();hover.hidden=true;$('#hint').hidden=true;
+  pop.host.inert=true;canvas.inert=true;inventory.open();
+}
+function closeInventory() {
+  inventory.close();
+}
+function restoreInventoryOpener() {
+  pop.host.inert=false;canvas.inert=false;
+  if(pop.open)pop.render();else canvas.focus({preventScroll:true});
+}
+function turn(axis,radians) {
+  physics.turn(axis,radians);close();
+}
+function lift(delta) {
+  const pose=physics.pose(world.scene.held,1);
+  if(!pose)return;
+  holdHeight=Math.max(.1,Math.min(28,holdHeight+delta));
+  physics.target([pose.position[0],holdHeight,pose.position[2]]);
+}
+function follow(x,y) {
+  if(!world.scene.held || physics.striking)return;
+  const [gx,gz]=bench.ground(x,y);
+  physics.target([gx,holdHeight,gz]);
+}
+const menus=createMenus({world,pop,act,close,note,guide,redraw,bench,rebuild,openInventory,turn,lift,move:id=>act('take',{id})});
 function menuAt(x,y,selection) {
-  if(reading)return;
+  if(reading||inventory.isOpen())return;
   interrupt();
-  moving=null;hover.hidden=true;$('#hint').hidden=true;
+  hover.hidden=true;$('#hint').hidden=true;
   const picked=selection===undefined?bench.pick(x,y):selection;
   bench.highlight(picked);hit=picked;menus.open(picked,x,y,bench.ground(x,y));
 }
 function tap(x,y) {
-  if(bench.striking)return;
-  const h=bench.pick(x,y),pos=bench.ground(x,y).map(n=>Math.max(-50,Math.min(50,n)));
-  if(moving) {act('move',{id:moving,position:pos});moving=null;return}
+  if(physics.striking)return;
   const held=byId(world.scene,world.scene.held);
-  if(held&&h&&h.id!==held.id&&held.kind!=='stock') {
-    if(h.surface!=='top') {note('请点材料外表面的上侧，剖面仅供观察');return}
-    const started=bench.strike(h,binding=>{
-      if(reading || pop.open || !binding.valid(world.scene))return null;
-      try {world.run('strike',binding.point)} catch(e) {note(e.message);return null}
-      try {impactSound(binding.kind)} catch {note('此设备暂时无法播放接触提示音')}
-      return world.scene;
-    });
-    if(!started)note('请用完全凝固的工具加工另一件固态材料的上表面');
-    else if(world.scene.muted===false && window.AudioContext) {
-      try {
-        audio??=new AudioContext();
-        if(audio.state==='suspended')audio.resume().catch(()=>{});
-      } catch {note('此设备暂时无法播放接触提示音')}
-    }
-  } else if(held&&!h)act('drop',{id:held.id,position:pos});
+  const h=bench.pick(x,y,!!held);
+  if(held && h && h.id!==held.id && ['hammer','punch'].includes(held.kind)) {
+    const binding=bindStrike(world.scene,h);
+    if(!binding || !h.worldPoint) {note('请选择另一件固态材料的上表面');return}
+    const started=physics.strike(held.id,h.id,h.part??h.id,h.worldPoint,h.normal,()=>{
+      if(reading || pop.open || document.hidden || !binding.valid(world.scene))return false;
+      try {world.run('strike',binding.point);sound.play(binding.kind,binding.target,world.scene.effort);return true}
+      catch(error) {note(error.message);return false}
+    },binding.kind);
+    if(!started)note('请移动工具，让接触面能够靠近落点');
+  } else if(held)act('drop',{id:held.id});
   else menuAt(x,y,h);
 }
 function distance() {const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
@@ -106,7 +150,7 @@ canvas.addEventListener('pointerdown',e=>{
   $('#hint').hidden=true;canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(fingers.size===2) {pinchUsed=true;pinchDistance=distance();gesture=null;clearTimeout(longTimer);return}
-  gesture={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,drag:false,duringStrike:bench.striking};
+  gesture={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,drag:false,duringStrike:physics.striking};
   if(e.pointerType!=='mouse')longTimer=setTimeout(()=>menuAt(e.clientX,e.clientY),480);
 });
 canvas.addEventListener('pointermove',e=>{
@@ -115,9 +159,12 @@ canvas.addEventListener('pointermove',e=>{
   if(fingers.size===2) {const d=distance();if(pinchDistance>1)bench.zoom(d/pinchDistance);pinchDistance=d;return}
   if(gesture) {
     if(Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>5) {gesture.drag=true;clearTimeout(longTimer);hover.hidden=true}
-    if(gesture.drag)bench.orbit(e.clientX-gesture.lastX,e.clientY-gesture.lastY);
+    if(gesture.drag) {
+      if(world.scene.held)follow(e.clientX,e.clientY);
+      else bench.orbit(e.clientX-gesture.lastX,e.clientY-gesture.lastY);
+    }
     gesture.lastX=e.clientX;gesture.lastY=e.clientY;
-  } else if(!pinchUsed)point(e.clientX,e.clientY);
+  } else if(!pinchUsed){point(e.clientX,e.clientY);follow(e.clientX,e.clientY)}
 });
 canvas.addEventListener('pointerup',e=>{
   clearTimeout(longTimer);fingers.delete(e.pointerId);const g=gesture;gesture=null;
@@ -127,7 +174,7 @@ canvas.addEventListener('pointerup',e=>{
 canvas.addEventListener('pointercancel',e=>{clearTimeout(longTimer);gesture=null;fingers.delete(e.pointerId);if(!fingers.size)pinchUsed=false});
 canvas.addEventListener('pointerleave',()=>{if(!pop.open&&!gesture){hover.hidden=true;bench.highlight(null);hit=null}});
 canvas.addEventListener('contextmenu',e=>{e.preventDefault();if(!pop.open&&!reading)menuAt(e.clientX,e.clientY)});
-canvas.addEventListener('wheel',e=>{e.preventDefault();if(!reading&&!pop.open){bench.zoom(Math.exp(-Math.sign(e.deltaY)*.12));point(e.clientX,e.clientY)}},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(!reading&&!pop.open){if(world.scene.held)lift(-Math.sign(e.deltaY)*.7);else bench.zoom(Math.exp(-Math.sign(e.deltaY)*.12));point(e.clientX,e.clientY)}},{passive:false});
 let helpHandled=false,helpStart=null,keyboardHelp=false;
 pop.host.addEventListener('pointermove',e=>{
   keyboardHelp=false;
@@ -148,9 +195,21 @@ pop.host.addEventListener('click',e=>{
 pop.host.addEventListener('contextmenu',e=>{e.preventDefault();const b=e.target.closest('[data-help]');if(b&&!reading){helpHandled=true;menus.explain(b)}});
 window.addEventListener('keydown',e=>{
   if(reading||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
-  if(e.key==='Escape') {e.preventDefault();interrupt();if(pop.open){pop.back();if(!pop.open)close()}else if(moving){moving=null;note('已取消移位')}return}
+  if(e.key==='Escape') {e.preventDefault();interrupt();if(inventory.isOpen()){closeInventory();return}if(pop.open){pop.back();if(!pop.open)close()}return}
   if(e.target.closest?.('input[type=text],input[type=search],textarea,[contenteditable=true]'))return;
   const k=e.key.toLowerCase();
+  if(k==='b' && !e.repeat) {e.preventDefault();if(inventory.isOpen())closeInventory();else openInventory();return}
+  if(inventory.isOpen()) {
+    if(k==='i'){e.preventDefault();inventory.explain()}
+    return;
+  }
+  if(!pop.open && world.scene.held && ['q','r','pageup','pagedown',' '].includes(k)) {
+    e.preventDefault();
+    if(k===' ')act('drop',{id:world.scene.held});
+    else if(k==='pageup'||k==='pagedown')lift(k==='pageup'?.8:-.8);
+    else physics.turn(k==='q'?'y':'x',(e.shiftKey?-1:1)*Math.PI/12);
+    return;
+  }
   if(k==='i') {
     e.preventDefault();
     if(pop.open) {
@@ -170,21 +229,41 @@ window.addEventListener('keydown',e=>{
     }
   }
 });
-if(matchMedia('(pointer:coarse)').matches)$('#hint').textContent='长按物品操作 · 双指缩放 · 拖动转台';
+if(matchMedia('(pointer:coarse)').matches)$('#hint').textContent='长按空处取物 · 长按物品操作 · 双指缩放';
 window.addEventListener('resize',()=>pop.place());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt();last=performance.now()});
-window.addEventListener('pagehide',interrupt);
+window.addEventListener('pagehide',e=>{interrupt();if(!e.persisted){physics.dispose();bench.destroy()}});
+window.addEventListener('pageshow',()=>{last=performance.now()});
 const deepLink=()=>{if(location.hash.startsWith('#guide/'))guide(location.hash.slice(7))};
 window.addEventListener('hashchange',deepLink);
+let last=performance.now(), elapsed=0, physicsTime=0, wasActive=false;
 redraw();deepLink();
-let last=performance.now(), elapsed=0;
 function frame(now) {
-  if(!reading&&!document.hidden&&!world.scene.paused) {
-    elapsed+=Math.min(100,now-last)*world.scene.speed;
+  const dt=Math.min(.08,Math.max(0,(now-last)/1000));
+  if(!reading && !inventory.isOpen() && !document.hidden) {
     let changed=false;
-    while(elapsed>=50) {elapsed-=50;changed=tick(world.scene)||changed}
-    if(changed) {if(pop.open)menus.ensure();redraw()}
-  } else elapsed=0;
+    sync();
+    const active=physics.active;
+    if(active) {
+      physicsTime+=dt;
+      while(physicsTime>=1/60) {
+        physics.step(1/60);sync();physicsTime-=1/60;
+      }
+      alpha=physicsTime*60;changed=true;
+    } else {physicsTime=0;alpha=1;changed=wasActive}
+    wasActive=active;
+    if(!world.scene.paused) {
+      elapsed+=dt*1000*world.scene.speed;
+      while(elapsed>=50) {
+        elapsed-=50;
+        // Only complete melting can level a marked stock surface and change its collider.
+        const surfaces=world.scene.items.filter(p=>p.marks.length && p.thermal?.process);
+        changed=tick(world.scene)||changed;
+        if(surfaces.some(p=>!p.marks.length))sync(false,true);
+      }
+    } else elapsed=0;
+    if(changed || bench.animating()){if(pop.open)menus.ensure();redraw()}
+  } else {physicsTime=0;elapsed=0}
   last=now;requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

@@ -1,7 +1,8 @@
+import { castingMolds } from './casting.js';
 import { presets, constituents, supportsQuench } from './materials.js';
 import { mass } from './contact.js';
 import { byId, shapes, freshScene } from './workshop.js';
-import { decodeScene,encodeScene,saveKey,download,decodeRecipe,encodeRecipe } from './storage.js';
+import { decodeScene,encodeScene,saveKey,maxSaveBytes,download,decodeRecipe,encodeRecipe } from './storage.js';
 import { button, choices, el, field, numeric, select } from './popover.js';
 
 const shapeNames={block:'块',rod:'方棒',sheet:'片'};
@@ -52,7 +53,7 @@ export function createMenus(ctx) {
     const f=form(key==='recipe'?'导入材料配方':'导入台面',key);
     const input=field(f.f,'选择 JSON 文件',el('input','',{type:'file',accept:'.json,application/json',required:true}));
     f.submit('读取',async()=>{
-      const file=input.files[0];if(!file||file.size>5000000) throw Error('请选择 5 MB 以内的 JSON 文件');
+      const file=input.files[0];if(!file||file.size>maxSaveBytes) throw Error('请选择 '+(maxSaveBytes/1000000)+' MB 以内的 JSON 文件');
       const layer=pop.layer,text=await file.text();
       if(pop.layer===layer && !pop.host.inert && ensure())await fn(text);
     });
@@ -166,9 +167,17 @@ export function createMenus(ctx) {
     if(!sub || !p.parent) {
       const held=scene().held===rootId;
       rows.push([held?'放下':'拿起',held?'drop':'take',()=>act(held?'drop':'take',{id:rootId}),assembly]);
+      if(held)rows.push(['调整拿持姿态','rotate',()=>list('调整拿持姿态',[
+        ['水平转动','rotate',()=>ctx.turn('y',Math.PI/6)],['翻转','rotate',()=>ctx.turn('x',Math.PI/6)],
+        ['抬高','take',()=>{ctx.lift(1.5);close()}],['降低','drop',()=>{ctx.lift(-1.5);close()}]],'take',assembly)]);
       if(root.parts.length)rows.push(['锤与部件','assemble',()=>partsMenu(root),assembly]);
       else rows.push(['成形与装配','shape',()=>craft(p)]);
     }
+    if(p.thermal && !p.parent && p.thermal.solidFraction===0) rows.push(['浇入模具','cast',()=>list('选择整批浇入的模具',
+      Object.entries(castingMolds).map(([key,m])=>[m.name+' · '+m.length+' × '+m.width+' × '+m.depth+' cm','cast',()=>act('cast',{id,mold:key})]),'cast')]);
+    if(scene().section===id)rows.push(['改变剖视方向','section',()=>list('剖视方向',[
+      ['沿长度正向','x'],['沿长度反向','-x'],['沿宽度正向','z'],['沿宽度反向','-z']
+    ].map(([label,axis])=>[label,'section',()=>done(()=>bench.setSectionAxis(axis))]),'section')]);
     if(p.thermal)rows.push(['热处理','process',()=>thermalMenu(id)]);
     rows.push([scene().section===id?'合上剖面':'剖视','section',()=>act('section',{id})],['查看','inspect',()=>inspect(p)]);
     if(!sub&&p.parent)rows.push(['选中'+(root.parts[0]===id?'锤头':'柄'),'inspect',()=>objectMenu(rootId,id,true,feature)]);
@@ -189,17 +198,20 @@ export function createMenus(ctx) {
     f.submit('应用',()=>done(()=>{world.run('time',{paused:pause.value==='pause',speed:Number(rate.value),muted:sound.value==='off'});world.run('effort',{value:force.valueAsNumber/100})}));
   }
   function sceneMenu(sub=false) {
-    const rows=[['取材','create',()=>makeShape()],['取物','retrieve',()=>selectItem('收起的物品',scene().items.filter(p=>p.stored),'retrieve',p=>act('retrieve',{id:p.id,position:ground}))],
+    const rows=[['物品栏 · B','inventory',ctx.openInventory],['取材','create',()=>makeShape()],['取物','retrieve',()=>selectItem('收起的物品',scene().items.filter(p=>p.stored),'retrieve',p=>act('retrieve',{id:p.id,position:ground}))],
       ['选择物品','inspect',()=>selectItem('台面上的物品',free(),'inspect',p=>objectMenu(p.id,p.id,true))],
-      ['时间与力度','time',timeMenu],['撤销','undo',guarded(()=>done(()=>world.undo(),'已撤销'))],
+      ['时间与力度','time',timeMenu],['撤销','undo',guarded(()=>done(()=>{world.undo();ctx.rebuild()},'已撤销'))],
       ['保存与载入','save',()=>list('保存与载入',[
-        ['保存到浏览器','save',guarded(()=>done(()=>localStorage.setItem(saveKey,encodeScene(scene())),'现场已保存'))],
-        ['恢复保存','load',guarded(()=>{const s=localStorage.getItem(saveKey);if(!s)throw Error('此浏览器尚无重铸版存档');done(()=>world.restore(decodeScene(s)),'已恢复现场')})],
+        ['保存到浏览器','save',guarded(()=>done(()=>{
+          try {localStorage.setItem(saveKey,encodeScene(scene()))}
+          catch(error) {if(error.name==='QuotaExceededError')throw Error('浏览器存储空间不足，可选择导出现场 JSON');throw error}
+        },'现场已保存'))],
+        ['恢复保存','load',guarded(()=>{const s=localStorage.getItem(saveKey);if(!s)throw Error('此浏览器尚无重铸版存档');done(()=>{world.restore(decodeScene(s));ctx.rebuild()},'已恢复现场')})],
         ['导出现场 JSON','export',()=>download('pearlite727-scene.json',encodeScene(scene()))],
-        ['导入现场 JSON','import',()=>pickFile('import',s=>done(()=>world.restore(decodeScene(s)),'已载入现场'))],
+        ['导入现场 JSON','import',()=>pickFile('import',s=>done(()=>{world.restore(decodeScene(s));ctx.rebuild()},'已载入现场'))],
         ['导入配方','recipe',()=>pickFile('recipe',s=>makeShape(null,decodeRecipe(s)))]],'save')],
-      ['全台视角','inspect',()=>done(()=>bench.focus(null))],['教程','guide',()=>guide('index',null)],['重新摆台','restart',()=>list('重新摆台',[['恢复初始三件材料','restart',()=>done(()=>{world.restore(freshScene());bench.focus(null)},'已重新摆台，可撤销')]],'restart')]];
-    if(scene().held)rows.unshift(['放在这里','drop',()=>act('drop',{id:scene().held,position:ground}),binding(scene().held)]);
+      ['全台视角','inspect',()=>done(()=>bench.focus(null))],['教程','guide',()=>guide('index',null)],['重新摆台','restart',()=>list('重新摆台',[['恢复初始三件材料','restart',()=>done(()=>{world.restore(freshScene());ctx.rebuild();bench.focus(null)},'已重新摆台，可撤销')]],'restart')]];
+    if(scene().held)rows.unshift(['放手','drop',()=>act('drop',{id:scene().held}),binding(scene().held)]);
     pop.show(choices(rows),sub?'台面':'',binding());
   }
   return {ensure,open(hit,x,y,pos) {

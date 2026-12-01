@@ -19,8 +19,8 @@ for(let i=0;i<band.length;i++) {
   band[i]=10*Math.cos(2*Math.PI*t)+8*Math.exp(-((t-.62)**2)/.012);
 }
 
-function sampleAtlas(atlas,u,v,start,span) {
-  const x=clamp(Math.floor((start+u*span)*atlas.width),0,atlas.width-1);
+function sampleAtlas(atlas,u,v) {
+  const x=clamp(Math.floor(u*atlas.width),0,atlas.width-1);
   const y=clamp(Math.floor(v*atlas.height),0,atlas.height-1);
   return y*atlas.width+x;
 }
@@ -37,14 +37,18 @@ function studioLight(nx,ny,nz,eye) {
 export function makeRaster(canvas) {
   const layer=canvas.ownerDocument.createElement('canvas');
   const ctx=layer.getContext('2d');
-  let width=0,height=0,depth,owners,image,triangles=[];
-  function begin(w,h) {
+  let width=0,height=0,depth,owners,behind,image,triangles=[];
+  const bounds=new Map();
+  let dirtyLeft=0,dirtyTop=0,dirtyRight=-1,dirtyBottom=-1;
+  function begin(w,h,hasHeld=true) {
     if(w!==width || h!==height) {
       width=layer.width=w; height=layer.height=h;
-      depth=new Float32Array(w*h); owners=new Uint32Array(w*h);
+      depth=new Float32Array(w*h); owners=new Uint32Array(w*h); behind=null;
       image=ctx.createImageData(w,h);
     } else image.data.fill(0);
-    depth.fill(-Infinity); owners.fill(0); triangles=[];
+    if(!hasHeld)behind=null;
+    depth.fill(-Infinity);owners.fill(0);triangles=[];
+    bounds.clear();dirtyLeft=w;dirtyTop=h;dirtyRight=dirtyBottom=-1;
   }
 
   // Orthographic projection makes all interpolants affine. The same depth-tested
@@ -52,8 +56,13 @@ export function makeRaster(canvas) {
   function paint(body,project,eye,hover) {
     const {item,mesh,atlas,color,world,temperature}=body;
     const [length,tall,wide]=item.size;
-    const start=item.domain?.[0]??0, span=(item.domain?.[1]??1)-start;
+    // Held bodies paint last. Remember the winning non-held triangle on
+    // covered pixels, including cases where two held parts cover each other.
+    if(body.held && !behind)behind=new Uint32Array(width*height);
+    const fluid=1-(item.thermal?.solidFraction??1);
     const hot=clamp((temperature-480)/850,0,1);
+    const rGain=1-.82*hot,gGain=1-.85*hot,bGain=1-.92*hot;
+    const emitR=hot*255,emitG=hot*hot*143,emitB=hot**3*37;
     const selected=hover?.id===body.id && (!hover.part || hover.part===body.part);
     const points=new Map();
     const origin=world(0,0,0);
@@ -70,6 +79,9 @@ export function makeRaster(canvas) {
       }
       return result;
     }
+    const opacity=body.opacity??1;
+    let extent=bounds.get(body.id);
+    if(!extent){extent=[width,height,-1,-1];bounds.set(body.id,extent)}
     const seed=String(item.seed).split('').reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0);
     for(const face of mesh) {
       const [a,b,c]=face.points.map(vertex);
@@ -82,15 +94,20 @@ export function makeRaster(canvas) {
       const top=clamp(Math.ceil(Math.min(ay,by,cy)-.5),0,height);
       const bottom=clamp(Math.floor(Math.max(ay,by,cy)-.5),-1,height-1);
       if(left>right || top>bottom) continue;
+      dirtyLeft=Math.min(left,dirtyLeft);dirtyRight=Math.max(right,dirtyRight);
+      dirtyTop=Math.min(top,dirtyTop);dirtyBottom=Math.max(bottom,dirtyBottom);
+      extent[0]=Math.min(left,extent[0]);extent[1]=Math.min(top,extent[1]);
+      extent[2]=Math.max(right,extent[2]);extent[3]=Math.max(bottom,extent[3]);
       const ex=b.xyz[0]-a.xyz[0], ey=b.xyz[1]-a.xyz[1], ez=b.xyz[2]-a.xyz[2];
       const fx=c.xyz[0]-a.xyz[0], fy=c.xyz[1]-a.xyz[1], fz=c.xyz[2]-a.xyz[2];
       let nx=ey*fz-ez*fy,ny=ez*fx-ex*fz,nz=ex*fy-ey*fx;
       const norm=Math.hypot(nx,ny,nz);
       nx/=norm; ny/=norm; nz/=norm;
       const curved=face.side==='top' && a.light && b.light && c.light;
-      const {light,sheen,diffuse}=curved ? a.light : studioLight(nx,ny,nz,eye);
+      const shade=curved ? a.light : studioLight(nx,ny,nz,eye);
+      const {light,diffuse}=shade, polish=(1+.65*fluid)*(1-.25*hot), sheen=shade.sheen*polish;
       const di=curved ? b.light.diffuse-diffuse : 0, dj=curved ? c.light.diffuse-diffuse : 0;
-      const si=curved ? b.light.sheen-sheen : 0, sj=curved ? c.light.sheen-sheen : 0;
+      const si=curved ? (b.light.sheen-shade.sheen)*polish : 0, sj=curved ? (c.light.sheen-shade.sheen)*polish : 0;
       const glow=selected && !hover.feature ? 10 : 0;
       const red=color[0]*diffuse+sheen+glow;
       const green=color[1]*diffuse+sheen+glow;
@@ -103,7 +120,7 @@ export function makeRaster(canvas) {
       const vb=(b.local[bCol]-a.local[bCol])/spanB, vc=(c.local[bCol]-a.local[bCol])/spanB;
       const ix=dy2/det, iy=-dx2/det, jx=-dy1/det, jy=dx1/det;
       const rowU=ub*ix+uc*jx,rowV=vb*ix+vc*jx;
-      const label=triangles.push({body,side,a:a.local,b:b.local,c:c.local,ax,ay,ix,iy,jx,jy});
+      const label=triangles.push({body,side,a:a.local,b:b.local,c:c.local,ax,ay,ix,iy,jx,jy,normal:[nx,ny,nz]});
       const exposed=side==='section' && atlas;
       const data=image.data;
       for(let y=top;y<=bottom;y++) {
@@ -113,10 +130,14 @@ export function makeRaster(canvas) {
           if(i<-.000001 || j<-.000001 || i+j>1.000001) continue;
           const z=az+i*(bz-az)+j*(cz-az), p=y*width+x;
           if(z<depth[p]) continue;
+          if(opacity<=0)continue;
+          if(body.held && !triangles[owners[p]-1]?.body.held)behind[p]=owners[p];
           depth[p]=z; owners[p]=label;
           const k=p*4;
+          const blend=opacity<1 && data[k+3]>0;
+          const previousR=blend?data[k]:0,previousG=blend?data[k+1]:0,previousB=blend?data[k+2]:0;
           if(exposed) {
-            const idx=sampleAtlas(atlas,u,v,start,span);
+            const idx=sampleAtlas(atlas,u,v);
             const lift=selected && hover.feature && atlas.features[atlas.labels[idx]]?.id===hover.feature ? 26 : glow;
             data[k]=atlas.pixels[3*idx]*(.82+.22*light)+lift;
             data[k+1]=atlas.pixels[3*idx+1]*(.82+.22*light)+lift;
@@ -126,42 +147,73 @@ export function makeRaster(canvas) {
             const dEdge=Math.min(u*spanA,(1-u)*spanA,v*spanB,(1-v)*spanB);
             const glint=19*Math.max(0,1-dEdge/.045);
             const extraDiffuse=i*di+j*dj;
-            const finish=grain[grainY*256+grainX]+band[Math.floor((u*.43+v*.32)*512)&511]+glint+i*si+j*sj;
-            data[k]=(red+color[0]*extraDiffuse+finish)*(1-.82*hot)+hot*255;
-            data[k+1]=(green+color[1]*extraDiffuse+finish)*(1-.85*hot)+hot*hot*143;
-            data[k+2]=(blue+color[2]*extraDiffuse+finish)*(1-.92*hot)+hot**3*37;
+            const finish=(grain[grainY*256+grainX]+band[Math.floor((u*.43+v*.32)*512)&511])*(1-.88*fluid)+glint+i*si+j*sj;
+            data[k]=(red+color[0]*extraDiffuse+finish)*rGain+emitR;
+            data[k+1]=(green+color[1]*extraDiffuse+finish)*gGain+emitG;
+            data[k+2]=(blue+color[2]*extraDiffuse+finish)*bGain+emitB;
           }
-          data[k+3]=255;
+          if(blend) {
+            data[k]=previousR+(data[k]-previousR)*opacity;
+            data[k+1]=previousG+(data[k+1]-previousG)*opacity;
+            data[k+2]=previousB+(data[k+2]-previousB)*opacity;
+          }
+          data[k+3]=blend ? 255 : opacity*255;
         }
       }
     }
   }
-  function hit(x,y) {
+  function hit(x,y,skipHeld=false) {
     const pixelX=Math.floor(x),pixelY=Math.floor(y);
     if(pixelX<0 || pixelX>=width || pixelY<0 || pixelY>=height) return null;
-    const tri=triangles[owners[pixelY*width+pixelX]-1];
-    if(!tri) return null;
+    const p=pixelY*width+pixelX;
+    let tri=triangles[owners[p]-1];
+    if(skipHeld && tri?.body.held)tri=triangles[behind[p]-1];
+    if(!tri || tri.body.opacity<1) return null;
     const {a,b,c,body,side}=tri;
     const dx=pixelX+.5-tri.ax,dy=pixelY+.5-tri.ay;
     const i=dx*tri.ix+dy*tri.iy, j=dx*tri.jx+dy*tri.jy;
     const coordinate=axis=>a[axis]+i*(b[axis]-a[axis])+j*(c[axis]-a[axis]);
-    const u=clamp(coordinate(0)/body.item.size[0]+.5,0,1);
-    const v=clamp(coordinate(2)/body.item.size[2]+.5,0,1);
-    const result={id:body.id,part:body.part,u,v,surface:side==='end'?'side':side};
+    const size=body.displaySize??body.item.size;
+    const u=clamp(coordinate(0)/size[0]+.5,0,1);
+    const v=clamp(coordinate(2)/size[2]+.5,0,1);
+    const result={id:body.id,part:body.part,u,v,worldPoint:body.world(coordinate(0),coordinate(1),coordinate(2)),normal:[...tri.normal],surface:side==='end'?'side':side};
     if(side==='section' && body.atlas) {
-      const atlas=body.atlas, start=body.item.domain?.[0]??0, span=(body.item.domain?.[1]??1)-start;
-      const label=atlas.labels[sampleAtlas(atlas,u,v,start,span)];
+      const atlas=body.atlas;
+      const label=atlas.labels[sampleAtlas(atlas,u,v)];
       if(atlas.features[label]) result.feature=atlas.features[label].id;
     }
     return result;
   }
   function composite(context,w,h) {
-    ctx.putImageData(image,0,0);
-    context.drawImage(layer,0,0,w,h);
+    const dw=dirtyRight-dirtyLeft+1,dh=dirtyBottom-dirtyTop+1;
+    if(dw<=0 || dh<=0)return;
+    ctx.putImageData(image,0,0,dirtyLeft,dirtyTop,dw,dh);
+    context.drawImage(layer,dirtyLeft,dirtyTop,dw,dh,dirtyLeft*w/width,dirtyTop*h/height,dw*w/width,dh*h/height);
+  }
+  // Snapshot only previously visible pixels. The fade owns a bounded bitmap
+  // with no references to triangles, poses, picking buffers, or material state.
+  function snapshot(id) {
+    const box=bounds.get(id);
+    if(!box || box[2]<box[0] || box[3]<box[1])return null;
+    const [x,y]=box,w=box[2]-x+1,h=box[3]-y+1;
+    const scale=Math.min(1,256/Math.max(w,h));
+    const bitmap=canvas.ownerDocument.createElement('canvas');
+    bitmap.width=Math.max(1,Math.round(w*scale));bitmap.height=Math.max(1,Math.round(h*scale));
+    const target=bitmap.getContext('2d'),pixels=target.createImageData(bitmap.width,bitmap.height);
+    const src=new Uint32Array(image.data.buffer),dst=new Uint32Array(pixels.data.buffer);
+    for(let j=0;j<bitmap.height;j++) {
+      const row=(y+Math.floor((j+.5)*h/bitmap.height))*width;
+      for(let i=0;i<bitmap.width;i++) {
+        const p=row+x+Math.floor((i+.5)*w/bitmap.width);
+        if(triangles[owners[p]-1]?.body.id===id)dst[j*bitmap.width+i]=src[p];
+      }
+    }
+    target.putImageData(pixels,0,0);
+    return {bitmap,left:x/width,top:y/height,width:w/width,height:h/height};
   }
   function dispose() {
     width=height=0;layer.width=layer.height=1;
-    depth=owners=image=null;triangles=[];
+    depth=owners=behind=image=null;triangles=[];bounds.clear();
   }
-  return {begin,paint,composite,hit,dispose};
+  return {begin,paint,composite,hit,snapshot,dispose};
 }

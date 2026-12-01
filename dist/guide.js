@@ -1,6 +1,7 @@
 import { topics, anchorFor, references } from './guide-content.js';
 import { constituents, presets } from './materials.js';
 import { mountFigure } from './guide-figures.js';
+import { entryChapter, specimenIntro } from './guide-context.js';
 
 export { topics, anchorFor };
 const opened = new WeakMap();
@@ -32,7 +33,7 @@ export function searchTopics(query) {
 function context(doc, item) {
   const aside = node(doc, 'aside', '', 'pg-context');
   const name = item.name || item.id;
-  aside.append(node(doc, 'strong', '现场 · ' + name));
+  aside.append(node(doc, 'strong', (item.stored ? '个人收藏' : item.id && item.history ? '现场' : '物品栏') + ' · ' + name));
   const recipe = item.recipe;
   const model = presets.find(p => p.id === recipe?.id);
   const values = [];
@@ -46,7 +47,7 @@ function context(doc, item) {
     const parts = constituents(item);
     const row = node(doc, 'div', '此刻可观察　');
     for (const part of parts) {
-      const link = chapterLink(doc, anchorFor(part.id));
+      const link = chapterLink(doc, entryChapter(part.id, item));
       link.textContent = part.name;
       row.append(link, '　');
     }
@@ -56,7 +57,7 @@ function context(doc, item) {
 }
 
 /** Mount in the supplied host. Return an idempotent disposer for router-driven exits. */
-export function openGuide(host, { anchor, item = null, sampleIndex, onClose } = {}) {
+export function openGuide(host, { anchor, item = null, scene, sampleIndex, onClose } = {}) {
   opened.get(host)?.();
   const doc = host.ownerDocument;
   const win = doc.defaultView;
@@ -113,8 +114,10 @@ export function openGuide(host, { anchor, item = null, sampleIndex, onClose } = 
     article.replaceChildren();
     const title = node(doc, 'h1', topic.title);
     title.tabIndex = -1;
-    article.append(node(doc, 'div', topic.group, 'pg-group'), title, node(doc, 'p', topic.intro, 'pg-intro'));
+    const intro = specimenIntro(active, item, scene);
+    article.append(node(doc, 'div', topic.group, 'pg-group'), title, node(doc, 'p', intro || topic.intro, 'pg-intro'));
     if (item) article.append(context(doc, item));
+    if (intro) article.append(node(doc, 'p', topic.intro));
     if (topic.figure) {
       const figure = node(doc, 'figure');
       article.append(figure);
@@ -182,7 +185,7 @@ export function openGuide(host, { anchor, item = null, sampleIndex, onClose } = 
     }
   });
   opened.set(host, dispose);
-  go(anchor ?? win.location.hash);
+  go(entryChapter(anchor ?? win.location.hash, item));
   if (active === 'index' && !win.matchMedia('(min-width: 751px)').matches) {
     directory(true);
     menu.focus({ preventScroll: true });

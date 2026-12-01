@@ -21,7 +21,12 @@ export function surfaceItem(item) {
 
 // Axes are local centimetres. The origin is the centre of the undeformed prism.
 // Section clips the roof against a sloping plane and explicitly fills the cut.
-export function buildMesh(item, section, axisLimit=112) {
+export function sectionHeight(u,v,progress=1,axis='z') {
+  const along = axis.endsWith('x') ? u : v;
+  const distance = axis.startsWith('-') ? 1-along : along;
+  return .5-1.4*(distance-1+.59*progress);
+}
+export function buildMesh(item, section, axisLimit=112, axis='z') {
   const [length, height, width] = item.size;
   const triangles = [];
   function face(points, side) {
@@ -56,16 +61,16 @@ export function buildMesh(item, section, axisLimit=112) {
   }
   const us = ticks('u',length), vs = ticks('v',width);
   const base = -height/2;
-  const plane = z => height * (0.5 - 1.4 * (z/width + 0.5 - 0.41));
+  const plane = (x,z) => height*sectionHeight(x/length+.5,z/width+.5,Number(section),axis);
   const floor = ([x,,z]) => [x,base,z];
-  const cap = ([x,,z]) => [x,plane(z),z];
-  const clip = ([x,y,z]) => [x,section ? Math.min(y,plane(z)) : y,z];
+  const cap = ([x,,z]) => [x,plane(x,z),z];
+  const clip = ([x,y,z]) => [x,section ? Math.min(y,plane(x,z)) : y,z];
   function splitRoof(points) {
     if (!section) { face(points,'top'); return; }
     const outer = [], inner = [];
-    let previous = points.at(-1), before = previous[1]-plane(previous[2]);
+    let previous = points.at(-1), before = previous[1]-plane(previous[0],previous[2]);
     for (const p of points) {
-      const delta = p[1]-plane(p[2]);
+      const delta = p[1]-plane(p[0],p[2]);
       if ((delta > 0) !== (before > 0)) {
         const t = before/(before-delta);
         const joint = previous.map((n,i) => n+(p[i]-n)*t);
@@ -79,7 +84,7 @@ export function buildMesh(item, section, axisLimit=112) {
   function wall(a,b,side) {
     // A clipped edge can bend exactly where the inclined plane meets the roof.
     const points = [a];
-    const da = a[1]-plane(a[2]), db = b[1]-plane(b[2]);
+    const da = a[1]-plane(a[0],a[2]), db = b[1]-plane(b[0],b[2]);
     if (section && da*db < 0) points.push(a.map((v,i)=>v+(b[i]-v)*da/(da-db)));
     points.push(b);
     for (let i=1; i<points.length; i++) {
@@ -106,15 +111,6 @@ export function buildMesh(item, section, axisLimit=112) {
   return triangles;
 }
 
-function randomSequence(seed) {
-  let n=2166136261;
-  for (const ch of String(seed)) n=Math.imul(n^ch.charCodeAt(0),16777619);
-  return () => {
-    n=(Math.imul(n,1664525)+1013904223)>>>0;
-    return n/4294967296;
-  };
-}
-
 export function channels(color) {
   if (typeof color === 'number') return [color>>16&255,color>>8&255,color&255];
   let hex=String(color).replace(/^#/, '');
@@ -122,61 +118,91 @@ export function channels(color) {
   return /^[a-f0-9]{6}$/i.test(hex) ? channels(parseInt(hex,16)) : [147,158,161];
 }
 
-// A deterministic diagram in section coordinates. Display and picking consult the
-// same texel. Cell areas and spacings are illustrative, not measured fractions.
-export function sectionAtlas(item, features) {
-  const thermal=item.thermal||{}, rng=randomSequence(thermal.grainSeed??thermal.seed??item.seed), [l,h,w]=item.size;
-  const [start,end]=item.domain??[0,1];
-  const originalLength=l/(end-start);
-  const grainCount=thermal.grainSize>0 ? clamp(2/thermal.grainSize**2,3,112) : 55;
-  const aspect=clamp(originalLength/Math.hypot(w,h),.2,10);
-  const nx=Math.max(2,Math.round(Math.sqrt(grainCount*aspect))), ny=Math.max(2,Math.round(grainCount/nx));
-  const width=clamp(nx*36,120,720), height=clamp(ny*36,72,420);
-  const cells=[], pixels=new Uint8ClampedArray(width*height*3), labels=new Uint16Array(width*height);
+// An illustrative 3D Voronoi tissue in normalized material coordinates. Site
+// order never depends on active count. Cuts map back into the ancestral domain.
+export function grainSites(seed,count) {
+  let state=2166136261;
+  for(const ch of String(seed))state=Math.imul(state^ch.charCodeAt(0),16777619);
+  function random() {
+    state=(Math.imul(state,1664525)+1013904223)>>>0;
+    return (state+.5)/4294967296;
+  }
+  return Array.from({length:count},(_,id)=>{
+    const azimuth=random()*Math.PI*2, vertical=2*random()-1;
+    const radius=Math.sqrt(1-vertical*vertical);
+    return {id,x:random(),y:random(),z:random(),tone:.89+.21*random(),rank:random(),
+      direction:[radius*Math.cos(azimuth),vertical,radius*Math.sin(azimuth)]};
+  });
+}
+
+export function sectionAtlas(item,features,progress=1,axis='z') {
+  const t=item.thermal??{}, fraction=t.solidFraction??1;
+  const sites=grainSites(t.grainSeed??t.seed??item.seed,clamp(t.nuclei??96,0,512));
+  const [start,end]=item.domain??[0,1], span=end-start;
+  const width=clamp(Math.round(192*span),48,192),height=96;
+  const pixels=new Uint8ClampedArray(width*height*3),labels=new Uint16Array(width*height);
+  const grains=new Int16Array(width*height);
   const swatches=features.map(f=>channels(f.color));
   const liquid=features.findIndex(f=>f.id==='liquid');
-  const fraction=thermal.solidFraction??1;
-  const weights=features.map(f=>{
-    if (f.id==='liquid' && features.length>1) return 0;
-    return clamp(f.referenceMassFraction??f.fraction??1,.001,1);
-  });
-  const sum=weights.reduce((a,b)=>a+b,0);
-  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++) {
-    let choice=rng()*sum, index=0;
-    while(index<weights.length-1 && choice>weights[index]) choice-=weights[index++];
-    const angle=rng()*Math.PI;
-    cells.push({x:i+.12+.76*rng(),y:j+.12+.76*rng(),index,tone:.91+.16*rng(),cos:Math.cos(angle),sin:Math.sin(angle)});
+  const solids=features.map((f,i)=>({index:i,weight:Math.max(.002,f.referenceMassFraction??f.fraction??1)}))
+    .filter(f=>f.index!==liquid);
+  const weight=solids.reduce((sum,f)=>sum+f.weight,0);
+  for(const site of sites) {
+    let rank=site.rank*weight;
+    site.label=solids.find(f=>(rank-=f.weight)<=0)?.index??solids.at(-1)?.index??liquid;
   }
-  // Keep each identified solid constituent discoverable on the visible cut.
-  const solids=features.map((_,i)=>i).filter(i=>i!==liquid);
-  solids.forEach((index,i)=>{
-    const row=Math.floor(ny*.75), col=Math.min(nx-1,Math.floor((i+.5)*nx/solids.length));
-    cells[row*nx+col].index=index;
-  });
-  for(let y=0;y<height;y++) for(let x=0;x<width;x++) {
-    const u=x*nx/width, v=y*ny/height;
-    let best=Infinity, second=Infinity, site;
-    for(let j=Math.max(0,Math.floor(v)-2);j<=Math.min(ny-1,Math.floor(v)+2);j++) {
-      for(let i=Math.max(0,Math.floor(u)-2);i<=Math.min(nx-1,Math.floor(u)+2);i++) {
-        const cell=cells[j*nx+i], d=(u-cell.x)**2+(v-cell.y)**2;
-        if(d<best){second=best;best=d;site=cell;} else if(d<second) second=d;
+
+  // Along each scanline all squared distances share a quadratic term. The
+  // lower envelope of the remaining lines gives exact nearest sites in O(N+W)
+  // per row after a single sort. The plane can move without voxel resampling.
+  const dy=sectionHeight(1,0,progress,axis)-sectionHeight(0,0,progress,axis);
+  for(const site of sites)site.slope=-2*(span*site.x+dy*site.y);
+  sites.sort((a,b)=>b.slope-a.slope);
+  const envelope=[], starts=[];
+  for(let j=0;j<height;j++) {
+    const z=(j+.5)/height,y0=.5+sectionHeight(0,z,progress,axis);
+    envelope.length=starts.length=0;
+    for(const site of sites) {
+      site.intercept=(start-site.x)**2+(y0-site.y)**2+(z-site.z)**2;
+      let at=-Infinity, skip=false;
+      while(envelope.length) {
+        const last=envelope.at(-1);
+        if(site.slope===last.slope && site.intercept>=last.intercept){skip=true;break}
+        at=site.slope===last.slope ? -Infinity : (site.intercept-last.intercept)/(last.slope-site.slope);
+        if(at>starts.at(-1))break;
+        envelope.pop();starts.pop();
       }
+      if(!skip){starts.push(envelope.length?at:-Infinity);envelope.push(site)}
     }
-    const index=liquid>=0 && (fraction===0 || best>fraction*second) ? liquid : site.index;
-    const feature=features[index], color=swatches[index] || [165,166,160];
-    let tone=site.tone*(.76+.24*clamp((second-best)*18,0,1));
-    const across=u*site.cos+v*site.sin;
-    if (feature?.id==='pearlite') {
-      tone*=.87+.13*Math.cos(across*44);
-    } else if (feature?.id==='martensite' || feature?.id==='tempered') {
-      const lath=clamp(Math.cos(across*55+2*Math.sin(v*4)),0,1);
-      tone*=1-(.25-.20*feature.temperBand/16)*lath**4;
-    } else if (feature?.id==='liquid' || feature?.kind==='unknown') {
-      tone=.97+.035*Math.cos(x/width*5+y/height*2);
+    let k=0;
+    for(let i=0;i<width;i++) {
+      const u=(i+.5)/width,x=start+u*span,y=y0+dy*u,p=j*width+i;
+      while(k+1<starts.length && starts[k+1]<=u)k++;
+      const site=envelope[k];
+      let index=site?.label??Math.max(0,liquid),growth=1;
+      if(liquid>=0) {
+        if(fraction<=0 || !site)growth=0;
+        else if(fraction<1) {
+          const d2=(x-site.x)**2+(y-site.y)**2+(z-site.z)**2;
+          const arrival=1-Math.exp(-4.19*sites.length*d2*Math.sqrt(d2));
+          growth=clamp((fraction-arrival)/.025+.5,0,1);
+        }
+      }
+      grains[p]=growth<.5 || !site ? -1 : site.id;
+      labels[p]=growth<.5 ? liquid : index;
+      let tone=site?.tone??1;
+      if(site && growth>0) {
+        const [dx,dy,dz]=site.direction,across=x*dx+y*dy+z*dz;
+        const id=features[index]?.id;
+        if(id==='pearlite')tone*=.86+.14*Math.cos(across*280);
+        else if(id==='martensite'||id==='tempered')
+          tone*=1-(.25-.20*(features[index].temperBand??0)/16)*Math.max(0,Math.cos(across*305+2*Math.sin(z*16)))**4;
+        else tone+=.035*Math.cos(across*30);
+        if((i>0 && grains[p-1]!==grains[p]) || (j>0 && grains[p-width]!==grains[p]))tone*=.79;
+      }
+      const solid=swatches[index]??[165,166,160], melt=swatches[liquid]??solid;
+      for(let c=0;c<3;c++)pixels[3*p+c]=growth*solid[c]*tone+(1-growth)*melt[c];
     }
-    const p=y*width+x;
-    labels[p]=index;
-    for(let c=0;c<3;c++) pixels[3*p+c]=color[c]*tone;
   }
-  return {width,height,pixels,labels,features};
+  return {width,height,pixels,labels,grains,features};
 }

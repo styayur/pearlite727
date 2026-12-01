@@ -1,23 +1,23 @@
 import { recipe, materialVersion, migrateLegacyThermal, validateThermal } from './materials.js';
 import { legacyMaterialVersion } from './material-recipes.js';
-import { byId, modelVersion, sceneVersion, limit, shapes, bounded } from './workshop.js';
+import { byId, modelVersion, sceneVersion, limit, activeLimit, collectionLimit, inventoryUsage, restMotion, shapes, bounded, supplyRecipe, recipeLimit } from './workshop.js';
 
 export const saveKey='pearlite727.workshop.v2';
 const header={application:'PearLite727',version:sceneVersion,model:modelVersion};
-const legacyModel='workshop-1';
-const maxBytes=5_000_000;
+const models=new Map([[2,'workshop-1'],[3,'workshop-2'],[sceneVersion,modelVersion]]);
+export const maxSaveBytes=32_000_000;
 function check(ok) {if (!ok) throw Error('存档内容无效，原现场已保留')}
 const plain=x=>x!==null && typeof x==='object' && !Array.isArray(x);
 const text=(x,n)=>typeof x==='string' && x.length<=n;
 const id=x=>typeof x==='string' && /^p[1-9]\d{0,8}$/.test(x);
 const numbers=(v,count,lo,hi)=>Array.isArray(v)&&v.length===count&&v.every(n=>Number.isFinite(n)&&n>=lo&&n<=hi);
 function parse(source) {
-  if(typeof source!=='string'||source.length>maxBytes) throw Error('文件超过 5 MB 或内容无效');
+  if(typeof source!=='string'||source.length>maxSaveBytes) throw Error('文件超过 32 MB 或内容无效');
   let data;
   try {data=JSON.parse(source)} catch {throw Error('无法读取 JSON 文本')}
   if(!plain(data)||data.application!==header.application||
-    !(data.version===header.version && data.model===header.model || data.version===2 && data.model===legacyModel))
-    throw Error('支持 v0.2.0 现场或配方（v2）及当前格式（v3）。v0.1 实验记录请用原型打开，其他版本请保留原始 JSON。');
+    !models.has(data.version)||data.model!==models.get(data.version))
+    throw Error('支持 v0.2.0、v0.2.1 和 v0.3.0 现场或配方。v0.1 实验记录请用原型打开。');
   return data;
 }
 function validatedRecipe(value,legacy) {
@@ -30,11 +30,26 @@ function validatedRecipe(value,legacy) {
 export function encodeRecipe(mix) {return JSON.stringify({...header,type:'recipe',recipe:mix},null,2)}
 export function decodeRecipe(source) {const d=parse(source);check(d.type==='recipe');return validatedRecipe(d.recipe,d.version===2)}
 export function encodeScene(scene) {return JSON.stringify({...header,type:'scene',scene})}
+function validateMotion(m) {
+  check(plain(m) && numbers(m.position,3,-10000,10000) && numbers(m.linear,3,-10000,10000) &&
+    numbers(m.angular,3,-1000,1000) && numbers(m.rotation,4,-1.00001,1.00001) &&
+    Math.abs(Math.hypot(...m.rotation)-1)<0.0001 && typeof m.sleeping==='boolean');
+}
 export function decodeScene(source) {
   const data=parse(source), s=data.scene;
   check(data.type==='scene' && plain(s) && Array.isArray(s.items) && s.items.length<=limit);
   check(s.application===data.application && s.version===data.version && s.modelVersion===data.model);
   const legacy=data.version===2;
+  const planar=data.version<sceneVersion;
+  if(planar) {check(s.items.length<=64);s.recipes=[]}
+  else {
+    check(Array.isArray(s.recipes) && s.recipes.length<=recipeLimit);
+    s.recipes=s.recipes.map(r=>{
+      check(plain(r) && typeof r.material==='string' && Object.hasOwn(r,'carbon') && Object.hasOwn(shapes,r.shape) &&
+        numbers(r.size,3,.4,18) && Number.isFinite(r.temperature));
+      return supplyRecipe(r);
+    });
+  }
   check(Number.isInteger(s.next)&&s.next>=1&&s.next<=999999999 && typeof s.paused==='boolean');
   bounded(s.speed,.25,4,'速度');bounded(s.effort,.05,1,'力度');
   check(typeof s.muted==='boolean');
@@ -43,7 +58,13 @@ export function decodeScene(source) {
     check(plain(p)&&id(p.id)&&!ids.has(p.id)&&Number(p.id.slice(1))<s.next);
     ids.add(p.id);
     check(['stock','punch','hammer'].includes(p.kind)&&text(p.name,96)&&typeof p.stored==='boolean');
-    check(Number.isInteger(p.seed)&&p.seed>=0&&p.seed<=0xffffffff&&numbers(p.position,2,-50,50));
+    check(Number.isInteger(p.seed)&&p.seed>=0&&p.seed<=0xffffffff);
+    if(planar) check(numbers(p.position,2,-50,50));
+    else {
+      validateMotion(p.motion);
+      // The planar mirror is derived from the authoritative body pose on restore.
+      p.position=[p.motion.position[0],p.motion.position[2]];
+    }
     check(p.parent===null||id(p.parent));check(p.origin===null||id(p.origin));
     check(Array.isArray(p.parts)&&Array.isArray(p.history)&&p.history.length<=48&&p.history.every(e=>plain(e)&&text(e.action,48)&&text(e.detail,240)));
     check(Array.isArray(p.marks)&&p.marks.length<=96);
@@ -69,6 +90,13 @@ export function decodeScene(source) {
     if(p.parent!==null) check(!p.stored&&p.kind==='stock'&&byId(s,p.parent)?.parts.includes(p.id));
     for(const child of p.parts) check(byId(s,child)?.parent===p.id);
   }
+  if(planar) for(const p of s.items) {
+    const height=p.parts.length?Math.max(...p.parts.map(id=>byId(s,id).size[1])):p.size[1];
+    p.motion=restMotion(p.position,height/2);
+    if(p.id===s.held) p.motion.sleeping=false;
+  }
+  const usage=inventoryUsage(s);
+  check(usage.active<=activeLimit && usage.stored<=collectionLimit);
   if(s.held!==null) check(ids.has(s.held)&&!byId(s,s.held).stored&&!byId(s,s.held).parent);
   if(s.section!==null) check(ids.has(s.section)&&!byId(s,s.section).stored&&!byId(s,byId(s,s.section).parent)?.stored);
   s.version=sceneVersion;

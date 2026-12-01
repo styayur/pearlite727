@@ -1,10 +1,14 @@
 import { recipe, initialThermal, startThermal, stepThermal } from './materials.js';
 import { contact } from './contact.js';
+import { castInMold } from './casting.js';
 
-export const modelVersion = 'workshop-2';
-export const sceneVersion = 3;
+export const modelVersion = 'workshop-3';
+export const sceneVersion = 4;
 export const shapes = {block:[5,2.8,3.4], rod:[8.5,1.3,1.3], sheet:[6.2,0.75,4.4]};
-export const limit = 64;
+export const activeLimit = 64; // Top-level rigid bodies; a mounted tool is one body.
+export const collectionLimit = 128; // Stored entities, counting every component.
+export const recipeLimit = 32;
+export const limit = 3*activeLimit+collectionLimit; // Largest supported tool has two parts.
 
 export function bounded(value,min,max,label) {
   if (!Number.isFinite(value) || value<min || value>max) throw Error(label+'超出范围');
@@ -26,10 +30,80 @@ function offset(pos,dx,dz) {
 function solid(item) {
   if (item.thermal?.solidFraction !== 1) throw Error('材料完全凝固后再加工');
 }
+const activeRoots = scene => scene.items.filter(p=>!p.parent && !p.stored);
+function treeSize(scene,item) {
+  return 1+item.parts.reduce((sum,id)=>sum+treeSize(scene,byId(scene,id)),0);
+}
+export function inventoryUsage(scene) {
+  const stored=scene.items.filter(p=>p.stored);
+  return {active:activeRoots(scene).length,stored:stored.reduce((sum,p)=>sum+treeSize(scene,p),0)};
+}
+function needRoom(scene) {
+  if(activeRoots(scene).length>=activeLimit) throw Error('台面已有 '+activeLimit+' 件物品，请先收起一件');
+}
+function needIds(scene,count) {
+  if(scene.next+count>999999999) throw Error('现场编号已用尽');
+}
+export function restMotion([x,z],height=0) {
+  return {position:[x,height,z],rotation:[0,0,0,1],linear:[0,0,0],angular:[0,0,0],sleeping:true};
+}
+// Project the mounted boxes onto world axes, including the handle offset from the head.
+function extents(scene,item,rotation) {
+  const [x,y,z,w]=rotation;
+  const rows=[[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],
+    [2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],
+    [2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]];
+  const head=item.parts.length?byId(scene,item.parts[0]):item;
+  const boxes=[[head.size,0]];
+  if(item.parts.length) {
+    const [l,h,b]=byId(scene,item.parts[1]).size;
+    boxes.push([[b,h,l],(head.size[2]+l)/2]);
+  }
+  return rows.map(row=>{
+    let low=Infinity,high=-Infinity;
+    for(const [size,along] of boxes) {
+      const radius=row.reduce((r,n,i)=>r+Math.abs(n)*size[i]/2,0);
+      low=Math.min(low,row[2]*along-radius);high=Math.max(high,row[2]*along+radius);
+    }
+    return [low,high];
+  });
+}
+function spawn(scene,item,requested) {
+  const rotation=item.motion.rotation;
+  const [dx,dy,dz]=extents(scene,item,rotation);
+  let pos;
+  if(requested!==undefined) pos=position(requested);
+  else {
+    const occupied=activeRoots(scene).filter(p=>p!==item).map(p=>{
+      const [x,,z]=p.motion.position,[sx,,sz]=extents(scene,p,p.motion.rotation);
+      return [x+sx[0],x+sx[1],z+sz[0],z+sz[1]];
+    });
+    // Square rings keep ordinary spawns close to the original three workpieces.
+    for(let r=0;r<=50 && !pos;r+=2) {
+      for(let z=-r;z<=r && !pos;z+=2) for(let x=-r;x<=r;x+=2) {
+        if(Math.max(Math.abs(x),Math.abs(z))!==r) continue;
+        if(x+dx[0]<-50 || x+dx[1]>50 || z+dz[0]<-50 || z+dz[1]>50) continue;
+        if(occupied.every(([l,h,b,f])=>x+dx[1]+.4<l || x+dx[0]-.4>h || z+dz[1]+.4<b || z+dz[0]-.4>f)) {
+          pos=[x,z];break;
+        }
+      }
+    }
+    if(!pos) throw Error('台面没有足够的空位，请先移开或收起物品');
+  }
+  item.position=pos;
+  item.motion={...restMotion(pos,-dy[0]),rotation};
+}
+function hold(scene,item) {
+  const old=byId(scene,scene.held);
+  if(old) old.motion.sleeping=false;
+  scene.held=item.id;item.motion.sleeping=false;
+  return item.id;
+}
 function add(scene,fields) {
-  if (scene.items.length>=limit) throw Error('台面和收纳处最多保存 64 个物品与部件');
+  needIds(scene,1);
   const id='p'+scene.next++;
   const item={id,seed:(scene.next*2654435761)>>>0,parent:null,parts:[],stored:false,marks:[],history:[],origin:null,...fields};
+  item.motion??=restMotion(item.position,(item.size?.[1]??0)/2);
   scene.items.push(item);
   return item;
 }
@@ -47,7 +121,7 @@ function create(scene,p) {
   return item.id;
 }
 export function freshScene() {
-  const scene={application:'PearLite727',version:sceneVersion,modelVersion,next:1,items:[],held:null,section:null,paused:false,muted:true,speed:1,effort:0.7};
+  const scene={application:'PearLite727',version:sceneVersion,modelVersion,next:1,items:[],recipes:[],held:null,section:null,paused:false,muted:true,speed:1,effort:0.7};
   for (const [material,shape,pos] of [['medium','block',[-5,1]],['copper','sheet',[4.8,2]],['low','rod',[1,-4.1]]])
     create(scene,{material,shape,position:pos});
   return scene;
@@ -65,7 +139,7 @@ function mountable(scene,id) {
 }
 function mount(scene,head,handle) {
   if (head.id===handle.id) throw Error('需要不同的锤头与柄');
-  const tool=add(scene,{name:'组合锤',kind:'hammer',position:[...head.position],parts:[head.id,handle.id]});
+  const tool=add(scene,{name:'组合锤',kind:'hammer',position:[...head.position],motion:structuredClone(head.motion),parts:[head.id,handle.id]});
   for (const part of [head,handle]) {
     part.parent=tool.id;
     record(part,'装配',tool.id);
@@ -78,6 +152,7 @@ function detach(scene,tool,index) {
   const part=byId(scene,tool.parts[index]);
   part.parent=null;
   part.position=offset(tool.position,index?3:-3,index?2:-2);
+  part.motion=restMotion(part.position,part.size[1]/2);
   record(part,'拆下',tool.id);
   return part;
 }
@@ -101,7 +176,7 @@ function cut(scene,item,fraction) {
   solid(item);
   bounded(fraction,0.1,0.9,'切分位置');
   if (item.size[0]*Math.min(fraction,1-fraction)<0.1) throw Error('分件长度至少 0.1 cm');
-  if (scene.items.length===limit) throw Error('收纳空间已满');
+  needRoom(scene);needIds(scene,2);
   scene.items=scene.items.filter(p=>p.id!==item.id);
   if (scene.held===item.id) scene.held=null;
   if (scene.section===item.id) scene.section=null;
@@ -111,6 +186,7 @@ function cut(scene,item,fraction) {
     delete copy.id;
     const child=add(scene,{...copy,origin:item.id,kind:'stock',name:materialName(item),position:offset(item.position,((start+end)/2-0.5)*item.size[0]+(start?0.3:-0.3),0)});
     child.size[0]*=end-start;
+    child.motion=restMotion(child.position,child.size[1]/2);
     const [a,b]=item.domain??[0,1];
     child.domain=[a+start*(b-a),a+end*(b-a)];
     child.marks=child.marks.filter(m=>m.u+2*m.rx/item.size[0]>start && m.u-2*m.rx/item.size[0]<end)
@@ -120,21 +196,72 @@ function cut(scene,item,fraction) {
   for (const child of parts) record(child,'切开',item.id+' → '+parts.map(p=>p.id).join(' + '));
   return parts[0].id;
 }
-function duplicate(scene,item) {
-  const cloneOne=(source,parent,pos)=>{
+function duplicate(scene,item,p) {
+  needRoom(scene);needIds(scene,treeSize(scene,item));
+  const cloneOne=(source,parent)=>{
     const fields=structuredClone(source);
     delete fields.id;
-    const result=add(scene,{...fields,parts:[],parent,position:pos,origin:source.id});
+    const result=add(scene,{...fields,parts:[],stored:false,parent,origin:source.id});
     record(result,'沙盒复制',source.id);
+    for(const id of source.parts) result.parts.push(cloneOne(byId(scene,id),result.id).id);
     return result;
   };
-  const clone=cloneOne(item,null,offset(item.position,2.4,2.4));
-  for (const id of item.parts) clone.parts.push(cloneOne(byId(scene,id),clone.id,[...clone.position]).id);
-  return clone.id;
+  const probe={...item};
+  spawn(scene,probe,p.position);
+  const clone=cloneOne(item,null);
+  clone.position=probe.position;clone.motion=probe.motion;
+  return p.hold?hold(scene,clone):clone.id;
+}
+
+export function supplyRecipe(p) {
+  const mix=recipe(p.material??'medium',p.carbon),shape=p.shape??'block';
+  if(!Object.hasOwn(shapes,shape)) throw Error('未知形状');
+  return {material:mix.id,carbon:mix.carbon,shape,size:dimensions(p.size??shapes[shape]),
+    temperature:bounded(p.temperature??20,20,1600,'初温')};
+}
+function supply(scene,p) {
+  needRoom(scene);
+  const kind=p.kind??'stock';
+  if(!['stock','hammer','punch'].includes(kind)) throw Error('未知的供应物品');
+  needIds(scene,kind==='hammer'?3:1);
+  // Build off-scene so an invalid recipe or unavailable spawn never leaves loose parts.
+  const batch={next:scene.next,items:[],held:null};
+  let id;
+  let config;
+  if(kind==='hammer') {
+    const head=create(batch,{material:'medium',shape:'block',size:[3.5,2,2],position:[0,0]});
+    const handle=create(batch,{material:'low',shape:'rod',size:[5.5,.8,.8],position:[0,0]});
+    id=mount(batch,byId(batch,head),byId(batch,handle));
+  } else {
+    config=supplyRecipe(kind==='punch'?{...p,shape:'rod'}:p);
+    const {temperature}=config;
+    id=create(batch,{...config,position:[0,0]});
+    const material=byId(batch,id);
+    if(kind==='punch') form(material,{},true);
+    if(temperature>20) {
+      startThermal(material,'heat',{target:temperature});
+      while(material.thermal.process) stepThermal(material);
+      record(material,'预热',temperature+' °C');
+    }
+  }
+  const item=byId(batch,id);
+  spawn({items:[...scene.items,...batch.items]},item,p.position);
+  if(p.remember && kind==='stock' && !scene.recipes.some(r=>JSON.stringify(r)===JSON.stringify(config))) {
+    if(scene.recipes.length>=recipeLimit) throw Error('配方栏已满，请先移除一份配方');
+    scene.recipes.push(config);
+  }
+  scene.next=batch.next;scene.items.push(...batch.items);
+  return p.hold===false?id:hold(scene,item);
 }
 
 export function applyCommand(scene,action,p={}) {
-  if (action==='create') return create(scene,p);
+  if (action==='create') {needRoom(scene);return create(scene,p)}
+  if (action==='supply') return supply(scene,p);
+  if (action==='forgetRecipe') {
+    const index=scene.recipes.findIndex(r=>JSON.stringify(r)===JSON.stringify(p.recipe));
+    if(index<0) throw Error('配方已变化，请重新选择');
+    scene.recipes.splice(index,1);return;
+  }
   if (action==='time') {
     if (p.muted!==undefined) scene.muted=Boolean(p.muted);
     if (p.paused!==undefined) scene.paused=Boolean(p.paused);
@@ -145,9 +272,11 @@ export function applyCommand(scene,action,p={}) {
   if (action==='retrieve') {
     const item=byId(scene,p.id);
     if (!item?.stored || item.parent) throw Error('该物品未收起');
-    item.stored=false;item.position=position(p.position);return item.id;
+    needRoom(scene);spawn(scene,item,p.position);item.stored=false;
+    return p.hold?hold(scene,item):item.id;
   }
   const item=byId(scene,p.id);
+  if(action==='copy' && item && !item.parent) return duplicate(scene,item,p);
   if (!item || item.stored || byId(scene,item.parent)?.stored) throw Error('物品已移出现场');
   if (['heat','slow','quench','temper'].includes(action)) {
     if (item.parts.length) throw Error('请选定需要处理的部件');
@@ -167,18 +296,28 @@ export function applyCommand(scene,action,p={}) {
   }
   freeItem(scene,item.id);
   switch(action) {
-    case 'take': scene.held=item.id;return item.id;
-    case 'drop': if(scene.held===item.id) scene.held=null;
-      if(p.position) item.position=position(p.position);return item.id;
-    case 'move': item.position=position(p.position);return item.id;
-    case 'store': item.stored=true;
+    case 'take': return hold(scene,item);
+    case 'cast': {
+      castInMold(item,p.mold);
+      item.motion=restMotion(item.position,item.size[1]/2);
+      if(scene.held===item.id) scene.held=null;
+      return item.id;
+    }
+    case 'drop':
+      if(p.position) spawn(scene,item,p.position);
+      if(scene.held===item.id) scene.held=null;
+      item.motion.sleeping=false;return item.id;
+    case 'move': spawn(scene,item,p.position);return item.id;
+    case 'store':
+      if(inventoryUsage(scene).stored+treeSize(scene,item)>collectionLimit) throw Error('收藏空间已满（含部件 '+collectionLimit+' 件）');
+      item.stored=true;
       if(scene.held===item.id) scene.held=null;
       if(scene.section===item.id || item.parts.includes(scene.section)) scene.section=null;
       return;
-    case 'copy':return duplicate(scene,item);
     case 'assemble':return mount(scene,mountable(scene,item.id),mountable(scene,p.other));
     case 'disassemble':
       if(item.kind!=='hammer') throw Error('请选择组合锤');
+      needRoom(scene);
       detach(scene,item,0);detach(scene,item,1);
       scene.items=scene.items.filter(p=>p!==item);
       if(scene.held===item.id) scene.held=null;
@@ -203,7 +342,10 @@ export function applyCommand(scene,action,p={}) {
 export function tick(scene) {
   if(scene.paused) return false;
   let changed=false;
-  for(const item of scene.items) if(item.thermal?.process) {stepThermal(item);changed=true}
+  for(const item of scene.items) {
+    if(!item.thermal?.process || item.stored || (item.parent && byId(scene,item.parent).stored)) continue;
+    stepThermal(item);changed=true;
+  }
   return changed;
 }
 

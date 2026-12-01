@@ -37,13 +37,13 @@ instructions = f"""珠熹727 v{version} · 运行说明
 本地运行请解压网页 ZIP，在包含 index.html 的目录执行
 python -m http.server 8000 --bind 127.0.0.1
 浏览器打开 http://127.0.0.1:8000/ 。支持子路径和 #guide/ 章节链接。
-指向物品按 E 操作，i 进入手册，Esc 返回或取消挥动。触屏长按物品或空处。
+按 B 打开创造物品栏。指向物品按 E 操作，i 进入手册，Esc 返回或取消挥动。触屏长按物品或空处。
 version.json 记录本包的提交与模型版本。
 """
-files = {p.name: p.read_bytes() for p in sorted((root / 'dist').iterdir())
-         if p.is_file() and p.suffix in {'.html', '.js', '.css', '.svg'}}
+site = root / 'dist'
+files = {p.relative_to(site).as_posix(): p.read_bytes()
+         for p in sorted(site.rglob('*')) if p.is_file()}
 files['LICENSE'] = (root / 'LICENSE').read_bytes()
-files['vendor/THREE-LICENSE.txt'] = (root / 'dist/vendor/THREE-LICENSE.txt').read_bytes()
 files['RUN.txt'] = instructions.encode('utf8')
 files['DATA-POLICY.md'] = (root / 'docs/DATA-POLICY.md').read_bytes()
 files['version.json'] = (json.dumps(metadata, indent=2) + '\n').encode('utf8')
@@ -52,7 +52,9 @@ with ZipFile(out / name, 'w') as archive:
         entry = ZipInfo(path, (2026, 1, 1, 0, 0, 0))
         entry.create_system = 3
         entry.external_attr = 0o100644 << 16
-        archive.writestr(entry, data.replace(b'\r\n', b'\n'), compress_type=ZIP_DEFLATED, compresslevel=9)
+        if Path(path).suffix in {'.js', '.mjs', '.css', '.html', '.svg', '.txt', '.md', '.json'} or path.endswith('LICENSE'):
+            data = data.replace(b'\r\n', b'\n')
+        archive.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=9)
 (out / 'RUN.txt').write_bytes(files['RUN.txt'])
 lines = [sha256((out / p).read_bytes()).hexdigest() + '  ' + p for p in [name, 'RUN.txt']]
 (out / 'SHA256SUMS').write_bytes(('\n'.join(lines) + '\n').encode('ascii'))
