@@ -2,6 +2,7 @@ import { presets, constituents } from './materials.js';
 import { stockMass, surfaceOffset } from './contact.js';
 import { buildMesh, channels, clamp, sectionAtlas, surfaceItem } from './bench-mesh.js';
 import { makeRaster } from './bench-raster.js';
+import { bindStrike } from './strike-action.js';
 
 const home=()=>({yaw:.48,pitch:.57,zoom:1,target:[0,.7,-.35],heldView:null});
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -79,7 +80,7 @@ export function createBench(canvas) {
     if(section) {
       const features=constituents(item);
       const atlasKey=JSON.stringify([item.domain,item.seed,item.thermal?.grainSeed,item.thermal?.seed,item.thermal?.grainSize,
-        Math.round((item.thermal?.solidFraction??1)*64),features.map(f=>[f.id,f.color,f.referenceMassFraction])]);
+        Math.round((item.thermal?.solidFraction??1)*64),features.map(f=>[f.id,f.color,f.referenceMassFraction??f.fraction,f.temperBand])]);
       if(memo.atlasKey!==atlasKey) {
         memo.atlasKey=atlasKey;
         memo.atlas=sectionAtlas(item,features);
@@ -97,12 +98,10 @@ export function createBench(canvas) {
     return {x,y:tipY,z,tilt:upright ? .76 : 0,yaw:camera.yaw+.95,
       tip:upright ? -head.size[0]/2 : 0};
   }
-  function heldPose(parts,now) {
+  function heldPose(parts) {
     const rest=readyPose(parts);
-    if(!animation || animation.tool!==parts[0].id) return rest;
-    const {target,duration,lift}=animation;
-    const t=clamp((now-animation.start)/duration,0,1);
-    if(t>=1) {animation=null;return rest;}
+    if(!animation || animation.binding.tool.id!==parts[0].id) return rest;
+    const {target,lift,progress:t}=animation;
     if(animation.press) {
       // Bring the bar upright over the mark, press, dwell, and lift straight off.
       const reach=t<.34 ? smooth(t/.34) : 1-smooth(clamp((t-.79)/.21,0,1));
@@ -117,16 +116,15 @@ export function createBench(canvas) {
       z:mix(rest.z,target[2],reach),tilt:mix(rest.tilt,Math.PI/2,reach)-rise*.52,
       yaw:rest.yaw,tip:rest.tip};
   }
-  function makeBodies(now) {
+  function makeBodies() {
     const index=new Map(scene.items.map(i=>[i.id,i]));
-    if(animation && animation.tool!==scene.held) animation=null;
     const result=[];
     for(const root of scene.items) {
       if(root.stored || root.parent!=null) continue;
       const parts=mounting(root,index);
       if(!parts.length) continue;
       const held=root.id===scene.held;
-      const pose=held ? heldPose(parts,now) : {x:root.position[0],y:Math.max(...parts.map(p=>p.item.size[1]))/2,
+      const pose=held ? heldPose(parts) : {x:root.position[0],y:Math.max(...parts.map(p=>p.item.size[1]))/2,
         z:root.position[1],tilt:0,yaw:0,tip:0};
       const cy=Math.cos(pose.yaw),sy=Math.sin(pose.yaw),ct=Math.cos(pose.tilt),st=Math.sin(pose.tilt);
       for(const part of parts) {
@@ -174,12 +172,25 @@ export function createBench(canvas) {
     ctx.filter='none';
   }
   function cancelFrame() {if(frame) cancelAnimationFrame(frame);frame=0;}
-  function render(now=performance.now()) {
-    cancelFrame();
+  function advance(now) {
+    const a=animation;
+    if(!a)return;
+    if(document.hidden || (a.onContact && !a.binding.valid(scene))) {animation=null;return}
+    const t=clamp((now-a.start)/a.duration,0,1);
+    if(a.onContact && t>=a.contact) {
+      // Even after a slow frame, paint one frame at contact with the new mesh.
+      const commit=a.onContact;
+      a.onContact=null;a.progress=a.contact;a.start=now-a.contact*a.duration;
+      const next=commit(a.binding);
+      if(next)scene=next;else animation=null;
+    } else if(t>=1)animation=null;
+    else a.progress=t;
+  }
+  function render() {
     if(dead) return;
     resizeProjection();
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
-    bodies=makeBodies(now);
+    bodies=makeBodies();
     const visible=bodies.filter(b=>(b.area=projectedArea(b))>0);
     const ids=new Set(visible.map(b=>b.item.id));
     for(const id of cache.keys()) if(!ids.has(id)) cache.delete(id);
@@ -207,8 +218,13 @@ export function createBench(canvas) {
     raster.composite(ctx,width,height);
     if(animation) schedule();
   }
-  function schedule() {if(!dead && !frame) frame=requestAnimationFrame(render);}
+  function schedule() {
+    if(!dead && !frame)frame=requestAnimationFrame(now=>{
+      frame=0;advance(now);render();
+    });
+  }
   function draw(next) {
+    if(next!==scene)animation=null;
     scene=next;
     if(camera.heldView && camera.heldView.id!==scene.held) camera.heldView=null;
     render();
@@ -221,14 +237,17 @@ export function createBench(canvas) {
     if(hover?.id===hit?.id && hover?.part===hit?.part && hover?.feature===hit?.feature) return;
     hover=hit ? {...hit} : null;schedule();
   }
-  function strike(hit) {
-    const tool=scene.items.find(i=>i.id===scene.held);
-    const target=bodies.find(b=>b.id===hit?.id && (!hit.part || hit.part===b.part));
-    if(!target || !tool || target.held || (hit.surface && hit.surface!=='top') || !['hammer','punch'].includes(tool.kind)) return;
+  function cancelStrike() {
+    if(animation) {animation=null;schedule()}
+  }
+  function strike(hit,onContact) {
+    if(animation || document.hidden)return false;
+    const binding=bindStrike(scene,hit);
+    if(!binding)return false;
+    const {tool}=binding,target=bodies.find(b=>b.id===hit.id && b.item===binding.target);
+    if(!target)return false;
     const parts=mounting(tool,new Map(scene.items.map(i=>[i.id,i])));
-    if(!parts.length) return;
     const [l,h,w]=target.item.size, u=hit.u, v=hit.v;
-    if(![u,v].every(Number.isFinite)) return;
     const tip=target.world((u-.5)*l,h/2+surfaceOffset(surfaceItem(target.item),u,v),(v-.5)*w);
     const head=parts[0].item,handle=parts[1]?.item;
     const lever=handle ? handle.size[0]*.8+head.size[2]/2 : head.size[0]*.72;
@@ -236,8 +255,10 @@ export function createBench(canvas) {
     // A visual swing-time proxy using gram·cm². The contact model owns force and deformation.
     const inertia=headMass*(lever**2+head.size[0]**2/12)+handleMass*(handle?.size[0]??0)**2/3;
     const duration=clamp(270+57*Math.log1p(inertia/400),300,830);
-    animation={tool:tool.id,press:tool.kind==='punch',target:tip,start:performance.now(),duration,lift:clamp(.5+.23*lever,.85,4)};
-    schedule();
+    const press=tool.kind==='punch';
+    animation={binding,onContact,press,contact:press ? .52 : .56,progress:0,target:tip,
+      start:performance.now(),duration,lift:clamp(.5+.23*lever,.85,4)};
+    schedule();return true;
   }
   function getCamera() {return {...camera,target:[...camera.target],heldView:camera.heldView ? {...camera.heldView} : null};}
   function setCamera(view) {
@@ -269,5 +290,5 @@ export function createBench(canvas) {
     dead=true;cancelFrame();observer?.disconnect();window.removeEventListener('resize',schedule);
     raster.dispose();cache.clear();bodies=[];animation=hover=null;scene={items:[],section:null,held:null};
   }
-  return {draw,pick,ground,orbit,zoom,highlight,strike,focus,getCamera,setCamera,destroy};
+  return {draw,pick,ground,orbit,zoom,highlight,strike,cancelStrike,get striking(){return !!animation},focus,getCamera,setCamera,destroy};
 }

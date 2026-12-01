@@ -1,0 +1,61 @@
+name: Publish sandbox to Pages
+run-name: Pages ${{ inputs.expected_sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Full release commit SHA on main
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify selected revision
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: |
+          set -eu
+          test "$GITHUB_REF" = refs/heads/main || { echo "::error::Select the main branch"; exit 1; }
+          head=$(git rev-parse HEAD)
+          main=$(git ls-remote origin refs/heads/main | cut -f1)
+          test "$head" = "$EXPECTED_SHA" && test "$head" = "$GITHUB_SHA" && test "$head" = "$main" || {
+            echo "::error::Expected SHA must match this dispatch, checkout and main"; exit 1;
+          }
+      - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: npm run build
+      - name: Extract the release website
+        run: |
+          version=$(node -p "require('./package.json').version")
+          python -m zipfile -e "release/v${version}/pearlite727-v${version}-web.zip" "$RUNNER_TEMP/pearlite-site"
+          test -f "$RUNNER_TEMP/pearlite-site/index.html"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/pearlite-site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified website
+        id: deployment
+        uses: actions/deploy-pages@v4

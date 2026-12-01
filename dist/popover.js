@@ -7,7 +7,11 @@ export function button(label,action,fn) {
 }
 export function choices(rows) {
   const grid=el('div','','');grid.className='choices'+(rows.length<4?' single':'');
-  for(const [label,key,fn] of rows) grid.append(button(label,key,fn));
+  for(const [label,key,fn,context] of rows) {
+    const option=button(label,key,fn);
+    option.menuContext=context;
+    grid.append(option);
+  }
   return grid;
 }
 export function field(parent,label,input) {
@@ -26,19 +30,23 @@ export function select(options,current) {
 export class Popover {
   constructor(host,canvas) {this.host=host;this.canvas=canvas;this.stack=[];this.anchor=[0,0]}
   get open() {return this.stack.length>0}
+  get layer() {return this.stack.at(-1)}
+  contextFor(node) {return node?.closest('[data-help]')?.menuContext??this.layer?.context}
   start(x,y) {this.stack=[];this.anchor=[x,y]}
-  show(build,title='') {
-    if(this.open) this.stack.at(-1).focus=document.activeElement;
+  show(build,title='',context=this.layer?.context,help=build.dataset.help??context?.feature??(context?.id?'inspect':'scene')) {
+    if(this.open) this.layer.focus=document.activeElement;
     const pane=el('div');
+    pane.dataset.help=help;
     if(title) {
       const h=el('div','','');h.className='heading';
-      h.append(button('‹ 返回','scene',()=>this.back()),el('span',title));pane.append(h);
+      h.append(button('‹ 返回',help,()=>this.back()),el('span',title));pane.append(h);
     }
     pane.append(build);
-    this.stack.push({pane,focus:null});this.render();
+    this.stack.push({pane,focus:null,context});this.render();
   }
   render() {
     const top=this.stack.at(-1);
+    if(this.onLayer && !this.onLayer(top.context))return;
     this.host.hidden=false;this.host.replaceChildren(top.pane);
     this.place();
     (top.focus?.isConnected?top.focus:this.host.querySelector('button,input,select'))?.focus({preventScroll:true});

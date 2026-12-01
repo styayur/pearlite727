@@ -1,5 +1,7 @@
-# 重铸交接记录
+# v0.2.1 交接记录
 
-原型目录无 Git 历史。原型检查点为 `954b5a7`，交接提示词仅保存在本地。重铸工作涵盖统一物品状态、材料过程与接触、台面渲染、上下文菜单、离线手册、存档、测试与打包。
+起点为 v0.2.0（d232bc2）。工作分为菜单与动作时序、材料过程与存档兼容、构建与发布三部分。项目 Pages 已启用 GitHub Actions 发布源，使用项目子路径。
 
-接手时从 README 启动台面。状态与命令接口见 workshop.js，接触表面见 contact.js，热过程见 materials.js。浏览器与科学模型的验证范围分别记录于 VALIDATION.md 和 DATA-POLICY.md。发布状态以远端 v0.2.0 标签、GitHub Release 和同页附件摘要为准。
+- 发行候选先在 main 运行 Pages 手动工作流。输入 expected_sha，工作流核对 main 并测试同一提交。
+- 部署目录由正式网页 ZIP 解压而成。上线后核验 version.json、教程深链接和浏览器操作，再建立发行标签。
+- 测试覆盖记录在 VALIDATION.md，材料范围与规则记录在 DATA-POLICY.md。最终运行与附件校验记录随 GitHub Release 发布。

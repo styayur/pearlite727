@@ -12,9 +12,32 @@ export function createMenus(ctx) {
   const scene=()=>world.scene;
   const item=id=>byId(scene(),id);
   const free=()=>scene().items.filter(p=>!p.parent&&!p.stored);
-  const list=(title,rows)=>pop.show(choices(rows),title);
+  const list=(title,rows,help,context)=>pop.show(choices(rows),title,context,help);
   const done=(fn,msg)=>{fn();close();redraw();if(msg)note(msg)};
-  let locked=null,ground=[0,0];
+  let ground=[0,0];
+  function binding(id=null,part=null,feature=null) {
+    const root=item(id);
+    return {scene:scene(),id,part,feature,root,subject:part?item(part):root,stored:root?.stored};
+  }
+  function valid(c) {
+    if(!c || c.scene!==scene())return false;
+    if(c.id===null)return true;
+    const root=item(c.id),p=c.part?item(c.part):root;
+    return root && root===c.root && !root.parent && root.stored===c.stored && p && p===c.subject &&
+      (!c.part || (root.parts.includes(c.part) && p.parent===root.id)) &&
+      (!c.feature || constituents(p).some(f=>f.id===c.feature));
+  }
+  function ensure(c=pop.layer?.context) {
+    if(valid(c) && (!pop.open || pop.layer.context===c || valid(pop.layer.context)))return true;
+    close();note('所选物品或组织已变化，请重新选择');return false;
+  }
+  pop.onLayer=c=>{
+    if(!ensure(c))return false;
+    bench.highlight(c.id?{id:c.id,part:c.part,feature:c.feature}:null);return true;
+  };
+  for(const event of ['click','submit'])pop.host.addEventListener(event,e=>{
+    if(!ensure(pop.contextFor(e.target))) {e.preventDefault();e.stopImmediatePropagation()}
+  },true);
   function guarded(fn) {
     return async (...args)=>{try {await fn(...args)} catch(e) {note(e.message)}};
   }
@@ -30,7 +53,8 @@ export function createMenus(ctx) {
     const input=field(f.f,'选择 JSON 文件',el('input','',{type:'file',accept:'.json,application/json',required:true}));
     f.submit('读取',async()=>{
       const file=input.files[0];if(!file||file.size>5000000) throw Error('请选择 5 MB 以内的 JSON 文件');
-      await fn(await file.text());
+      const layer=pop.layer,text=await file.text();
+      if(pop.layer===layer && !pop.host.inert && ensure())await fn(text);
     });
   }
   function makeShape(existing=null,mix=null) {
@@ -71,20 +95,20 @@ export function createMenus(ctx) {
   function thermalMenu(id) {
     const p=item(id);
     const keys=['heat','slow',...(supportsQuench(p.recipe)?['quench','temper']:[])];
-    list('热处理',keys.map(k=>[modes[k],k,()=>heat(id,k)]));
+    list('热处理',keys.map(k=>[modes[k],k,()=>heat(id,k)]),'process');
   }
   function selectItem(title,items,key,fn) {
     if(!items.length) {note('没有符合条件的物品');return}
-    list(title,items.map(p=>[label(p),key,()=>fn(p)]));
+    list(title,items.map(p=>[label(p),key,()=>fn(item(p.id)),binding(p.id)]),key);
   }
-  function partsMenu(root,selected) {
+  function partsMenu(root) {
     const parts=root.parts.map(item);
     const candidates=free().filter(p=>p.kind==='stock');
-    const rows=parts.map((p,i)=>[(i?'柄 · ':'锤头 · ')+label(p),'inspect',()=>objectMenu(root.id,p.id,true)]);
+    const rows=parts.map((p,i)=>[(i?'柄 · ':'锤头 · ')+label(p),'inspect',()=>objectMenu(root.id,p.id,true),binding(root.id,p.id)]);
     rows.push(['替换锤头','replace',()=>selectItem('选择新锤头',candidates,'replace',p=>act('replace',{id:root.id,index:0,other:p.id}))],
       ['替换柄','replace',()=>selectItem('选择新柄',candidates,'replace',p=>act('replace',{id:root.id,index:1,other:p.id}))],
       ['拆卸','disassemble',()=>act('disassemble',{id:root.id})]);
-    list('锤与部件',rows);
+    list('锤与部件',rows,'assemble',binding(root.id));
   }
   function craft(p) {
     const rows=[['快速造型','shape',()=>makeShape(p)],['制成压头','punch',()=>act('punch',{id:p.id})],
@@ -93,7 +117,7 @@ export function createMenus(ctx) {
         f.submit('分成两件',()=>act('cut',{id:p.id,fraction:r.valueAsNumber/100}));
       }]];
     if(p.kind==='stock')rows.push(['装配锤柄','assemble',()=>selectItem('选择柄 · 当前材料作锤头',free().filter(w=>w.id!==p.id&&w.kind==='stock'),'assemble',q=>act('assemble',{id:p.id,other:q.id}))]);
-    list('成形与装配',rows);
+    list('成形与装配',rows,'shape');
   }
   function curve(p) {
     const c=el('div','',{className:'content'}),sample=structuredClone(p),rows=sample.thermal.history;
@@ -104,7 +128,9 @@ export function createMenus(ctx) {
     const desc=el('p'),i=numeric(rows.length-1,0,rows.length-1,1);i.type='range';
     const update=()=>{const n=i.valueAsNumber,r=rows[n];desc.textContent='模型步 '+r.t+' · '+r.T.toFixed(1)+' °C · '+(r.solidFraction==null?'固相比例未定':'固相 '+(100*r.solidFraction).toFixed(0)+'%')+(r.tau!=null?' · τ '+r.tau.toFixed(2):'');dot.setAttribute('cx',x(n));dot.setAttribute('cy',y(r.T));dot.setAttribute('r',4);dot.setAttribute('fill','#994c33')};
     i.oninput=update;svg.onclick=e=>{const r=svg.getBoundingClientRect();i.value=Math.round(Math.max(0,Math.min(1,((e.clientX-r.left)/r.width*260-8)/244))*(rows.length-1));update()};
-    c.append(svg);field(c,'按模型步回看温度（纵轴 0–1600 °C）',i);c.append(desc,button('读懂这条曲线','curve',()=>guide('curve',sample,i.valueAsNumber)));update();pop.show(c,'物品热历史');
+    c.dataset.help='curve';
+    c.append(svg);field(c,'按模型步回看温度（纵轴 0–1600 °C）',i);c.append(desc,button('读懂这条曲线','curve',()=>guide('curve',sample,i.valueAsNumber)));update();
+    pop.show(c,'物品热历史',{...pop.layer.context,sample,sampleIndex:()=>i.valueAsNumber});
   }
   function inspect(p) {
     const c=el('div','',{className:'content'}), dl=el('dl');
@@ -120,39 +146,40 @@ export function createMenus(ctx) {
     if(p.thermal)c.append(button('热过程曲线','curve',()=>curve(p)),button('导出配方','recipe',()=>download(p.id+'-recipe.json',encodeRecipe(p.recipe))),
       button('按此配方取材','recipe',()=>makeShape(null,p.recipe)));
     if(p.recipe && supportsQuench(p.recipe)) c.append(button('对照 C45 资料','hardness',guarded(async()=>{
-      const {MATERIALS}=await import('./data.js');
+      const layer=pop.layer,{MATERIALS}=await import('./data.js');
+      if(pop.layer!==layer || pop.host.inert || !ensure())return;
       const body=el('div','',{className:'content'});
       body.append(el('p','Ovako 047A 圆棒，名义直径 20 mm。以下为厂家资料；现场二元配方的硬度未作定量预测。'));
       for(const row of Object.values(MATERIALS)) {
         body.append(el('h4',row.name),el('p',row.dimension+'；屈服下限 '+row.yieldMin+' MPa；硬度 '+[...new Set(row.hardness)].join('–')+' HB（'+row.hardnessKind+'）。'));
       }
       body.append(el('a','Ovako C45 资料页',{href:MATERIALS.normalized.sourceUrl,target:'_blank',rel:'noreferrer'}));
-      pop.show(body,'状态与硬度');
+      pop.show(body,'状态与硬度',pop.layer.context,'hardness');
     })));
     c.append(button('阅读解释','inspect',()=>guide('inspect',p)));
-    pop.show(c,'查看');
+    pop.show(c,'查看',pop.layer.context,'inspect');
   }
-  function objectMenu(rootId,id,sub=false) {
+  function objectMenu(rootId,id,sub=false,feature=null) {
     const p=item(id),root=item(rootId);
+    const context=binding(rootId,id===rootId?null:id,feature),assembly=binding(rootId);
     const rows=[];
-    if(!p.parent) {
-      const held=scene().held===p.id;
-      rows.push([held?'放下':'拿起',held?'drop':'take',()=>act(held?'drop':'take',{id})]);
-      if(p.parts.length)rows.push(['锤与部件','assemble',()=>partsMenu(root)]);
+    if(!sub || !p.parent) {
+      const held=scene().held===rootId;
+      rows.push([held?'放下':'拿起',held?'drop':'take',()=>act(held?'drop':'take',{id:rootId}),assembly]);
+      if(root.parts.length)rows.push(['锤与部件','assemble',()=>partsMenu(root),assembly]);
       else rows.push(['成形与装配','shape',()=>craft(p)]);
     }
     if(p.thermal)rows.push(['热处理','process',()=>thermalMenu(id)]);
     rows.push([scene().section===id?'合上剖面':'剖视','section',()=>act('section',{id})],['查看','inspect',()=>inspect(p)]);
-    if(!sub&&locked?.part)rows.push(['选中'+(root.parts[0]===locked.part?'锤头':'柄'),'inspect',()=>objectMenu(root.id,locked.part,true)]);
-    if(locked?.feature && (item(locked.part)||root).thermal) {
-      const target=item(locked.part)||root;
-      const a=constituents(target).find(k=>k.id===locked.feature);
-      if(a)rows.unshift([a.name,a.id,()=>{const c=el('div','',{className:'content'});c.append(el('p',a.description),button('了解'+a.name,a.id,()=>guide(a.id,target)));pop.show(c,a.name)}]);
+    if(!sub&&p.parent)rows.push(['选中'+(root.parts[0]===id?'锤头':'柄'),'inspect',()=>objectMenu(rootId,id,true,feature)]);
+    if(feature && p.thermal) {
+      const a=constituents(p).find(k=>k.id===feature);
+      if(a)rows.unshift([a.name,a.id,()=>{const c=el('div','',{className:'content'});c.append(el('p',a.description),button('了解'+a.name,a.id,()=>guide(a.id,p)));pop.show(c,a.name)}]);
     }
-    if(!p.parent)rows.push(['移位与收纳','move',()=>list('移位与收纳',[
-      ['移到台面位置','move',()=>ctx.move(id)],['收起','store',()=>act('store',{id})],['复制','copy',()=>act('copy',{id})]])]);
-    rows.push(['台面','scene',()=>sceneMenu(true)]);
-    pop.show(choices(rows),sub?label(p):'');
+    if(!sub || !p.parent)rows.push(['移位与收纳','move',()=>list('移位与收纳',[
+      ['移到台面位置','move',()=>ctx.move(rootId)],['收起','store',()=>act('store',{id:rootId})],['复制','copy',()=>act('copy',{id:rootId})]],'move',assembly),assembly]);
+    rows.push(['台面','scene',()=>sceneMenu(true),binding()]);
+    pop.show(choices(rows),sub?label(p):'',context);
   }
   function timeMenu() {
     const f=form('时间与力度','time'),rate=field(f.f,'模拟速度',select([[.25,'¼ 倍'],[.5,'½ 倍'],[1,'原速'],[2,'2 倍'],[4,'4 倍']],scene().speed));
@@ -163,20 +190,26 @@ export function createMenus(ctx) {
   }
   function sceneMenu(sub=false) {
     const rows=[['取材','create',()=>makeShape()],['取物','retrieve',()=>selectItem('收起的物品',scene().items.filter(p=>p.stored),'retrieve',p=>act('retrieve',{id:p.id,position:ground}))],
-      ['选择物品','inspect',()=>selectItem('台面上的物品',free(),'inspect',p=>{locked={id:p.id};bench.highlight(locked);objectMenu(p.id,p.id,true)})],
+      ['选择物品','inspect',()=>selectItem('台面上的物品',free(),'inspect',p=>objectMenu(p.id,p.id,true))],
       ['时间与力度','time',timeMenu],['撤销','undo',guarded(()=>done(()=>world.undo(),'已撤销'))],
       ['保存与载入','save',()=>list('保存与载入',[
         ['保存到浏览器','save',guarded(()=>done(()=>localStorage.setItem(saveKey,encodeScene(scene())),'现场已保存'))],
         ['恢复保存','load',guarded(()=>{const s=localStorage.getItem(saveKey);if(!s)throw Error('此浏览器尚无重铸版存档');done(()=>world.restore(decodeScene(s)),'已恢复现场')})],
         ['导出现场 JSON','export',()=>download('pearlite727-scene.json',encodeScene(scene()))],
         ['导入现场 JSON','import',()=>pickFile('import',s=>done(()=>world.restore(decodeScene(s)),'已载入现场'))],
-        ['导入配方','recipe',()=>pickFile('recipe',s=>makeShape(null,decodeRecipe(s)))]])],
-      ['全台视角','inspect',()=>done(()=>bench.focus(null))],['教程','guide',()=>guide('index',null)],['重新摆台','restart',()=>list('重新摆台',[['恢复初始三件材料','restart',()=>done(()=>{world.restore(freshScene());bench.focus(null)},'已重新摆台，可撤销')]])]];
-    if(scene().held)rows.unshift(['放在这里','drop',()=>act('drop',{id:scene().held,position:ground})]);
-    pop.show(choices(rows),sub?'台面':'');
+        ['导入配方','recipe',()=>pickFile('recipe',s=>makeShape(null,decodeRecipe(s)))]],'save')],
+      ['全台视角','inspect',()=>done(()=>bench.focus(null))],['教程','guide',()=>guide('index',null)],['重新摆台','restart',()=>list('重新摆台',[['恢复初始三件材料','restart',()=>done(()=>{world.restore(freshScene());bench.focus(null)},'已重新摆台，可撤销')]],'restart')]];
+    if(scene().held)rows.unshift(['放在这里','drop',()=>act('drop',{id:scene().held,position:ground}),binding(scene().held)]);
+    pop.show(choices(rows),sub?'台面':'',binding());
   }
-  return {open(hit,x,y,pos) {
-    locked=hit;ground=pos.map(v=>Math.min(50,Math.max(-50,v)));pop.start(x,y);
-    if(hit&&item(hit.id))objectMenu(hit.id,hit.id);else sceneMenu();
-  },context() {return locked?item(locked.part||locked.id):null}};
+  return {ensure,open(hit,x,y,pos) {
+    ground=pos.map(v=>Math.min(50,Math.max(-50,v)));pop.start(x,y);
+    if(!hit)sceneMenu();
+    else if(ensure(binding(hit.id,hit.part,hit.feature)))objectMenu(hit.id,hit.part||hit.id,false,hit.feature);
+  },explain(node,hit) {
+    const c=pop.open?pop.contextFor(node):binding(hit?.id,hit?.part,hit?.feature);
+    if(!ensure(c))return;
+    const p=c.sample??item(c.part||c.id);
+    guide(node?.closest('[data-help]')?.dataset.help || c.feature || (p?'inspect':'index'),p,c.sampleIndex?.(),node);
+  }};
 }
