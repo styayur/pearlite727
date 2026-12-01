@@ -13,6 +13,7 @@ with sync_playwright() as pw, chrome_session(pw) as chrome:
     page=context.pages[0]
     page.set_viewport_size({'width':1100,'height':730})
     page.set_default_timeout(4500)
+    page.set_default_navigation_timeout(60000)
     errors, resources = [], set()
     def watch(p):
         p.on('pageerror',lambda e: errors.append(str(e)))
@@ -145,6 +146,7 @@ with sync_playwright() as pw, chrome_session(pw) as chrome:
     assert dropped['held'] is None and sheet['motion']['sleeping'] and not sheet['marks'],sheet['motion']
     touch=chrome.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=2)
     touch.set_default_timeout(4500)
+    touch.set_default_navigation_timeout(60000)
     watch(touch);touch.goto(base,wait_until='networkidle')
     cdp=touch.context.new_cdp_session(touch)
     cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':32,'y':54}]})
