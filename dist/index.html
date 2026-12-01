@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10161b">
+  <meta name="description" content="PearLite727 珠熹727：在可旋转、可剖切的三维金属中探索成分、组织、工艺与性能。">
+  <title>PearLite727 · 珠熹727</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+  <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="ic-grain" viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M8 5l8 5v9M7 14l5-2"/></symbol>
+    <symbol id="ic-atom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></symbol>
+    <symbol id="ic-flame" viewBox="0 0 24 24"><path d="M13 2c1 6-6 6-4 11 2-1 3-3 3-5 5 3 7 6 6 10-1 5-10 5-12 0C3 12 9 6 13 2Z"/></symbol>
+    <symbol id="ic-sample" viewBox="0 0 24 24"><path d="M8 2h8v5l-2 3v4l2 3v5H8v-5l2-3v-4L8 7ZM5 4h14M5 20h14"/></symbol>
+    <symbol id="ic-cut" viewBox="0 0 24 24"><path d="m4 6 8-4 8 4v12l-8 4-8-4ZM12 2v20M4 6l8 4 8-4M4 14l8 4 8-4"/></symbol>
+    <symbol id="ic-rotate" viewBox="0 0 24 24"><path d="M20 7a9 9 0 1 0 1 8M20 2v5h-5"/></symbol>
+    <symbol id="ic-play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8Z"/></symbol>
+    <symbol id="ic-pause" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></symbol>
+    <symbol id="ic-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></symbol>
+    <symbol id="ic-task" viewBox="0 0 24 24"><path d="M7 3h10v6c0 7-10 7-10 0ZM7 5H3v3c0 3 2 4 5 4M17 5h4v3c0 3-2 4-5 4M12 14v6M7 21h10"/></symbol>
+    <symbol id="ic-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </defs></svg>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="PearLite727 首页"><span class="brand-mark"><i></i><i></i><i></i><i></i><i></i></span><span><strong>PearLite<span>727</span></strong><small>珠熹 · 材料实验室</small></span></a>
+      <nav class="mode-nav" aria-label="观察尺度">
+        <button data-mode="microstructure" class="active" aria-pressed="true"><svg><use href="#ic-grain"/></svg><span>组织</span></button>
+        <button data-mode="lattice" aria-pressed="false"><svg><use href="#ic-atom"/></svg><span>晶胞</span></button>
+        <button data-mode="solidification" aria-pressed="false"><svg><use href="#ic-flame"/></svg><span>凝固</span></button>
+        <button data-mode="specimen" aria-pressed="false"><svg><use href="#ic-sample"/></svg><span>试样</span></button>
+      </nav>
+      <div class="top-actions"><button id="task-open" class="icon-button" aria-label="学习挑战" title="学习挑战"><svg><use href="#ic-task"/></svg></button><button id="info-open" class="info-button" aria-label="信息与来源，快捷键 I" title="信息与来源 · I">i</button></div>
+    </header>
+    <main class="workspace">
+      <aside id="controls" class="controls" aria-label="实验控制"></aside>
+      <section class="model-space" aria-label="三维模型">
+        <div class="model-heading"><div><span id="eyebrow" class="eyebrow">FE–FE₃C / SLOW COOLING</span><h1 id="model-title">一块金属，许多可能。</h1><p id="model-subtitle">改变碳含量，看见内部的不同。</p></div><span id="model-tag" class="evidence-tag">组织示意</span></div>
+        <div id="scene" aria-label="可拖动旋转的三维材料模型"></div>
+        <div class="scene-tools"><button id="cutaway" class="icon-button active" aria-label="切换剖切" aria-pressed="true" title="剖切"><svg><use href="#ic-cut"/></svg></button><button id="rotate" class="icon-button" aria-label="切换自动旋转" aria-pressed="false" title="自动旋转"><svg><use href="#ic-rotate"/></svg></button></div>
+        <div id="model-caption" class="model-caption"></div>
+        <div class="scene-footer"><span id="scale-note">组织尺度 · 形貌与体积仅示意</span><span class="gesture-hint">拖动旋转 · 双指缩放</span></div>
+      </section>
+      <section class="plot-panel" aria-label="关联曲线">
+        <div class="plot-top"><div><h2 id="plot-title">铁—渗碳体相图</h2><span id="plot-note">点选相图，观察组织</span></div><div class="plot-actions" id="plot-actions"></div></div>
+        <div id="plot" class="plot"></div>
+        <div id="plot-footer" class="plot-footer"></div>
+      </section>
+    </main>
+    <footer class="app-footer"><span>成分 <b>·</b> 工艺 <b>·</b> 组织 <b>·</b> 性能</span><button id="export" class="text-button"><svg><use href="#ic-save"/></svg>实验记录</button><span class="version">0.1 · 教学原型</span></footer>
+  </div>
+  <div id="scrim" class="scrim" hidden></div>
+  <aside id="drawer" class="drawer" hidden aria-label="上下文信息" role="dialog" aria-modal="true"><div class="drawer-top"><div><span class="eyebrow">EXPLORE THE WHY</span><h2 id="drawer-title">眼前发生了什么</h2></div><button id="drawer-close" class="icon-button" aria-label="关闭"><svg><use href="#ic-close"/></svg></button></div><div id="drawer-content"></div></aside>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

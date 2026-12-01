@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+.openai/local/
+*.tgz
+PEARLITE727_REFORGE_PROMPT.txt
+build/
+release/
+artifacts/
+__pycache__/

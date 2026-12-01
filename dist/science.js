@@ -1,0 +1,271 @@
+/**
+ * PearLite727 teaching model — dataset fe-fe3c-teaching-v1.
+ *
+ * Scope: atmospheric pressure, binary metastable Fe–Fe3C, mass-% carbon.
+ * These are deliberately approximate textbook coordinates. Every curved phase
+ * boundary is replaced by a straight segment; this is NOT a CALPHAD assessment,
+ * a cooling-kinetics model, or a predictor of a real steel's strength.
+ *
+ * Sources (source facts are paraphrased; no source artwork is distributed):
+ * [ASM] Speer & Gaster, Austenitizing in Steels, ASM Handbook 4A (2013),
+ *       author-hosted chapter, Fig. 1 and discussion of equilibrium vs Ac/Ar:
+ * https://wpfiles.mines.edu/wp-content/uploads/aspprc/ResearchMaterials/Publications/566-Speer.pdf
+ * [CAM] Bhadeshia, Engineering Materials teaching book, eutectoid discussion:
+ * https://www.phase-trans.msm.cam.ac.uk/2022/EMS523U_book.pdf
+ * [ISU] Iowa State, Phase Equilibria 5, Fe–Fe3C teaching coordinates:
+ * https://faculty.sites.iastate.edu/tec/files/inline-files/L19%20-%20Phase%20Equilibria%205.pdf
+ * [PURE] Rees thesis, section 1.2.1, pure-iron allotropes and Curie transition:
+ * https://www.phase-trans.msm.cam.ac.uk/2007/Rees/Pt1.pdf
+ * [CM] Cambridge, cementite crystal structure:
+ * https://www.phase-trans.msm.cam.ac.uk/2003/Lattices/cementite.html
+ * [TEXT] Callister textbook, university-hosted copy, carbon solubility at RT:
+ * https://ocw.ui.ac.id/pluginfile.php/10737/mod_resource/content/1/2.%20book_material-science-callister.pdf
+ *
+ * 6.67 wt% is a traditional rounded teaching convention for cementite, not a
+ * high-precision calculation using current atomic weights. Other course packs
+ * use 0.77/0.80, 2.11, 6.70 etc.; do not mix their coordinates silently.
+ */
+
+const SOURCES = Object.freeze({
+  phase: 'https://wpfiles.mines.edu/wp-content/uploads/aspprc/ResearchMaterials/Publications/566-Speer.pdf',
+  pearlite: 'https://www.phase-trans.msm.cam.ac.uk/2022/EMS523U_book.pdf',
+  teaching: 'https://faculty.sites.iastate.edu/tec/files/inline-files/L19%20-%20Phase%20Equilibria%205.pdf',
+  pureIron: 'https://www.phase-trans.msm.cam.ac.uk/2007/Rees/Pt1.pdf',
+  cementite: 'https://www.phase-trans.msm.cam.ac.uk/2003/Lattices/cementite.html',
+  textbook: 'https://ocw.ui.ac.id/pluginfile.php/10737/mod_resource/content/1/2.%20book_material-science-callister.pdf',
+});
+
+export const CONST = Object.freeze({
+  DATASET: 'fe-fe3c-teaching-v1',
+  MIN_C: 0, MAX_C: 6.67, MIN_T: 20, MAX_T: 1600,
+  C_EUTECTOID: 0.76,
+  C_FERRITE_EUTECTOID: 0.022,
+  C_FERRITE_RT: 0.008,
+  C_AUSTENITE_MAX: 2.14,
+  C_EUTECTIC: 4.30,
+  C_CEMENTITE: 6.67,
+  C_DELTA_PERITECTIC: 0.09,
+  C_GAMMA_PERITECTIC: 0.16,
+  C_LIQUID_PERITECTIC: 0.53,
+  T_EUTECTOID: 727,
+  T_EUTECTIC: 1147,
+  T_PERITECTIC: 1493,
+  T_ALPHA_GAMMA: 912,
+  T_GAMMA_DELTA: 1394,
+  T_MELT: 1538,
+  T_CURIE: 770,
+  SOURCES,
+});
+
+export const PHASES = Object.freeze({
+  alpha: Object.freeze({ id: 'alpha', name: '铁素体', symbol: 'α', lattice: 'BCC', kind: 'phase' }),
+  gamma: Object.freeze({ id: 'gamma', name: '奥氏体', symbol: 'γ', lattice: 'FCC', kind: 'phase' }),
+  delta: Object.freeze({ id: 'delta', name: 'δ 铁素体', symbol: 'δ', lattice: 'BCC', kind: 'phase' }),
+  cementite: Object.freeze({ id: 'cementite', name: '渗碳体', symbol: 'Fe₃C', lattice: 'orthorhombic', kind: 'phase' }),
+  liquid: Object.freeze({ id: 'liquid', name: '液相', symbol: 'L', lattice: null, kind: 'phase' }),
+});
+
+const BASE_NOTE = '常压 Fe–Fe₃C 亚稳平衡教学近似；相界作分段线性插值，比例为质量分数，不能预测实际冷却组织或力学性能。';
+const EPS = 1e-9;
+const near = (a, b) => Math.abs(a - b) <= EPS;
+const lerp = (x, x0, y0, x1, y1) => y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+const phase = (id, fraction, carbon) => ({ ...PHASES[id], fraction, carbon });
+
+function base() {
+  return { supported: true, approximate: true, invariant: false,
+    fractionsIndeterminate: false, calculationBasis: 'mass',
+    dataset: CONST.DATASET, sourceUrls: [SOURCES.phase, SOURCES.teaching], note: BASE_NOTE };
+}
+
+function unsupported(note, regionId = 'unsupported') {
+  return { ...base(), supported: false, phases: [], region: '暂未定量覆盖', regionId,
+    note: `${note} ${BASE_NOTE}` };
+}
+
+function single(id, carbon) {
+  return { ...base(), phases: [phase(id, 1, carbon)], region: PHASES[id].name, regionId: id };
+}
+
+// Lever rule is the solution of wA+wB=1 and wA*CA+wB*CB=C0.
+// A wt% composition axis gives MASS fractions, never volume fractions.
+function two(a, ca, b, cb, c0) {
+  if (near(c0, ca)) return single(a, c0);
+  if (near(c0, cb)) return single(b, c0);
+  const wb = (c0 - ca) / (cb - ca);
+  if (!(wb >= 0 && wb <= 1) || !Number.isFinite(wb)) {
+    return unsupported('该点不在指定两相连线内；未返回伪造比例。', 'invalid-tie-line');
+  }
+  return { ...base(), phases: [phase(a, 1 - wb, ca), phase(b, wb, cb)],
+    region: `${PHASES[a].name} + ${PHASES[b].name}`, regionId: `${a}+${b}` };
+}
+
+function invariant(id, name, endpoints) {
+  return { ...base(), invariant: true, fractionsIndeterminate: true,
+    phases: endpoints.map(([p, c]) => phase(p, null, c)),
+    regionId: id, region: name,
+    note: '恰在转变温度：成分和温度不能唯一确定转变进度。此处列出可共存的相，null 表示比例未定，不是 0%。请选择刚上方、刚下方或给定焓／转变进度。 ' + BASE_NOTE };
+}
+
+/**
+ * Equilibrium snapshot for Cwt in wt% and Tc in degrees Celsius.
+ * No clamping of invalid inputs; unsupported inputs stay visibly unsupported.
+ */
+export function equilibrium(Cwt, Tc) {
+  if (!Number.isFinite(Cwt) || !Number.isFinite(Tc)) {
+    return unsupported('请输入有限数值：碳含量 wt% 和温度 °C。', 'invalid-input');
+  }
+  if (Cwt < CONST.MIN_C || Cwt > CONST.MAX_C || Tc < CONST.MIN_T || Tc > CONST.MAX_T) {
+    return unsupported('当前范围为 0–6.67 wt%C、20–1600°C。', 'out-of-range');
+  }
+  const C = Cwt, T = Tc;
+
+  if (C === 0) {
+    if (near(T, CONST.T_ALPHA_GAMMA)) return invariant('alpha-gamma-transition', '纯铁 α ⇌ γ 转变', [['alpha', 0], ['gamma', 0]]);
+    if (near(T, CONST.T_GAMMA_DELTA)) return invariant('gamma-delta-transition', '纯铁 γ ⇌ δ 转变', [['gamma', 0], ['delta', 0]]);
+    if (near(T, CONST.T_MELT)) return invariant('melting-transition', '纯铁 δ ⇌ 液相', [['delta', 0], ['liquid', 0]]);
+    if (T < CONST.T_ALPHA_GAMMA) return single('alpha', 0);
+    if (T < CONST.T_GAMMA_DELTA) return single('gamma', 0);
+    if (T < CONST.T_MELT) return single('delta', 0);
+    return single('liquid', 0);
+  }
+
+  if (near(T, CONST.T_EUTECTOID) && C > CONST.C_FERRITE_EUTECTOID && C < CONST.C_CEMENTITE) {
+    return invariant('eutectoid-invariant', '共析温度：α + γ + Fe₃C 可共存',
+      [['alpha', CONST.C_FERRITE_EUTECTOID], ['gamma', CONST.C_EUTECTOID], ['cementite', CONST.C_CEMENTITE]]);
+  }
+  if (near(T, CONST.T_EUTECTIC) && C > CONST.C_AUSTENITE_MAX && C < CONST.C_CEMENTITE) {
+    return invariant('eutectic-invariant', '共晶温度：γ + 液相 + Fe₃C 可共存',
+      [['gamma', CONST.C_AUSTENITE_MAX], ['liquid', CONST.C_EUTECTIC], ['cementite', CONST.C_CEMENTITE]]);
+  }
+  if (near(T, CONST.T_PERITECTIC) && C > CONST.C_DELTA_PERITECTIC && C < CONST.C_LIQUID_PERITECTIC) {
+    return invariant('peritectic-invariant', '包晶温度：δ + γ + 液相可共存',
+      [['delta', CONST.C_DELTA_PERITECTIC], ['gamma', CONST.C_GAMMA_PERITECTIC], ['liquid', CONST.C_LIQUID_PERITECTIC]]);
+  }
+
+  if (T <= CONST.T_EUTECTOID) {
+    // The RT-to-A1 ferrite solvus is a teaching interpolation, not a solubility law.
+    const ca = lerp(T, CONST.MIN_T, CONST.C_FERRITE_RT, CONST.T_EUTECTOID, CONST.C_FERRITE_EUTECTOID);
+    return C <= ca ? single('alpha', C) : two('alpha', ca, 'cementite', CONST.C_CEMENTITE, C);
+  }
+
+  if (T <= CONST.T_EUTECTIC) {
+    const cgCm = lerp(T, CONST.T_EUTECTOID, CONST.C_EUTECTOID, CONST.T_EUTECTIC, CONST.C_AUSTENITE_MAX);
+    if (T < CONST.T_ALPHA_GAMMA) {
+      const ca = lerp(T, CONST.T_EUTECTOID, CONST.C_FERRITE_EUTECTOID, CONST.T_ALPHA_GAMMA, 0);
+      const cgAlpha = lerp(T, CONST.T_EUTECTOID, CONST.C_EUTECTOID, CONST.T_ALPHA_GAMMA, 0);
+      if (C <= ca) return single('alpha', C);
+      if (C < cgAlpha) return two('alpha', ca, 'gamma', cgAlpha, C);
+    }
+    return C <= cgCm ? single('gamma', C) : two('gamma', cgCm, 'cementite', CONST.C_CEMENTITE, C);
+  }
+
+  // The inspected phase diagrams place all of this carbon range in the liquid
+  // field above iron's melting point, without requiring the uncertain right arm.
+  if (T >= CONST.T_MELT) return single('liquid', C);
+
+  // Published teaching diagrams differ substantially at the high-carbon end of
+  // the cementite/liquid boundary (and use different data assessments). Do not
+  // stitch one guessed melting point into this declared coordinate set.
+  if (C > CONST.C_EUTECTIC) {
+    return unsupported('高碳侧 1147–1538°C 的液相／渗碳体边界未选定统一数据集，因此不报告相比例。', 'high-carbon-liquidus-uncovered');
+  }
+
+  if (T >= CONST.T_PERITECTIC) {
+    const cd = lerp(T, CONST.T_PERITECTIC, CONST.C_DELTA_PERITECTIC, CONST.T_MELT, 0);
+    const cl = lerp(T, CONST.T_PERITECTIC, CONST.C_LIQUID_PERITECTIC, CONST.T_MELT, 0);
+    if (C <= cd) return single('delta', C);
+    if (C < cl) return two('delta', cd, 'liquid', cl, C);
+    return single('liquid', C);
+  }
+
+  const cgLiquid = lerp(T, CONST.T_EUTECTIC, CONST.C_AUSTENITE_MAX, CONST.T_PERITECTIC, CONST.C_GAMMA_PERITECTIC);
+  const cl = lerp(T, CONST.T_EUTECTIC, CONST.C_EUTECTIC, CONST.T_PERITECTIC, CONST.C_LIQUID_PERITECTIC);
+  if (T > CONST.T_GAMMA_DELTA) {
+    const cd = lerp(T, CONST.T_GAMMA_DELTA, 0, CONST.T_PERITECTIC, CONST.C_DELTA_PERITECTIC);
+    const cgDelta = lerp(T, CONST.T_GAMMA_DELTA, 0, CONST.T_PERITECTIC, CONST.C_GAMMA_PERITECTIC);
+    if (C <= cd) return single('delta', C);
+    if (C < cgDelta) return two('delta', cd, 'gamma', cgDelta, C);
+  }
+  if (C <= cgLiquid) return single('gamma', C);
+  if (C < cl) return two('gamma', cgLiquid, 'liquid', cl, C);
+  return single('liquid', C);
+}
+
+/**
+ * Ideal slow-cooling product at the LIMIT JUST BELOW 727°C, not room temperature.
+ * Microconstituents (pearlite etc.) and phases are separate accounting systems.
+ * Cooling further can change phase compositions and precipitate extra cementite.
+ */
+export function slowCooled(Cwt) {
+  if (!Number.isFinite(Cwt) || Cwt < CONST.MIN_C || Cwt > CONST.MAX_C) {
+    return { ...unsupported('请输入 0–6.67 wt%C 的有限碳含量。', 'invalid-input'), constituents: [] };
+  }
+  const C = Cwt;
+  const common = { ...base(), temperature: CONST.T_EUTECTOID, temperatureSide: 'just-below',
+    sourceUrls: [SOURCES.pearlite, SOURCES.phase],
+    note: '理想缓冷至 727°C 刚下方。组织组成与相组成分别列示；珠光体是铁素体和渗碳体的组织，不是独立相。结果不是室温精确比例。' };
+
+  if (C > CONST.C_AUSTENITE_MAX) {
+    const regionId = near(C, CONST.C_EUTECTIC) ? 'eutectic-cast-iron' : C < CONST.C_EUTECTIC ? 'hypoeutectic-cast-iron' : 'hypereutectic-cast-iron';
+    const region = near(C, CONST.C_EUTECTIC) ? '共晶成分（亚稳白口铸铁路径）' : C < CONST.C_EUTECTIC ? '亚共晶铸铁（亚稳路径）' : '过共晶铸铁（亚稳路径）';
+    return { ...common, supported: false, regionId, region, constituents: [], phases: [],
+      note: `${region}：1147°C 共晶产物为奥氏体 + 渗碳体（莱氏体）；继续缓冷时奥氏体析出二次渗碳体并发生共析，低温莱氏体含珠光体与渗碳体。首版只说明转变路径，不伪造铸铁组织比例；石墨化及灰铸铁不在该亚稳模型内。` };
+  }
+
+  if (C <= CONST.C_FERRITE_EUTECTOID) {
+    return { ...common, regionId: 'ferritic', region: '铁素体成分区',
+      constituents: [{ id: 'ferrite', name: '铁素体', fraction: 1 }],
+      phases: [phase('alpha', 1, C)], pearliteFraction: 0,
+      proeutectoidFerriteFraction: 0, proeutectoidCementiteFraction: 0,
+      note: common.note + ' 此含碳量在该温度低于或等于铁素体溶碳极限，不生成珠光体。' };
+  }
+
+  const fCementite = (C - CONST.C_FERRITE_EUTECTOID) / (CONST.C_CEMENTITE - CONST.C_FERRITE_EUTECTOID);
+  const phases = [phase('alpha', 1 - fCementite, CONST.C_FERRITE_EUTECTOID), phase('cementite', fCementite, CONST.C_CEMENTITE)];
+  if (near(C, CONST.C_EUTECTOID)) {
+    return { ...common, regionId: 'eutectoid-steel', region: '共析钢', phases,
+      constituents: [{ id: 'pearlite', name: '珠光体', fraction: 1 }],
+      pearliteFraction: 1, proeutectoidFerriteFraction: 0, proeutectoidCementiteFraction: 0 };
+  }
+  if (C < CONST.C_EUTECTOID) {
+    const fp = (C - CONST.C_FERRITE_EUTECTOID) / (CONST.C_EUTECTOID - CONST.C_FERRITE_EUTECTOID);
+    return { ...common, regionId: 'hypoeutectoid-steel', region: '亚共析钢', phases,
+      constituents: [{ id: 'proeutectoid-ferrite', name: '先共析铁素体', fraction: 1 - fp }, { id: 'pearlite', name: '珠光体', fraction: fp }],
+      pearliteFraction: fp, proeutectoidFerriteFraction: 1 - fp, proeutectoidCementiteFraction: 0 };
+  }
+  const fProCm = (C - CONST.C_EUTECTOID) / (CONST.C_CEMENTITE - CONST.C_EUTECTOID);
+  return { ...common, regionId: 'hypereutectoid-steel', region: '过共析钢', phases,
+    constituents: [{ id: 'pearlite', name: '珠光体', fraction: 1 - fProCm }, { id: 'proeutectoid-cementite', name: '先共析渗碳体', fraction: fProCm }],
+    pearliteFraction: 1 - fProCm, proeutectoidFerriteFraction: 0, proeutectoidCementiteFraction: fProCm };
+}
+
+export const reactions = Object.freeze([
+  Object.freeze({ id: 'eutectoid', name: '共析转变', temperature: CONST.T_EUTECTOID,
+    carbon: CONST.C_EUTECTOID, equation: 'γ → α + Fe₃C',
+    description: '一个固相生成两个固相；层片状组合称珠光体。箭头是相转变式，比例须由碳质量守恒计算。',
+    reactants: [{ id: 'gamma', carbon: CONST.C_EUTECTOID }],
+    products: [{ id: 'alpha', carbon: CONST.C_FERRITE_EUTECTOID }, { id: 'cementite', carbon: CONST.C_CEMENTITE }],
+    sourceUrls: [SOURCES.phase, SOURCES.pearlite] }),
+  Object.freeze({ id: 'eutectic', name: '共晶转变', temperature: CONST.T_EUTECTIC,
+    carbon: CONST.C_EUTECTIC, equation: 'L → γ + Fe₃C',
+    description: '液相生成两个固相；共晶组合称莱氏体。低于共析温度后，莱氏体中的奥氏体还会发生转变。',
+    reactants: [{ id: 'liquid', carbon: CONST.C_EUTECTIC }],
+    products: [{ id: 'gamma', carbon: CONST.C_AUSTENITE_MAX }, { id: 'cementite', carbon: CONST.C_CEMENTITE }],
+    sourceUrls: [SOURCES.phase, SOURCES.teaching] }),
+  Object.freeze({ id: 'peritectic', name: '包晶转变', temperature: CONST.T_PERITECTIC,
+    carbon: CONST.C_GAMMA_PERITECTIC, equation: 'L + δ → γ',
+    description: '液相与一个固相共同生成另一固相；0.53、0.09、0.16 wt%C 分别是三相组成，不能作为等质量相加。',
+    reactants: [{ id: 'liquid', carbon: CONST.C_LIQUID_PERITECTIC }, { id: 'delta', carbon: CONST.C_DELTA_PERITECTIC }],
+    products: [{ id: 'gamma', carbon: CONST.C_GAMMA_PERITECTIC }], sourceUrls: [SOURCES.phase] }),
+]);
+
+export function pureIronState(Tc) {
+  const result = equilibrium(0, Tc);
+  if (!result.supported) return { ...result, id: 'unsupported', name: result.region, lattice: null, magnetic: null };
+  if (result.invariant) return { ...result, id: 'transition', name: result.region, lattice: '共存', magnetic: null,
+    sourceUrls: [SOURCES.pureIron], note: '理想平衡转变温度；相比例取决于潜热释放／吸收进度。常压纯铁不经过 HCP 晶格。' };
+  const p = result.phases[0];
+  const magnetic = p.id === 'liquid' ? '不显示磁序' : Tc < CONST.T_CURIE ? '铁磁性' : near(Tc, CONST.T_CURIE) ? '居里转变' : '顺磁性';
+  return { ...result, id: p.id, name: p.name, lattice: p.lattice, magnetic, sourceUrls: [SOURCES.pureIron],
+    note: '常压理想冷却：液相 → δ(BCC) → γ(FCC) → α(BCC)。约 770°C 的居里转变改变磁性，不改变 BCC 晶格；实际起始温度可能因冷却条件偏移。' };
+}

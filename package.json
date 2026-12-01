@@ -1,0 +1,10 @@
+{
+  "name": "pearlite727",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PearLite727 珠熹727 — a model-centered metallurgy learning sandbox",
+  "license": "MIT",
+  "scripts": { "test": "node --test tests/*.test.mjs" },
+  "dependencies": { "three": "0.180.0" }
+}
