@@ -1,0 +1,182 @@
+import { presets, constituents, supportsQuench } from './materials.js';
+import { mass } from './contact.js';
+import { byId, shapes, freshScene } from './workshop.js';
+import { decodeScene,encodeScene,saveKey,download,decodeRecipe,encodeRecipe } from './storage.js';
+import { button, choices, el, field, numeric, select } from './popover.js';
+
+const shapeNames={block:'块',rod:'方棒',sheet:'片'};
+const label=p=>p.name+' · '+p.id;
+const modes={heat:'加热',slow:'缓冷',quench:'淬火',temper:'回火'};
+export function createMenus(ctx) {
+  const {world,pop,act,close,note,guide,redraw,bench}=ctx;
+  const scene=()=>world.scene;
+  const item=id=>byId(scene(),id);
+  const free=()=>scene().items.filter(p=>!p.parent&&!p.stored);
+  const list=(title,rows)=>pop.show(choices(rows),title);
+  const done=(fn,msg)=>{fn();close();redraw();if(msg)note(msg)};
+  let locked=null,ground=[0,0];
+  function guarded(fn) {
+    return async (...args)=>{try {await fn(...args)} catch(e) {note(e.message)}};
+  }
+  function form(title,help) {
+    const f=el('form');f.dataset.help=help;
+    return {f,submit(label,fn) {
+      const b=el('button',label,{type:'submit',className:'apply'});b.dataset.help=help;f.append(b);
+      f.onsubmit=e=>{e.preventDefault();guarded(fn)()};pop.show(f,title);
+    }};
+  }
+  function pickFile(key,fn) {
+    const f=form(key==='recipe'?'导入材料配方':'导入台面',key);
+    const input=field(f.f,'选择 JSON 文件',el('input','',{type:'file',accept:'.json,application/json',required:true}));
+    f.submit('读取',async()=>{
+      const file=input.files[0];if(!file||file.size>5000000) throw Error('请选择 5 MB 以内的 JSON 文件');
+      await fn(await file.text());
+    });
+  }
+  function makeShape(existing=null,mix=null) {
+    const f=form(existing?'等体积造型':'取出材料',existing?'shape':'create');
+    let material,carbon;
+    if(!existing) {
+      material=field(f.f,'材料',select(presets.map(p=>[p.id,p.name]),mix?.id??'medium'));
+      carbon=field(f.f,'碳含量（wt%）',numeric(.45,0,6.67));
+      function update() {
+        const p=presets.find(p=>p.id===material.value);
+        carbon.parentElement.hidden=p.family!=='steel';
+        carbon.disabled=p.family!=='steel';carbon.value=p.carbon??0;
+      }
+      material.onchange=update;update();if(mix?.carbon!=null)carbon.value=mix.carbon;
+    }
+    const shape=field(f.f,'基础形状',select(Object.entries(shapeNames),existing?.shape??'block'));
+    const d=el('div','',{className:'dimension'});f.f.append(d);
+    const dims=['长','高','宽'].map((n,i)=>field(d,n+(existing?'（比例）':' cm'),numeric(shapes[shape.value][i],.4,18)));
+    shape.onchange=()=>dims.forEach((input,i)=>input.value=shapes[shape.value][i]);
+    if(existing) f.f.append(el('p','按比例重新分配尺寸，保留材料体积与原有压痕。'));
+    f.submit(existing?'应用造型':'取到台面',()=>act(existing?'shape':'create',{id:existing?.id,shape:shape.value,size:dims.map(d=>d.valueAsNumber),
+      material:material?.value,carbon:carbon&&!carbon.disabled?carbon.valueAsNumber:undefined,position:ground}));
+  }
+  function heat(id,mode) {
+    const p=item(id),f=form(modes[mode],mode);
+    const target=field(f.f,'目标温度（°C）',numeric(mode==='temper'?500:mode==='heat'?Math.max(850,Math.ceil(p.thermal.temperature)):20,mode==='temper'?350:20,mode==='temper'?650:1600));
+    let cooling,nucleation,treatment;
+    if(mode==='slow'||mode==='quench') {
+      cooling=field(f.f,'相对散热强度',numeric(mode==='quench'?4:1,.25,4));
+      if(p.recipe.carbon===0) {
+        nucleation=field(f.f,'形核条件',select([['heterogeneous','异质形核'],['homogeneous','均质形核']]));
+        treatment=field(f.f,'孕育处理',select([['none','无'],['inoculation','加入有效形核位置']]));
+        treatment.onchange=()=>{if(treatment.value==='inoculation')nucleation.value='heterogeneous';nucleation.disabled=treatment.value==='inoculation'};
+      }
+    }
+    f.submit('开始'+modes[mode],()=>act(mode,{id,options:{target:target.valueAsNumber,cooling:cooling?.valueAsNumber,nucleation:nucleation?.value,treatment:treatment?.value}}));
+  }
+  function thermalMenu(id) {
+    const p=item(id);
+    const keys=['heat','slow',...(supportsQuench(p.recipe)?['quench','temper']:[])];
+    list('热处理',keys.map(k=>[modes[k],k,()=>heat(id,k)]));
+  }
+  function selectItem(title,items,key,fn) {
+    if(!items.length) {note('没有符合条件的物品');return}
+    list(title,items.map(p=>[label(p),key,()=>fn(p)]));
+  }
+  function partsMenu(root,selected) {
+    const parts=root.parts.map(item);
+    const candidates=free().filter(p=>p.kind==='stock');
+    const rows=parts.map((p,i)=>[(i?'柄 · ':'锤头 · ')+label(p),'inspect',()=>objectMenu(root.id,p.id,true)]);
+    rows.push(['替换锤头','replace',()=>selectItem('选择新锤头',candidates,'replace',p=>act('replace',{id:root.id,index:0,other:p.id}))],
+      ['替换柄','replace',()=>selectItem('选择新柄',candidates,'replace',p=>act('replace',{id:root.id,index:1,other:p.id}))],
+      ['拆卸','disassemble',()=>act('disassemble',{id:root.id})]);
+    list('锤与部件',rows);
+  }
+  function craft(p) {
+    const rows=[['快速造型','shape',()=>makeShape(p)],['制成压头','punch',()=>act('punch',{id:p.id})],
+      ['切开','cut',()=>{
+        const f=form('切开','cut'),r=field(f.f,'沿长度分切（%）',numeric(50,10,90,1));
+        f.submit('分成两件',()=>act('cut',{id:p.id,fraction:r.valueAsNumber/100}));
+      }]];
+    if(p.kind==='stock')rows.push(['装配锤柄','assemble',()=>selectItem('选择柄 · 当前材料作锤头',free().filter(w=>w.id!==p.id&&w.kind==='stock'),'assemble',q=>act('assemble',{id:p.id,other:q.id}))]);
+    list('成形与装配',rows);
+  }
+  function curve(p) {
+    const c=el('div','',{className:'content'}),sample=structuredClone(p),rows=sample.thermal.history;
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 260 108');svg.setAttribute('width','260');svg.style.maxWidth='100%';svg.setAttribute('aria-label','当前物品的温度历史');
+    const path=document.createElementNS(svg.namespaceURI,'polyline'), dot=document.createElementNS(svg.namespaceURI,'circle');
+    const x=i=>8+i*244/Math.max(1,rows.length-1),y=t=>100-92*t/1600;
+    path.setAttribute('points',rows.map((r,i)=>x(i)+','+y(r.T)).join(' '));path.setAttribute('fill','none');path.setAttribute('stroke','#446d62');path.setAttribute('stroke-width','2');svg.append(path,dot);
+    const desc=el('p'),i=numeric(rows.length-1,0,rows.length-1,1);i.type='range';
+    const update=()=>{const n=i.valueAsNumber,r=rows[n];desc.textContent='模型步 '+r.t+' · '+r.T.toFixed(1)+' °C · '+(r.solidFraction==null?'固相比例未定':'固相 '+(100*r.solidFraction).toFixed(0)+'%')+(r.tau!=null?' · τ '+r.tau.toFixed(2):'');dot.setAttribute('cx',x(n));dot.setAttribute('cy',y(r.T));dot.setAttribute('r',4);dot.setAttribute('fill','#994c33')};
+    i.oninput=update;svg.onclick=e=>{const r=svg.getBoundingClientRect();i.value=Math.round(Math.max(0,Math.min(1,((e.clientX-r.left)/r.width*260-8)/244))*(rows.length-1));update()};
+    c.append(svg);field(c,'按模型步回看温度（纵轴 0–1600 °C）',i);c.append(desc,button('读懂这条曲线','curve',()=>guide('curve',sample,i.valueAsNumber)));update();pop.show(c,'物品热历史');
+  }
+  function inspect(p) {
+    const c=el('div','',{className:'content'}), dl=el('dl');
+    const pairs=[['物品',label(p)],['质量',mass(scene(),p).toFixed(2)+' g']];
+    if(p.thermal) pairs.push(['长度 × 高 × 宽',p.size.map(n=>n.toFixed(2)).join(' × ')+' cm'],['温度',p.thermal.temperature.toFixed(1)+' °C'],
+      ['配方',p.recipe.carbon==null?p.recipe.name:p.recipe.carbon+' wt%C'],['内部示意',constituents(p).map(f=>f.name).join('、')],['接触印记',String(p.marks.length)]);
+    else pairs.push(['部件',p.parts.map(i=>label(item(i))).join(' + ')]);
+    if(p.origin)pairs.push(['源件',p.origin]);
+    for(const [k,v] of pairs)dl.append(el('dt',k),el('dd',v));
+    const log=el('ol');p.history.slice(-5).forEach(e=>log.append(el('li',e.action+' '+e.detail)));
+    c.append(dl,log);
+    c.append(button('放大观察','inspect',()=>done(()=>bench.focus(p.id))));
+    if(p.thermal)c.append(button('热过程曲线','curve',()=>curve(p)),button('导出配方','recipe',()=>download(p.id+'-recipe.json',encodeRecipe(p.recipe))),
+      button('按此配方取材','recipe',()=>makeShape(null,p.recipe)));
+    if(p.recipe && supportsQuench(p.recipe)) c.append(button('对照 C45 资料','hardness',guarded(async()=>{
+      const {MATERIALS}=await import('./data.js');
+      const body=el('div','',{className:'content'});
+      body.append(el('p','Ovako 047A 圆棒，名义直径 20 mm。以下为厂家资料；现场二元配方的硬度未作定量预测。'));
+      for(const row of Object.values(MATERIALS)) {
+        body.append(el('h4',row.name),el('p',row.dimension+'；屈服下限 '+row.yieldMin+' MPa；硬度 '+[...new Set(row.hardness)].join('–')+' HB（'+row.hardnessKind+'）。'));
+      }
+      body.append(el('a','Ovako C45 资料页',{href:MATERIALS.normalized.sourceUrl,target:'_blank',rel:'noreferrer'}));
+      pop.show(body,'状态与硬度');
+    })));
+    c.append(button('阅读解释','inspect',()=>guide('inspect',p)));
+    pop.show(c,'查看');
+  }
+  function objectMenu(rootId,id,sub=false) {
+    const p=item(id),root=item(rootId);
+    const rows=[];
+    if(!p.parent) {
+      const held=scene().held===p.id;
+      rows.push([held?'放下':'拿起',held?'drop':'take',()=>act(held?'drop':'take',{id})]);
+      if(p.parts.length)rows.push(['锤与部件','assemble',()=>partsMenu(root)]);
+      else rows.push(['成形与装配','shape',()=>craft(p)]);
+    }
+    if(p.thermal)rows.push(['热处理','process',()=>thermalMenu(id)]);
+    rows.push([scene().section===id?'合上剖面':'剖视','section',()=>act('section',{id})],['查看','inspect',()=>inspect(p)]);
+    if(!sub&&locked?.part)rows.push(['选中'+(root.parts[0]===locked.part?'锤头':'柄'),'inspect',()=>objectMenu(root.id,locked.part,true)]);
+    if(locked?.feature && (item(locked.part)||root).thermal) {
+      const target=item(locked.part)||root;
+      const a=constituents(target).find(k=>k.id===locked.feature);
+      if(a)rows.unshift([a.name,a.id,()=>{const c=el('div','',{className:'content'});c.append(el('p',a.description),button('了解'+a.name,a.id,()=>guide(a.id,target)));pop.show(c,a.name)}]);
+    }
+    if(!p.parent)rows.push(['移位与收纳','move',()=>list('移位与收纳',[
+      ['移到台面位置','move',()=>ctx.move(id)],['收起','store',()=>act('store',{id})],['复制','copy',()=>act('copy',{id})]])]);
+    rows.push(['台面','scene',()=>sceneMenu(true)]);
+    pop.show(choices(rows),sub?label(p):'');
+  }
+  function timeMenu() {
+    const f=form('时间与力度','time'),rate=field(f.f,'模拟速度',select([[.25,'¼ 倍'],[.5,'½ 倍'],[1,'原速'],[2,'2 倍'],[4,'4 倍']],scene().speed));
+    const force=field(f.f,'敲击／压入力度（%）',numeric(Math.round(scene().effort*100),5,100,1));force.dataset.help='contact';
+    const pause=field(f.f,'模拟时间',select([['run','继续'],['pause','暂停']],scene().paused?'pause':'run'));
+    const sound=field(f.f,'接触提示音',select([['off','静音'],['on','开启']],scene().muted===false?'on':'off'));
+    f.submit('应用',()=>done(()=>{world.run('time',{paused:pause.value==='pause',speed:Number(rate.value),muted:sound.value==='off'});world.run('effort',{value:force.valueAsNumber/100})}));
+  }
+  function sceneMenu(sub=false) {
+    const rows=[['取材','create',()=>makeShape()],['取物','retrieve',()=>selectItem('收起的物品',scene().items.filter(p=>p.stored),'retrieve',p=>act('retrieve',{id:p.id,position:ground}))],
+      ['选择物品','inspect',()=>selectItem('台面上的物品',free(),'inspect',p=>{locked={id:p.id};bench.highlight(locked);objectMenu(p.id,p.id,true)})],
+      ['时间与力度','time',timeMenu],['撤销','undo',guarded(()=>done(()=>world.undo(),'已撤销'))],
+      ['保存与载入','save',()=>list('保存与载入',[
+        ['保存到浏览器','save',guarded(()=>done(()=>localStorage.setItem(saveKey,encodeScene(scene())),'现场已保存'))],
+        ['恢复保存','load',guarded(()=>{const s=localStorage.getItem(saveKey);if(!s)throw Error('此浏览器尚无重铸版存档');done(()=>world.restore(decodeScene(s)),'已恢复现场')})],
+        ['导出现场 JSON','export',()=>download('pearlite727-scene.json',encodeScene(scene()))],
+        ['导入现场 JSON','import',()=>pickFile('import',s=>done(()=>world.restore(decodeScene(s)),'已载入现场'))],
+        ['导入配方','recipe',()=>pickFile('recipe',s=>makeShape(null,decodeRecipe(s)))]])],
+      ['全台视角','inspect',()=>done(()=>bench.focus(null))],['教程','guide',()=>guide('index',null)],['重新摆台','restart',()=>list('重新摆台',[['恢复初始三件材料','restart',()=>done(()=>{world.restore(freshScene());bench.focus(null)},'已重新摆台，可撤销')]])]];
+    if(scene().held)rows.unshift(['放在这里','drop',()=>act('drop',{id:scene().held,position:ground})]);
+    pop.show(choices(rows),sub?'台面':'');
+  }
+  return {open(hit,x,y,pos) {
+    locked=hit;ground=pos.map(v=>Math.min(50,Math.max(-50,v)));pop.start(x,y);
+    if(hit&&item(hit.id))objectMenu(hit.id,hit.id);else sceneMenu();
+  },context() {return locked?item(locked.part||locked.id):null}};
+}

@@ -23,8 +23,9 @@ SOFTWARE.
 Third-party notice
 ------------------
 This license applies to the original PearLite727 code and documentation.
-Three.js and OrbitControls are provided under their upstream MIT license;
-see dist/vendor/THREE-LICENSE.txt for the original copyright notice and terms.
+The v0.1 prototype in this repository's history bundled Three.js and
+OrbitControls under their upstream MIT license. The original notice remains
+in dist/vendor/THREE-LICENSE.txt. The v0.2 runtime uses its own renderer.
 Referenced publications, datasets, and any separately licensed assets retain
 their respective rights and are not relicensed by this file. No third-party
 photographs, micrographs, or textbook illustrations are copied into this

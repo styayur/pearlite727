@@ -1,0 +1,73 @@
+import { recipe, validateThermal } from './materials.js';
+import { byId, modelVersion, limit, shapes, bounded } from './workshop.js';
+
+export const saveKey='pearlite727.workshop.v2';
+const header={application:'PearLite727',version:2,model:modelVersion};
+const maxBytes=5_000_000;
+function check(ok) {if (!ok) throw Error('存档内容无效，原现场已保留')}
+const plain=x=>x!==null && typeof x==='object' && !Array.isArray(x);
+const text=(x,n)=>typeof x==='string' && x.length<=n;
+const id=x=>typeof x==='string' && /^p[1-9]\d{0,8}$/.test(x);
+const numbers=(v,count,lo,hi)=>Array.isArray(v)&&v.length===count&&v.every(n=>Number.isFinite(n)&&n>=lo&&n<=hi);
+function parse(source) {
+  if(typeof source!=='string'||source.length>maxBytes) throw Error('文件超过 5 MB 或内容无效');
+  let data;
+  try {data=JSON.parse(source)} catch {throw Error('无法读取 JSON 文本')}
+  if(!plain(data)||data.application!==header.application||data.version!==header.version||data.model!==header.model)
+    throw Error('需要重铸版 v2 格式；v0.1 实验记录请用原型打开');
+  return data;
+}
+function validatedRecipe(value) {
+  check(plain(value));
+  const result=recipe(value.id,value.carbon);
+  for(const k of Object.keys(result)) check(JSON.stringify(result[k])===JSON.stringify(value[k]));
+  return result;
+}
+export function encodeRecipe(mix) {return JSON.stringify({...header,type:'recipe',recipe:mix},null,2)}
+export function decodeRecipe(source) {const d=parse(source);check(d.type==='recipe');return validatedRecipe(d.recipe)}
+export function encodeScene(scene) {return JSON.stringify({...header,type:'scene',scene})}
+export function decodeScene(source) {
+  const data=parse(source), s=data.scene;
+  check(data.type==='scene' && plain(s) && Array.isArray(s.items) && s.items.length<=limit);
+  check(Number.isInteger(s.next)&&s.next>=1&&s.next<=999999999 && typeof s.paused==='boolean');
+  bounded(s.speed,.25,4,'速度');bounded(s.effort,.05,1,'力度');
+  check(typeof s.muted==='boolean');
+  const ids=new Set();
+  for(const p of s.items) {
+    check(plain(p)&&id(p.id)&&!ids.has(p.id)&&Number(p.id.slice(1))<s.next);
+    ids.add(p.id);
+    check(['stock','punch','hammer'].includes(p.kind)&&text(p.name,96)&&typeof p.stored==='boolean');
+    check(Number.isInteger(p.seed)&&p.seed>=0&&p.seed<=0xffffffff&&numbers(p.position,2,-50,50));
+    check(p.parent===null||id(p.parent));check(p.origin===null||id(p.origin));
+    check(Array.isArray(p.parts)&&Array.isArray(p.history)&&p.history.length<=48&&p.history.every(e=>plain(e)&&text(e.action,48)&&text(e.detail,240)));
+    check(Array.isArray(p.marks)&&p.marks.length<=96);
+    if(p.kind==='hammer') {
+      check(p.parts.length===2 && p.parts[0]!==p.parts[1] && p.parts.every(id) && p.parent===null && !p.marks.length && !p.thermal);
+      continue;
+    }
+    check(!p.parts.length&&numbers(p.size,3,0.09999999,32.000001)&&Object.hasOwn(shapes,p.shape));
+    if(p.domain!==undefined) check(numbers(p.domain,2,0,1)&&p.domain[1]>p.domain[0]);
+    p.recipe=validatedRecipe(p.recipe);
+    validateThermal(p);
+    const previous=[];
+    for(const m of p.marks) {
+      check(plain(m)&&numbers([m.u,m.v],2,-100000,100000)&&numbers([m.rx,m.rz,m.radius],3,0.000001,10000));
+      check(numbers([m.depth],1,0,p.size[1]*0.73)&&numbers([m.rim],1,0,1)&&['hammer','punch'].includes(m.tool));
+      const nearby=previous.filter(q=>Math.abs(q.u-m.u)*p.size[0]<q.rx+m.rx-1e-9 && Math.abs(q.v-m.v)*p.size[2]<q.rz+m.rz-1e-9);
+      check(m.depth+nearby.reduce((sum,q)=>sum+q.depth,0)<=p.size[1]*0.72+1e-8);
+      previous.push(m);
+    }
+  }
+  for(const p of s.items) {
+    if(p.parent!==null) check(!p.stored&&p.kind==='stock'&&byId(s,p.parent)?.parts.includes(p.id));
+    for(const child of p.parts) check(byId(s,child)?.parent===p.id);
+  }
+  if(s.held!==null) check(ids.has(s.held)&&!byId(s,s.held).stored&&!byId(s,s.held).parent);
+  if(s.section!==null) check(ids.has(s.section)&&!byId(s,s.section).stored&&!byId(s,byId(s,s.section).parent)?.stored);
+  return s;
+}
+export function download(name,data) {
+  const href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+  const a=document.createElement('a');a.href=href;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(href),1000);
+}

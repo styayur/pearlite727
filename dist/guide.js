@@ -1,0 +1,191 @@
+import { topics, anchorFor, references } from './guide-content.js';
+import { constituents, presets } from './materials.js';
+import { mountFigure } from './guide-figures.js';
+
+export { topics, anchorFor };
+const opened = new WeakMap();
+const byId = new Map(topics.map(t => [t.id, t]));
+const cssURL = new URL('./guide.css', import.meta.url).href;
+
+function node(doc, tag, content, className) {
+  const el = doc.createElement(tag);
+  if (content) el.textContent = content;
+  if (className) el.className = className;
+  return el;
+}
+
+function chapterLink(doc, id) {
+  const link = node(doc, 'a', byId.get(id).title);
+  link.href = '#guide/' + id;
+  link.dataset.chapter = id;
+  return link;
+}
+
+export function searchTopics(query) {
+  const words = query.trim().normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
+  return topics.filter(topic => {
+    const text = [topic.id, topic.title, topic.intro, ...topic.paragraphs].join(' ').normalize('NFKC').toLowerCase();
+    return words.every(word => text.includes(word));
+  });
+}
+
+function context(doc, item) {
+  const aside = node(doc, 'aside', '', 'pg-context');
+  const name = item.name || item.id;
+  aside.append(node(doc, 'strong', '现场 · ' + name));
+  const recipe = item.recipe;
+  const model = presets.find(p => p.id === recipe?.id);
+  const values = [];
+  if (model) values.push(recipe.name || model.name);
+  if (Number.isFinite(recipe?.carbon)) values.push(recipe.carbon + ' wt%C');
+  if (Number.isFinite(item.thermal?.temperature)) values.push(+item.thermal.temperature.toFixed(1) + ' °C');
+  if (Array.isArray(item.marks)) values.push(item.marks.length + ' 处加工痕迹');
+  if (item.parts?.length) values.push(item.parts.length + ' 个部件');
+  aside.append(node(doc, 'span', values.join(' · ')));
+  if (model && item.thermal?.structure && 'solidFraction' in item.thermal) {
+    const parts = constituents(item);
+    const row = node(doc, 'div', '此刻可观察　');
+    for (const part of parts) {
+      const link = chapterLink(doc, anchorFor(part.id));
+      link.textContent = part.name;
+      row.append(link, '　');
+    }
+    aside.append(row);
+  }
+  return aside;
+}
+
+/** Mount in the supplied host. Return an idempotent disposer for router-driven exits. */
+export function openGuide(host, { anchor, item = null, sampleIndex, onClose } = {}) {
+  opened.get(host)?.();
+  const doc = host.ownerDocument;
+  const win = doc.defaultView;
+  if (![...doc.querySelectorAll('link[rel="stylesheet"]')].some(l => l.href === cssURL)) {
+    const sheet = node(doc, 'link');
+    sheet.rel = 'stylesheet';
+    sheet.href = cssURL;
+    doc.head.append(sheet);
+  }
+  const previousFocus = doc.activeElement;
+  const root = node(doc, 'section', '', 'pg-guide');
+  root.lang = 'zh-CN';
+  root.setAttribute('aria-label', '材料手册');
+  root.innerHTML = `<div class="pg-shell"><header class="pg-head"><button type="button" data-contents>目录与搜索</button>
+    <span>珠熹 727 · 材料手册</span><button type="button" data-close>返回现场</button></header>
+    <div class="pg-body"><nav aria-label="手册目录" class="pg-nav"><label>搜索手册<input type="search" placeholder="术语或章节名"></label>
+    <div class="pg-list"></div></nav><article class="pg-article"></article></div></div>`;
+  host.replaceChildren(root);
+  const article = root.querySelector('article');
+  const nav = root.querySelector('nav');
+  const search = nav.querySelector('input');
+  const list = nav.querySelector('.pg-list');
+  const menu = root.querySelector('[data-contents]');
+  let active = '';
+  let releaseFigure;
+  let disposed = false;
+
+  function directory(show) {
+    root.classList.toggle('pg-browsing', show);
+    menu.setAttribute('aria-expanded', String(show || win.matchMedia('(min-width: 751px)').matches));
+  }
+
+  function drawList() {
+    list.replaceChildren();
+    const found = searchTopics(search.value);
+    for (const group of new Set(found.map(t => t.group))) {
+      list.append(node(doc, 'h3', group));
+      for (const t of found.filter(t => t.group === group)) {
+        const link = chapterLink(doc, t.id);
+        if (t.id === active) link.setAttribute('aria-current', 'page');
+        list.append(link);
+      }
+    }
+    if (!list.childElementCount) list.append(node(doc, 'p', '没有找到相关章节。试试“形核”或“压痕”。'));
+  }
+
+  function go(id, focus = true) {
+    releaseFigure?.();
+    releaseFigure = null;
+    active = anchorFor(id);
+    const topic = byId.get(active);
+    const hash = '#guide/' + active;
+    if (win.location.hash !== hash) win.history.replaceState(win.history.state, '', hash);
+    article.replaceChildren();
+    const title = node(doc, 'h1', topic.title);
+    title.tabIndex = -1;
+    article.append(node(doc, 'div', topic.group, 'pg-group'), title, node(doc, 'p', topic.intro, 'pg-intro'));
+    if (item) article.append(context(doc, item));
+    if (topic.figure) {
+      const figure = node(doc, 'figure');
+      article.append(figure);
+      releaseFigure = mountFigure(figure, topic.figure, item, sampleIndex);
+    }
+    for (const p of topic.paragraphs) article.append(node(doc, 'p', p));
+    if (topic.sources.length) {
+      const details = node(doc, 'details');
+      details.append(node(doc, 'summary', '出处与适用范围'));
+      for (const key of topic.sources) {
+        const [title, url] = references[key];
+        const link = node(doc, 'a', title);
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        details.append(link);
+      }
+      details.append(node(doc, 'small', '资料核对日期　2026-12-01 · 外部原文需联网'));
+      article.append(details);
+    }
+    const more = node(doc, 'footer');
+    more.append(node(doc, 'h2', active === 'index' ? '从这里读起' : '接着读'));
+    for (const id of topic.related) more.append(chapterLink(doc, id));
+    article.append(more);
+    directory(false);
+    drawList();
+    article.scrollTop = 0;
+    if (focus) title.focus({ preventScroll: true });
+  }
+
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    releaseFigure?.();
+    root.remove();
+    opened.delete(host);
+    if (previousFocus?.isConnected && (doc.activeElement === doc.body || host.contains(doc.activeElement))) {
+      previousFocus.focus({ preventScroll: true });
+    }
+  }
+  function close() {
+    dispose();
+    onClose?.();
+  }
+  search.addEventListener('input', drawList);
+  menu.onclick = () => {
+    const show = !root.classList.contains('pg-browsing');
+    directory(show);
+    if (show) search.focus();
+    else article.querySelector('h1').focus();
+  };
+  root.querySelector('[data-close]').onclick = close;
+  root.addEventListener('click', e => {
+    const link = e.target.closest('a[data-chapter]');
+    if (link && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      go(link.dataset.chapter);
+    }
+  });
+  root.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !e.isComposing) {
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    }
+  });
+  opened.set(host, dispose);
+  go(anchor ?? win.location.hash);
+  if (active === 'index' && !win.matchMedia('(min-width: 751px)').matches) {
+    directory(true);
+    menu.focus({ preventScroll: true });
+  }
+  return dispose;
+}

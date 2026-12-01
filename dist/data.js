@@ -1,6 +1,6 @@
 // Original summaries and selected factual values; no third-party images or prose.
 // Reference data are NOT measurements performed by PearLite727.
-export const VERSION = '0.1.0';
+// Original reference metadata from the v0.1 teaching collection.
 export const COLORS = {alpha:'#b8c9d0',gamma:'#75a3a4',delta:'#8cbcb9',cementite:'#d1a06d',liquid:'#dc8468',pearlite:'#d1a06d','proeutectoid-ferrite':'#b8c9d0','proeutectoid-cementite':'#b8875c'};
 export const SOURCES = [
   {name:'Cambridge · 铁碳相图与珠光体',url:'https://www.phase-trans.msm.cam.ac.uk/2022/EMS523U_book.pdf',scope:'相与组织、共析转变。模型使用自绘图形与教材近似参数。'},
@@ -29,12 +29,3 @@ export const MATERIALS = {
   normalized:{id:'ovako-c45-047a-n',name:'C45 · 正火',condition:'+N · 047A 圆棒',dimension:'10 < d < 50 mm',nominalDiameter:20,carbonRange:[.46,.50],yieldMin:300,tensile:[630,630],tensileKind:'典型值',elongation:16,hardness:[190,190],hardnessKind:'典型值',E:210,density:7800,sourceUrl:SOURCES[4].url,evidence:'reference',path:'加热至840–870°C，再于静止空气中冷却。',structure:'铁素体与珠光体为教学预期；本数据表没有逐批金相定量。'},
   tempered:{id:'ovako-c45-047a-qt',name:'C45 · 淬火＋回火',condition:'+QT · 047A 圆棒',dimension:'10 < d < 40 mm',nominalDiameter:20,carbonRange:[.46,.50],yieldMin:370,tensile:[690,770],tensileKind:'资料范围',elongation:14,hardness:[210,240],hardnessKind:'资料范围',E:210,density:7800,sourceUrl:SOURCES[4].url,evidence:'reference',path:'厂家建议油淬奥氏体化840–870°C或水淬820–850°C，随后立即回火。该资料行未给定回火温度和保温时间，不补造工艺配方。',structure:'回火组织的教学预期；不能从二元平衡相图推算其马氏体量或硬度。'}
 };
-
-export const TASKS = [
-  {id:'pearlite',title:'找到珠光体',brief:'缓冷到共析温度刚下方，让组织中全是珠光体。',hint:'共析成分采用0.76 wt%C。珠光体仍含铁素体与渗碳体两个相。',mode:'microstructure'},
-  {id:'half',title:'一半的珠光体',brief:'在727°C刚下方，让珠光体质量分数落在49–51%。',hint:'使用杠杆定律，目标成分接近0.39 wt%C。不是把碳含量直接减半到0.38。',mode:'microstructure'},
-  {id:'austenite',title:'进入奥氏体',brief:'在0.76 wt%C附近升温，使平衡状态只含奥氏体。',hint:'尝试900°C。这是平衡状态浏览，实际转变还需要时间。',mode:'microstructure'},
-  {id:'interstitial',title:'碳的位置',brief:'在晶胞观察中找到“间隙固溶”，并打开它的信息。',hint:'碳进入晶格间隙，不能用“角点被替换”表示。',mode:'lattice'},
-  {id:'solidify',title:'捕捉第一粒晶体',brief:'运行一次凝固实验，回看固相刚出现的曲线段。',hint:'播放后点击曲线前部。过冷度用熔点减去开始形核时的温度。',mode:'solidification'},
-  {id:'deliver',title:'给试样选一个状态',brief:'选择资料中屈服下限≥350 MPa、伸长率≥14%的20 mm圆棒状态。',hint:'比较同一C45变体的正火与淬火回火资料；这些是厂家参考数据，不是程序预测。',mode:'specimen'}
-];

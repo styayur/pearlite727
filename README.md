@@ -1,90 +1,54 @@
-# PearLite727 · 珠熹727
+# 珠熹727 · PearLite727
 
-以三维模型为中心的开源冶金学习沙盒，探索**成分—工艺—组织—性能**之间的联系。主界面保持简洁；选择对象后，按 **I** 或点击 **i** 查看术语解释、计算假设和来源。
+珠熹727 是一个自由材料与工具沙盒。把一块钢装成锤头，拿起来敲铜片，再沿着压痕剖开观察。同一件材料可以继续受热、冷却、拆装、切分和保存。台面从三件材料开始，取材与工具始终开放。
 
-**当前版本：v0.1.0 教学原型。** 已有可计算、可观察的实验模块；它还不是完整的钢热处理求解器。已完成核心数值测试及桌面、390 px窄屏的代表性交互检查；具体覆盖与限制见 docs/VALIDATION.md。
+**v0.2.0 Reforged / 珠熹·重铸**　[下载与发行说明](https://github.com/styayur/pearlite727/releases/tag/v0.2.0)
 
-> **English:** PearLite727 is a model-centered, open-source metallurgy learning sandbox. It combines approximate Fe–Fe₃C equilibrium calculations, illustrative 3D structures, a reproducible solidification experiment, and condition-specific reference data. It is an educational prototype, not a validated materials-property or heat-treatment predictor.
+**English.** A free materials and tools sandbox. Make a hammer or a flat-ended punch, use it on another piece, explore its interior and return to the same work after saving. Runs locally in a browser with an offline illustrated handbook in Chinese.
 
-## 本版可以做什么
+## 开始把玩
 
-| 观察模式 | 已实现的内容 | 如何理解结果 |
+1. 指向台面左侧的中碳钢块，按 **E → 成形与装配 → 装配锤柄**，选低碳钢方棒作柄。
+2. 指向组合锤，按 **E → 拿起**，点铜片的**上表面**。换个落点再敲，拖动台面转个角度观察压痕。点空处放下工具。
+3. 指向铜片，按 **E → 剖视**。指向剖面可查看对应区域的相或组织。**查看 → 放大观察** 可以靠近，空处的 **全台视角** 可回到整张台面。
+4. 从 **热处理** 加热或冷却这片铜，打开 **查看 → 热过程曲线** 回看本件材料的经历。选 **成形与装配 → 切开** 会得到两件有来源记录的材料。
+5. 在空处按 **E → 保存与载入**，可保存到浏览器或交换现场 JSON。配方单独导出后，可据此取出新材料。
+
+| 操作 | 桌面 | 触屏 |
 | --- | --- | --- |
-| 组织 | 点选铁—渗碳体相图；计算已覆盖区域的相组成和质量分数；比较钢缓冷后的珠光体与先共析组织；旋转和剖切三维形貌 | 常压二元 Fe–Fe₃C **亚稳平衡**（暂不考虑石墨稳定体系）的分段线性教学近似。三维形貌、显示体积不等于实测金相或精确体积分数 |
-| 晶胞 | BCC 体心立方、FCC 面心立方、HCP 密排六方；置换/间隙固溶与多相混合示意 | 区分晶胞（晶体排布的重复单元）、晶核（开始长大的晶体）和晶粒（取向大致相同的晶体区域）；Fe₃C 小球图只说明原子数比，不重建真实渗碳体晶体结构 |
-| 凝固 | 均质/异质形核、过冷、潜热释放和再辉；散热强度对照；孕育示意；曲线与组织回看 | 计算热量平衡的**非标定教学模型**。时间为归一化 τ，晶粒尺寸为相对长度，不预测秒、微米或设备效果 |
-| 试样 | 对比同一 Ovako C45 047A、名义直径 20 mm 圆棒的 +N 正火与 +QT 淬火回火资料；线弹性加载示意 | 厂家在指定状态和尺寸区间给出的参考数据，不是成分输入后的程序预测，也不是同一炉次的配对实验；不计算塑性、断裂或真实失效 |
+| 锁定物品、打开动作 | 指向按 E，或单击未持工具的物品 | 长按物品 |
+| 阅读对应小节 | 指向选项按 i；空处按 i 打开目录 | 长按菜单选项；空处菜单也有教程 |
+| 返回 | Esc 逐层返回 | 点返回或返回现场；点台面收起菜单 |
+| 转动与缩放 | 拖动、滚轮 | 单指拖动、双指缩放 |
+| 取材、取物、撤销、保存 | 空处按 E | 长按台面空处 |
 
-另有六个交互挑战：找到珠光体、一半珠光体、进入奥氏体、碳的位置、捕捉第一粒晶体、给试样选择材料状态。上下文信息入口集中说明知识点与证据，实验记录可以导出、按版本检查后读取并重放；对照曲线由保存参数重新计算。
+左右方向键切换选择，Tab 移动菜单焦点。时间与力度菜单可暂停、调速、设置力度及开关接触提示音。阅读手册时，台面上的热过程会等待你返回。
 
-**关键术语：**相是结构与成分性质均一的部分；组织是相的形态、数量与空间配置。过冷指低于平衡凝固温度仍保持液态；潜热是相变释放或吸收的热量；再辉是凝固放热造成的短暂回温。线弹性表示应力与应变成正比且卸载后可恢复；屈服表示开始明显的永久变形。
+## 运行与构建
 
-## 本地运行
+下载发行页上的 **web.zip**，解压后，在含有 `index.html` 的目录运行：
 
-需要 Python 3 和现代浏览器。优先使用 WebGL 2；不支持时自动使用 Canvas 软件投影，保留旋转与观察。进入项目目录后运行：
-
-```bash
-python3 -m http.server --directory dist
+```sh
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-打开 <http://localhost:8000>。请通过本地 HTTP 服务访问，不要直接双击 HTML：浏览器对本地文件的 JavaScript 模块有访问限制。
+打开 [本地台面](http://127.0.0.1:8000/)。资源、教程与插图随包提供。网页使用 ES 模块，需要本地 HTTP 或静态服务器。将同一目录放在静态站点的子路径即可运行，手册章节链接使用 `#guide/`。
 
-Three.js 固定为 **0.180.0**，本版使用的模块和 OrbitControls 已放入 `dist/vendor/`；运行页面不需要 CDN、账户或在线 API。断网时应继续可运行本地实验，信息入口中的外部文献链接需要联网。`package.json` 与锁文件记录依赖版本；运行已有 `dist/` 不需要重新执行安装或构建。
+开发源码使用 Python 3、Node.js 22 或更新版本。从仓库根目录执行：
 
-## 计算与测试
-
-安装支持 ECMAScript 模块及内置测试运行器的 Node.js 后，在项目根目录执行：
-
-```bash
-node --test tests/*.test.mjs
+```sh
+npm start
+npm test
+npm run build
 ```
 
-核心接口：
+也可直接运行 `python -m http.server 8000 --directory dist`。运行和打包使用本机标准库，构建输出在 `release/`。版本源码可从发行页下载。
 
-```js
-import { equilibrium, slowCooled, pureIronState, reactions } from './dist/science.js';
-import { simulateCooling, coolingSweep } from './dist/thermal.js';
+## 材料、工具与模型
 
-const phases = equilibrium(0.76, 900); // wt%C、°C；返回相及质量分数
-const product = slowCooled(0.39);      // 理想缓冷到727°C刚下方的组织组成
-const run = simulateCooling({
-  cooling: 1,                         // 0.25–4，无量纲散热强度
-  nucleation: 'heterogeneous',
-  treatment: 'none',                 // none / inoculation
-  seed: 727,
-});
-const comparison = coolingSweep({ seed: 727 });
-```
+- **六种预设**包括纯铁、低／中／高碳钢教学配方，以及初始退火态纯铜、纯铝。铁碳配方支持 0–6.67 wt%C。材料资料保留成分基准和状态，缺乏定量依据的响应标明为教学示意。
+- **锤与平端压头**使用实际部件尺寸及质量参与接触计算。落点、作用面积、力度、温度与材料状态共同决定表面变化。压痕周边的材料形成隆起。快选形状保持体积，塑性加工另记经历。
+- **内部与热历史**包括 Fe–Fe₃C 亚稳平衡示意、钢缓冷组织、纯铁凝固形核与潜热曲线。0.40–0.50 wt%C 的教学配方有从单相奥氏体淬火、再回火的路径。铜和铝采用各自熔点。热过程以归一化步或 τ 展示。完整三维流动、裂纹扩展、工程硬度预测均超出本版模型范围。
+- **观察尺度**从台面转到剖面、组织或晶胞。剖面纹理表示组织身份与形貌，不能读成实测晶粒尺寸或相体积分数。物品使用软件三维投影，支持有深度遮挡的选取与实体剖面。
 
-纯计算层与三维渲染层独立。测试重点包括成分守恒、相/组织比例边界、转变温度的未定比例、无效输入、热量账本、固相分数边界和同种子重播。单元测试通过不等于浏览器、手机或科学模型已全面验收。
-
-## 需要先知道的边界
-
-- `slowCooled()` 的钢组织比例对应 **727°C 刚下方**，不是室温精确组织比例。室温平衡相组成由 `equilibrium()` 单独计算。
-- 数据集固定使用 0.76、0.022、2.14、4.30、6.67 wt%C 等教学口径；不能把其他教材的 0.77、0.80、2.11、6.70 静默拼入同一组计算。
-- 在恰好发生共析、共晶、包晶或纯铁相变的温度，成分和温度不足以唯一确定转变进度；结果用 `null` 表示未定比例，不能当作 0%。
-- 高碳侧部分液相边界和铸铁缓冷组织比例暂未定量覆盖，接口会显式返回不支持；石墨化、灰铸铁等不在当前亚稳模型内。
-- 平衡相图不能预测实际淬火组织、硬度或强度。TTT（等温转变图）、CCT（连续冷却转变图）、真实相变动力学和完整退火/正火/淬火/回火求解尚未实现。
-- 晶粒细化、固溶、加工硬化、第二相强化的完整机制实验，以及多元成分、自定义材料数据导入、实测振动/超声/电磁处理效果、试样失效均在后续路线图中。
-- 选择尚未建模的处理机制，不能产生杜撰的设备增益。热模型目前只计算无处理与孕育示意。
-
-## 项目结构
-
-```text
-dist/                  可直接运行的静态网页
-  science.js           平衡相与缓冷组织教学模型
-  thermal.js           形核—凝固—潜热模型
-  data.js              学习挑战、材料参考行、来源及解释
-  vendor/              固定版本 Three.js 与原始许可
-tests/                 独立计算层测试
-docs/ROADMAP.md         完整需求、优先级、验收与下一阶段任务
-docs/DATA-POLICY.md     数据身份、单位、来源和新增数据流程
-```
-
-路线图见 [docs/ROADMAP.md](docs/ROADMAP.md)，数据规范见 [docs/DATA-POLICY.md](docs/DATA-POLICY.md)。
-
-## 来源与许可
-
-相图与原理参考 Cambridge、Iowa State、ASM 作者公开材料；C45 参考值来自 [Ovako C45](https://steelnavigator.ovako.com/steel-grades/c45/)，具体状态和尺寸见 `dist/data.js`。形核和潜热模块在返回值中附有自己的模型说明与来源。完整对应关系见数据规范和页面 **i** 入口。
-
-项目原创代码采用 [MIT](LICENSE)。Three.js 与 OrbitControls 保留上游 MIT 许可，见 `dist/vendor/THREE-LICENSE.txt`。本版三维几何与图形由项目代码生成，没有拷贝第三方照片、显微图或教材插图。引用资料、数据库及未来导入资产的权利分别归其提供方；项目 MIT 许可不会重新许可这些第三方内容。
+贡献前请阅读[产品与架构](docs/ROADMAP.md)、[数据与模型规范](docs/DATA-POLICY.md)和[验收记录](docs/VALIDATION.md)。原创代码与文档沿用 [MIT](LICENSE)。来源中的实验图、整表和论文版权归原权利人。
