@@ -1,9 +1,11 @@
 import { recipe, initialThermal, startThermal, stepThermal } from './materials.js';
 import { contact } from './contact.js';
 import { castInMold } from './casting.js';
+import { deformPoint, cutPlastic, validPlastic } from './plasticity.js';
+import { geometryBounds } from './shape-geometry.js';
 
-export const modelVersion = 'workshop-3';
-export const sceneVersion = 4;
+export const modelVersion = 'workshop-4';
+export const sceneVersion = 5;
 export const shapes = {block:[5,2.8,3.4], rod:[8.5,1.3,1.3], sheet:[6.2,0.75,4.4]};
 export const activeLimit = 64; // Top-level rigid bodies; a mounted tool is one body.
 export const collectionLimit = 128; // Stored entities, counting every component.
@@ -54,16 +56,20 @@ function extents(scene,item,rotation) {
     [2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],
     [2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]];
   const head=item.parts.length?byId(scene,item.parts[0]):item;
-  const boxes=[[head.size,0]];
+  const boxes=[[head,0,false]];
   if(item.parts.length) {
-    const [l,h,b]=byId(scene,item.parts[1]).size;
-    boxes.push([[b,h,l],(head.size[2]+l)/2]);
+    const handle=byId(scene,item.parts[1]);
+    boxes.push([handle,(head.size[2]+handle.size[0])/2,true]);
   }
   return rows.map(row=>{
     let low=Infinity,high=-Infinity;
-    for(const [size,along] of boxes) {
-      const radius=row.reduce((r,n,i)=>r+Math.abs(n)*size[i]/2,0);
-      low=Math.min(low,row[2]*along-radius);high=Math.max(high,row[2]*along+radius);
+    for(const [member,along,turned] of boxes) {
+      const box=geometryBounds(member);
+      for(const x of [box.low[0],box.high[0]]) for(const y of [box.low[1],box.high[1]]) for(const z of [box.low[2],box.high[2]]) {
+        const point=turned?[-z,y,x+along]:[x,y,z+along];
+        const projected=row.reduce((sum,value,index)=>sum+value*point[index],0);
+        low=Math.min(low,projected);high=Math.max(high,projected);
+      }
     }
     return [low,high];
   });
@@ -133,7 +139,7 @@ function freeItem(scene,id) {
 }
 function mountable(scene,id) {
   const item=freeItem(scene,id);
-  if (item.kind!=='stock') throw Error('请选择独立材料部件');
+  if (item.kind!=='stock'||item.fixture) throw Error('请选择独立材料部件');
   solid(item);
   return item;
 }
@@ -158,6 +164,7 @@ function detach(scene,tool,index) {
 }
 function form(item,p,punch=false) {
   solid(item);
+  if(item.fixture || item.plastic) throw Error('已变形的材料可继续加工或重熔，快速造型仅用于未塑变材料');
   const shape=punch?'rod':p.shape;
   if (!Object.hasOwn(shapes,shape)) throw Error('未知形状');
   const ratios=dimensions(punch?[10,1,1]:(p.size??shapes[shape]));
@@ -189,8 +196,12 @@ function cut(scene,item,fraction) {
     child.motion=restMotion(child.position,child.size[1]/2);
     const [a,b]=item.domain??[0,1];
     child.domain=[a+start*(b-a),a+end*(b-a)];
+    child.materialOrigin=item.plastic?.ancestor??item.materialOrigin??item.origin??item.id;
     child.marks=child.marks.filter(m=>m.u+2*m.rx/item.size[0]>start && m.u-2*m.rx/item.size[0]<end)
       .map(m=>({...m,u:(m.u-start)/(end-start)}));
+    cutPlastic(item,child,start,end);
+    if(!validPlastic(child)) throw Error('分件超出变形模型的最小尺寸，请调整切分位置');
+    delete child.support;
     parts.push(child);
   }
   for (const child of parts) record(child,'切开',item.id+' → '+parts.map(p=>p.id).join(' + '));
@@ -222,7 +233,7 @@ export function supplyRecipe(p) {
 function supply(scene,p) {
   needRoom(scene);
   const kind=p.kind??'stock';
-  if(!['stock','hammer','punch'].includes(kind)) throw Error('未知的供应物品');
+  if(!['stock','hammer','punch','press','support'].includes(kind)) throw Error('未知的供应物品');
   needIds(scene,kind==='hammer'?3:1);
   // Build off-scene so an invalid recipe or unavailable spawn never leaves loose parts.
   const batch={next:scene.next,items:[],held:null};
@@ -233,11 +244,15 @@ function supply(scene,p) {
     const handle=create(batch,{material:'low',shape:'rod',size:[5.5,.8,.8],position:[0,0]});
     id=mount(batch,byId(batch,head),byId(batch,handle));
   } else {
-    config=supplyRecipe(kind==='punch'?{...p,shape:'rod'}:p);
+    config=supplyRecipe(kind==='punch'?{...p,shape:'rod'}:
+      kind==='press'?{material:'medium',shape:'block',size:[2.5,3,3]}:
+      kind==='support'?{material:'medium',shape:'block',size:[5.5,3,5]}:p);
     const {temperature}=config;
     id=create(batch,{...config,position:[0,0]});
     const material=byId(batch,id);
     if(kind==='punch') form(material,{},true);
+    if(kind==='press') {material.kind='punch';material.name='平面压具';material.workMode='press'}
+    if(kind==='support') {material.fixture='support';material.name='弯折支承'}
     if(temperature>20) {
       startThermal(material,'heat',{target:temperature});
       while(material.thermal.process) stepThermal(material);
@@ -287,16 +302,37 @@ export function applyCommand(scene,action,p={}) {
   if(action==='copy' && item && !item.parent) return duplicate(scene,item,p);
   if (!item || item.stored || byId(scene,item.parent)?.stored) throw Error('物品已移出现场');
   if (['heat','slow','quench','temper'].includes(action)) {
+    if(item.fixture)throw Error('弯折支承仅提供常温约束');
     if (item.parts.length) throw Error('请选定需要处理的部件');
     startThermal(item,action,p.options??{});
     record(item,({heat:'加热',slow:'缓冷',quench:'淬火',temper:'回火'})[action]);
     return item.id;
   }
   if (action==='section') {scene.section=scene.section===item.id?null:item.id;return item.id}
+  if(action==='workMode') {
+    if(!['hammer','punch'].includes(item.kind) || !['contact','press','bend'].includes(p.mode)) throw Error('请选择工具与加工方式');
+    item.workMode=p.mode;return item.id;
+  }
+  if(action==='support') {
+    freeItem(scene,item.id);solid(item);
+    const support=freeItem(scene,p.other);
+    if(support.fixture!=='support' || item.parts.length || item.fixture ||
+      item.size[0]*(item.plastic?.scale[0]??1)<support.size[0]*.9 ||
+      item.size[2]*(item.plastic?.scale[2]??1)>support.size[2])
+      throw Error('请选择能跨过支承且宽度不超过支承的棒或片');
+    if(Math.abs(support.motion.rotation[3])<.999) throw Error('请先将支承放平');
+    const rail=support.size[0]*.38;
+    const bottom=Math.min(...[-rail,rail].map(x=>
+      deformPoint(item,[x/(item.plastic?.scale[0]??1),-item.size[1]/2,0])[1]));
+    item.motion={...restMotion(support.position,support.motion.position[1]+support.size[1]/2-bottom),sleeping:false};
+    item.position=[...support.position];item.support=support.id;
+    if(scene.held===item.id)scene.held=null;
+    return item.id;
+  }
   if (action==='strike') {
     const tool=freeItem(scene,scene.held);
-    const {head,depth}=contact(scene,tool,item,p.u,p.v,scene.effort);
-    const label=tool.kind==='punch'?'压入':'敲击';
+    const {head,depth,mode}=contact(scene,tool,item,p.u,p.v,scene.effort,p);
+    const label=mode==='press'?'压扁':mode==='bend'?'弯折':tool.kind==='punch'?'压入':'敲击';
     record(item,label,tool.id+' · '+depth.toFixed(3)+' cm');
     record(head,'工具接触',item.id);
     if (head!==tool) record(tool,label,item.id);
@@ -341,6 +377,7 @@ export function applyCommand(scene,action,p={}) {
     }
     default:
       if(item.parts.length) throw Error('请先拆下部件');
+      if(item.fixture) throw Error('支承保持固定几何，可拿持、收藏与回收');
       if(action==='cut') return cut(scene,item,p.fraction);
       if(action==='shape'||action==='punch') {form(item,p,action==='punch');return item.id}
       throw Error('未知操作');

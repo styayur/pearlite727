@@ -3,10 +3,11 @@
 export function bindStrike(scene,hit) {
   const get=id=>scene.items.find(p=>p.id===id);
   const tool=get(scene.held),root=get(hit?.id),target=hit?.part?get(hit.part):root;
-  if(!tool || !root || !target || hit.surface!=='top' ||
+  if(!tool || !root || !target || (!['top','side','bottom'].includes(hit.surface)) ||
      !['hammer','punch'].includes(tool.kind) || ![hit.u,hit.v].every(n=>Number.isFinite(n)&&n>=0&&n<=1))return null;
   const kind=tool.kind, members=tool.parts.map(get), slot=root.parts.indexOf(target.id);
   const point={id:target.id,u:hit.u,v:hit.v};
+  if(hit.materialHit)Object.assign(point,structuredClone(hit.materialHit));
   function valid(current) {
     return current===scene && scene.held===tool.id && get(tool.id)===tool &&
       tool.kind===kind && !tool.parent && !tool.stored && root!==tool &&

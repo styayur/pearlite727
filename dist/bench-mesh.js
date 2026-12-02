@@ -1,4 +1,5 @@
 import { surfaceOffset } from './contact.js';
+import { deformPoint, shapeKnots, supportBoxes } from './plasticity.js';
 
 export const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
@@ -27,6 +28,10 @@ export function sectionHeight(u,v,progress=1,axis='z') {
   return .5-1.4*(distance-1+.59*progress);
 }
 export function buildMesh(item, section, axisLimit=112, axis='z') {
+  if(item.fixture) return supportBoxes(item).flatMap(box=>
+    buildMesh({...item,fixture:undefined,size:box.size},false,axisLimit,axis).map(face=>({
+      ...face,points:face.points.map(point=>point.map((value,index)=>value+box.offset[index]))
+    })));
   const [length, height, width] = item.size;
   const triangles = [];
   function face(points, side) {
@@ -43,7 +48,7 @@ export function buildMesh(item, section, axisLimit=112, axis='z') {
     for (let i = 2; i < points.length; i++) triangles.push({ points: [points[0], points[i-1], points[i]], side });
   }
   function ticks(axis, extent) {
-    const cuts = [0, 1];
+    const cuts = axis==='u'?shapeKnots(item):[0,1];
     for (const mark of item.marks) {
       const center = mark[axis];
       const radius = (axis === 'u' ? mark.rx : mark.rz) ?? mark.radius;
@@ -107,7 +112,18 @@ export function buildMesh(item, section, axisLimit=112, axis='z') {
     wall(back[i],back[i-1],'side');
     wall(front[i-1],front[i],'side');
   }
-  face([back[0],back.at(-1),front.at(-1),front[0]].map(floor),'bottom');
+  if(item.plastic) {
+    for(let row=1;row<rows.length;row++) for(let column=1;column<us.length;column++)
+      face([rows[row-1][column-1],rows[row-1][column],rows[row][column],rows[row][column-1]].map(floor),'bottom');
+    const mapped=new Map();
+    for(const triangle of triangles) triangle.points=triangle.points.map(point=>{
+      if(!mapped.has(point)) {
+        const result=deformPoint(item,point);
+        result.reference=[...point];mapped.set(point,result);
+      }
+      return mapped.get(point);
+    });
+  } else face([back[0],back.at(-1),front.at(-1),front[0]].map(floor),'bottom');
   return triangles;
 }
 

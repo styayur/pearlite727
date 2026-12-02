@@ -140,12 +140,12 @@ function tap(x,y) {
   const h=bench.pick(x,y,!!held);
   if(held && h && h.id!==held.id && ['hammer','punch'].includes(held.kind)) {
     const binding=bindStrike(world.scene,h);
-    if(!binding || !h.worldPoint) {note('请选择另一件固态材料的上表面');return}
+    if(!binding || !h.worldPoint) {note('请选择另一件固态材料的实体表面');return}
     const started=physics.strike(held.id,h.id,h.part??h.id,h.worldPoint,h.normal,()=>{
       if(reading || pop.open || document.hidden || !binding.valid(world.scene))return false;
       try {world.run('strike',binding.point);sound.play(binding.kind,binding.target,world.scene.effort);return true}
       catch(error) {note(error.message);return false}
-    },binding.kind);
+    },held.workMode??binding.kind);
     if(!started)note('请移动工具，让接触面能够靠近落点');
   } else if(held)act('drop',{id:held.id});
   else if(h && act('take',{id:h.id})) {
@@ -272,10 +272,10 @@ function frame(now) {
       while(elapsed>=50) {
         elapsed-=50;
         // Only complete melting can level a marked stock surface and change its collider.
-        const surfaces=processing.filter(p=>p.marks.length);
+        const surfaces=processing.filter(p=>p.marks.length || p.plastic);
         changed=tick(world.scene,processing)||changed;
         if(processing.some(p=>!p.thermal.process))processing=processing.filter(p=>p.thermal.process);
-        if(surfaces.some(p=>!p.marks.length))sync(false,true);
+        if(surfaces.some(p=>!p.marks.length && !p.plastic))sync(false,true);
       }
     } else elapsed=0;
     if(changed || bench.animating()){if(pop.open)menus.ensure();redraw()}

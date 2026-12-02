@@ -155,7 +155,7 @@ function alloyStep(s, r, p, target, speed, heating) {
 // Erase the solid surface only once the last solid has melted. On a cut
 // face the retained rim and hollow can have different integrated volumes.
 function clearMeltedSolid(item) {
-  if (item.marks?.length && item.size) {
+  if ((item.marks?.length || item.plastic) && item.size) {
     const volume = stockMass(item) / density(item.recipe);
     const [length,,width] = item.size;
     // Prefer moving the level inside the existing footprint. For a sheet at
@@ -167,7 +167,11 @@ function clearMeltedSolid(item) {
     item.size = [newLength, height, volume / (newLength * height)];
   }
   if (item.marks?.length) item.marks.length = 0;
+  delete item.plastic;
+  delete item.support;
+  delete item.cutOffset;
   delete item.domain;
+  item.materialOrigin=item.id;
   item.thermal.coldWork = 0;
   item.thermal.lastSolidification = null;
 }
