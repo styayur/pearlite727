@@ -17,7 +17,7 @@ function parse(source) {
   try {data=JSON.parse(source)} catch {throw Error('无法读取 JSON 文本')}
   if(!plain(data)||data.application!==header.application||
     !models.has(data.version)||data.model!==models.get(data.version))
-    throw Error('支持 v0.2.0、v0.2.1 和 v0.3.0 现场或配方。v0.1 实验记录请用原型打开。');
+    throw Error('支持 v0.2.0、v0.2.1 和 v0.3.x 现场或配方。v0.1 实验记录请用原型打开。');
   return data;
 }
 function validatedRecipe(value,legacy) {

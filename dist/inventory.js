@@ -54,7 +54,7 @@ export function createInventory({world,act,close,guide,notice,onClose=close}) {
   let tab='materials', configuring=false, focused=null, hovered=null, opener=null, drag=null, blockedClick=null;
   function dismiss() {
     if(host.hidden) return;
-    host.hidden=true;drag=null;hovered=null;blockedClick=null;
+    host.hidden=true;cancelPress();drag=null;hovered=focused=blockedClick=null;body.replaceChildren();
     onClose?.();
     if(opener?.isConnected && !opener.closest('[inert]')) opener.focus({preventScroll:true});
   }
@@ -64,7 +64,8 @@ export function createInventory({world,act,close,guide,notice,onClose=close}) {
       if(act(action,p)!==false) {dismiss();return}
       const usage=inventoryUsage(world.scene);
       if(usage.active>=activeLimit && ['supply','copy','retrieve'].includes(action))
-        error.textContent='台面已有 '+activeLimit+' 件物品，请在个人收藏中先收起一件。';
+        error.textContent='台面已有 '+activeLimit+' 件物品，请在个人收藏中先收起或回收一件。';
+      else if(action==='undoRecycle') error.textContent='请先腾出台面或收藏空间，再恢复原件。';
       else if(action==='store') error.textContent='收藏空间不足，请先取出一件藏品。';
       else error.textContent='操作未完成，请检查材料、尺寸和可用空间。';
     } catch(e) {error.textContent=e.message;notice?.(e.message)}
@@ -170,7 +171,7 @@ export function createInventory({world,act,close,guide,notice,onClose=close}) {
         const shell=card(grid,{title:p.name,detail:p.id,kind:p.kind,size:head.size,color:head.recipe.color,
           handle:handle&&{size:handle.size,color:handle.recipe.color},args:{id:p.id},action:'retrieve',key:'retrieve',item:p});
         const copy=control('取出副本','copy',()=>invoke('copy',{id:p.id,hold:true}),'inv-secondary');
-        copy.item=p;shell.append(copy);
+        copy.item=p;shell.append(copy,control('回收原件','recycle',()=>invoke('recycle',{id:p.id}),'inv-secondary'));
       }
       if(!stored.length) body.prepend(el('p','收藏为空。可在下方选择台面物品收起。'));
       const manage=el('div','',{className:'inv-manage'});
@@ -179,8 +180,11 @@ export function createInventory({world,act,close,guide,notice,onClose=close}) {
       if(roots.length) {
         const which=select(roots.map(p=>[p.id,p.name+' · '+p.id]),scene.held??roots[0].id);
         which.setAttribute('aria-label','台面物品');which.dataset.help='store';
-        manage.append(which,control('收起','store',()=>invoke('store',{id:which.value})));
+        manage.append(which,control('收起','store',()=>invoke('store',{id:which.value})),
+          control('回收原件','recycle',()=>invoke('recycle',{id:which.value})));
       }
+      manage.append(el('small','回收移除原件和部件。基础材料仍可无限取用。'));
+      if(world.recycled)manage.append(control('撤销最近回收','recycle',()=>invoke('undoRecycle')));
       body.append(manage);
     }
   }
@@ -189,14 +193,27 @@ export function createInventory({world,act,close,guide,notice,onClose=close}) {
     opener=document.activeElement;focused=null;configuring=false;
     host.hidden=false;render();restoreFocus();
   }
+  let press=null,pressTimer;
+  function cancelPress() {clearTimeout(pressTimer);press=null}
+  window.addEventListener('blur',cancelPress);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelPress()});
   host.addEventListener('focusin',e=>{focused=e.target.closest('button,input,select')??e.target;hovered=null});
   host.addEventListener('pointermove',e=>{
+    if(press && Math.hypot(e.clientX-press.x,e.clientY-press.y)>7)cancelPress();
     hovered=e.target.closest('[data-help]');
     if(drag?.id===e.pointerId && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7) drag.moved=true;
   });
   host.addEventListener('pointerleave',()=>{hovered=null});
   host.addEventListener('pointerdown',e=>{
-    blockedClick=null;
+    cancelPress();blockedClick=null;
+    const topicButton=e.target.closest('button[data-help]');
+    if(e.pointerType!=='mouse' && e.isPrimary && topicButton) {
+      press={x:e.clientX,y:e.clientY};
+      pressTimer=setTimeout(()=>{
+        if(host.hidden || host.inert || !topicButton.isConnected)return;
+        blockedClick=topicButton;drag=null;hovered=topicButton;explain();
+      },540);
+    }
     const source=e.target.closest('.inv-card');
     if(source && e.button===0 && e.isPrimary) {
       drag={source,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
@@ -204,7 +221,7 @@ export function createInventory({world,act,close,guide,notice,onClose=close}) {
     }
   });
   host.addEventListener('pointerup',e=>{
-    if(drag?.id!==e.pointerId) return;
+    cancelPress();if(drag?.id!==e.pointerId) return;
     const {source,moved}=drag;drag=null;
     if(!moved) return;
     blockedClick=source;
@@ -212,7 +229,9 @@ export function createInventory({world,act,close,guide,notice,onClose=close}) {
     if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) source.pickup();
   });
   host.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId) drag=null});
-  host.addEventListener('pointercancel',()=>{drag=null});
+  host.addEventListener('pointercancel',()=>{cancelPress();drag=null});
+  host.addEventListener('pointerleave',cancelPress);
+  host.addEventListener('contextmenu',e=>{if(e.target.closest('button'))e.preventDefault()});
   host.addEventListener('click',e=>{
     if(blockedClick && e.detail && blockedClick.contains(e.target)) {
       e.stopImmediatePropagation();e.preventDefault();

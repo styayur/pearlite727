@@ -35,13 +35,14 @@ export const topics = [
   chapter('inventory', '从物品栏取材', '在桌面上', '按 B 打开物品栏。想比较两片铜，可以从资源库连续取两片，各自拿到台面上观察。', [
     '每次从资源库取用，都会生成一件有独立编号的新物品。材料和成品工具可直接取用，也可以亲自装配。资源库中的选项可按 i 阅读，Esc 返回。',
     '要接着加工自己敲过的那一片，到个人收藏里找它。重新取出会带回原来的部件、热历史和压痕。复制后，两件可以沿不同路径加工。',
-    '收进收藏的物品退出台面的运动计算。活动物品达到上限时，先挑一件收起，再取下一件。',
+    '收进收藏的物品退出台面的运动计算。台面或收藏满时，可在个人收藏回收原件（含部件）。最近一件可在本次现场恢复，原编号、压痕和热历史随件返回。',
   ], ['storage', 'handling', 'materials']),
   chapter('storage', '收起、取回与复制', '在桌面上', '桌面太挤时可以把一件物品收起。取回后，之前加工出的表面仍属于它。', [
+    '回收会移除所选原件及部件，基础供应和已存配方独立保留。本次现场可撤销最近回收。收藏件回到收藏，台面件恢复原姿态后交给重力。',
     '复制适合比较。先保留两份相同起点的材料，只给其中一份热处理，再用同一工具在相同位置压入。复制是一次沙盒操作，两件物品从此有各自的记录。',
   ], ['handling', 'quenching', 'saving']),
   chapter('scene', '视角、时间与撤销', '在桌面上', '转动物品或改变观察距离，可以分清表面的高低。切换视角和打开教程都属于观察。', [
-    '打开时间控制可以暂停或调节演变速度。不同图上的横轴另有单位，例如凝固图使用归一化时间 τ。教程里的进度滑块只回看该图示。',
+    '打开时间控制可暂停或调节热过程，拿持和重力照常。物品栏、手册或后台会同时暂停物理与热过程。不同图上的横轴另有单位，例如凝固图使用归一化时间 τ。教程里的进度滑块只回看该图示。',
     '暂停或调速控制材料演变，挥锤和压入手势按自己的时长播放。工具接触材料时才留下压痕，开启声音时也是在这时发声。接触前按 Esc、打开菜单或切到后台会取消动作。接触后可用撤销恢复加工前的现场。保存只记录当时已经发生的变化。',
     '做完加工想比较前后时，撤销可回到操作前。重新开始另起现场；希望保留已有物品时先保存或导出。声音等偏好可从设置调整。',
   ], ['section', 'cooling-curves', 'saving']),
@@ -154,7 +155,7 @@ const actions = {
   take: 'handling', drop: 'handling', move: 'handling', held: 'handling', rotate: 'handling', release: 'handling',
   physics: 'collision', impact: 'collision', collection: 'storage', library: 'inventory',
   supply: 'inventory', forgetRecipe: 'inventory',
-  store: 'storage', retrieve: 'storage', copy: 'storage',
+  recycle: 'storage', store: 'storage', retrieve: 'storage', copy: 'storage',
   melt: 'melting', cast: 'melting', pour: 'melting', mold: 'melting', crucible: 'melting',
   part: 'assembly', hammer: 'assembly', handle: 'assembly', head: 'assembly',
   create: 'materials', recipe: 'materials', material: 'materials', heat: 'heating', slow: 'slow-cooling',

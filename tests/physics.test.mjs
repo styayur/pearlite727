@@ -243,3 +243,11 @@ test('removing a sleeping stack support wakes its neighbour before any solver ti
   near(p.pose('p3').position[1],2.5);
   assert.equal(p.active,false);
 });
+
+test('slow shallow approach stops in the hand; a renewed firm push releases at the same wall',async t=>{
+  const {p,w,run}=await setup(t,[stock('p1',[1,1,1],[-1.001,3,0]),stock('p2',[1,8,4],[0,4,0])]);
+  run('take',{id:'p1'});p.target([-.89,3,0]);tick(p,60);
+  assert.equal(w.scene.held,'p1');near(p.pose('p1').position[0],-1,.01);
+  p.target([5,3,0]);tick(p,2);assert.equal(w.scene.held,null);
+  tick(p,240);assert.equal(w.scene.items[0].motion.sleeping,true);
+});
