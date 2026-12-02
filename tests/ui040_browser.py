@@ -53,6 +53,18 @@ with sync_playwright() as pw:
         page.wait_for_timeout(1700)
     def mode(id,name):
         choose(id);click('加工方式');click(name)
+    def lift_clear(id):
+        assert state()['held']==id,('tool unavailable',id,state()['held'])
+        for _ in range(10):page.keyboard.press('PageUp')
+        page.wait_for_timeout(650)
+        assert state()['held']==id,('lift obstructed',id)
+    def park(id,x=1040):
+        lift_clear(id)
+        page.mouse.move(x,660)
+        page.wait_for_timeout(800)
+        assert state()['held']==id,('transfer obstructed',id)
+        page.keyboard.press('Space')
+        page.wait_for_function("id=>inspection.world.scene.items.find(p=>p.id===id).motion.sleeping",arg=id)
     def save():
         scene();click('保存与载入');click('保存到浏览器')
         return page.evaluate("""Object.values(localStorage).map(s=>JSON.parse(s)).find(s=>s.type==='scene').scene""")
@@ -65,13 +77,15 @@ with sync_playwright() as pw:
     hit('p2')
     assert item('p2')['plastic']['revision']==2
     assert item(press)['plastic']['revision']==2
-    page.keyboard.press('Space')
+    park(press)
     punch=supply('平端压头')
     hit('p1','side')
     assert item('p1').get('plastic',{}).get('revision')==1,page.locator('#notice').inner_text()
-    page.keyboard.press('Space')
+    park(punch,60)
     choose('p2');click('拿起')
-    page.keyboard.press('r');page.mouse.wheel(0,-120);page.wait_for_timeout(400);page.keyboard.press('Space')
+    page.keyboard.press('r');page.mouse.wheel(0,-120);page.wait_for_timeout(400)
+    assert state()['held']=='p2'
+    page.keyboard.press('Space')
     page.wait_for_timeout(500)
     choose('p2');click('剖视');page.wait_for_timeout(350)
     choose('p2');click('合上剖面')
@@ -80,14 +94,17 @@ with sync_playwright() as pw:
     page.get_by_role('button',name=' · '+support,exact=False).click()
     page.wait_for_timeout(900)
     choose(press);click('拿起');mode(press,'支承弯折')
+    lift_clear(press)
     choose('p3');click('查看');click('放大观察');page.wait_for_timeout(400)
     hit('p3')
     assert item('p3').get('plastic',{}).get('revision')==1,(page.locator('#notice').inner_text(),state())
     hit('p3')
     assert item('p3')['plastic']['revision']==2,page.locator('#notice').inner_text()
-    page.keyboard.press('Space')
+    park(press)
     choose('p3');click('拿起');page.keyboard.press('q');page.mouse.wheel(0,-100)
-    page.wait_for_timeout(300);page.keyboard.press('Space');page.wait_for_timeout(900)
+    page.wait_for_timeout(300)
+    assert state()['held']=='p3'
+    page.keyboard.press('Space');page.wait_for_timeout(900)
     choose('p3');click('剖视');page.wait_for_timeout(300)
     choose('p3');click('成形与装配');click('切开');click('分成两件')
     page.wait_for_timeout(800)
@@ -126,11 +143,13 @@ with sync_playwright() as pw:
     assert soft['targetDose']<hard['targetDose'] and soft['toolDose']>hard['toolDose']
     assert quenched['targetDose']<hard['targetDose'] and quenched['toolDose']>hard['toolDose']
     page.goto(base,wait_until='networkidle')
-    supply('平面压具');hit('p2');page.keyboard.press('Space')
+    collision_press=supply('平面压具');hit('p2');park(collision_press)
     choose('p2');click('拿起');page.wait_for_timeout(450)
+    assert state()['held']=='p2'
     page.keyboard.press('q')
     for _ in range(3):page.keyboard.press('PageDown')
     page.wait_for_timeout(480)
+    assert state()['held']=='p2'
     obstacle=page.evaluate("""()=>{
         const bench=inspection.bench;
         const [ox,oz]=bench.ground(0,0),[xx,xz]=bench.ground(1,0),[yx,yz]=bench.ground(0,1);
