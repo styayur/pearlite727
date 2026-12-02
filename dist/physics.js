@@ -239,7 +239,7 @@ export async function createPhysics({onDrop,onContact}={}) {
         wakeNeighbours(e);
         if (!retainedGoal) followVelocity=reset?zero:limit(inherit(e,e.now).linear,168);
         e.body.setBodyType(R.RigidBodyType.KinematicPositionBased,true);
-        goal=retainedGoal ?? {position:reset?e.now.position:add(e.now.position,[0,3,0]),rotation:e.now.rotation};
+        goal=retainedGoal ?? {position:reset?e.now.position:[e.now.position[0],Math.min(80,e.now.position[1]+3),e.now.position[2]],rotation:e.now.rotation};
         readBody(e);
       } else goal=null;
     }
@@ -307,7 +307,8 @@ export async function createPhysics({onDrop,onContact}={}) {
         const wasStrike=!!stroke;
         cancelStrike();
         const closing=Math.max(-dot(delta,hit.normal),-dot(sub(end.position,current.position),hit.normal));
-        if (!wasStrike && closing<.08 && hit.depth<.008 && radians<.008) {
+        const approachSpeed=-dot(sub(end.position,current.position),hit.normal)/dt;
+        if (!wasStrike && (closing<.08 || approachSpeed<1.5 && closing<.35) && hit.depth<.008 && radians<.008) {
           goal=next;followVelocity=zero; // Numeric grazing, including a nearly level floor drag.
           return;
         }
@@ -371,7 +372,7 @@ export async function createPhysics({onDrop,onContact}={}) {
   return {sync,step,pose,target,turn,strike,cancelStrike,dispose,get striking(){return !!stroke},get active(){
     if (stroke) return true;
     for (const e of entries.values()) {
-      if (e.id===held ? goal && (!arrived(e.now,goal) || length(followVelocity)>.025) : !e.body.isSleeping()) return true;
+      if (e.id===held ? goal && (!arrived(e.now,goal) || length(followVelocity)>.025) : !e.now.sleeping) return true;
     }
     return false;
   }};

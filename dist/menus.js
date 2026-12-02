@@ -186,14 +186,15 @@ export function createMenus(ctx) {
       if(a)rows.unshift([a.name,a.id,()=>{const c=el('div','',{className:'content'});c.append(el('p',a.description),button('了解'+a.name,a.id,()=>guide(a.id,p)));pop.show(c,a.name)}]);
     }
     if(!sub || !p.parent)rows.push(['移位与收纳','move',()=>list('移位与收纳',[
-      ['移到台面位置','move',()=>ctx.move(rootId)],['收起','store',()=>act('store',{id:rootId})],['复制','copy',()=>act('copy',{id:rootId})]],'move',assembly),assembly]);
+      ['移到台面位置','move',()=>ctx.move(rootId)],['收起','store',()=>act('store',{id:rootId})],['复制','copy',()=>act('copy',{id:rootId})],
+      ['回收原件（含部件）','recycle',()=>act('recycle',{id:rootId})]],'move',assembly),assembly]);
     rows.push(['台面','scene',()=>sceneMenu(true),binding()]);
     pop.show(choices(rows),sub?label(p):'',context);
   }
   function timeMenu() {
     const f=form('时间与力度','time'),rate=field(f.f,'模拟速度',select([[.25,'¼ 倍'],[.5,'½ 倍'],[1,'原速'],[2,'2 倍'],[4,'4 倍']],scene().speed));
     const force=field(f.f,'敲击／压入力度（%）',numeric(Math.round(scene().effort*100),5,100,1));force.dataset.help='contact';
-    const pause=field(f.f,'模拟时间',select([['run','继续'],['pause','暂停']],scene().paused?'pause':'run'));
+    const pause=field(f.f,'模拟时间',select([['run','运行热过程'],['pause','暂停热过程']],scene().paused?'pause':'run'));
     const sound=field(f.f,'接触提示音',select([['off','静音'],['on','开启']],scene().muted===false?'on':'off'));
     f.submit('应用',()=>done(()=>{world.run('time',{paused:pause.value==='pause',speed:Number(rate.value),muted:sound.value==='off'});world.run('effort',{value:force.valueAsNumber/100})}));
   }
@@ -211,6 +212,7 @@ export function createMenus(ctx) {
         ['导入现场 JSON','import',()=>pickFile('import',s=>done(()=>{world.restore(decodeScene(s));ctx.rebuild()},'已载入现场'))],
         ['导入配方','recipe',()=>pickFile('recipe',s=>makeShape(null,decodeRecipe(s)))]],'save')],
       ['全台视角','inspect',()=>done(()=>bench.focus(null))],['教程','guide',()=>guide('index',null)],['重新摆台','restart',()=>list('重新摆台',[['恢复初始三件材料','restart',()=>done(()=>{world.restore(freshScene());ctx.rebuild();bench.focus(null)},'已重新摆台，可撤销')]],'restart')]];
+    if(world.recycled)rows.push(['撤销最近回收','recycle',()=>act('undoRecycle')]);
     if(scene().held)rows.unshift(['放手','drop',()=>act('drop',{id:scene().held}),binding(scene().held)]);
     pop.show(choices(rows),sub?'台面':'',binding());
   }

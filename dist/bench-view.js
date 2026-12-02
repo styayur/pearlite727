@@ -147,6 +147,7 @@ export function createBench(canvas) {
     const index=new Map(scene.items.map(i=>[i.id,i]));
     const previous=new Map(bodies.map(b=>[b.item.id,b])),result=[];
     const nextStored=new Set(scene.items.filter(i=>i.stored && !i.parent).map(i=>i.id));
+    for(const id of departures.keys())if(!index.has(id))releaseDeparture(id);
     for(const id of nextStored) {
       if(stored.has(id) || reduced?.matches)continue;
       const last=bodies.find(b=>b.id===id);

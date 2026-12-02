@@ -39,7 +39,7 @@ export function inventoryUsage(scene) {
   return {active:activeRoots(scene).length,stored:stored.reduce((sum,p)=>sum+treeSize(scene,p),0)};
 }
 function needRoom(scene) {
-  if(activeRoots(scene).length>=activeLimit) throw Error('台面已有 '+activeLimit+' 件物品，请先收起一件');
+  if(activeRoots(scene).length>=activeLimit) throw Error('台面已有 '+activeLimit+' 件物品，请先收起或回收一件');
 }
 function needIds(scene,count) {
   if(scene.next+count>999999999) throw Error('现场编号已用尽');
@@ -276,6 +276,14 @@ export function applyCommand(scene,action,p={}) {
     return p.hold?hold(scene,item):item.id;
   }
   const item=byId(scene,p.id);
+  if(action==='recycle') {
+    if(!item || item.parent) throw Error('请选择完整物品回收');
+    const removed=new Set([item.id,...item.parts]);
+    scene.items=scene.items.filter(p=>!removed.has(p.id));
+    if(removed.has(scene.held)) scene.held=null;
+    if(removed.has(scene.section)) scene.section=null;
+    return item.id;
+  }
   if(action==='copy' && item && !item.parent) return duplicate(scene,item,p);
   if (!item || item.stored || byId(scene,item.parent)?.stored) throw Error('物品已移出现场');
   if (['heat','slow','quench','temper'].includes(action)) {
@@ -339,10 +347,10 @@ export function applyCommand(scene,action,p={}) {
   }
 }
 
-export function tick(scene) {
+export function tick(scene,items=scene.items) {
   if(scene.paused) return false;
   let changed=false;
-  for(const item of scene.items) {
+  for(const item of items) {
     if(!item.thermal?.process || item.stored || (item.parent && byId(scene,item.parent).stored)) continue;
     stepThermal(item);changed=true;
   }
@@ -350,17 +358,30 @@ export function tick(scene) {
 }
 
 export class Workshop {
-  constructor(scene=freshScene()) {this.scene=scene;this.previous=null}
+  constructor(scene=freshScene()) {this.scene=scene;this.previous=null;this.recycled=null}
   run(action,p) {
     const next=structuredClone(this.scene);
+    if(action==='undoRecycle') {
+      const batch=this.recycled;
+      if(!batch) throw Error('本次现场还没有可恢复的回收件');
+      const root=batch.find(item=>!item.parent);
+      if(root.stored) {
+        if(inventoryUsage(next).stored+batch.length>collectionLimit) throw Error('请先腾出足够的收藏空间');
+      } else needRoom(next);
+      next.items.push(...structuredClone(batch));
+      this.previous=this.scene;this.scene=next;this.recycled=null;
+      return root.id;
+    }
     const id=applyCommand(next,action,p);
+    if(action==='recycle') this.recycled=this.scene.items.filter(item=>item.id===id || item.parent===id);
     if (!['section','time','effort','take','drop'].includes(action)) this.previous=this.scene;
     this.scene=next;
     return id;
   }
-  restore(scene) {this.previous=this.scene;this.scene=scene}
+  restore(scene) {this.previous=this.scene;this.scene=scene;this.recycled=null}
   undo() {
     if (!this.previous) throw Error('还没有可撤销的加工或场景操作');
     this.scene=this.previous;this.previous=null;
+    if(this.recycled?.some(p=>byId(this.scene,p.id) || Number(p.id.slice(1))>=this.scene.next)) this.recycled=null;
   }
 }

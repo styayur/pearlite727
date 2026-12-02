@@ -140,3 +140,30 @@ test('casting a configured molten batch keeps its ID, conserved mass and reloada
   while(get().thermal.process) {tick(w.scene);tick(restored)}
   assert.equal(get().thermal.solidFraction,1);assert.deepEqual(load(restored),w.scene);
 });
+
+test('recycle restores the original tree across intervening actions without rewinding other work',()=>{
+  const w=new Workshop(),hammer=w.run('supply',{kind:'hammer'});
+  const [head,handle]=byId(w.scene,hammer).parts;
+  w.run('heat',{id:head,options:{target:640}});tick(w.scene);
+  w.run('strike',{id:'p2',u:.4,v:.5});w.run('section',{id:handle});
+  const original=structuredClone(w.scene.items.filter(p=>p.parent===hammer || p.id===hammer));
+  assert.throws(()=>w.run('recycle',{id:head}));
+  w.run('recycle',{id:hammer});assert.equal(w.scene.section,null);assert.equal(w.scene.held,null);
+  const other=w.run('supply',{shape:'sheet'});
+  assert.equal(w.run('undoRecycle'),hammer);assert.equal(w.scene.held,other);
+  for(const item of original) assert.deepEqual(byId(w.scene,item.id),item);
+  assert.equal(byId(w.scene,'p2').marks.length,1);assert.deepEqual(load(w.scene),w.scene);
+  w.run('store',{id:hammer});w.run('recycle',{id:hammer});
+  w.run('undoRecycle');assert.equal(inventoryUsage(w.scene).stored,3);
+  assert.throws(()=>w.run('undoRecycle'));
+  w.run('recycle',{id:hammer});w.restore(freshScene());assert.throws(()=>w.run('undoRecycle'));
+});
+
+test('full bench can recycle and supply, and failed recovery keeps the last recycled original',()=>{
+  const w=new Workshop();
+  while(inventoryUsage(w.scene).active<activeLimit) supply(w.scene,{position:[24,24],hold:false});
+  w.run('recycle',{id:'p1'});const next=w.run('supply',{position:[24,24]});
+  const before=w.scene;assert.throws(()=>w.run('undoRecycle'),/回收/);assert.equal(w.scene,before);
+  w.run('store',{id:next});w.run('undoRecycle');assert.ok(byId(w.scene,'p1'));
+  assert.deepEqual(inventoryUsage(w.scene),{active:64,stored:1});
+});

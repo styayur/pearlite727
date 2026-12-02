@@ -178,6 +178,13 @@ export function openGuide(host, { anchor, item = null, scene, sampleIndex, onClo
     }
   });
   root.addEventListener('keydown', e => {
+    if(e.key==='Tab' && host.id==='reader') {
+      const controls=[...root.querySelectorAll('button,a[href],input,select,summary')].filter(n=>!n.disabled && n.getClientRects().length);
+      const first=controls[0],last=controls.at(-1);
+      if(e.shiftKey && doc.activeElement===first || !e.shiftKey && doc.activeElement===last) {
+        e.preventDefault();(e.shiftKey?last:first)?.focus();
+      }
+    }
     if (e.key === 'Escape' && !e.isComposing) {
       e.preventDefault();
       e.stopPropagation();

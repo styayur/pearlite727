@@ -12,7 +12,8 @@ import { bindStrike } from './strike-action.js';
 const $=s=>document.querySelector(s), canvas=$('#bench'), reader=$('#reader'), hover=$('#hover');
 const world=new Workshop(), bench=createBench(canvas), pop=new Popover($('#menu'),canvas);
 const sound=createSound(()=>world.scene);
-let alpha=1, synced=null, holdHeight=4;
+let processing=[];
+let alpha=1, synced=null, holdHeight=4, gripOffset=[0,0];
 const physics=await createPhysics({
   onDrop(){hover.hidden=true;note('碰到阻挡，已脱手')},
   onContact(event){sound.play('contact',byId(world.scene,event?.id),event?.strength??.35)}
@@ -22,11 +23,13 @@ function sync(reset=false, geometryChanged=false) {
   if(reset || geometryChanged || synced!==world.scene) {
     physics.sync(world.scene,{reset});
     synced=world.scene;
+    processing=world.scene.items.filter(p=>p.thermal?.process && !p.stored &&
+      (!p.parent || !byId(world.scene,p.parent)?.stored));
   }
 }
 function redraw() {sync();bench.draw(world.scene)}
 function rebuild() {
-  interrupt();sync(true);
+  interrupt();gripOffset=[0,0];sync(true);
   const restored=physics.pose(world.scene.held,1);
   if(restored)holdHeight=restored.position[1];
 }
@@ -59,11 +62,13 @@ function act(action,p) {
     const selected=byId(world.scene,id);
     if(world.scene.held && ['take','supply','retrieve','copy'].includes(action)) {
       const pose=physics.pose(world.scene.held,1);
-      holdHeight=Math.min(22,Math.max(3.5,(pose?.position[1]??1)+2.8));
+      gripOffset=[0,0];holdHeight=Math.min(80,(pose?.position[1]??1)+3);
     }
     sound.play(action,selected);
+    if(action==='recycle')note('已回收原件 · 台面或个人收藏可撤销最近回收');
+    if(action==='undoRecycle')note('已恢复原件和部件');
     if(action==='take')note('移动指针把玩 · Q / R 转动 · 滚轮升降 · 点空处放手');
-    if(['slow','heat','quench','temper'].includes(action)&&world.scene.paused)note('处理已就绪，台面时间已暂停');
+    if(['slow','heat','quench','temper'].includes(action)&&world.scene.paused)note('处理已就绪，热过程已暂停');
     return true;
   } catch(e) {
     if(pop.open)pop.error(e.message);else note(e.message);
@@ -72,7 +77,9 @@ function act(action,p) {
 }
 function interrupt() {
   physics.cancelStrike();clearTimeout(longTimer);clearTimeout(helpTimer);
-  gesture=null;pinchUsed=false;fingers.clear();
+  gesture=null;pinchUsed=false;
+  for(const id of fingers.keys())if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
+  fingers.clear();
 }
 async function guide(key='index',p=null,sampleIndex,source) {
   if(reading)return;
@@ -111,13 +118,13 @@ function turn(axis,radians) {
 function lift(delta) {
   const pose=physics.pose(world.scene.held,1);
   if(!pose)return;
-  holdHeight=Math.max(.1,Math.min(28,holdHeight+delta));
+  holdHeight=Math.max(.1,Math.min(80,holdHeight+delta));
   physics.target([pose.position[0],holdHeight,pose.position[2]]);
 }
 function follow(x,y) {
   if(!world.scene.held || physics.striking)return;
   const [gx,gz]=bench.ground(x,y);
-  physics.target([gx,holdHeight,gz]);
+  physics.target([gx+gripOffset[0],holdHeight,gz+gripOffset[1]]);
 }
 const menus=createMenus({world,pop,act,close,note,guide,redraw,bench,rebuild,openInventory,turn,lift,move:id=>act('take',{id})});
 function menuAt(x,y,selection) {
@@ -141,7 +148,10 @@ function tap(x,y) {
     },binding.kind);
     if(!started)note('请移动工具，让接触面能够靠近落点');
   } else if(held)act('drop',{id:held.id});
-  else menuAt(x,y,h);
+  else if(h && act('take',{id:h.id})) {
+    const pose=physics.pose(h.id), [gx,gz]=bench.ground(x,y);
+    gripOffset=[pose.position[0]-gx,pose.position[2]-gz];
+  } else menuAt(x,y,h);
 }
 function distance() {const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
 canvas.addEventListener('pointerdown',e=>{
@@ -149,6 +159,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(reading||e.button!==0)return;
   $('#hint').hidden=true;canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(fingers.size>2){interrupt();return}
   if(fingers.size===2) {pinchUsed=true;pinchDistance=distance();gesture=null;clearTimeout(longTimer);return}
   gesture={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,drag:false,duringStrike:physics.striking};
   if(e.pointerType!=='mouse')longTimer=setTimeout(()=>menuAt(e.clientX,e.clientY),480);
@@ -171,7 +182,10 @@ canvas.addEventListener('pointerup',e=>{
   if(!pop.open&&!reading&&g&&!g.drag&&!g.duringStrike&&!pinchUsed)tap(e.clientX,e.clientY);
   if(!fingers.size)pinchUsed=false;
 });
-canvas.addEventListener('pointercancel',e=>{clearTimeout(longTimer);gesture=null;fingers.delete(e.pointerId);if(!fingers.size)pinchUsed=false});
+for(const event of ['pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{
+  if(fingers.has(e.pointerId))interrupt();
+});
+window.addEventListener('blur',interrupt);
 canvas.addEventListener('pointerleave',()=>{if(!pop.open&&!gesture){hover.hidden=true;bench.highlight(null);hit=null}});
 canvas.addEventListener('contextmenu',e=>{e.preventDefault();if(!pop.open&&!reading)menuAt(e.clientX,e.clientY)});
 canvas.addEventListener('wheel',e=>{e.preventDefault();if(!reading&&!pop.open){if(world.scene.held)lift(-Math.sign(e.deltaY)*.7);else bench.zoom(Math.exp(-Math.sign(e.deltaY)*.12));point(e.clientX,e.clientY)}},{passive:false});
@@ -194,8 +208,9 @@ pop.host.addEventListener('click',e=>{
 },true);
 pop.host.addEventListener('contextmenu',e=>{e.preventDefault();const b=e.target.closest('[data-help]');if(b&&!reading){helpHandled=true;menus.explain(b)}});
 window.addEventListener('keydown',e=>{
-  if(reading||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.defaultPrevented||reading||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
   if(e.key==='Escape') {e.preventDefault();interrupt();if(inventory.isOpen()){closeInventory();return}if(pop.open){pop.back();if(!pop.open)close()}return}
+  if(e.target.closest?.('input,textarea,select,[contenteditable=true]') && !['i','b'].includes(e.key.toLowerCase()))return;
   if(e.target.closest?.('input[type=text],input[type=search],textarea,[contenteditable=true]'))return;
   const k=e.key.toLowerCase();
   if(k==='b' && !e.repeat) {e.preventDefault();if(inventory.isOpen())closeInventory();else openInventory();return}
@@ -229,7 +244,7 @@ window.addEventListener('keydown',e=>{
     }
   }
 });
-if(matchMedia('(pointer:coarse)').matches)$('#hint').textContent='长按空处取物 · 长按物品操作 · 双指缩放';
+if(matchMedia('(pointer:coarse)').matches)$('#hint').textContent='点物品拿起 · 长按操作 · 双指缩放';
 window.addEventListener('resize',()=>pop.place());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt();last=performance.now()});
 window.addEventListener('pagehide',e=>{interrupt();if(!e.persisted){physics.dispose();bench.destroy()}});
@@ -252,13 +267,14 @@ function frame(now) {
       alpha=physicsTime*60;changed=true;
     } else {physicsTime=0;alpha=1;changed=wasActive}
     wasActive=active;
-    if(!world.scene.paused) {
+    if(processing.length && !world.scene.paused) {
       elapsed+=dt*1000*world.scene.speed;
       while(elapsed>=50) {
         elapsed-=50;
         // Only complete melting can level a marked stock surface and change its collider.
-        const surfaces=world.scene.items.filter(p=>p.marks.length && p.thermal?.process);
-        changed=tick(world.scene)||changed;
+        const surfaces=processing.filter(p=>p.marks.length);
+        changed=tick(world.scene,processing)||changed;
+        if(processing.some(p=>!p.thermal.process))processing=processing.filter(p=>p.thermal.process);
         if(surfaces.some(p=>!p.marks.length))sync(false,true);
       }
     } else elapsed=0;
