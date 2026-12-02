@@ -1,6 +1,11 @@
 # v0.4.0 塑变交接 · 2026-12-02
 
-研发基于 v0.3.1 正式提交 `e48060fed6ef339f2f543698c0ad1dfd585ddfe6` 及交接提交 `530fcea9d51f985ac07aa8d7e8937ed2933ac866`，保留既有维护工作流。正式发行的提交、CI、Pages 和附件核验记录在发布完成后补入本节。
+研发基于 v0.3.1 正式提交 `e48060fed6ef339f2f543698c0ad1dfd585ddfe6` 及交接提交 `530fcea9d51f985ac07aa8d7e8937ed2933ac866`，保留既有维护工作流。v0.4.0 已于 2026-12-02 正式发布，标签、Release、Pages 和网页包均指向 `44947eab9204c62520c4cc6386dba7998d21cabc`。[正式发行及四个附件](https://github.com/styayur/pearlite727/releases/tag/v0.4.0) · [在线试玩](https://styayur.github.io/pearlite727/)
+
+- 实现通过 [PR #4](https://github.com/styayur/pearlite727/pull/4) 合入，线上验收修正通过 [PR #5](https://github.com/styayur/pearlite727/pull/5) 合入。[PR CI](https://github.com/styayur/pearlite727/actions/runs/46916189817)、[标签 CI](https://github.com/styayur/pearlite727/actions/runs/46917306917) 与 [Pages 构建部署](https://github.com/styayur/pearlite727/actions/runs/46916443781) 均成功。Pages 核验同一 `expected_sha`，运行 87 组测试和正式构建。Release 为正式发行，`draft=false`、`prerelease=false`。
+- 最终线上 `version.json` 为 `version=0.4.0`、上述提交和 `modified=false`。Chrome 完整路径再次通过连续压扁、多方向加工、两次弯折、再拿持、碰障落稳、剖视、切分、保存刷新、材料及淬火对照、教程深链接刷新和 390 × 844 触屏操作，页面脚本错误与失败资源均为零。验收脚本补齐先移开工具及真正拿持成功的断言，首次线上复跑发现的脚本问题和处理记录见 VALIDATION.md。
+- 网页包全部 46 个文件与 Pages 逐字节一致。源码 ZIP 解压重建得到相同网页 ZIP。网页 ZIP、源码 ZIP、RUN.txt 和 SHA256SUMS 四个正式附件均已回下载并与本地发布文件逐字节核对，清单中三项 SHA-256 全部一致。网页 ZIP 的 SHA-256 为 `1129c07325ee29bac95ca12a6a75d7e5d769bbb26665ed0098483815384046f3`，源码 ZIP 为 `c5d11f7f0ddcb4b9362474fcf6aa76635f1d975c7e9a2b77f841e14de39a5f9d`。
+- 本节发行结果随发布后的独立文档维护提交进入 main。v0.4.0 的发行身份固定为 `44947eab9204c62520c4cc6386dba7998d21cabc`，后续 main 文档提交与这一已部署版本分别追踪。
 
 - P0 已实现多方向主动接触、连续压扁、受约束弯折，工具与工件双方持久变形及各自材料历史。平面压具与弯折支承可从 B 直接取得，变形体可再次拿持、碰障、剖视、切分和恢复存档。
 - 现场 v5 / `workshop-4` 保存 `plasticity-1` 和 `illustrative` 身份。`size` 保持参考尺寸，`scale` 与分段节点定义永久映射，`deformPoint` / `referencePoint` 提供正逆变换。`materialCoordinate` 返回祖先材料坐标，连续切分保留 `materialOrigin`、`domain` 和 `cutOffset`。碰撞代理读取同一几何，按参考质量占比分配凸体质量并更新重心、惯量。
