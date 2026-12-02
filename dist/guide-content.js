@@ -19,6 +19,13 @@ function chapter(id, title, group, intro, paragraphs, related, sources = [], fig
 }
 
 export const topics = [
+  chapter('plasticity','压扁与弯折','动手','工具接触后留下的形状可以继续拿持、加工、剖视与切开。',[
+    '按 B，在工具页取平面压具。拿起后点另一件固态材料的表面，接触一次提交一次压扁。E → 加工方式可选择局部接触、压扁或支承弯折。翻转工件再加工，可改变局部受压方向。Esc 在接触前取消。',
+    '弯折先取弯折支承，再对棒或片用 E → 成形与装配 → 放到弯折支承。待工件落稳，将工具切到支承弯折并点两支点之间的上表面。支承是可拿取的复合刚体，中间留有弯曲空间。工件需要足够长、宽度能放入支承。移走支承或工件尚未放平时会拒绝弯折。',
+    '工具和工件分别读取自己的配方、温度、处理状态与冷作量。较软的一方承担更多永久形变；两者都保留自己的历史。冷作的示意阻力会累积，完全熔清后清除旧形状。力度是无量纲交互量。',
+    '形状采用有界分段位移与等体积映射。局部截面压缩伴随横向扩展，支承弯折使用有界中心线位移。材料坐标随实体保留，切分继承祖先区间。剖视沿参考材料面展开，弯曲后的观察面也随材料弯曲。',
+    '这是未标定的教学模型，支持固态铜、铝、纯铁及已有钢状态的对照。未知钢组织仍标示为未覆盖。最小截面、曲率和局部变化有上限，触及上限会保留加工前状态。宏观体积账本守恒，离散网格与有限凸体存在近似误差。该模型不预测真实应力、回弹、韧性、裂纹或工程承载力。',
+  ],['contact','handling','section','melting'],['strength']),
   chapter('index', '材料手册', '阅读', '从桌面上的一件材料出发，可以看它留下的压痕，也可以一路看到晶胞里的原子。这里的图都能单独操作。', [
     '指向现场选项按 i，可直接读到相关小节。用目录找一章，或输入术语搜索正文。阅读时可随时返回现场。',
   ], ['inventory', 'handling', 'collision', 'phase-diagram', 'structures', 'cooling-curves', 'solidification']),
@@ -152,6 +159,7 @@ export const topics = [
 ];
 
 const actions = {
+  plasticity:'plasticity',press:'plasticity',bend:'plasticity',support:'plasticity',workMode:'plasticity',
   take: 'handling', drop: 'handling', move: 'handling', held: 'handling', rotate: 'handling', release: 'handling',
   physics: 'collision', impact: 'collision', collection: 'storage', library: 'inventory',
   supply: 'inventory', forgetRecipe: 'inventory',

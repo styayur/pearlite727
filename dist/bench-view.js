@@ -4,6 +4,7 @@ import { buildMesh, channels, clamp, sectionAtlas, surfaceItem } from './bench-m
 import { makeRaster } from './bench-raster.js';
 import { identity, interpolatePose, mix, multiply, offsetPose, smooth, tilt, worldTransform, yaw } from './bench-pose.js';
 import { bindStrike } from './strike-action.js';
+import { deformPoint, shapeKnots } from './plasticity.js';
 
 const home=()=>({yaw:.48,pitch:.57,zoom:1,target:[0,.7,-.35],heldView:null});
 const palette=new Map(presets.map(p=>[p.id,channels(p.color)]));
@@ -78,7 +79,7 @@ export function createBench(canvas) {
     return atPlane(clientX-rect.left,clientY-rect.top,height);
   }
   function geometry(item,section,axis,axisLimit,now) {
-    const key=JSON.stringify([item.size,item.marks,section,axis,axisLimit]);
+    const key=JSON.stringify([item.size,item.marks,item.plastic,item.fixture,section,axis,axisLimit]);
     let memo=cache.get(item.id);
     if(!memo) {memo={};cache.set(item.id,memo)}
     if(memo.key!==key) {
@@ -193,7 +194,7 @@ export function createBench(canvas) {
           if(t===1)travel=null;
         }
 
-        if(old && source.size.some((n,i)=>n!==old.targetSize[i]))form={from:old.displaySize,start:now};
+        if(old && !source.plastic && source.size.some((n,i)=>n!==old.targetSize[i]))form={from:old.displaySize,start:now};
         let item=source;
         if(form) {
           const t=elapsed(form.start,520,now);
@@ -243,7 +244,8 @@ export function createBench(canvas) {
     const [l,h,w]=body.item.size, corners=[];
     let top=h/2;
     if(allowRims) for(const m of body.item.marks) top+=m.depth*(m.rim??1);
-    for(const x of [-l/2,l/2]) for(const y of [-h/2,top]) for(const z of [-w/2,w/2]) corners.push(body.world(x,y,z));
+    for(const u of shapeKnots(body.item)) for(const y of [-h/2,top]) for(const z of [-w/2,w/2])
+      corners.push(body.world(...deformPoint(body.item,[(u-.5)*l,y,z])));
     return corners;
   }
   function projectedArea(body) {

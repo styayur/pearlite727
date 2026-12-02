@@ -1,5 +1,6 @@
 import R from './vendor/rapier/rapier.mjs';
 import { stockMass } from './contact.js';
+import { geometryCells } from './shape-geometry.js';
 
 export const zero = [0, 0, 0], identity = [0, 0, 0, 1];
 export const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
@@ -38,11 +39,17 @@ export const interpolate = (a, b, t) => ({
 });
 export function partsOf(item, index) {
   const parts = item.parts?.length ? item.parts.map(id => index.get(id)) : [item];
-  return parts.map((p, i) => {
+  return parts.flatMap((p, i) => {
     const offset = i === 1 ? [0,0,(parts[0].size[2]+p.size[0])/2] : zero;
     const rotation = i === 1 ? [0,-Math.SQRT1_2,0,Math.SQRT1_2] : identity;
-    return {id:p.id, size:[...p.size], mass:stockMass(p)/1000, offset, rotation,
-      shape:new R.Cuboid(...scale(p.size, .5))};
+    const cells=geometryCells(p);
+    const total=cells.reduce((sum,cell)=>sum+(cell.fraction??cell.size.reduce((a,b)=>a*b,1)),0);
+    return cells.map(cell=>({
+      id:p.id, size:cell.size, mass:stockMass(p)/1000*(cell.fraction??cell.size.reduce((a,b)=>a*b,1))/total,
+      offset:add(offset,rotate(rotation,cell.offset)),rotation, memberOffset:offset,memberRotation:rotation,
+      points:cell.points,
+      shape:cell.points?new R.ConvexPolyhedron(new Float32Array(cell.points.flat())):new R.Cuboid(...scale(cell.size,.5))
+    }));
   });
 }
 export function partPose(root, part) {

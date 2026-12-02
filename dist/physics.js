@@ -35,7 +35,7 @@ function initialMotion(item) {
 }
 function signature(item,index) {
   return [item.kind,...(item.parts.length ? item.parts.map(id=>index.get(id)) : [item])
-    .flatMap(p=>[p.id,...p.size,p.recipe.id,p.recipe.carbon])].join('/');
+    .flatMap(p=>[p.id,...p.size,p.recipe.id,p.recipe.carbon,p.plastic?.revision,p.fixture,JSON.stringify(p.marks)])].join('/');
 }
 function inherit(entry, pose) {
   const com = centimetres(entry.body.worldCom());
@@ -93,7 +93,8 @@ export async function createPhysics({onDrop,onContact}={}) {
     if (!e.members.length) return;
     const com=centimetres(e.body.worldCom());
     for (const [i,member] of e.members.entries()) {
-      const pose=partPose(m,e.parts[i]);
+      const part=e.parts.find(part=>part.id===member.id);
+      const pose=partPose(m,{offset:part.memberOffset,rotation:part.memberRotation});
       writeMotion(member,{...pose,linear:add(m.linear,cross(m.angular,sub(pose.position,com))),
         angular:m.angular,sleeping:m.sleeping});
     }
@@ -113,7 +114,9 @@ export async function createPhysics({onDrop,onContact}={}) {
     const e = {id:item.id,item,sig,body,parts,members,now:m,prev:m,colliders:[],
       radius:Math.max(...parts.map(p=>length(p.offset)+length(p.size)/2))};
     for (const part of parts) {
-      const collider = world.createCollider(R.ColliderDesc.cuboid(...scale(part.size,.005))
+      const descriptor=part.points?R.ColliderDesc.convexHull(new Float32Array(part.points.flat().map(value=>value*cm))):
+        R.ColliderDesc.cuboid(...scale(part.size,.005));
+      const collider = world.createCollider(descriptor
         .setTranslation(...scale(part.offset,cm)).setRotation(quat(part.rotation)).setMass(part.mass)
         .setFriction(.58).setRestitution(.08).setActiveEvents(R.ActiveEvents.COLLISION_EVENTS),body);
       e.colliders.push(collider.handle);
@@ -191,18 +194,20 @@ export async function createPhysics({onDrop,onContact}={}) {
     const pending=[], derived=new Map();
     // Capture source poses while their Rapier bodies and mass properties exist.
     for (const e of entries.values()) {
-      if (e.parts.length>1) for (const p of e.parts) {
+      if (e.members.length) for (const p of e.parts) {
         const item=index.get(p.id);
-        if (item && !item.parent && !item.stored) derived.set(p.id,inherit(e,partPose(e.now,p)));
+        if (item && !item.parent && !item.stored) derived.set(p.id,inherit(e,
+          partPose(e.now,{offset:p.memberOffset,rotation:p.memberRotation})));
       }
       if (index.has(e.id)) continue;
       const children=roots.filter(p=>p.origin===e.id && !entries.has(p.id) && p.domain)
         .sort((a,b)=>a.domain[0]-b.domain[0]);
       if (children.length!==2) continue;
-      let edge=-e.parts[0].size[0]/2;
+      let edge=-e.item.size[0]/2;
       for (const [i,p] of children.entries()) {
         const offset=edge+p.size[0]/2+(i===0?-.025:.025);
-        const pose={position:add(e.now.position,rotate(e.now.rotation,[offset,0,0])),rotation:e.now.rotation};
+        const local=p.cutOffset?add(p.cutOffset,[i===0?-.025:.025,0,0]):[offset,0,0];
+        const pose={position:add(e.now.position,rotate(e.now.rotation,local)),rotation:e.now.rotation};
         derived.set(p.id,inherit(e,pose));
         edge+=p.size[0];
       }
@@ -259,7 +264,8 @@ export async function createPhysics({onDrop,onContact}={}) {
   }
   function strike(toolId,targetId,partId,point,normal,onHit,mode) {
     const tool=entries.get(toolId), other=entries.get(targetId);
-    const part=other?.parts.find(p=>p.id===(partId??targetId));
+    const candidates=other?.parts.filter(p=>p.id===(partId??targetId))??[];
+    const part=candidates.sort((a,b)=>length(sub(partPose(other.now,a).position,point))-length(sub(partPose(other.now,b).position,point)))[0];
     if (disposed || stroke || held!==toolId || !tool || !part || other===tool ||
       !['punch','hammer'].includes(tool.item.kind) || !valid(point,3) || !valid(normal,3) ||
       length(normal)<1e-6 || typeof onHit!=='function') return false;
@@ -276,7 +282,7 @@ export async function createPhysics({onDrop,onContact}={}) {
   }
   function control(e, events) {
     const other=stroke && entries.get(stroke.target);
-    const part=other?.parts.find(p=>p.id===stroke.part);
+    const part=other?.parts[stroke?.partIndex];
     if (stroke && (!part || (stroke.elapsed+=dt)>2)) cancelStrike();
     if (stroke) goal=strokeGoal(stroke,e,other,part);
     const current=e.now, delta=sub(goal.position,current.position), distance=length(delta);

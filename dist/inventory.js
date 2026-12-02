@@ -150,6 +150,8 @@ export function createInventory({world,act,close,guide,notice,onClose=close}) {
     } else if(tab==='tools') {
       card(grid,{title:'组合锤',kind:'hammer',size:[3.5,2,2],color:recipe('medium').color,handle:{size:[5.5,.8,.8],color:recipe('low').color},args:{kind:'hammer'},key:'assemble',item:{kind:'hammer',name:'组合锤'}});
       card(grid,{title:'平端压头',kind:'punch',size:[10,1,1],color:recipe('medium').color,args:{kind:'punch'},key:'punch',item:{kind:'punch',name:'平端压头'}});
+      card(grid,{title:'平面压具',kind:'punch',size:[2.5,3,3],color:recipe('medium').color,args:{kind:'press'},key:'press',item:{kind:'punch',name:'平面压具'}});
+      card(grid,{title:'弯折支承',size:[5.5,3,5],color:recipe('medium').color,args:{kind:'support',hold:false},key:'support',item:{name:'弯折支承'}});
       const molten=world.scene.items.filter(p=>!p.parent && !p.stored && p.thermal?.solidFraction===0 &&
         !p.thermal.process && !p.thermal.front);
       if(molten.length) {

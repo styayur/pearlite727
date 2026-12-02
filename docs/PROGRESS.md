@@ -1,3 +1,16 @@
+# v0.4.0 塑变交接 · 2026-12-02
+
+研发基于 v0.3.1 正式提交 `e48060fed6ef339f2f543698c0ad1dfd585ddfe6` 及交接提交 `530fcea9d51f985ac07aa8d7e8937ed2933ac866`，保留既有维护工作流。正式发行的提交、CI、Pages 和附件核验记录在发布完成后补入本节。
+
+- P0 已实现多方向主动接触、连续压扁、受约束弯折，工具与工件双方持久变形及各自材料历史。平面压具与弯折支承可从 B 直接取得，变形体可再次拿持、碰障、剖视、切分和恢复存档。
+- 现场 v5 / `workshop-4` 保存 `plasticity-1` 和 `illustrative` 身份。`size` 保持参考尺寸，`scale` 与分段节点定义永久映射，`deformPoint` / `referencePoint` 提供正逆变换。`materialCoordinate` 返回祖先材料坐标，连续切分保留 `materialOrigin`、`domain` 和 `cutOffset`。碰撞代理读取同一几何，按参考质量占比分配凸体质量并更新重心、惯量。
+- 原有 76 组与新增 11 组测试全部通过。浏览器已验证压扁、侧面加工、两次弯折、碰障脱手落稳、切分、恢复，以及不同工具材料和工件热处理状态的对照。无限供应、回收恢复、接触取消和旧存档回归保持通过。
+- 同机完整应用的两轮性能、塑变堆叠、连续加工和 64 次资源释放记录见 VALIDATION.md。复测普通 3 / 16 / 63 件平均 62.34 / 85.51 / 81.45 FPS，普通场景较前版低约 7%–15%，混合回收则更快。两轮浏览器调度和长帧波动明显，尚不保证持续稳定 60 FPS。塑变压力平均 45.40 / 42.12 FPS，资源计数稳定。
+- P1 交付有界局部加工量与实体冷作响应、材料及热处理对照。拉伸、回弹、断裂和切削递延。Firefox、Safari、真机手机、长期总内存及 63 件复杂塑变体压力尚未验证。碰撞代理 0.08 cm 容差仅覆盖现有样本。
+- Metallogenesis 可读取祖先材料域和节点 `work`。该字段是累计加工示意量，热软化目前使用实体级 `thermal.coldWork`，局部回复和新的组织生成仍需后续明确模型。详见 ROADMAP.md 和 DATA-POLICY.md。
+
+---
+
 # v0.3.1 精修交接 · 2026-12-02
 
 发行标签 `v0.3.1` 与线上 `version.json` 均指向 `e48060fed6ef339f2f543698c0ad1dfd585ddfe6`。实现通过 PR #2 合并，同时保留远端新增的维护工作流。[正式发行及四个附件](https://github.com/styayur/pearlite727/releases/tag/v0.3.1) · [标签 CI](https://github.com/styayur/pearlite727/actions/runs/46895894796) · [Pages 构建和部署](https://github.com/styayur/pearlite727/actions/runs/46895328704)

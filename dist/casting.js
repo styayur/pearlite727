@@ -34,7 +34,11 @@ export function castInMold(item, mold) {
   item.name = item.recipe.name;
   item.shape = mold;
   item.marks = [];
+  delete item.plastic;
+  delete item.support;
+  delete item.cutOffset;
   delete item.domain;
+  item.materialOrigin=item.id;
   item.thermal.coldWork = 0;
   item.thermal.lastSolidification = null;
   item.history.push({action:'浇铸', detail:source + ' → ' + name + ' · ' + grams.toFixed(3) + ' g'});

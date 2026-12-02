@@ -8,6 +8,7 @@
 | science、thermal | 可独立运行的亚稳平衡、缓冷与归一化形核计算 |
 | physics、physics-geometry、physics-strike | 60 Hz 刚体、复合碰撞几何、受控路径与主动接触 |
 | inventory、sound | 创造物品栏、收藏及现场声音 |
+| plasticity、shape-geometry | 持久材料坐标、等体积变形映射、分段凸体与支承几何 |
 | workshop、contact | 实体关系、事务式命令、撤销、接触表面与积分质量 |
 | bench-view、bench-mesh、bench-raster | 软件三维投影、网格、深度缓冲、剖面纹理和拾取，按变化重新绘制 |
 | app、popover、menus | 输入、模拟时钟、锁定对象的菜单与焦点恢复 |
@@ -24,7 +25,15 @@
 
 `Workshop.run("recycle", {id})` 只接收根实体。一次恢复缓存最多保存一棵三实体树，`undoRecycle` 在原预算内恢复它。读档、重新摆台和刷新开始新的恢复范围。原件恢复后按台面或收藏状态继续，台面件交回求解器；可再次拿起。常规撤销仍保留一份现场快照。回收不改变资源配方和编号分配器。
 
-后续材料变形可从 `contact` 写入的局部 u/v 压痕、`domain` 祖先长度区间和 `physics-geometry.partsOf` 的复合盒入手。切开、装拆保留源姿态，剖面只读取实体。当前碰撞代理仍是矩形外包体，宏观塑性映射尚待研发。第二阶段总纲见 [ROADMAP-031-060.md](ROADMAP-031-060.md)。
+## v0.4.0 交接接口
+
+`size` 保存参考材料尺寸，`plastic` 保存 `plasticity-1` 的无量纲比例、分段节点与局部加工历史。`deformPoint` 从参考 cm 坐标得到实体局部 cm 坐标，`referencePoint` 提供逆映射。`materialCoordinate` 返回祖先 ID、归一化三维材料坐标、模型版本和 illustrative 身份。世界运动仍由 `motion` 单独保存。
+
+`geometryCells` 将永久形状转换为有限凸体，`partsOf` 给每段分配材料质量，Rapier 据此更新重心和惯量。普通压扁使用一个盒，纯弯折与局部变形使用最多 18 个长度段。有旧压痕时合并额外的 16 段采样，并沿宽度分为 4 列，最多 132 个凸体。剖视仅裁剪参考材料面后映射到变形体，保持完整碰撞体。支承由底座与两个支点组成。
+
+切分通过 `cutPlastic` 插入边界节点、平移局部中心线，`domain` 保存祖先长度区间，`materialOrigin` 保留连续切分的祖先身份。`cutOffset` 供物理层继承母件姿态。完全熔清和整批浇铸会重建材料参考域，保留来源与加工事件。v0.5.0 可直接读取这些接口及节点 `work`；节点值是累计加工示意量，现有热处理软化由实体的 `thermal.coldWork` 负责。后续金相生成需要自行定义局部回复规则。
+
+P1 实施有界冷作积累与材料状态对照。回弹、拉伸、断裂和切削继续递延。本轮保留现有三维种子场读取路径；Metallogenesis 的新组织生成留给 v0.5.0。第二阶段总纲见 [ROADMAP-031-060.md](ROADMAP-031-060.md)。
 
 ## 后续边界
 

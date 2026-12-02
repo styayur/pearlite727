@@ -1,10 +1,11 @@
 import { recipe, materialVersion, migrateLegacyThermal, validateThermal } from './materials.js';
 import { legacyMaterialVersion } from './material-recipes.js';
+import { validPlastic } from './plasticity.js';
 import { byId, modelVersion, sceneVersion, limit, activeLimit, collectionLimit, inventoryUsage, restMotion, shapes, bounded, supplyRecipe, recipeLimit } from './workshop.js';
 
 export const saveKey='pearlite727.workshop.v2';
 const header={application:'PearLite727',version:sceneVersion,model:modelVersion};
-const models=new Map([[2,'workshop-1'],[3,'workshop-2'],[sceneVersion,modelVersion]]);
+const models=new Map([[2,'workshop-1'],[3,'workshop-2'],[4,'workshop-3'],[sceneVersion,modelVersion]]);
 export const maxSaveBytes=32_000_000;
 function check(ok) {if (!ok) throw Error('存档内容无效，原现场已保留')}
 const plain=x=>x!==null && typeof x==='object' && !Array.isArray(x);
@@ -17,7 +18,7 @@ function parse(source) {
   try {data=JSON.parse(source)} catch {throw Error('无法读取 JSON 文本')}
   if(!plain(data)||data.application!==header.application||
     !models.has(data.version)||data.model!==models.get(data.version))
-    throw Error('支持 v0.2.0、v0.2.1 和 v0.3.x 现场或配方。v0.1 实验记录请用原型打开。');
+    throw Error('支持 v0.2.0 至 v0.4.0 现场或配方。v0.1 实验记录请用原型打开。');
   return data;
 }
 function validatedRecipe(value,legacy) {
@@ -40,7 +41,7 @@ export function decodeScene(source) {
   check(data.type==='scene' && plain(s) && Array.isArray(s.items) && s.items.length<=limit);
   check(s.application===data.application && s.version===data.version && s.modelVersion===data.model);
   const legacy=data.version===2;
-  const planar=data.version<sceneVersion;
+  const planar=data.version<4;
   if(planar) {check(s.items.length<=64);s.recipes=[]}
   else {
     check(Array.isArray(s.recipes) && s.recipes.length<=recipeLimit);
@@ -68,11 +69,17 @@ export function decodeScene(source) {
     check(p.parent===null||id(p.parent));check(p.origin===null||id(p.origin));
     check(Array.isArray(p.parts)&&Array.isArray(p.history)&&p.history.length<=48&&p.history.every(e=>plain(e)&&text(e.action,48)&&text(e.detail,240)));
     check(Array.isArray(p.marks)&&p.marks.length<=96);
+    if(p.workMode!==undefined) check(['hammer','punch'].includes(p.kind)&&['contact','press','bend'].includes(p.workMode));
+    if(p.support!==undefined)check(id(p.support));
+    if(p.materialOrigin!==undefined)check(id(p.materialOrigin));
+    if(p.cutOffset!==undefined)check(numbers(p.cutOffset,3,-100,100));
     if(p.kind==='hammer') {
       check(p.parts.length===2 && p.parts[0]!==p.parts[1] && p.parts.every(id) && p.parent===null && !p.marks.length && !p.thermal);
       continue;
     }
     check(!p.parts.length&&numbers(p.size,3,0.09999999,32.000001)&&Object.hasOwn(shapes,p.shape));
+    check(validPlastic(p));
+    if(p.fixture!==undefined)check(p.fixture==='support'&&p.kind==='stock'&&!p.plastic&&!p.marks.length);
     if(p.domain!==undefined) check(numbers(p.domain,2,0,1)&&p.domain[1]>p.domain[0]);
     p.recipe=validatedRecipe(p.recipe,legacy);
     if(legacy) migrateLegacyThermal(p);

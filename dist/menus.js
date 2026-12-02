@@ -117,7 +117,8 @@ export function createMenus(ctx) {
         const f=form('切开','cut'),r=field(f.f,'沿长度分切（%）',numeric(50,10,90,1));
         f.submit('分成两件',()=>act('cut',{id:p.id,fraction:r.valueAsNumber/100}));
       }]];
-    if(p.kind==='stock')rows.push(['装配锤柄','assemble',()=>selectItem('选择柄 · 当前材料作锤头',free().filter(w=>w.id!==p.id&&w.kind==='stock'),'assemble',q=>act('assemble',{id:p.id,other:q.id}))]);
+    if(!p.fixture)rows.unshift(['放到弯折支承','support',()=>selectItem('选择弯折支承',free().filter(w=>w.fixture==='support'),'support',q=>act('support',{id:p.id,other:q.id}))]);
+    if(p.kind==='stock'&&!p.fixture)rows.push(['装配锤柄','assemble',()=>selectItem('选择柄 · 当前材料作锤头',free().filter(w=>w.id!==p.id&&w.kind==='stock'&&!w.fixture),'assemble',q=>act('assemble',{id:p.id,other:q.id}))]);
     list('成形与装配',rows,'shape');
   }
   function curve(p) {
@@ -136,9 +137,10 @@ export function createMenus(ctx) {
   function inspect(p) {
     const c=el('div','',{className:'content'}), dl=el('dl');
     const pairs=[['物品',label(p)],['质量',mass(scene(),p).toFixed(2)+' g']];
-    if(p.thermal) pairs.push(['长度 × 高 × 宽',p.size.map(n=>n.toFixed(2)).join(' × ')+' cm'],['温度',p.thermal.temperature.toFixed(1)+' °C'],
+    if(p.thermal) pairs.push([p.plastic?'参考长度 × 高 × 宽':'长度 × 高 × 宽',p.size.map(n=>n.toFixed(2)).join(' × ')+' cm'],['温度',p.thermal.temperature.toFixed(1)+' °C'],
       ['配方',p.recipe.carbon==null?p.recipe.name:p.recipe.carbon+' wt%C'],['内部示意',constituents(p).map(f=>f.name).join('、')],['接触印记',String(p.marks.length)]);
     else pairs.push(['部件',p.parts.map(i=>label(item(i))).join(' + ')]);
+    if(p.plastic)pairs.push(['塑变模型','教学示意 · '+p.plastic.version],['已提交塑变',String(p.plastic.revision)],['参考材料',p.plastic.ancestor]);
     if(p.origin)pairs.push(['源件',p.origin]);
     for(const [k,v] of pairs)dl.append(el('dt',k),el('dd',v));
     const log=el('ol');p.history.slice(-5).forEach(e=>log.append(el('li',e.action+' '+e.detail)));
@@ -172,13 +174,18 @@ export function createMenus(ctx) {
         ['抬高','take',()=>{ctx.lift(1.5);close()}],['降低','drop',()=>{ctx.lift(-1.5);close()}]],'take',assembly)]);
       if(root.parts.length)rows.push(['锤与部件','assemble',()=>partsMenu(root),assembly]);
       else rows.push(['成形与装配','shape',()=>craft(p)]);
+      if(['hammer','punch'].includes(root.kind)) rows.push(['加工方式','plasticity',()=>list('加工方式',[
+        ['局部接触','plasticity',()=>act('workMode',{id:rootId,mode:'contact'})],
+        ['压扁','press',()=>act('workMode',{id:rootId,mode:'press'})],
+        ['支承弯折','bend',()=>act('workMode',{id:rootId,mode:'bend'})]
+      ],'plasticity',assembly)]);
     }
     if(p.thermal && !p.parent && p.thermal.solidFraction===0) rows.push(['浇入模具','cast',()=>list('选择整批浇入的模具',
       Object.entries(castingMolds).map(([key,m])=>[m.name+' · '+m.length+' × '+m.width+' × '+m.depth+' cm','cast',()=>act('cast',{id,mold:key})]),'cast')]);
     if(scene().section===id)rows.push(['改变剖视方向','section',()=>list('剖视方向',[
       ['沿长度正向','x'],['沿长度反向','-x'],['沿宽度正向','z'],['沿宽度反向','-z']
     ].map(([label,axis])=>[label,'section',()=>done(()=>bench.setSectionAxis(axis))]),'section')]);
-    if(p.thermal)rows.push(['热处理','process',()=>thermalMenu(id)]);
+    if(p.thermal&&!p.fixture)rows.push(['热处理','process',()=>thermalMenu(id)]);
     rows.push([scene().section===id?'合上剖面':'剖视','section',()=>act('section',{id})],['查看','inspect',()=>inspect(p)]);
     if(!sub&&p.parent)rows.push(['选中'+(root.parts[0]===id?'锤头':'柄'),'inspect',()=>objectMenu(rootId,id,true,feature)]);
     if(feature && p.thermal) {

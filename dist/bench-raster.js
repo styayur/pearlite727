@@ -70,7 +70,7 @@ export function makeRaster(canvas) {
       let result=points.get(p);
       if(!result) {
         const xyz=world(...p);
-        result={xyz, screen:project(...xyz), local:p};
+        result={xyz, screen:project(...xyz), local:p,reference:p.reference??p};
         if(p.normal) {
           const n=world(...p.normal);
           result.light=studioLight(n[0]-origin[0],n[1]-origin[1],n[2]-origin[2],eye);
@@ -115,9 +115,9 @@ export function makeRaster(canvas) {
       const side=face.side, end=side==='end', wall=end || side==='side';
       const spanA=end?wide:length, spanB=wall?tall:wide;
       const aCol=end?2:0, bCol=wall?1:2;
-      const ua=a.local[aCol]/spanA+.5, va=a.local[bCol]/spanB+.5;
-      const ub=(b.local[aCol]-a.local[aCol])/spanA, uc=(c.local[aCol]-a.local[aCol])/spanA;
-      const vb=(b.local[bCol]-a.local[bCol])/spanB, vc=(c.local[bCol]-a.local[bCol])/spanB;
+      const ua=a.reference[aCol]/spanA+.5, va=a.reference[bCol]/spanB+.5;
+      const ub=(b.reference[aCol]-a.reference[aCol])/spanA, uc=(c.reference[aCol]-a.reference[aCol])/spanA;
+      const vb=(b.reference[bCol]-a.reference[bCol])/spanB, vc=(c.reference[bCol]-a.reference[bCol])/spanB;
       const ix=dy2/det, iy=-dx2/det, jx=-dy1/det, jy=dx1/det;
       const rowU=ub*ix+uc*jx,rowV=vb*ix+vc*jx;
       const label=triangles.push({body,side,a:a.local,b:b.local,c:c.local,ax,ay,ix,iy,jx,jy,normal:[nx,ny,nz]});
@@ -174,9 +174,17 @@ export function makeRaster(canvas) {
     const i=dx*tri.ix+dy*tri.iy, j=dx*tri.jx+dy*tri.jy;
     const coordinate=axis=>a[axis]+i*(b[axis]-a[axis])+j*(c[axis]-a[axis]);
     const size=body.displaySize??body.item.size;
-    const u=clamp(coordinate(0)/size[0]+.5,0,1);
-    const v=clamp(coordinate(2)/size[2]+.5,0,1);
+    const reference=axis=>{
+      const first=a.reference??a,second=b.reference??b,third=c.reference??c;
+      return first[axis]+i*(second[axis]-first[axis])+j*(third[axis]-first[axis]);
+    };
+    const point=[0,1,2].map(axis=>clamp(reference(axis)/size[axis]+.5,0,1));
+    const [u,,v]=point;
     const result={id:body.id,part:body.part,u,v,worldPoint:body.world(coordinate(0),coordinate(1),coordinate(2)),normal:[...tri.normal],surface:side==='end'?'side':side};
+    if(side!=='section') {
+      const axis=side==='top'||side==='bottom'?1:side==='end'?0:2;
+      result.materialHit={axis,sign:point[axis]<.5?-1:1,point};
+    }
     if(side==='section' && body.atlas) {
       const atlas=body.atlas;
       const label=atlas.labels[sampleAtlas(atlas,u,v)];
