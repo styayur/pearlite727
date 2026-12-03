@@ -1,3 +1,24 @@
+# v0.5.0 金相生成交接 · 2026-12-03
+
+研发基于 v0.4.0 正式提交 `44947eab9204c62520c4cc6386dba7998d21cabc` 和交接提交 `a3fc389e4c6051d5730c588fee19d3563122ef18`。v0.5.0 已于 2026-12-03 正式发布，标签、Release、Pages 和网页包均指向 `b9fe758e40f098b8c966b9f62182773dc8ded45c`。[正式发行及四个附件](https://github.com/styayur/pearlite727/releases/tag/v0.5.0) · [在线试玩](https://styayur.github.io/pearlite727/)
+
+- 实现经 PR #7 合入，PR #8 将验收串联为同一钢件的热处理、加工、切分和恢复路径。两个 PR 的测试构建及 CodeQL 均通过，标签 CI 和最终 Pages 构建部署成功。Pages 用上述 `expected_sha` 核对 dispatch、checkout 和 main，并运行全部 97 组测试。[PR #7](https://github.com/styayur/pearlite727/pull/7) · [PR #8](https://github.com/styayur/pearlite727/pull/8) · [最终 PR CI](https://github.com/styayur/pearlite727/actions/runs/47039764034) · [标签 CI](https://github.com/styayur/pearlite727/actions/runs/47040735748) · [Pages](https://github.com/styayur/pearlite727/actions/runs/47040049001)
+- GitHub 最新发行确认 `draft=false`、`prerelease=false`。线上 `version.json` 为 `version=0.5.0`、上述提交、`modified=false`、`modelVersion=workshop-5`、`materialVersion=reforge-materials-2`。注解标签解析至同一提交。
+- 网页包全部 49 个文件与 Pages 逐字节一致。源码 ZIP 解压后重建得到相同网页 ZIP。网页 ZIP、源码 ZIP、RUN.txt 和 SHA256SUMS 四个正式附件均已回下载并核对，清单内三项 SHA-256 全部通过。网页 ZIP 的 SHA-256 为 `1e1e9a352cd17be90b2580fa7af0ab3af1bc5092a053d3125e3459ea143e6dd2`，源码 ZIP 为 `08aeebd3a5f8aae330f17d2b3e03dd5ae6cf739fd41c3069b0a00cb3b84ddbd3`。
+- 本节通过发布后的独立文档维护提交进入 main。v0.5.0 的正式发行身份固定为 `b9fe758e40f098b8c966b9f62182773dc8ded45c`，交接文档后续提交单独追踪。
+
+- P0 已实现统一三维材料场、可追踪晶粒、相拾取、多尺度观察、纯铁凝固过程和四种强化机制。珠光体两相可分别选择，BCC、FCC、HCP、固溶体及 Fe₃C 化学计量示意可旋转。加工硬化读取实际物品状态。P1 选择并完成回火碳化物形貌。
+- 现场 v6 / `workshop-5` 保存 `micro.version=metallogenesis-1`、`evidence=illustrative`、`owner`、`generation`、`seed`、`initialization`、`copiedFrom` 和 `previous`。场身份为 `owner@generation`，晶粒为 `owner@generation/gN`。最多 512 个确定性晶核与有界 KD tree 支持按需重建，缓存上限 8 份。`plasticity-1` 的正逆变形映射、祖先材料坐标、`materialOrigin` 和 `domain` 共同定位同一材料点。
+- 连续切分共享祖先场，收藏、回收恢复和重载延续空间身份。复制品取得新 owner 并记录来源。完全熔清时换 seed、递增 generation，结束旧塑变映射、压痕、节点加工和当前冷作状态，物品来源及操作事件继续保存。旧档缺失 micro 时按原 seed 初始化 `legacy-unknown`，可从历史确认的复制分支恢复独立身份。
+- `nodes.work` 表示局部累计加工示意量，`thermal.coldWork` 表示当前实体冷作状态。支持的热回复降低当前冷作并保留节点历史。取向轴、晶粒尺寸、层片、板条和颗粒为示意，真实塑性应变、位错密度、强度及未知相比例保持未知。淬火窗口为 0.40–0.50 wt%C。具体状态更新、凝固映射和分类口径见 DATA-POLICY.md。
+- 原有 87 组和新增 10 组测试全部通过。最终线上 Chrome 158.0.8127.91 完成纯铁取材、熔清、形核生长观察、多方向剖切、珠光体两相、晶胞和强化机制操作。另一钢件完成淬火、回火碳化物观察、缓冷至 20°C、实际压扁、加工硬化观察、切分和保存刷新恢复。两个分件保留回火组织、冷作状态及共同材料场。教程深链接刷新与 390 × 844 触屏仿真通过，脚本和资源错误为零。
+- 线上 UI040 再次通过连续压扁、多方向加工、两次弯折、再拿持、碰障脱手落稳、剖视、切分恢复和材料对照。本地 UI031 / UI030 通过无限物品栏、组合锤回收恢复、触摸、旧 v0.3.0 双满载现场导入、敲击和热过程回归。关闭微观观察后 views、voxels、faces、fields、sites 均为零。
+- 三轮交替完整应用基准实际计时 984.960 秒，保留空页面 RAF、计算耗时、帧分位数和长帧记录。同机重测 v0.4.0 与 v0.5.0，17 刚体的碰撞句柄由 258 减至 66，堆叠物理均值由 1.44–1.85 ms 降至 0.52–0.54 ms，连续加工由 2.78–3.27 ms 降至 0.78–0.81 ms。按总帧数和总时间计算，堆叠为 104.53 → 110.28 FPS，连续加工为 85.07 → 101.68 FPS。静态微观在预热后重建次数均为零，64 次资源循环的物理和显示资源计数稳定。
+- 普通 16 / 63 件三轮没有超过 25 ms 的帧，3 件场景仍有绘制波动，综合 FPS 较对照低约 3.8%。并行热处理的软件绘制均值为 17.62–28.43 ms，三轮共 12 个超过 50 ms 的帧，持续稳定 60 FPS 尚未保证。Firefox、Safari、手机真机、长期浏览器总内存、63 件复杂塑变体最坏压力和极端压痕的全域误差尚未验证。各轮数据及可复现命令见 VALIDATION.md。
+- Foundry 应以每个接收批次建立新凝固域，记录来源物品、来源凝固代次、输入质量份额和成分。完全熔清后的旧固态组织状态结束，接收域按自己的 seed、温度路径和形核条件生成新组织。后续分批加入和合并需要明确域更新时点、质量与能量账本，并保留各份物料来源。部分液态转移与混合规则留待 v0.6.0 定义。本轮完成 v0.5.0 交付。
+
+---
+
 # v0.4.0 塑变交接 · 2026-12-02
 
 研发基于 v0.3.1 正式提交 `e48060fed6ef339f2f543698c0ad1dfd585ddfe6` 及交接提交 `530fcea9d51f985ac07aa8d7e8937ed2933ac866`，保留既有维护工作流。v0.4.0 已于 2026-12-02 正式发布，标签、Release、Pages 和网页包均指向 `44947eab9204c62520c4cc6386dba7998d21cabc`。[正式发行及四个附件](https://github.com/styayur/pearlite727/releases/tag/v0.4.0) · [在线试玩](https://styayur.github.io/pearlite727/)
