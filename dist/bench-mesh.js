@@ -1,5 +1,7 @@
 import { surfaceOffset } from './contact.js';
 import { deformPoint, shapeKnots, supportBoxes } from './plasticity.js';
+import { materialField, createSampler } from './metallogenesis.js';
+export { grainSites } from './metallogenesis.js';
 
 export const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
@@ -136,37 +138,15 @@ export function channels(color) {
 
 // An illustrative 3D Voronoi tissue in normalized material coordinates. Site
 // order never depends on active count. Cuts map back into the ancestral domain.
-export function grainSites(seed,count) {
-  let state=2166136261;
-  for(const ch of String(seed))state=Math.imul(state^ch.charCodeAt(0),16777619);
-  function random() {
-    state=(Math.imul(state,1664525)+1013904223)>>>0;
-    return (state+.5)/4294967296;
-  }
-  return Array.from({length:count},(_,id)=>{
-    const azimuth=random()*Math.PI*2, vertical=2*random()-1;
-    const radius=Math.sqrt(1-vertical*vertical);
-    return {id,x:random(),y:random(),z:random(),tone:.89+.21*random(),rank:random(),
-      direction:[radius*Math.cos(azimuth),vertical,radius*Math.sin(azimuth)]};
-  });
-}
-
 export function sectionAtlas(item,features,progress=1,axis='z') {
-  const t=item.thermal??{}, fraction=t.solidFraction??1;
-  const sites=grainSites(t.grainSeed??t.seed??item.seed,clamp(t.nuclei??96,0,512));
+  const sites=materialField(item).sites.map(site=>({...site}));
+  const sample=createSampler(item,item.recipe?undefined:features);
   const [start,end]=item.domain??[0,1], span=end-start;
   const width=clamp(Math.round(192*span),48,192),height=96;
   const pixels=new Uint8ClampedArray(width*height*3),labels=new Uint16Array(width*height);
   const grains=new Int16Array(width*height);
-  const swatches=features.map(f=>channels(f.color));
-  const liquid=features.findIndex(f=>f.id==='liquid');
-  const solids=features.map((f,i)=>({index:i,weight:Math.max(.002,f.referenceMassFraction??f.fraction??1)}))
-    .filter(f=>f.index!==liquid);
-  const weight=solids.reduce((sum,f)=>sum+f.weight,0);
-  for(const site of sites) {
-    let rank=site.rank*weight;
-    site.label=solids.find(f=>(rank-=f.weight)<=0)?.index??solids.at(-1)?.index??liquid;
-  }
+  const labelIndices=new Map(features.map((feature,index)=>[feature.id,index])),swatches=new Map();
+  const coordinate=[0,0,0],nearest={site:null,distance:Infinity},value={};
 
   // Along each scanline all squared distances share a quadratic term. The
   // lower envelope of the remaining lines gives exact nearest sites in O(N+W)
@@ -195,29 +175,18 @@ export function sectionAtlas(item,features,progress=1,axis='z') {
       const u=(i+.5)/width,x=start+u*span,y=y0+dy*u,p=j*width+i;
       while(k+1<starts.length && starts[k+1]<=u)k++;
       const site=envelope[k];
-      let index=site?.label??Math.max(0,liquid),growth=1;
-      if(liquid>=0) {
-        if(fraction<=0 || !site)growth=0;
-        else if(fraction<1) {
-          const d2=(x-site.x)**2+(y-site.y)**2+(z-site.z)**2;
-          const arrival=1-Math.exp(-4.19*sites.length*d2*Math.sqrt(d2));
-          growth=clamp((fraction-arrival)/.025+.5,0,1);
-        }
-      }
-      grains[p]=growth<.5 || !site ? -1 : site.id;
-      labels[p]=growth<.5 ? liquid : index;
-      let tone=site?.tone??1;
-      if(site && growth>0) {
-        const [dx,dy,dz]=site.direction,across=x*dx+y*dy+z*dz;
-        const id=features[index]?.id;
-        if(id==='pearlite')tone*=.86+.14*Math.cos(across*280);
-        else if(id==='martensite'||id==='tempered')
-          tone*=1-(.25-.20*(features[index].temperBand??0)/16)*Math.max(0,Math.cos(across*305+2*Math.sin(z*16)))**4;
-        else tone+=.035*Math.cos(across*30);
+      coordinate[0]=x;coordinate[1]=y;coordinate[2]=z;
+      nearest.site=site;nearest.distance=site?(x-site.x)**2+(y-site.y)**2+(z-site.z)**2:Infinity;
+      sample(coordinate,nearest,value);
+      grains[p]=value.grainIndex;
+      labels[p]=labelIndices.get(value.phase)??labelIndices.get(value.structure)??0;
+      let tone=value.tone;
+      if(value.grainIndex>=0) {
         if((i>0 && grains[p-1]!==grains[p]) || (j>0 && grains[p-width]!==grains[p]))tone*=.79;
       }
-      const solid=swatches[index]??[165,166,160], melt=swatches[liquid]??solid;
-      for(let c=0;c<3;c++)pixels[3*p+c]=growth*solid[c]*tone+(1-growth)*melt[c];
+      let color=swatches.get(value.color);
+      if(!color){color=channels(value.color);swatches.set(value.color,color)}
+      for(let c=0;c<3;c++)pixels[3*p+c]=color[c]*tone;
     }
   }
   return {width,height,pixels,labels,grains,features};

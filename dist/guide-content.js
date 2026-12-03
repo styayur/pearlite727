@@ -19,6 +19,15 @@ function chapter(id, title, group, intro, paragraphs, related, sources = [], fig
 }
 
 export const topics = [
+  chapter('metallogenesis','进入材料内部','动手','用 E → 进入材料内部观察当前物品，拖动旋转，滚轮或双指缩放，点击选取晶粒与相。',[
+    '材料与晶粒、局部组织、相、晶胞四个尺度共用当前物品的材料坐标。剖面方向与保留深度决定可见区域。返回后恢复原来的台面镜头、剖面和菜单焦点。E 或 Esc 返回，B 打开物品栏，i 查看解释。',
+    '纯铁完全熔清后，选缓冷并设置相对散热强度、均质或异质形核以及孕育处理。在材料内部可暂停和继续热过程，观察晶核出现、生长和晶界形成。热过程曲线保留温度、潜热、过冷及相对晶粒尺度的入口。异质形核位置示意为六个边界，孕育提供分布于体内的形核位置。',
+    '这是确定性三维教学形貌，标记为 illustrative。它依据热模型的有效晶核数与固相状态，用有界生长和 Voronoi 分区重建空间，不提供真实相场、粒径或工程性能。理想相图的质量分数与显示体素占比各有含义，图像面积不可充当体积分数。实际淬火与回火沿已支持的热历史模型计算，未建模比例保留未知。',
+    '珠光体是铁素体与渗碳体组成的组织，两相在同一空间形成弯曲层片，可以分别选取。回火组织显示铁素体基体和碳化物，示意析出形貌随已有回火处理量变化。碳化物种类、粒径和体积分数未定量。马氏体显示板条对照，晶格的畸变与残余奥氏体量仍未建模。',
+    '强化机制提供晶界、固溶、加工硬化和第二相阻碍位错运动的操作示意。位错是晶格中的线状缺陷。加工硬化读取实际工件的当前冷作状态，累计节点加工历史另列。支持的铁基材料受热到 550°C 以上沿既有参考步回复，历史记录继续保留。当前冷作、真实塑性应变、位错密度和强度之间尚无标定换算。',
+    '切分继承祖先材料空间，收藏、回收恢复和重载沿用原身份。独立复制品有新身份，并记录复制来源。完全熔清建立新的凝固代次，旧固态组织与冷作清除，物品来源及历史仍可追踪。旧档缺少的组织记录标为既往未知，仅初始化可重复的示意场。',
+    '晶胞入口复用可旋转的 BCC、FCC、HCP 与固溶体模型。Fe₃C 显示三比一化学计量，当前模型未纳入真实正交晶胞原子坐标。',
+  ],['section','solidification','cooling-curves','pearlite','tempering','strengthening','plasticity'],['pearlite','temper','nuclei','strength']),
   chapter('plasticity','压扁与弯折','动手','工具接触后留下的形状可以继续拿持、加工、剖视与切开。',[
     '按 B，在工具页取平面压具。拿起后点另一件固态材料的表面，接触一次提交一次压扁。E → 加工方式可选择局部接触、压扁或支承弯折。翻转工件再加工，可改变局部受压方向。Esc 在接触前取消。',
     '弯折先取弯折支承，再对棒或片用 E → 成形与装配 → 放到弯折支承。待工件落稳，将工具切到支承弯折并点两支点之间的上表面。支承是可拿取的复合刚体，中间留有弯曲空间。工件需要足够长、宽度能放入支承。移走支承或工件尚未放平时会拒绝弯折。',
@@ -175,7 +184,7 @@ const actions = {
   ferrite: 'ferrite', alpha: 'ferrite', gamma: 'austenite', delta: 'delta-ferrite', hardness: 'contact',
   nucleation: 'undercooling', latent: 'latent-heat', curie: 'pure-iron', martensite: 'quenching',
   'proeutectoid-ferrite': 'proeutectoid-ferrite', 'proeutectoid-cementite': 'proeutectoid-cementite', tempered: 'tempering',
-  quenching: 'quenching', liquid: 'solidification', copper: 'fcc', aluminium: 'fcc',
+  quenching: 'quenching', liquid: 'solidification', copper: 'fcc', aluminium: 'fcc', carbide:'tempering',
   unresolved: 'boundaries', elemental: 'materials', bcc: 'ferrite', hcp: 'hcp', fcc: 'fcc', effort: 'contact',
 };
 export function anchorFor(action) {

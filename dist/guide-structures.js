@@ -10,7 +10,7 @@ const models = {
   interstitial:['间隙固溶体','小的铜色球位于 FCC 晶胞的八面体间隙，可类比奥氏体中的碳。此图未按碳浓度或原子半径配比。'],
   compound:['渗碳体 · Fe₃C','浅灰表示铁，深铜色表示碳。每三颗铁对应一颗碳；数比示意没有给出正交晶胞的原子坐标。'],
 };
-function crystalGeometry(kind) {
+export function crystalGeometry(kind) {
   const sites=[], edges=[];
   const add=(x,y,z,color=palette.host,r=8)=>sites.push({xyz:[x,y,z],color,r});
   if (kind==='compound') {

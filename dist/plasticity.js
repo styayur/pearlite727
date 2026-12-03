@@ -15,7 +15,8 @@ export function samplePlastic(state, u) {
   const index=Math.max(1,nodes.findIndex(node=>node.u>=u));
   const right=nodes[u>=1?nodes.length-1:index], left=nodes[u>=1?nodes.length-2:index-1];
   const fraction=clamp((u-left.u)/(right.u-left.u),0,1);
-  return Object.fromEntries(['q','y','z','work'].map(key=>[key,left[key]+fraction*(right[key]-left[key])]));
+  return {q:left.q+fraction*(right.q-left.q),y:left.y+fraction*(right.y-left.y),
+    z:left.z+fraction*(right.z-left.z),work:left.work+fraction*(right.work-left.work)};
 }
 
 export function deformPoint(item, point) {

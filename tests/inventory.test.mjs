@@ -104,7 +104,8 @@ test('genuine v0.2.1 save preserves every prior item field and resumes held and 
   assert.equal(s.held,old.held);assert.equal(s.next,old.next);
   assert.deepEqual(decodeRecipe(encodeRecipe(decodeRecipe(JSON.stringify(fixture.recipe)))),fixture.recipe.recipe);
   for(const original of old.items) {
-    const {motion,...rest}=byId(s,original.id);assert.deepEqual(rest,original);
+    const {motion,micro,...rest}=byId(s,original.id);assert.deepEqual(rest,original);
+    if(original.thermal)assert.equal(micro.initialization,'legacy-unknown');
     assert.deepEqual([motion.position[0],motion.position[2]],original.position);
     assert.deepEqual(motion.rotation,[0,0,0,1]);assert.deepEqual(motion.linear,[0,0,0]);
     assert.deepEqual(motion.angular,[0,0,0]);assert.equal(motion.sleeping,original.id!==s.held);

@@ -21,7 +21,7 @@ window.probe={world,physics,bench,readings,act,rebuild,redraw,resources:()=>({
   undoEntities:world.previous?.items.length??0, recycleEntities:world.recycled?.length??0
 })};
 """
-FIXTURE = """async ({n,mixed,churn})=>{
+FIXTURE = """async ({n,mixed,churn,frameCount=600})=>{
   const {world:w,physics:p,bench,readings,redraw,rebuild}=probe;
   const scene=w.scene;
   if(n!==3) {
@@ -50,7 +50,7 @@ FIXTURE = """async ({n,mixed,churn})=>{
   let last=await raf();
   const frames=[];readings.step.length=readings.draw.length=0;
   let maxMoving=0;
-  for(let i=0;i<600;i++) {
+  for(let i=0;i<frameCount;i++) {
     if(churn && i%12===0) {
       if(!probe.act('supply',{kind:'hammer',hold:false}))throw Error('mixed supply');
       const tool=w.scene.items.at(-1);

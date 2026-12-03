@@ -29,12 +29,19 @@ def chrome(pw):
         try:
             port = Path(profile) / "DevToolsActivePort"
             for _ in range(200):
-                if port.exists() and port.read_text().splitlines():
+                try:
+                    lines = port.read_text().splitlines()
+                except (FileNotFoundError, PermissionError):
+                    # Chrome can briefly hold this file while publishing its port.
+                    lines = []
+                if lines and lines[0].isdigit():
                     break
                 time.sleep(.05)
+            else:
+                raise TimeoutError("Chrome did not publish its debugging port")
             downloads = Path(profile) / "downloads"
             downloads.mkdir()
-            browser = pw.chromium.connect_over_cdp("http://127.0.0.1:"+port.read_text().splitlines()[0],
+            browser = pw.chromium.connect_over_cdp("http://127.0.0.1:"+lines[0],
                 no_defaults=True, artifacts_dir=downloads)
             try:
                 browser.new_browser_cdp_session().send("Browser.setDownloadBehavior", {

@@ -4,6 +4,7 @@ import { mass } from './contact.js';
 import { byId, shapes, freshScene } from './workshop.js';
 import { decodeScene,encodeScene,saveKey,maxSaveBytes,download,decodeRecipe,encodeRecipe } from './storage.js';
 import { button, choices, el, field, numeric, select } from './popover.js';
+import { microFeatures, fieldIdentity } from './metallogenesis.js';
 
 const shapeNames={block:'块',rod:'方棒',sheet:'片'};
 const label=p=>p.name+' · '+p.id;
@@ -26,7 +27,7 @@ export function createMenus(ctx) {
     const root=item(c.id),p=c.part?item(c.part):root;
     return root && root===c.root && !root.parent && root.stored===c.stored && p && p===c.subject &&
       (!c.part || (root.parts.includes(c.part) && p.parent===root.id)) &&
-      (!c.feature || constituents(p).some(f=>f.id===c.feature));
+      (!c.feature || microFeatures(p).some(f=>f.id===c.feature));
   }
   function ensure(c=pop.layer?.context) {
     if(valid(c) && (!pop.open || pop.layer.context===c || valid(pop.layer.context)))return true;
@@ -141,6 +142,7 @@ export function createMenus(ctx) {
       ['配方',p.recipe.carbon==null?p.recipe.name:p.recipe.carbon+' wt%C'],['内部示意',constituents(p).map(f=>f.name).join('、')],['接触印记',String(p.marks.length)]);
     else pairs.push(['部件',p.parts.map(i=>label(item(i))).join(' + ')]);
     if(p.plastic)pairs.push(['塑变模型','教学示意 · '+p.plastic.version],['已提交塑变',String(p.plastic.revision)],['参考材料',p.plastic.ancestor]);
+    if(p.micro)pairs.push(['材料空间',fieldIdentity(p)],['组织初始化',p.micro.initialization==='legacy-unknown'?'旧档示意初始化，既往组织未知':p.micro.initialization==='solidification'?'重凝固代次':'取材示意初始化']);
     if(p.origin)pairs.push(['源件',p.origin]);
     for(const [k,v] of pairs)dl.append(el('dt',k),el('dd',v));
     const log=el('ol');p.history.slice(-5).forEach(e=>log.append(el('li',e.action+' '+e.detail)));
@@ -186,10 +188,11 @@ export function createMenus(ctx) {
       ['沿长度正向','x'],['沿长度反向','-x'],['沿宽度正向','z'],['沿宽度反向','-z']
     ].map(([label,axis])=>[label,'section',()=>done(()=>bench.setSectionAxis(axis))]),'section')]);
     if(p.thermal&&!p.fixture)rows.push(['热处理','process',()=>thermalMenu(id)]);
+    if(p.thermal&&!p.fixture)rows.push(['进入材料内部','metallogenesis',()=>ctx.observeMicro(id)]);
     rows.push([scene().section===id?'合上剖面':'剖视','section',()=>act('section',{id})],['查看','inspect',()=>inspect(p)]);
     if(!sub&&p.parent)rows.push(['选中'+(root.parts[0]===id?'锤头':'柄'),'inspect',()=>objectMenu(rootId,id,true,feature)]);
     if(feature && p.thermal) {
-      const a=constituents(p).find(k=>k.id===feature);
+      const a=microFeatures(p).find(k=>k.id===feature);
       if(a)rows.unshift([a.name,a.id,()=>{const c=el('div','',{className:'content'});c.append(el('p',a.description),button('了解'+a.name,a.id,()=>guide(a.id,p)));pop.show(c,a.name)}]);
     }
     if(!sub || !p.parent)rows.push(['移位与收纳','move',()=>list('移位与收纳',[
