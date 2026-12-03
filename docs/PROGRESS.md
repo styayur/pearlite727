@@ -1,6 +1,12 @@
 # v0.6.0 铸造交接 · 2026-12-03
 
-研发基于 v0.5.0 正式提交 `b9fe758e40f098b8c966b9f62182773dc8ded45c` 和交接提交 `74496f61cd00c370a9e9f298bc25bfbc16acfe91`。本地研发、Chrome 铸造闭环与三轮交替性能验收已完成。正式发行 SHA、CI、CodeQL、Pages、Release 和附件回下载结果在发布后补记。本地未跟踪路线图与维护工作流继续保留。
+研发基于 v0.5.0 正式提交 `b9fe758e40f098b8c966b9f62182773dc8ded45c` 和交接提交 `74496f61cd00c370a9e9f298bc25bfbc16acfe91`。v0.6.0 已于 2026-12-03 正式发布，注解标签、Release、Pages 和两个发行 ZIP 均对应 `58b2fc31f34c8b6f9c3cd8593e17270900275a40`。[正式发行及四个附件](https://github.com/styayur/pearlite727/releases/tag/v0.6.0) · [在线试玩](https://styayur.github.io/pearlite727/)
+
+- 实现经 PR #10 合入，PR 测试构建、PR 与 main 的 CodeQL 三类扫描、标签 CI 和 Pages 构建部署均成功。main 的 CodeQL 分析结果为零，开放扫描告警为零。Pages 使用上述 `expected_sha` 核对 dispatch、checkout 与当时 main，并执行 112 组测试。[PR #10](https://github.com/styayur/pearlite727/pull/10) · [PR CI](https://github.com/styayur/pearlite727/actions/runs/47070982293) · [CodeQL](https://github.com/styayur/pearlite727/actions/runs/47071028048) · [标签 CI](https://github.com/styayur/pearlite727/actions/runs/47072081271) · [Pages](https://github.com/styayur/pearlite727/actions/runs/47071283608)
+- 正式 Release 为 `draft=false`、`prerelease=false`。线上 `version.json` 为 `version=0.6.0`、上述提交、`modified=false`、`modelVersion=workshop-6`、`materialVersion=reforge-materials-2`，标签解析至同一提交。
+- 线上 Chrome 158.0.8127.91 再次完成铸造闭环、六种材料核心路径、铸造手册深链接刷新和 390 × 844 触屏仿真，脚本错误、失败请求及 HTTP 错误为零。同一份 374.612 g 纯铁在转移 92.2339324411 g 后取消并保存刷新，继续分流后形成 151.8706073444 g 与 222.7413926556 g 两件铸件。两件接收域为 `p9@0` 与 `p10@0`，来源同为 `p7@0`，加工、剖视、切分、重熔及来源恢复通过。
+- 网页包全部 52 个文件与 Pages 逐字节一致。源码 ZIP 解压后通过 112 组测试，并重建出相同网页 ZIP。网页 ZIP、源码 ZIP、RUN.txt 和 SHA256SUMS 四个正式附件均已回下载，全部与本地发行文件逐字节一致，清单内三项 SHA-256 通过。网页 ZIP 的 SHA-256 为 `a1f0e34c6f56cc13d843a08cb3ecdeade862ebe6eda39f71f7403374af381584`，源码 ZIP 为 `efe0dba393179b2afc24681d8ba9478d5c42fa10f9a757db1a7c8a11e07e97f3`。
+- 本节通过发布后的独立文档维护提交进入 main。正式发行身份固定为 `58b2fc31f34c8b6f9c3cd8593e17270900275a40`，交接提交单独追踪。本地未跟踪路线图、`.test-output.txt` 和 artifacts 已保留，现有维护工作流继续使用。
 
 - B 提供坩埚、方锭模、长条模、平板模和接收托盘。`foundry-container-1` 用版本化目录定义外形、实际空腔、开口、容量和自重，五个有限凸盒组成底板与壁面。内容物按均匀填充棱柱近似更新附加质量、重心和惯量，质量变化复用碰撞句柄。教学耐火陶瓷的密度 3 g/cm³ 与 1600°C 上限属于 illustrative 约定。
 - 现场 v7 / `workshop-6` 读取 v2–v7。`material-flow-1` 将容器、内部批次与脱模实体身份分离。批次保存质量、配方、温度、固相比例、热过程、版本、来源原件及来源 `owner@generation`，最多 256 份来源贡献。`flow.enthalpy = mass × [temperature + 100 × (1 − solidFraction)]` 是归一化焓账本。相同成分且完全液态时可守恒合并，归一化焓没有 J/g 标定。
@@ -12,7 +18,7 @@
 - 三轮交替完整应用基准实际计时 505.583 秒，v0.5.0 对照的 45 个 dist 文件与正式提交一致。并行热处理绘制均值由 16.80–17.07 ms 降至 5.81–6.98 ms，综合 FPS 由 101.60 提高至 119.56。塑变堆叠为 115.72 → 117.69 FPS，连续加工为 108.98 → 111.88 FPS。普通 3 / 16 / 63 件为 116.89 / 120.00 / 120.00 FPS，三轮没有超过 25 ms 的帧。
 - 多容器连续浇注、液面更新、容器凝固观察综合为 83.29 / 90.73 / 119.74 FPS，三轮分别有 11 / 2 / 1 帧超过 25 ms。本版全部采样没有超过 50 ms 的帧。动态容器的软件逐像素绘制仍是主要耗时，浇注绘制均值 12.96–13.80 ms、P95 为 14.90–16.60 ms，转移步约 0.11 ms。这些短时样本不能保证长期稳定帧率。温度重着色、液面和微观几何独立失效，保留软件渲染器及必要碰撞。具体分位数和复跑命令见 VALIDATION.md。
 - 两类资源循环各完成三轮、每轮 64 次。容器装料、分流、读档、观察和回收后计数稳定，微观 fields、sites、views、voxels、faces 回到零。长期浏览器总内存、Firefox、Safari、手机真机、64 个满载动态容器和 63 件复杂塑变体最坏压力尚未验证。
-- P1 交付接收批次冷却条件及纯铁形核、孕育入口。不同成分 Fe-C 混料、组合模腔、部分凝固转移、完整 CFD、自由溢料和真实铸造缺陷预测递延。热膨胀、凝固收缩、容器导热与液体晃荡未求解。自配 Fe-C 仍受原相区与淬火窗口约束。v0.6.0 是第二阶段路线图收官版本，本轮在正式发行与交接完成后结束。
+- P1 交付接收批次冷却条件及纯铁形核、孕育入口。不同成分 Fe-C 混料、组合模腔、部分凝固转移、完整 CFD、自由溢料和真实铸造缺陷预测递延。热膨胀、凝固收缩、容器导热与液体晃荡未求解。自配 Fe-C 仍受原相区与淬火窗口约束。v0.6.0 的正式发行与交接已完成，第二阶段路线图在本轮收官。
 
 ---
 
