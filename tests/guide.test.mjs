@@ -47,6 +47,7 @@ test('handling, collision, inventory, tools, sections and mold selection have st
   for (const [key, chapter] of Object.entries({
     held:'handling', rotate:'handling', release:'handling', physics:'collision', collision:'collision',
     supply:'inventory', collection:'storage', part:'assembly', hammer:'assembly', section:'section', cast:'melting',
+    foundry:'foundry',
   })) assert.equal(anchorFor(key), chapter);
   assert.equal(entryChapter('inspect', root), 'assembly');
   assert.match(specimenIntro('assembly', root, scene), /锤头是中碳钢，柄是低碳钢/);

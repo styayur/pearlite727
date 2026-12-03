@@ -1,9 +1,13 @@
 import { anchorFor } from './guide-content.js';
 import { constituents, presets } from './materials.js';
+import { batchOf } from './material-flow.js';
+import { containerSpec } from './containers.js';
 
 // Resolve only the entry from the workshop. Following a chapter link always
 // opens the chapter the reader selected, even when a specimen is attached.
 export function entryChapter(key, item) {
+  if (item?.container && ['inspect','inventory','materials'].includes(key)) return 'foundry';
+  if (item?.container) item=batchOf(item)??item;
   const chapter = anchorFor(key);
   if (chapter === 'heating' || chapter === 'slow-cooling') {
     const r = item?.recipe;
@@ -22,6 +26,12 @@ const processNames = {heat:'加热', slow:'缓冷', temper:'回火', quench:'淬
 
 export function specimenIntro(chapter, item, scene) {
   if (!item) return '';
+  if (item.container) {
+    const spec=containerSpec(item.container.kind),batch=batchOf(item);
+    if (chapter==='foundry') return item.name+'的空腔为 '+spec.capacity+' cm³。'+
+      (batch?'当前批次 '+batch.id+' 含 '+batch.flow.mass.toFixed(2)+' g '+batch.recipe.name+'。':'目前为空，可以装入材料。');
+    item=batch??item;
+  }
   const { recipe, thermal } = item;
   const parent = item.parent && scene?.items.find(p => p.id === item.parent);
   const motion = (parent || item).motion;

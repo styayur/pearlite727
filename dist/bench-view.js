@@ -6,6 +6,9 @@ import { identity, interpolatePose, mix, multiply, offsetPose, smooth, tilt, wor
 import { bindStrike } from './strike-action.js';
 import { deformPoint, shapeKnots } from './plasticity.js';
 import { microFeatures, fieldSignature, clearMicroCache } from './metallogenesis.js';
+import { containerSpec, cavityFloor, rotateVector } from './containers.js';
+import { batchOf } from './material-flow.js';
+import { density } from './materials.js';
 
 const home=()=>({yaw:.48,pitch:.57,zoom:1,target:[0,.7,-.35],heldView:null});
 const palette=new Map(presets.map(p=>[p.id,channels(p.color)]));
@@ -80,13 +83,13 @@ export function createBench(canvas) {
     return atPlane(clientX-rect.left,clientY-rect.top,height);
   }
   function geometry(item,section,axis,axisLimit,now) {
-    const key=JSON.stringify([item.size,item.marks,item.plastic,item.fixture,section,axis,axisLimit]);
+    const key=JSON.stringify([item.size,item.marks,item.plastic,item.fixture,item.container?.kind,item.liquidView,section,axis,axisLimit]);
     let memo=cache.get(item.id);
     if(!memo) {memo={};cache.set(item.id,memo)}
     if(memo.key!==key) {
       memo.key=key;memo.mesh=buildMesh(surfaceItem(item),section,axisLimit,axis);
     }
-    if(!section) {memo.atlas=memo.targetAtlas=memo.mixed=memo.blend=memo.atlasKey=null;return memo}
+    if(!section || item.container) {memo.atlas=memo.targetAtlas=memo.mixed=memo.blend=memo.atlasKey=null;return memo}
     const features=microFeatures(item), t=item.thermal;
     const signature=features.map(f=>f.id).join(',');
     const atlasKey=JSON.stringify([item.domain,fieldSignature(item),section,axis]);
@@ -206,7 +209,7 @@ export function createBench(canvas) {
             item={...source,size,marks:source.marks.map(m=>({...m,rx:(m.rx??m.radius)*sx,rz:(m.rz??m.radius)*sz,depth:m.depth*sy}))};
           }
         }
-        const open=scene.section===root.id || scene.section===item.id;
+        const open=!item.container && (scene.section===root.id || scene.section===item.id);
         let clip=old?.clip, section=open?1:0, axis=sectionAxis;
         if(old && (open!==old.open || (open && old.targetAxis!==axis)))
           clip={from:old.section,axis:old.axis,start:now};
@@ -220,7 +223,21 @@ export function createBench(canvas) {
         }
         result.push({...part,item,pose,world:worldTransform(pose),held,sleeping:base.sleeping,section,open,axis,targetAxis:sectionAxis,
           travel,form,clip,arrival,opacity,domain:[...(source.domain??[0,1])],targetSize:[...source.size],displaySize:[...item.size],
-          color:palette.get(item.recipe.id)||channels(item.recipe.color),temperature:item.thermal?.temperature??20});
+          color:item.container?[157,146,131]:(palette.get(item.recipe.id)||channels(item.recipe.color)),temperature:item.thermal?.temperature??20});
+        const batch=item.container && batchOf(item);
+        if(batch) {
+          const spec=containerSpec(item.container.kind),floor=cavityFloor(item);
+          const fill=batch.flow.mass/density(batch.recipe)/spec.capacity;
+          const batchPose=offsetPose(pose,[0,floor+batch.size[1]/2,0]);
+          const q=pose.rotation,normal=rotateVector([-q[0],-q[1],-q[2],q[3]],[0,1,0]);
+          const liquidView=batch.thermal.solidFraction===0?{size:spec.cavity,normal,fraction:fill,
+            offset:[0,(spec.cavity[1]-batch.size[1])/2,0]}:null;
+          const contents={...batch,liquidView};
+          result.push({id:root.id,part:null,item:contents,pose:batchPose,world:worldTransform(batchPose),
+            held,sleeping:base.sleeping,section:scene.section===root.id?1:0,open:scene.section===root.id,
+            axis:sectionAxis,targetAxis:sectionAxis,opacity,domain:[...(batch.domain??[0,1])],
+            targetSize:batch.size,displaySize:batch.size,color:channels(batch.recipe.color),temperature:batch.thermal.temperature});
+        }
       }
     }
     stored=nextStored;
@@ -357,7 +374,6 @@ export function createBench(canvas) {
     const rasterScale=ratio*2**(Math.floor(2*Math.log2(fraction))/2);
     const rw=Math.max(1,Math.round(width*rasterScale)),rh=Math.max(1,Math.round(height*rasterScale));
     rasterScaleX=rw/width;rasterScaleY=rh/height;
-    raster.begin(rw,rh,visible.some(b=>b.held));
     function projectPixel(x,y,z) {
       const p=project(x,y,z);return [p[0]*rasterScaleX,p[1]*rasterScaleY,p[2]];
     }
@@ -367,9 +383,22 @@ export function createBench(canvas) {
       const axisLimit=[112,80,56,40,28,20,14,10,7,4].find(n=>n<=limit)??4;
       const geom=geometry(body.item,body.section,body.axis,axisLimit,now);
       body.mesh=geom.mesh;body.atlas=geom.atlas;
-      raster.paint(body,projectPixel,eye,hover);
+    }
+    const cacheable=!transitioning && visible.every(b=>b.sleeping && !b.held && b.opacity===1) &&
+      visible.some(b=>b.item.thermal?.process);
+    const thermalKey=cacheable?JSON.stringify([rw,rh,camera,hover,
+      visible.map(b=>[b.item.id,b.pose,b.color,b.displaySize])]):null;
+    if(!raster.reuse(visible,thermalKey)) {
+      raster.begin(rw,rh,visible.some(b=>b.held),cacheable);
+      for(const body of visible)raster.paint(body,projectPixel,eye,hover);
+      raster.remember(visible,thermalKey);
     }
     raster.composite(ctx,width,height);
+    if(scene.pourStream) {
+      const {start,end}=scene.pourStream,a=project(...start),b=project(...end);
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
+      ctx.lineWidth=Math.max(2,scale*.075);ctx.lineCap='round';ctx.strokeStyle='#edb37c';ctx.stroke();
+    }
     if(animation || (transitioning && !poseSource))schedule();
   }
   function schedule() {

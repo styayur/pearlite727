@@ -9,22 +9,31 @@ import { createInventory } from './inventory.js';
 import { createPhysics } from './physics.js';
 import { createSound } from './sound.js';
 import { bindStrike } from './strike-action.js';
+import { batchOf } from './material-flow.js';
+import { createPouring } from './pouring.js';
 
 const $=s=>document.querySelector(s), canvas=$('#bench'), reader=$('#reader'), hover=$('#hover');
 const world=new Workshop(), bench=createBench(canvas), pop=new Popover($('#menu'),canvas);
 const sound=createSound(()=>world.scene);
 let processing=[];
 let alpha=1, synced=null, holdHeight=4, gripOffset=[0,0];
+let pouring;
 const physics=await createPhysics({
-  onDrop(){hover.hidden=true;note('碰到阻挡，已脱手')},
+  onDrop(){pouring?.stop();hover.hidden=true;note('碰到阻挡，已脱手')},
   onContact(event){sound.play('contact',byId(world.scene,event?.id),event?.strength??.35)}
 });
+pouring=createPouring({getScene:()=>world.scene,physics,onStop(message){
+  const pose=physics.pose(world.scene.held,1);
+  if(pose)holdHeight=pose.position[1];
+  if(message)note(message);
+}});
+const thermalOf=p=>p.container?batchOf(p)?.thermal:p.thermal;
 bench.setPoseSource(id=>physics.pose(id,alpha));
 function sync(reset=false, geometryChanged=false) {
   if(reset || geometryChanged || synced!==world.scene) {
     physics.sync(world.scene,{reset});
     synced=world.scene;
-    processing=world.scene.items.filter(p=>p.thermal?.process && !p.stored &&
+    processing=world.scene.items.filter(p=>thermalOf(p)?.process && !p.stored &&
       (!p.parent || !byId(world.scene,p.parent)?.stored));
   }
 }
@@ -59,7 +68,9 @@ function point(x,y,selection) {
 function close() {clearTimeout(helpTimer);pop.close();hover.hidden=true;hit=null;keyboardSelection=false;bench.highlight(null)}
 function act(action,p) {
   try {
+    pouring.stop();
     const id=world.run(action,p);
+    micro?.update(true);
     close();redraw();
     if(['recycle','store','undoRecycle'].includes(action))clearMicroCache();
     const selected=byId(world.scene,id);
@@ -79,14 +90,18 @@ function act(action,p) {
   }
 }
 function interrupt() {
+  pouring.stop();
   physics.cancelStrike();clearTimeout(longTimer);clearTimeout(helpTimer);
   gesture=null;pinchUsed=false;
   for(const id of fingers.keys())if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
   fingers.clear();
 }
 function observeMicro(id) {
-  const item=byId(world.scene,id);
+  const subject=()=>{const root=byId(world.scene,id);return root?.container?batchOf(root):root};
+  const item=subject();
   if(!item?.thermal || item.fixture)return;
+  micro?.dispose();
+  micro=null;
   interrupt();hover.hidden=true;
   const camera=bench.getCamera(),focus=document.activeElement;
   bench.setCamera(camera);
@@ -98,8 +113,8 @@ function observeMicro(id) {
     if(!pop.open || menus.ensure())(focus?.isConnected?focus:canvas).focus({preventScroll:true});
   }
   micro=openMicro(microHost,{
-    getItem:()=>byId(world.scene,id),onClose:leave,
-    onGuide:key=>guide(key,byId(world.scene,id)),onInventory:openInventory,
+    getItem:subject,onClose:leave,
+    onGuide:key=>guide(key,subject()),onInventory:openInventory,
     onPause:()=>world.run('time',{paused:!world.scene.paused}),
     isPaused:()=>world.scene.paused
   });
@@ -147,11 +162,15 @@ function lift(delta) {
   physics.target([pose.position[0],holdHeight,pose.position[2]]);
 }
 function follow(x,y) {
-  if(!world.scene.held || physics.striking)return;
+  if(!world.scene.held || physics.striking || pouring.active)return;
   const [gx,gz]=bench.ground(x,y);
   physics.target([gx+gripOffset[0],holdHeight,gz+gripOffset[1]]);
 }
-const menus=createMenus({world,pop,act,close,note,guide,redraw,bench,rebuild,openInventory,observeMicro,turn,lift,move:id=>act('take',{id})});
+const menus=createMenus({world,pop,act,close,note,guide,redraw,bench,rebuild,openInventory,observeMicro,turn,lift,
+  pour:(source,target)=>{
+    try {pouring.start(source,target);close();note('正在对准与倾转 · Esc 停止并保留已转移物料')}
+    catch(error){pop.error(error.message)}
+  },move:id=>act('take',{id})});
 function menuAt(x,y,selection) {
   if(reading||micro||inventory.isOpen())return;
   interrupt();
@@ -245,6 +264,7 @@ window.addEventListener('keydown',e=>{
   }
   if(!pop.open && world.scene.held && ['q','r','pageup','pagedown',' '].includes(k)) {
     e.preventDefault();
+    pouring.stop();
     if(k===' ')act('drop',{id:world.scene.held});
     else if(k==='pageup'||k==='pagedown')lift(k==='pageup'?.8:-.8);
     else physics.turn(k==='q'?'y':'x',(e.shiftKey?-1:1)*Math.PI/12);
@@ -283,11 +303,11 @@ function frame(now) {
   if(!reading && !inventory.isOpen() && !document.hidden) {
     let changed=false;
     sync();
-    const active=!micro&&physics.active;
+    const active=!micro&&(physics.active||pouring.active);
     if(active) {
       physicsTime+=dt;
       while(physicsTime>=1/60) {
-        physics.step(1/60);sync();physicsTime-=1/60;
+        physics.step(1/60);pouring.step(1/60);sync();physicsTime-=1/60;
       }
       alpha=physicsTime*60;changed=true;
     } else {physicsTime=0;alpha=1;changed=wasActive}
@@ -299,7 +319,8 @@ function frame(now) {
         // Only complete melting can level a marked stock surface and change its collider.
         const surfaces=processing.filter(p=>p.marks.length || p.plastic);
         changed=tick(world.scene,processing)||changed;
-        if(processing.some(p=>!p.thermal.process))processing=processing.filter(p=>p.thermal.process);
+        if(processing.some(p=>!thermalOf(p)?.process))processing=processing.filter(p=>thermalOf(p)?.process);
+        physics.updateLoads();
         if(surfaces.some(p=>!p.marks.length && !p.plastic))sync(false,true);
       }
     } else elapsed=0;

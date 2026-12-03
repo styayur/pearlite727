@@ -1,12 +1,14 @@
 import { recipe, initialThermal, startThermal, stepThermal } from './materials.js';
-import { contact } from './contact.js';
+import { contact, stockMass } from './contact.js';
 import { castInMold } from './casting.js';
 import { deformPoint, cutPlastic, validPlastic } from './plasticity.js';
 import { geometryBounds } from './shape-geometry.js';
 import { initializeMicro, copyMicro } from './metallogenesis.js';
+import { containerSpec } from './containers.js';
+import { newContainer, batchOf, loadMaterial, transfer, demold, stepContainer } from './material-flow.js';
 
-export const modelVersion = 'workshop-5';
-export const sceneVersion = 6;
+export const modelVersion = 'workshop-6';
+export const sceneVersion = 7;
 export const shapes = {block:[5,2.8,3.4], rod:[8.5,1.3,1.3], sheet:[6.2,0.75,4.4]};
 export const activeLimit = 64; // Top-level rigid bodies; a mounted tool is one body.
 export const collectionLimit = 128; // Stored entities, counting every component.
@@ -141,7 +143,7 @@ function freeItem(scene,id) {
 }
 function mountable(scene,id) {
   const item=freeItem(scene,id);
-  if (item.kind!=='stock'||item.fixture) throw Error('请选择独立材料部件');
+  if (item.kind!=='stock'||item.fixture||item.container) throw Error('请选择独立材料部件');
   solid(item);
   return item;
 }
@@ -202,6 +204,10 @@ function cut(scene,item,fraction) {
     child.marks=child.marks.filter(m=>m.u+2*m.rx/item.size[0]>start && m.u-2*m.rx/item.size[0]<end)
       .map(m=>({...m,u:(m.u-start)/(end-start)}));
     cutPlastic(item,child,start,end);
+    if(child.provenance) {
+      const fraction=stockMass(child)/stockMass(item);
+      child.provenance.sources.forEach(source=>source.mass*=fraction);
+    }
     if(!validPlastic(child)) throw Error('分件超出变形模型的最小尺寸，请调整切分位置');
     delete child.support;
     parts.push(child);
@@ -210,12 +216,18 @@ function cut(scene,item,fraction) {
   return parts[0].id;
 }
 function duplicate(scene,item,p) {
-  needRoom(scene);needIds(scene,treeSize(scene,item));
+  needRoom(scene);needIds(scene,treeSize(scene,item)+(item.container?.batches.length??0));
   const cloneOne=(source,parent)=>{
     const fields=structuredClone(source);
     delete fields.id;
     const result=add(scene,{...fields,parts:[],stored:false,parent,origin:source.id});
     if(source.thermal) copyMicro(source,result);
+    if(source.container) for(const batch of result.container.batches) {
+      const original=structuredClone(batch);
+      batch.id='p'+scene.next++;
+      copyMicro(original,batch);
+      record(batch,'沙盒复制',original.id);
+    }
     record(result,'沙盒复制',source.id);
     for(const id of source.parts) result.parts.push(cloneOne(byId(scene,id),result.id).id);
     return result;
@@ -236,13 +248,17 @@ export function supplyRecipe(p) {
 function supply(scene,p) {
   needRoom(scene);
   const kind=p.kind??'stock';
-  if(!['stock','hammer','punch','press','support'].includes(kind)) throw Error('未知的供应物品');
+  if(!['stock','hammer','punch','press','support','container'].includes(kind)) throw Error('未知的供应物品');
   needIds(scene,kind==='hammer'?3:1);
   // Build off-scene so an invalid recipe or unavailable spawn never leaves loose parts.
   const batch={next:scene.next,items:[],held:null};
   let id;
   let config;
-  if(kind==='hammer') {
+  if(kind==='container') {
+    const spec=containerSpec(p.container);
+    id=add(batch,{name:spec.name,kind:'container',shape:'block',size:spec.outer,
+      position:[0,0],container:newContainer(p.container)}).id;
+  } else if(kind==='hammer') {
     const head=create(batch,{material:'medium',shape:'block',size:[3.5,2,2],position:[0,0]});
     const handle=create(batch,{material:'low',shape:'rod',size:[5.5,.8,.8],position:[0,0]});
     id=mount(batch,byId(batch,head),byId(batch,handle));
@@ -307,9 +323,29 @@ export function applyCommand(scene,action,p={}) {
   if (['heat','slow','quench','temper'].includes(action)) {
     if(item.fixture)throw Error('弯折支承仅提供常温约束');
     if (item.parts.length) throw Error('请选定需要处理的部件');
-    startThermal(item,action,p.options??{});
-    record(item,({heat:'加热',slow:'缓冷',quench:'淬火',temper:'回火'})[action]);
+    const subject=item.container?batchOf(item):item;
+    if(!subject)throw Error('容器为空，请先装料');
+    startThermal(subject,action,p.options??{});
+    const label=({heat:'加热',slow:'缓冷',quench:'淬火',temper:'回火'})[action];
+    record(item,label);
+    if(item.container)record(subject,label,item.id);
     return item.id;
+  }
+  if(action==='load') {
+    const result=loadMaterial(scene,item,byId(scene,p.other));
+    return result;
+  }
+  if(action==='transfer') return transfer(scene,item,byId(scene,p.other),p.mass);
+  if(action==='demold') {
+    needRoom(scene);needIds(scene,1);
+    const result=demold(item);
+    const batchId=result.id;
+    result.id='p'+scene.next++;
+    result.origin=batchId;
+    result.motion=restMotion(item.position,result.size[1]/2);
+    spawn(scene,result);
+    scene.items.push(result);
+    return result.id;
   }
   if (action==='section') {scene.section=scene.section===item.id?null:item.id;return item.id}
   if(action==='workMode') {
@@ -379,6 +415,7 @@ export function applyCommand(scene,action,p={}) {
       record(next,'装配',item.id);record(item,'替换',previous.id+' → '+next.id);return item.id;
     }
     default:
+      if(item.container)throw Error('容器保持开放空腔，可装料、浇注、脱模与收纳');
       if(item.parts.length) throw Error('请先拆下部件');
       if(item.fixture) throw Error('支承保持固定几何，可拿持、收藏与回收');
       if(action==='cut') return cut(scene,item,p.fraction);
@@ -391,6 +428,7 @@ export function tick(scene,items=scene.items) {
   if(scene.paused) return false;
   let changed=false;
   for(const item of items) {
+    if(item.container) {changed=stepContainer(item)||changed;continue}
     if(!item.thermal?.process || item.stored || (item.parent && byId(scene,item.parent).stored)) continue;
     stepThermal(item);changed=true;
   }

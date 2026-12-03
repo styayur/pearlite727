@@ -79,50 +79,51 @@ def micro_instrument(route):
     else:
         instrument(route)
 
-quick='--quick' in sys.argv
-micro_only='--micro-only' in sys.argv
-frames=240 if quick else 1800
-rounds=1 if quick else 3
-with sync_playwright() as pw:
-    browser=pw.chromium.launch(channel='chrome')
-    page=browser.new_page(viewport={'width':1100,'height':730},device_scale_factor=1)
-    errors=[]
-    page.on('pageerror',lambda error:errors.append(str(error)))
-    page.on('requestfailed',lambda request:errors.append(f'{request.url} {request.failure}'))
-    def emit(result,round,version):
-        print(json.dumps({'chrome':browser.version,'round':round,'version':version,**result}),flush=True)
-    def load(base):
-        page.goto(base,wait_until='networkidle')
-        try:
-            page.wait_for_function("window.probe !== undefined")
-        except Exception:
-            print(json.dumps({'startupErrors':errors,'body':page.locator('body').inner_text()}),file=sys.stderr)
-            raise
-    for name in ('app.js','physics.js','bench-view.js'):
-        page.route('**/'+name,micro_instrument)
-    for round in range(1,rounds+1):
-        order=[('0.4.0',sys.argv[1]),('0.5.0',sys.argv[2])]
-        if round%2==0:
-            order.reverse()
-        for version,base in order:
-            if micro_only and version=='0.4.0':
-                continue
-            page.goto('about:blank')
-            emit(page.evaluate(EMPTY,frames),round,version)
-            if not micro_only:
-                for n,mixed,churn in [(3,False,False),(16,False,False),(63,False,False),(16,True,False),(16,True,True)]:
+if __name__ == '__main__':
+    quick='--quick' in sys.argv
+    micro_only='--micro-only' in sys.argv
+    frames=240 if quick else 1800
+    rounds=1 if quick else 3
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(channel='chrome')
+        page=browser.new_page(viewport={'width':1100,'height':730},device_scale_factor=1)
+        errors=[]
+        page.on('pageerror',lambda error:errors.append(str(error)))
+        page.on('requestfailed',lambda request:errors.append(f'{request.url} {request.failure}'))
+        def emit(result,round,version):
+            print(json.dumps({'chrome':browser.version,'round':round,'version':version,**result}),flush=True)
+        def load(base):
+            page.goto(base,wait_until='networkidle')
+            try:
+                page.wait_for_function("window.probe !== undefined")
+            except Exception:
+                print(json.dumps({'startupErrors':errors,'body':page.locator('body').inner_text()}),file=sys.stderr)
+                raise
+        for name in ('app.js','physics.js','bench-view.js'):
+            page.route('**/'+name,micro_instrument)
+        for round in range(1,rounds+1):
+            order=[('0.4.0',sys.argv[1]),('0.5.0',sys.argv[2])]
+            if round%2==0:
+                order.reverse()
+            for version,base in order:
+                if micro_only and version=='0.4.0':
+                    continue
+                page.goto('about:blank')
+                emit(page.evaluate(EMPTY,frames),round,version)
+                if not micro_only:
+                    for n,mixed,churn in [(3,False,False),(16,False,False),(63,False,False),(16,True,False),(16,True,True)]:
+                        load(base)
+                        emit(page.evaluate(FIXTURE,{'n':n,'mixed':mixed,'churn':churn,'frameCount':frames}),round,version)
+                    for continuous in (False,True):
+                        load(base)
+                        emit(page.evaluate(MEASURE,{'continuous':continuous,'frameCount':frames}),round,version)
                     load(base)
-                    emit(page.evaluate(FIXTURE,{'n':n,'mixed':mixed,'churn':churn,'frameCount':frames}),round,version)
-                for continuous in (False,True):
-                    load(base)
-                    emit(page.evaluate(MEASURE,{'continuous':continuous,'frameCount':frames}),round,version)
-                load(base)
-                counts=page.evaluate(CHURN)
-                assert all(count==counts[0] for count in counts),counts
-                emit({'scenario':'plastic-resource-cycles','cycles':64,'counts':counts},round,version)
-            if version=='0.5.0':
-                for scenario in ('static-micro','sections','solidification','parallel-heat'):
-                    load(base)
-                    emit(page.evaluate(MICRO,{'scenario':scenario,'frameCount':frames}),round,version)
-    assert not errors,errors
-    browser.close()
+                    counts=page.evaluate(CHURN)
+                    assert all(count==counts[0] for count in counts),counts
+                    emit({'scenario':'plastic-resource-cycles','cycles':64,'counts':counts},round,version)
+                if version=='0.5.0':
+                    for scenario in ('static-micro','sections','solidification','parallel-heat'):
+                        load(base)
+                        emit(page.evaluate(MICRO,{'scenario':scenario,'frameCount':frames}),round,version)
+        assert not errors,errors
+        browser.close()

@@ -2,6 +2,7 @@ import { presets, recipe } from './materials.js';
 import { byId, shapes, inventoryUsage, activeLimit, collectionLimit } from './workshop.js';
 import { el, numeric, select, field } from './popover.js';
 import { castingMolds } from './casting.js';
+import { containerKinds, containerSpec } from './containers.js';
 
 const shapeNames={block:'金属块',rod:'方棒',sheet:'薄片'};
 const tabs={materials:'材料',tools:'工具',shapes:'形状',personal:'个人收藏'};
@@ -148,6 +149,10 @@ export function createInventory({world,act,close,guide,notice,onClose=close}) {
       shell.append(control('配置配方','recipe',()=>{configuring=true;render()},'inv-secondary'));
       configCards(grid);
     } else if(tab==='tools') {
+      for(const [kind,spec] of Object.entries(containerKinds)) card(grid,{
+        title:spec.name,detail:containerSpec(kind).capacity+' cm³ · 教学耐火陶瓷',
+        kind:'container',size:containerSpec(kind).outer,color:'#9d9283',
+        args:{kind:'container',container:kind},key:'foundry',item:{name:spec.name}});
       card(grid,{title:'组合锤',kind:'hammer',size:[3.5,2,2],color:recipe('medium').color,handle:{size:[5.5,.8,.8],color:recipe('low').color},args:{kind:'hammer'},key:'assemble',item:{kind:'hammer',name:'组合锤'}});
       card(grid,{title:'平端压头',kind:'punch',size:[10,1,1],color:recipe('medium').color,args:{kind:'punch'},key:'punch',item:{kind:'punch',name:'平端压头'}});
       card(grid,{title:'平面压具',kind:'punch',size:[2.5,3,3],color:recipe('medium').color,args:{kind:'press'},key:'press',item:{kind:'punch',name:'平面压具'}});
@@ -170,7 +175,7 @@ export function createInventory({world,act,close,guide,notice,onClose=close}) {
       const stored=scene.items.filter(p=>p.stored);
       for(const p of stored) {
         const head=p.parts.length?byId(scene,p.parts[0]):p,handle=byId(scene,p.parts[1]);
-        const shell=card(grid,{title:p.name,detail:p.id,kind:p.kind,size:head.size,color:head.recipe.color,
+        const shell=card(grid,{title:p.name,detail:p.id,kind:p.kind,size:head.size,color:head.recipe?.color??'#9d9283',
           handle:handle&&{size:handle.size,color:handle.recipe.color},args:{id:p.id},action:'retrieve',key:'retrieve',item:p});
         const copy=control('取出副本','copy',()=>invoke('copy',{id:p.id,hold:true}),'inv-secondary');
         copy.item=p;shell.append(copy,control('回收原件','recycle',()=>invoke('recycle',{id:p.id}),'inv-secondary'));
