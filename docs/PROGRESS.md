@@ -2,6 +2,10 @@
 
 研发基于 v0.6.0 正式提交 `58b2fc31f34c8b6f9c3cd8593e17270900275a40` 及后续交接提交 `4453beffcfd7c354b0d97001788d3d51524dd408`。本轮围绕第二阶段的真实操作、知识边界、跨模块数据与压力场景开展收官审查。
 
+- PR #12 已合入，发行提交为 `63d6b7fb53814067789054df8acb1eea227143d2`。PR 与 main 的测试构建、CodeQL 三类扫描、标签 CI 和 Pages 均通过，main 三类分析均为零条结果。Pages 以完整 `expected_sha` 核对 dispatch、checkout 和当时 main。[PR #12](https://github.com/styayur/pearlite727/pull/12) · [PR CI](https://github.com/styayur/pearlite727/actions/runs/47154351697) · [main CodeQL](https://github.com/styayur/pearlite727/actions/runs/47154671938) · [标签 CI](https://github.com/styayur/pearlite727/actions/runs/47155152436) · [Pages](https://github.com/styayur/pearlite727/actions/runs/47154811082)
+- 干净发行工作树生成的网页包、源码包、RUN.txt 和 SHA256SUMS 已回下载，四个附件与本地文件逐字节一致，清单内三项 SHA-256 全部通过。网页包全部 52 个文件与 Pages 一致，线上 `version.json` 为 `0.6.1`、上述提交及 `modified=false`。源码包解压后通过 114 组测试，重建出逐字节相同的网页 ZIP。
+- 正式 Pages 经本机已有 HTTPS 代理完成九组跨浏览器、跨视口复验，Chrome、Firefox、Playwright WebKit 均通过，最终页面错误及失败请求为零。Chrome 同时通过纯铁完整铸造闭环、六种材料核心路径及触屏仿真。Firefox 首轮刷新取消了未完成的 guide.css 请求，测试等待样式加载后复验通过。
+- 网页 ZIP 的 SHA-256 为 `6e681d93b81687f282c06794cfe0f567d44af1270bcfb9ad8bcfdca1fd13248e`，源码 ZIP 为 `355cd0cfd59cac692c0103222b3456cf157d528aa8b79d8f2c6a4b152a082e3c`。发布后交接通过独立文档维护提交追踪，正式发行身份固定于上述发行提交。
 - 物品栏五类容器的缩略图读取同一目录中的 outer 与 cavity，直接显示开口和内腔，收藏原件复用图形。容量保留在卡片，教学材质和温度约定合并说明。
 - 软件光栅器缓存静止实体的颜色、深度、三角形归属和拾取边界。动态实体继续完整绘制，缓存按相机、悬停、姿态、温度、材质、种子、网格和剖面变化失效，每次复用重新绑定当前实体。dispose 释放缓存，热处理复用上一版独立重着色路径，并补齐种子改变时的纹理失效。
 - 保留 112 组测试，新增静止缓存逐像素与拾取回归，以及两种来源在连续切分、独立复制、回收恢复、重载、重熔和再次分流后的守恒回归，共 114 组通过。
