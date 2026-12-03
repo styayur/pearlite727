@@ -11,8 +11,8 @@ const sheetURL=new URL('./inventory.css',import.meta.url).href;
 const thumbs=new Map();
 
 // Orthographic box silhouettes share cached bitmaps across openings and cards.
-function thumbnail(kind,size,color,handle) {
-  const key=JSON.stringify([kind,size,color,handle]);
+function thumbnail(kind,size,color,handle,cavity) {
+  const key=JSON.stringify([kind,size,color,handle,cavity]);
   if(thumbs.has(key)) return thumbs.get(key);
   const canvas=document.createElement('canvas');
   canvas.width=144;canvas.height=88;
@@ -24,19 +24,35 @@ function thumbnail(kind,size,color,handle) {
     faces.push([[a,b,c,d],tint,1.14],[[b,e,f,c],tint,.76],[[d,c,f,g],tint,.92]);
   }
   prism(size,0,color);
+  if(cavity) {
+    const [l,h,w]=cavity;
+    const point=(x,y,z)=>[(x-z)*.85,(x+z)*.37-y];
+    const rim=[[-l/2,-w/2],[l/2,-w/2],[l/2,w/2],[-l/2,w/2]];
+    const opening=rim.map(([x,z])=>point(x,size[1]/2,z));
+    const floor=rim.map(([x,z])=>point(x,size[1]/2-h,z));
+    // Clip the inner walls to the opening so the front rim occludes the well.
+    faces.push([opening,color,.43],
+      [[opening[0],opening[1],floor[1],floor[0]],color,.66,opening],
+      [[opening[0],floor[0],floor[3],opening[3]],color,.84,opening]);
+  }
   if(handle) {
     const [l,h,w]=handle.size;
     prism([w,h,l],(size[2]+l)/2,handle.color);
   }
-  const points=faces.flatMap(([vertices])=>vertices);
+  const points=faces.flatMap(([vertices,,,clip])=>clip??vertices);
   const bounds=[0,1].map(i=>[Math.min(...points.map(p=>p[i])),Math.max(...points.map(p=>p[i]))]);
   const scale=Math.min(116/(bounds[0][1]-bounds[0][0]),68/(bounds[1][1]-bounds[1][0]));
   ctx.translate(72,44);ctx.scale(scale,scale);
   ctx.translate(-(bounds[0][0]+bounds[0][1])/2,-(bounds[1][0]+bounds[1][1])/2);
-  for(const [vertices,tint,light] of faces) {
+  for(const [vertices,tint,light,clip] of faces) {
+    ctx.save();
+    if(clip) {
+      ctx.beginPath();clip.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();
+    }
     ctx.beginPath();vertices.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
     const rgb=tint.match(/[\da-f]{2}/gi).map(v=>Math.min(255,Math.round(parseInt(v,16)*light)));
     ctx.fillStyle='rgb('+rgb.join(',')+')';ctx.fill();
+    ctx.restore();
   }
   if(thumbs.size>=256) thumbs.delete(thumbs.keys().next().value);
   const url=canvas.toDataURL();thumbs.set(key,url);return url;
@@ -89,12 +105,12 @@ export function createInventory({world,act,close,guide,notice,onClose=close}) {
     if(!host.hidden && !host.inert)
       (focused && host.contains(focused)?focused:nav.querySelector('[aria-current]')).focus({preventScroll:true});
   }
-  function card(grid,{title,detail,kind='stock',size,color,handle,action='supply',args={},key='create',item}) {
+  function card(grid,{title,detail,kind='stock',size,color,handle,cavity,action='supply',args={},key='create',item}) {
     const shell=el('div','',{className:'inv-slot'});
     const take=()=>invoke(action,{...args,hold:true});
     const b=control('',key,take,'inv-card');
     b.item=item;b.pickup=take;
-    b.append(el('img','',{src:thumbnail(kind,size,color,handle),alt:'',draggable:false}),el('strong',title));
+    b.append(el('img','',{src:thumbnail(kind,size,color,handle,cavity),alt:'',draggable:false}),el('strong',title));
     if(detail) b.append(el('small',detail));
     shell.append(b);grid.append(shell);
     return shell;
@@ -150,9 +166,11 @@ export function createInventory({world,act,close,guide,notice,onClose=close}) {
       configCards(grid);
     } else if(tab==='tools') {
       for(const [kind,spec] of Object.entries(containerKinds)) card(grid,{
-        title:spec.name,detail:containerSpec(kind).capacity+' cm³ · 教学耐火陶瓷',
+        title:spec.name,detail:containerSpec(kind).capacity+' cm³',
         kind:'container',size:containerSpec(kind).outer,color:'#9d9283',
+        cavity:containerSpec(kind).cavity,
         args:{kind:'container',container:kind},key:'foundry',item:{name:spec.name}});
+      body.append(el('small','容器采用教学耐火陶瓷，上限 1600°C。'));
       card(grid,{title:'组合锤',kind:'hammer',size:[3.5,2,2],color:recipe('medium').color,handle:{size:[5.5,.8,.8],color:recipe('low').color},args:{kind:'hammer'},key:'assemble',item:{kind:'hammer',name:'组合锤'}});
       card(grid,{title:'平端压头',kind:'punch',size:[10,1,1],color:recipe('medium').color,args:{kind:'punch'},key:'punch',item:{kind:'punch',name:'平端压头'}});
       card(grid,{title:'平面压具',kind:'punch',size:[2.5,3,3],color:recipe('medium').color,args:{kind:'press'},key:'press',item:{kind:'punch',name:'平面压具'}});
@@ -176,6 +194,7 @@ export function createInventory({world,act,close,guide,notice,onClose=close}) {
       for(const p of stored) {
         const head=p.parts.length?byId(scene,p.parts[0]):p,handle=byId(scene,p.parts[1]);
         const shell=card(grid,{title:p.name,detail:p.id,kind:p.kind,size:head.size,color:head.recipe?.color??'#9d9283',
+          cavity:p.container?containerSpec(p.container.kind).cavity:undefined,
           handle:handle&&{size:handle.size,color:handle.recipe.color},args:{id:p.id},action:'retrieve',key:'retrieve',item:p});
         const copy=control('取出副本','copy',()=>invoke('copy',{id:p.id,hold:true}),'inv-secondary');
         copy.item=p;shell.append(copy,control('回收原件','recycle',()=>invoke('recycle',{id:p.id}),'inv-secondary'));

@@ -39,7 +39,7 @@ export function makeRaster(canvas) {
   const ctx=layer.getContext('2d');
   let width=0,height=0,depth,owners,behind,image,triangles=[];
   const bounds=new Map();
-  let thermalCache=null, coefficients=null;
+  let thermalCache=null, coefficients=null, staticCache=null;
   let dirtyLeft=0,dirtyTop=0,dirtyRight=-1,dirtyBottom=-1;
   function begin(w,h,hasHeld=true,captureThermal=false) {
     if(w!==width || h!==height) {
@@ -51,6 +51,7 @@ export function makeRaster(canvas) {
     depth.fill(-Infinity);owners.fill(0);triangles=[];
     bounds.clear();dirtyLeft=w;dirtyTop=h;dirtyRight=dirtyBottom=-1;
     thermalCache=null;
+    staticCache=null;
     coefficients=captureThermal ? new Float32Array(w*h*5) : null;
   }
 
@@ -212,6 +213,27 @@ export function makeRaster(canvas) {
     }
     return true;
   }
+  // Preserve the opaque settled prefix of a moving scene. Restoring depth and
+  // triangle owners keeps dynamic occlusion and held-tool pick-through exact.
+  function rememberStatic(bodies,key) {
+    staticCache={key,shapes:bodies.map(b=>[b.mesh,b.atlas]),
+      pixels:image.data.slice(),depth:depth.slice(),owners:owners.slice(),
+      triangles:triangles.slice(),bounds:[...bounds].map(([id,box])=>[id,[...box]]),
+      dirty:[dirtyLeft,dirtyTop,dirtyRight,dirtyBottom]};
+  }
+  function reuseStatic(bodies,key) {
+    if(!key || staticCache?.key!==key || bodies.some((b,i)=>
+      staticCache.shapes[i]?.[0]!==b.mesh || staticCache.shapes[i]?.[1]!==b.atlas))return false;
+    image.data.set(staticCache.pixels);depth.set(staticCache.depth);owners.set(staticCache.owners);
+    triangles=staticCache.triangles.slice();
+    const index=new Map(bodies.map(b=>[b.item.id,b]));
+    for(const triangle of triangles)triangle.body=index.get(triangle.body.item.id);
+    bounds.clear();
+    for(const [id,box] of staticCache.bounds)bounds.set(id,[...box]);
+    [dirtyLeft,dirtyTop,dirtyRight,dirtyBottom]=staticCache.dirty;
+    behind=null;thermalCache=coefficients=null;
+    return true;
+  }
   function hit(x,y,skipHeld=false) {
     const pixelX=Math.floor(x),pixelY=Math.floor(y);
     if(pixelX<0 || pixelX>=width || pixelY<0 || pixelY>=height) return null;
@@ -270,9 +292,9 @@ export function makeRaster(canvas) {
     return {bitmap,left:x/width,top:y/height,width:w/width,height:h/height};
   }
   function dispose() {
-    thermalCache=coefficients=null;
+    thermalCache=coefficients=staticCache=null;
     width=height=0;layer.width=layer.height=1;
     depth=owners=behind=image=null;triangles=[];bounds.clear();
   }
-  return {begin,paint,composite,hit,snapshot,dispose,remember,reuse};
+  return {begin,paint,composite,hit,snapshot,dispose,remember,reuse,rememberStatic,reuseStatic};
 }

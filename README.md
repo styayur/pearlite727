@@ -2,7 +2,9 @@
 
 珠熹727 是一个自由材料与工具沙盒。把一块钢装成锤头，拿起来敲铜片，再沿着压痕剖开观察。同一件材料可以继续受热、冷却、拆装、切分和保存。台面从三件材料开始，取材与工具始终开放。
 
-**珠熹727 v0.6.0 · Foundry / 铸造**　[在线试玩](https://styayur.github.io/pearlite727/) · [下载与发行说明](https://github.com/styayur/pearlite727/releases/tag/v0.6.0)
+**珠熹727 v0.6.1 · Consolidation / 整合**　[在线试玩](https://styayur.github.io/pearlite727/) · [下载与发行说明](https://github.com/styayur/pearlite727/releases/tag/v0.6.1)
+
+本版让物品栏中的容器显示真实比例的开口与内腔，并复用静止物体的绘制结果，减少满载台面的重复绘制开销。第二阶段知识覆盖、模型边界和跨浏览器验收记录随包提供。
 
 **English.** A free materials and tools sandbox. Make a hammer or a flat-ended punch, use it on another piece, explore its interior and return to the same work after saving. Runs locally in a browser with an offline illustrated handbook in Chinese.
 
@@ -35,7 +37,7 @@
 
 敲击或直压时，工具接触表面才会留下压痕。接触前按 Esc 可以收手；接触后按 Esc 可以截短收势，加工结果可用台面菜单撤销。手册会跟随当前菜单中的锤头或柄。
 
-v0.2.0 至 v0.5.0 的现场和配方可以直接读取。v0.2.x 平面坐标迁移为三维台面姿态，速度初始化为零。后续版本保留已保存的三维姿态、速度和塑变映射。旧档缺少的微观记录标为既往组织未知，以原种子初始化可重复的示意场。旧回火材料有连续、可识别的淬火后热历史时，按记录重算示意处理量，历史不足时保留旧版基线。完整物品关系与原有压痕一起恢复。
+v0.2.0 至 v0.6.0 的现场和配方可以直接读取。v0.2.x 平面坐标迁移为三维台面姿态，速度初始化为零。后续版本保留已保存的三维姿态、速度和塑变映射。旧档缺少的微观记录标为既往组织未知，以原种子初始化可重复的示意场。旧回火材料有连续、可识别的淬火后热历史时，按记录重算示意处理量，历史不足时保留旧版基线。完整物品关系与原有压痕一起恢复。
 
 铜或铝完全熔清后，选择 **浇入模具**，或在物品栏的工具页选择熔清批次和模具。方锭、长条和平板模具按材料体积决定填充高度；冷却后的同一批材料可继续加工。打开剖面后从 **改变剖视方向** 切换四个方向，观察同一材料空间。
 
@@ -57,7 +59,7 @@ npm test
 npm run build
 ```
 
-也可直接运行 `python -m http.server 8000 --directory dist`。构建结果位于 `release/v0.6.0/`。网页包内的 `version.json` 记录发行提交、材料版本与场景模型版本。下载源码包时保留根目录中的 `.git_archival.txt`，构建脚本从中读取归档对应的提交。
+也可直接运行 `python -m http.server 8000 --directory dist`。构建结果位于 `release/v0.6.1/`。网页包内的 `version.json` 记录发行提交、材料版本与场景模型版本。下载源码包时保留根目录中的 `.git_archival.txt`，构建脚本从中读取归档对应的提交。
 
 维护者从 main 手动运行 Pages 工作流，输入已核验的完整提交 SHA。工作流测试该提交、生成网页 ZIP，并将同一 ZIP 解压到独立目录发布。在线试玩与离线包使用同一套静态资源。
 

@@ -264,7 +264,8 @@ with sync_playwright() as pw:
         assert item(child['id'])['provenance'] == child['provenance']
     if len(sys.argv) > 2:
         metadata = page.evaluate("async()=>(await fetch('./version.json',{cache:'no-store'})).json()")
-        assert (metadata['version'], metadata['commit'], metadata['modified']) == ('0.6.0', sys.argv[2], False), metadata
+        expected_version = sys.argv[3] if len(sys.argv) > 3 else '0.6.0'
+        assert (metadata['version'], metadata['commit'], metadata['modified']) == (expected_version, sys.argv[2], False), metadata
     mobile = browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=2)
     mobile.on('pageerror', lambda e: errors.append(str(e)))
     mobile.on('requestfailed', lambda r: errors.append(f'{r.url} {r.failure}'))
