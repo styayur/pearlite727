@@ -2,11 +2,13 @@ import { recipe, materialVersion, migrateLegacyThermal, validateThermal } from '
 import { legacyMaterialVersion } from './material-recipes.js';
 import { validPlastic } from './plasticity.js';
 import { initializeMicro, validMicro } from './metallogenesis.js';
+import { validateContainer, validateSources, flowVersion } from './material-flow.js';
+import { stockMass } from './contact.js';
 import { byId, modelVersion, sceneVersion, limit, activeLimit, collectionLimit, inventoryUsage, restMotion, shapes, bounded, supplyRecipe, recipeLimit } from './workshop.js';
 
 export const saveKey='pearlite727.workshop.v2';
 const header={application:'PearLite727',version:sceneVersion,model:modelVersion};
-const models=new Map([[2,'workshop-1'],[3,'workshop-2'],[4,'workshop-3'],[5,'workshop-4'],[sceneVersion,modelVersion]]);
+const models=new Map([[2,'workshop-1'],[3,'workshop-2'],[4,'workshop-3'],[5,'workshop-4'],[6,'workshop-5'],[sceneVersion,modelVersion]]);
 export const maxSaveBytes=32_000_000;
 function check(ok) {if (!ok) throw Error('存档内容无效，原现场已保留')}
 const plain=x=>x!==null && typeof x==='object' && !Array.isArray(x);
@@ -19,7 +21,7 @@ function parse(source) {
   try {data=JSON.parse(source)} catch {throw Error('无法读取 JSON 文本')}
   if(!plain(data)||data.application!==header.application||
     !models.has(data.version)||data.model!==models.get(data.version))
-    throw Error('支持 v0.2.0 至 v0.5.0 现场或配方。v0.1 实验记录请用原型打开。');
+    throw Error('支持 v0.2.0 至 v0.6.0 现场或配方。v0.1 实验记录请用原型打开。');
   return data;
 }
 function validatedRecipe(value,legacy) {
@@ -31,7 +33,10 @@ function validatedRecipe(value,legacy) {
 }
 export function encodeRecipe(mix) {return JSON.stringify({...header,type:'recipe',recipe:mix},null,2)}
 export function decodeRecipe(source) {const d=parse(source);check(d.type==='recipe');return validatedRecipe(d.recipe,d.version===2)}
-export function encodeScene(scene) {return JSON.stringify({...header,type:'scene',scene})}
+export function encodeScene(scene) {
+  const {pourStream,...committed}=scene;
+  return JSON.stringify({...header,type:'scene',scene:committed});
+}
 function validateMotion(m) {
   check(plain(m) && numbers(m.position,3,-10000,10000) && numbers(m.linear,3,-10000,10000) &&
     numbers(m.angular,3,-1000,1000) && numbers(m.rotation,4,-1.00001,1.00001) &&
@@ -59,7 +64,7 @@ export function decodeScene(source) {
   for(const p of s.items) {
     check(plain(p)&&id(p.id)&&!ids.has(p.id)&&Number(p.id.slice(1))<s.next);
     ids.add(p.id);
-    check(['stock','punch','hammer'].includes(p.kind)&&text(p.name,96)&&typeof p.stored==='boolean');
+    check(['stock','punch','hammer','container'].includes(p.kind)&&text(p.name,96)&&typeof p.stored==='boolean');
     check(Number.isInteger(p.seed)&&p.seed>=0&&p.seed<=0xffffffff);
     if(planar) check(numbers(p.position,2,-50,50));
     else {
@@ -78,6 +83,13 @@ export function decodeScene(source) {
       check(p.parts.length===2 && p.parts[0]!==p.parts[1] && p.parts.every(id) && p.parent===null && !p.marks.length && !p.thermal);
       continue;
     }
+    if(p.kind==='container') {
+      check(data.version>=7 && !p.parts.length && p.parent===null && !p.thermal && !p.recipe &&
+        !p.plastic && !p.marks.length && numbers(p.size,3,.1,32));
+      validateContainer(p,ids,s.next);
+      continue;
+    }
+    check(!p.container && !p.flow);
     check(!p.parts.length&&numbers(p.size,3,0.09999999,32.000001)&&Object.hasOwn(shapes,p.shape));
     check(validPlastic(p));
     if(p.fixture!==undefined)check(p.fixture==='support'&&p.kind==='stock'&&!p.plastic&&!p.marks.length);
@@ -87,6 +99,10 @@ export function decodeScene(source) {
     validateThermal(p);
     if(data.version < 6 && !p.micro) initializeMicro(p,'legacy-unknown');
     check(validMicro(p));
+    if(p.provenance) {
+      check(data.version>=7 && p.provenance.version===flowVersion && id(p.provenance.batch));
+      validateSources(p.provenance.sources,stockMass(p));
+    }
     const previous=[];
     for(const m of p.marks) {
       check(plain(m)&&numbers([m.u,m.v],2,-100000,100000)&&numbers([m.rx,m.rz,m.radius],3,0.000001,10000));
@@ -107,8 +123,9 @@ export function decodeScene(source) {
   }
   const usage=inventoryUsage(s);
   check(usage.active<=activeLimit && usage.stored<=collectionLimit);
-  if(s.held!==null) check(ids.has(s.held)&&!byId(s,s.held).stored&&!byId(s,s.held).parent);
-  if(s.section!==null) check(ids.has(s.section)&&!byId(s,s.section).stored&&!byId(s,byId(s,s.section).parent)?.stored);
+  if(s.held!==null) check(byId(s,s.held)&&!byId(s,s.held).stored&&!byId(s,s.held).parent);
+  if(s.section!==null) check(byId(s,s.section)&&!byId(s,s.section).stored&&!byId(s,byId(s,s.section).parent)?.stored);
+  delete s.pourStream;
   s.version=sceneVersion;
   s.modelVersion=modelVersion;
   return s;

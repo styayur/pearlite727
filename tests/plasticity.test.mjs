@@ -140,7 +140,7 @@ test('legacy v4 defaults preserve old marks and reject malformed plastic geometr
   const w=new Workshop(),old=JSON.parse(encodeScene(w.scene));
   old.version=old.scene.version=4;old.model=old.scene.modelVersion='workshop-3';
   const migrated=decodeScene(JSON.stringify(old));
-  assert.equal(migrated.version,6);assert.equal(migrated.items[0].plastic,undefined);
+  assert.equal(migrated.version,7);assert.equal(migrated.items[0].plastic,undefined);
   tool(w);press(w);
   const saved=encodeScene(w.scene),bad=JSON.parse(saved);
   bad.scene.items[1].plastic.nodes[4].y=100;

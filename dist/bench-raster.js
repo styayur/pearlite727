@@ -39,8 +39,9 @@ export function makeRaster(canvas) {
   const ctx=layer.getContext('2d');
   let width=0,height=0,depth,owners,behind,image,triangles=[];
   const bounds=new Map();
+  let thermalCache=null, coefficients=null;
   let dirtyLeft=0,dirtyTop=0,dirtyRight=-1,dirtyBottom=-1;
-  function begin(w,h,hasHeld=true) {
+  function begin(w,h,hasHeld=true,captureThermal=false) {
     if(w!==width || h!==height) {
       width=layer.width=w; height=layer.height=h;
       depth=new Float32Array(w*h); owners=new Uint32Array(w*h); behind=null;
@@ -49,6 +50,8 @@ export function makeRaster(canvas) {
     if(!hasHeld)behind=null;
     depth.fill(-Infinity);owners.fill(0);triangles=[];
     bounds.clear();dirtyLeft=w;dirtyTop=h;dirtyRight=dirtyBottom=-1;
+    thermalCache=null;
+    coefficients=captureThermal ? new Float32Array(w*h*5) : null;
   }
 
   // Orthographic projection makes all interpolants affine. The same depth-tested
@@ -147,7 +150,16 @@ export function makeRaster(canvas) {
             const dEdge=Math.min(u*spanA,(1-u)*spanA,v*spanB,(1-v)*spanB);
             const glint=19*Math.max(0,1-dEdge/.045);
             const extraDiffuse=i*di+j*dj;
-            const finish=(grain[grainY*256+grainX]+band[Math.floor((u*.43+v*.32)*512)&511])*(1-.88*fluid)+glint+i*si+j*sj;
+            const texture=grain[grainY*256+grainX]+band[Math.floor((u*.43+v*.32)*512)&511];
+            const finish=texture*(1-.88*fluid)+glint+i*si+j*sj;
+            if(coefficients) {
+              const at=p*5, extraSheen=curved ? i*(b.light.sheen-shade.sheen)+j*(c.light.sheen-shade.sheen) : 0;
+              coefficients[at]=diffuse+extraDiffuse;
+              coefficients[at+1]=shade.sheen+extraSheen;
+              coefficients[at+2]=shade.sheen*1.05+extraSheen;
+              coefficients[at+3]=texture;
+              coefficients[at+4]=glint+glow;
+            }
             data[k]=(red+color[0]*extraDiffuse+finish)*rGain+emitR;
             data[k+1]=(green+color[1]*extraDiffuse+finish)*gGain+emitG;
             data[k+2]=(blue+color[2]*extraDiffuse+finish)*bGain+emitB;
@@ -161,6 +173,44 @@ export function makeRaster(canvas) {
         }
       }
     }
+  }
+  // Cache only settled opaque scenes. Temperature and liquid fraction change
+  // the shader, while depth, picking, grain sampling and lighting stay valid.
+  function remember(bodies,key) {
+    if(!key || !coefficients)return;
+    const index=new Map(bodies.map((b,i)=>[b.item.id,i])),pixels=bodies.map(()=>[]);
+    for(let p=0;p<owners.length;p++) {
+      const triangle=triangles[owners[p]-1];
+      if(triangle && !(triangle.side==='section' && triangle.body.atlas))
+        pixels[index.get(triangle.body.item.id)].push(p);
+    }
+    thermalCache={key,shapes:bodies.map(b=>[b.mesh,b.atlas]),
+      regions:pixels.map(p=>new Uint32Array(p)),
+      states:bodies.map(b=>[b.temperature,b.item.thermal?.solidFraction])};
+  }
+  function reuse(bodies,key) {
+    if(!key || thermalCache?.key!==key || bodies.some((b,i)=>
+      thermalCache.shapes[i]?.[0]!==b.mesh || thermalCache.shapes[i]?.[1]!==b.atlas))return false;
+    const index=new Map(bodies.map(b=>[b.item.id,b])),data=image.data;
+    for(const triangle of triangles)triangle.body=index.get(triangle.body.item.id);
+    for(let i=0;i<bodies.length;i++) {
+      const b=bodies[i],state=[b.temperature,b.item.thermal?.solidFraction];
+      if(state.every((v,j)=>v===thermalCache.states[i][j]))continue;
+      thermalCache.states[i]=state;
+      const fluid=1-(state[1]??1),hot=clamp((state[0]-480)/850,0,1);
+      const polish=(1+.65*fluid)*(1-.25*hot),finishGain=1-.88*fluid;
+      const rGain=1-.82*hot,gGain=1-.85*hot,bGain=1-.92*hot;
+      const emitR=hot*255,emitG=hot*hot*143,emitB=hot**3*37;
+      for(const p of thermalCache.regions[i]) {
+        const c=p*5,k=p*4,diffuse=coefficients[c];
+        const finish=coefficients[c+3]*finishGain+coefficients[c+4];
+        const sheen=coefficients[c+1]*polish;
+        data[k]=(b.color[0]*diffuse+sheen+finish)*rGain+emitR;
+        data[k+1]=(b.color[1]*diffuse+sheen+finish)*gGain+emitG;
+        data[k+2]=(b.color[2]*diffuse+coefficients[c+2]*polish+finish)*bGain+emitB;
+      }
+    }
+    return true;
   }
   function hit(x,y,skipHeld=false) {
     const pixelX=Math.floor(x),pixelY=Math.floor(y);
@@ -220,8 +270,9 @@ export function makeRaster(canvas) {
     return {bitmap,left:x/width,top:y/height,width:w/width,height:h/height};
   }
   function dispose() {
+    thermalCache=coefficients=null;
     width=height=0;layer.width=layer.height=1;
     depth=owners=behind=image=null;triangles=[];bounds.clear();
   }
-  return {begin,paint,composite,hit,snapshot,dispose};
+  return {begin,paint,composite,hit,snapshot,dispose,remember,reuse};
 }

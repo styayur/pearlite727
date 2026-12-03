@@ -1,7 +1,11 @@
 import { applyColdWork, density, resistance } from './materials.js';
 import { deform } from './plasticity.js';
+import { containerSpec } from './containers.js';
 
 export function stockMass(item) {
+  if(item.flow)return item.flow.mass;
+  if(item.container) return containerSpec(item.container.kind).ownMass+
+    item.container.batches.reduce((sum,batch)=>sum+batch.flow.mass,0);
   const [length,height,width]=item.size;
   let volume=length*height*width;
   if(item.fixture==='support') volume*=.392;
@@ -40,7 +44,7 @@ export function surfaceOffset(item,u,v) {
 }
 
 export function contact(scene, tool, target, u, v, effort, hit={}) {
-  if (!['hammer','punch'].includes(tool.kind) || tool.id === target.id || target.parts.length || target.parent === tool.id)
+  if (!['hammer','punch'].includes(tool.kind) || tool.id === target.id || target.parts.length || target.parent === tool.id || target.container)
     throw Error('拿起锤或压头，再点另一件材料的实体表面');
   if (![u,v,effort].every(Number.isFinite) || u<0 || u>1 || v<0 || v>1 || effort<0.05 || effort>1)
     throw Error('接触位置或力度超出范围');

@@ -44,7 +44,7 @@ function fixture(t,viewport={width:360,height:256}) {
     }
     assert.fail('requested visible face is missing');
   }
-  return {scene,poses,bench,draw,first,layers};
+  return {scene,poses,bench,draw,first,layers,pixels:()=>pixels.slice()};
 }
 
 test('pick through a held tool resolves the displayed underlying triangle in world cm',t=>{
@@ -215,4 +215,29 @@ test('a held item leaving the camera keeps a dense moving bench on its bounded r
   draw();assert.equal(layers[0].width,1100);
   scene.held='stock32';draw();assert.ok(layers[0].width<1100);
   scene.held=null;draw();assert.equal(layers[0].width,1100);
+});
+
+test('settled thermal recolouring matches a complete raster and keeps picking after reheating and section changes',t=>{
+  const {scene,poses,bench,draw,first,pixels}=fixture(t);
+  const item=scene.items[0];scene.items=[item];
+  const pose={...motion([0,1,0]),sleeping:true};
+  poses.set(item.id,pose);
+  item.thermal.process={mode:'heat',target:1600};
+  draw();
+  const hit=first(h=>h.id===item.id && h.surface==='top');
+  for(const [temperature,solidFraction] of [[850,1],[1538,.5],[1600,0],[650,1]]) {
+    item.thermal.temperature=temperature;item.thermal.solidFraction=solidFraction;
+    draw();
+    const cached=pixels();
+    xyzClose(bench.pick(hit.x,hit.y).worldPoint,hit.hit.worldPoint);
+    pose.sleeping=false;draw();
+    const full=pixels();
+    assert.equal(cached.length,full.length);
+    assert.ok(cached.every((v,i)=>Math.abs(v-full[i])<=1),'cached shader differs from full raster');
+    pose.sleeping=true;draw();
+  }
+  scene.section=item.id;draw();draw(300);
+  assert.ok(first(h=>h.surface==='section'));
+  scene.section=null;draw();draw(300);
+  assert.equal(bench.pick(hit.x,hit.y).surface,'top');
 });

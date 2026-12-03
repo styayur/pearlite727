@@ -5,6 +5,8 @@ import { byId, shapes, freshScene } from './workshop.js';
 import { decodeScene,encodeScene,saveKey,maxSaveBytes,download,decodeRecipe,encodeRecipe } from './storage.js';
 import { button, choices, el, field, numeric, select } from './popover.js';
 import { microFeatures, fieldIdentity } from './metallogenesis.js';
+import { batchOf } from './material-flow.js';
+import { containerSpec } from './containers.js';
 
 const shapeNames={block:'块',rod:'方棒',sheet:'片'};
 const label=p=>p.name+' · '+p.id;
@@ -13,6 +15,7 @@ export function createMenus(ctx) {
   const {world,pop,act,close,note,guide,redraw,bench}=ctx;
   const scene=()=>world.scene;
   const item=id=>byId(scene(),id);
+  const material=id=>{const p=item(id);return p.container?batchOf(p):p};
   const free=()=>scene().items.filter(p=>!p.parent&&!p.stored);
   const list=(title,rows,help,context)=>pop.show(choices(rows),title,context,help);
   const done=(fn,msg)=>{fn();close();redraw();if(msg)note(msg)};
@@ -81,7 +84,7 @@ export function createMenus(ctx) {
       material:material?.value,carbon:carbon&&!carbon.disabled?carbon.valueAsNumber:undefined,position:ground}));
   }
   function heat(id,mode) {
-    const p=item(id),f=form(modes[mode],mode);
+    const p=material(id),f=form(modes[mode],mode);
     const target=field(f.f,'目标温度（°C）',numeric(mode==='temper'?500:mode==='heat'?Math.max(850,Math.ceil(p.thermal.temperature)):20,mode==='temper'?350:20,mode==='temper'?650:1600));
     let cooling,nucleation,treatment;
     if(mode==='slow'||mode==='quench') {
@@ -95,7 +98,7 @@ export function createMenus(ctx) {
     f.submit('开始'+modes[mode],()=>act(mode,{id,options:{target:target.valueAsNumber,cooling:cooling?.valueAsNumber,nucleation:nucleation?.value,treatment:treatment?.value}}));
   }
   function thermalMenu(id) {
-    const p=item(id);
+    const p=material(id);
     const keys=['heat','slow',...(supportsQuench(p.recipe)?['quench','temper']:[])];
     list('热处理',keys.map(k=>[modes[k],k,()=>heat(id,k)]),'process');
   }
@@ -138,12 +141,24 @@ export function createMenus(ctx) {
   function inspect(p) {
     const c=el('div','',{className:'content'}), dl=el('dl');
     const pairs=[['物品',label(p)],['质量',mass(scene(),p).toFixed(2)+' g']];
+    if(p.container) {
+      const spec=containerSpec(p.container.kind),batch=batchOf(p);
+      pairs.push(['容器约定',spec.material+' · 最高 '+spec.maxTemperature+' °C'],
+        ['空腔',spec.cavity.join(' × ')+' cm · '+spec.capacity+' cm³'],['容器自重',spec.ownMass.toFixed(2)+' g']);
+      if(batch)pairs.push(['批次',batch.id],['物料质量',batch.flow.mass.toFixed(6)+' g'],
+        ['温度',batch.thermal.temperature.toFixed(1)+' °C'],
+        ['配方',batch.recipe.carbon==null?batch.recipe.name:batch.recipe.carbon+' wt%C'],
+        ['固相',batch.thermal.solidFraction==null?'未覆盖相区':(100*batch.thermal.solidFraction).toFixed(1)+'%'],
+        ['材料空间',fieldIdentity(batch)],['来源',batch.flow.sources.map(s=>s.item+' / '+s.field+' · '+s.mass.toFixed(4)+' g').join('；')]);
+    }
     if(p.thermal) pairs.push([p.plastic?'参考长度 × 高 × 宽':'长度 × 高 × 宽',p.size.map(n=>n.toFixed(2)).join(' × ')+' cm'],['温度',p.thermal.temperature.toFixed(1)+' °C'],
       ['配方',p.recipe.carbon==null?p.recipe.name:p.recipe.carbon+' wt%C'],['内部示意',constituents(p).map(f=>f.name).join('、')],['接触印记',String(p.marks.length)]);
     else pairs.push(['部件',p.parts.map(i=>label(item(i))).join(' + ')]);
     if(p.plastic)pairs.push(['塑变模型','教学示意 · '+p.plastic.version],['已提交塑变',String(p.plastic.revision)],['参考材料',p.plastic.ancestor]);
     if(p.micro)pairs.push(['材料空间',fieldIdentity(p)],['组织初始化',p.micro.initialization==='legacy-unknown'?'旧档示意初始化，既往组织未知':p.micro.initialization==='solidification'?'重凝固代次':'取材示意初始化']);
     if(p.origin)pairs.push(['源件',p.origin]);
+    if(p.provenance)pairs.push(['铸造批次',p.provenance.batch],
+      ['来源',p.provenance.sources.map(s=>s.item+' / '+s.field+' · '+s.mass.toFixed(4)+' g').join('；')]);
     for(const [k,v] of pairs)dl.append(el('dt',k),el('dd',v));
     const log=el('ol');p.history.slice(-5).forEach(e=>log.append(el('li',e.action+' '+e.detail)));
     c.append(dl,log);
@@ -175,12 +190,24 @@ export function createMenus(ctx) {
         ['水平转动','rotate',()=>ctx.turn('y',Math.PI/6)],['翻转','rotate',()=>ctx.turn('x',Math.PI/6)],
         ['抬高','take',()=>{ctx.lift(1.5);close()}],['降低','drop',()=>{ctx.lift(-1.5);close()}]],'take',assembly)]);
       if(root.parts.length)rows.push(['锤与部件','assemble',()=>partsMenu(root),assembly]);
-      else rows.push(['成形与装配','shape',()=>craft(p)]);
+      else if(!p.container)rows.push(['成形与装配','shape',()=>craft(p)]);
       if(['hammer','punch'].includes(root.kind)) rows.push(['加工方式','plasticity',()=>list('加工方式',[
         ['局部接触','plasticity',()=>act('workMode',{id:rootId,mode:'contact'})],
         ['压扁','press',()=>act('workMode',{id:rootId,mode:'press'})],
         ['支承弯折','bend',()=>act('workMode',{id:rootId,mode:'bend'})]
       ],'plasticity',assembly)]);
+    }
+    if(p.container) {
+      const batch=batchOf(p);
+      if(!batch)rows.push(['装入材料','foundry',()=>selectItem('选择可装入空腔的材料',
+        free().filter(q=>q.thermal&&!q.fixture&&!q.parts.length),'foundry',q=>act('load',{id,other:q.id}))]);
+      if(batch)rows.push(
+        ['浇注到…','foundry',()=>selectItem('选择接收容器',
+          free().filter(q=>q.container&&q.id!==id),'foundry',q=>ctx.pour(id,q.id))],
+        ['批次热处理','process',()=>thermalMenu(id)],
+        ['观察批次内部','metallogenesis',()=>ctx.observeMicro(id)],
+        ['批次热过程曲线','curve',()=>curve(batch)],
+        ['脱模','foundry',()=>act('demold',{id})]);
     }
     if(p.thermal && !p.parent && p.thermal.solidFraction===0) rows.push(['浇入模具','cast',()=>list('选择整批浇入的模具',
       Object.entries(castingMolds).map(([key,m])=>[m.name+' · '+m.length+' × '+m.width+' × '+m.depth+' cm','cast',()=>act('cast',{id,mold:key})]),'cast')]);

@@ -3,6 +3,8 @@ import { zero, identity, dot, add, sub, scale, length, clamp, limit, valid, vec,
   unit, cross, inverse, mul, rotate, slerp, angle, interpolate, partsOf, partPose, placed,
   intersects, obstacles, sweep } from './physics-geometry.js';
 import { planStrike, strokeGoal, arrived } from './physics-strike.js';
+import { containerSpec, cavityFloor } from './containers.js';
+import { density } from './materials.js';
 
 const dt = 1/60, cm = .01;
 let ready;
@@ -35,7 +37,7 @@ function initialMotion(item) {
 }
 function signature(item,index) {
   return [item.kind,...(item.parts.length ? item.parts.map(id=>index.get(id)) : [item])
-    .flatMap(p=>[p.id,...p.size,p.recipe.id,p.recipe.carbon,p.plastic?.revision,p.fixture,JSON.stringify(p.marks)])].join('/');
+    .flatMap(p=>[p.id,...p.size,p.recipe?.id,p.recipe?.carbon,p.container?.kind,p.plastic?.revision,p.fixture,JSON.stringify(p.marks)])].join('/');
 }
 function inherit(entry, pose) {
   const com = centimetres(entry.body.worldCom());
@@ -83,6 +85,22 @@ export async function createPhysics({onDrop,onContact}={}) {
   const ground = world.createCollider(R.ColliderDesc.cuboid(...scale(floorSize,.005)).setTranslation(0,-.06,0).setFriction(.72));
   const entries = new Map(), handles = new Map([[ground.handle,{owner:null,id:null}]]), lastSound = new Map();
   let scene, held, goal, stroke, followVelocity=zero, disposed=false, ticks=0;
+  function updateLoads() {
+    for(const e of entries.values()) {
+      const c=e.item.container;
+      if(!c || e.loadRevision===c.revision)continue;
+      const batch=c.batches[0],mass=(batch?.flow.mass??0)/1000;
+      const [l,,w]=containerSpec(c.kind).cavity;
+      const height=mass?mass*1000/density(batch.recipe)/(l*w):0;
+      // Uniform fill prism approximation, expressed in body-local metres.
+      // Additional mass has no collider, so filling never seals the opening.
+      const inertia=[height*height+w*w,l*l+w*w,l*l+height*height].map(n=>mass*n*.0001/12);
+      e.body.setAdditionalMassProperties(mass,vec([0,(cavityFloor(e.item)+height/2)*cm,0]),
+        vec(inertia),quat(identity),true);
+      e.body.recomputeMassPropertiesFromColliders();
+      e.loadRevision=c.revision;
+    }
+  }
   function writeMotion(item,m) {
     item.motion={position:[...m.position],rotation:[...m.rotation],linear:[...m.linear],angular:[...m.angular],sleeping:m.sleeping};
     item.position=[m.position[0],m.position[2]];
@@ -249,6 +267,7 @@ export async function createPhysics({onDrop,onContact}={}) {
       } else goal=null;
     }
     if (stroke && (!entries.has(stroke.target) || refresh.has(stroke.target))) cancelStrike();
+    updateLoads();
   }
   function target(position,rotation) {
     if (!held || stroke || !valid(position,3) || (rotation!==undefined && !valid(rotation,4))) return false;
@@ -375,7 +394,7 @@ export async function createPhysics({onDrop,onContact}={}) {
     disposed=true;stroke=goal=scene=held=null;
     entries.clear();handles.clear();lastSound.clear();queue.free();world.free();
   }
-  return {sync,step,pose,target,turn,strike,cancelStrike,dispose,get striking(){return !!stroke},get active(){
+  return {sync,step,pose,target,turn,strike,cancelStrike,dispose,updateLoads,get striking(){return !!stroke},get active(){
     if (stroke) return true;
     for (const e of entries.values()) {
       if (e.id===held ? goal && (!arrived(e.now,goal) || length(followVelocity)>.025) : !e.now.sleeping) return true;
