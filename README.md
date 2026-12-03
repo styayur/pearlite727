@@ -4,7 +4,7 @@
 
 **珠熹727 v0.6.1 · Consolidation / 整合**　[在线试玩](https://styayur.github.io/pearlite727/) · [下载与发行说明](https://github.com/styayur/pearlite727/releases/tag/v0.6.1)
 
-本版让物品栏中的容器显示真实比例的开口与内腔，并复用静止物体的绘制结果，改善满载台面同时拿持、碰撞和浇注的流畅度。第二阶段知识覆盖、模型边界和跨浏览器验收记录随包提供。
+本版让物品栏中的容器显示真实比例的开口与内腔，并复用静止物体的绘制结果，减少满载台面的重复绘制开销。第二阶段知识覆盖、模型边界和跨浏览器验收记录随包提供。
 
 **English.** A free materials and tools sandbox. Make a hammer or a flat-ended punch, use it on another piece, explore its interior and return to the same work after saving. Runs locally in a browser with an offline illustrated handbook in Chinese.
 

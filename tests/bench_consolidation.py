@@ -2,6 +2,7 @@
 
 Usage: python tests/bench_consolidation.py baseline-url candidate-url [--quick]
        python tests/bench_consolidation.py baseline-url candidate-url --soak
+       python tests/bench_consolidation.py baseline-url candidate-url --focus
 
 Each soak lasts at least ten minutes. Run benchmarks without another browser
 workload; the only setup mutations are the documented pressure fixtures.
@@ -69,7 +70,7 @@ STRESS = """async ({scenario,frameCount})=>{
 
 
 def main():
-    quick, soak = '--quick' in sys.argv, '--soak' in sys.argv
+    quick, soak, focus = '--quick' in sys.argv, '--soak' in sys.argv, '--focus' in sys.argv
     urls = [arg for arg in sys.argv[1:] if not arg.startswith('--')]
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel='chrome')
@@ -131,11 +132,14 @@ def main():
                         workloads += [(MICRO, {'scenario':'parallel-heat'}),
                                       (FOUNDRY, {'scenario':'multi-container-pour'}),
                                       (FOUNDRY, {'scenario':'liquid-surfaces'})]
+                    if focus:
+                        workloads = [(MICRO, {'scenario':'parallel-heat'}),
+                                     (FOUNDRY, {'scenario':'multi-container-pour'})]
                     for script, args in workloads:
                         load(url)
                         emit(page.evaluate(script, {**args, 'frameCount':frames}),
                              round=round, version=version, viewport=[1100,730])
-                    if not quick:
+                    if not quick and not focus:
                         page.set_viewport_size({'width':2560, 'height':1440})
                         for script, scenario in [(MICRO,'parallel-heat'),(FOUNDRY,'multi-container-pour'),
                                                  (STRESS,'full-containers-64')]:
