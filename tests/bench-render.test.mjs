@@ -225,7 +225,9 @@ test('settled thermal recolouring matches a complete raster and keeps picking af
   item.thermal.process={mode:'heat',target:1600};
   draw();
   const hit=first(h=>h.id===item.id && h.surface==='top');
-  for(const [temperature,solidFraction] of [[850,1],[1538,.5],[1600,0],[650,1]]) {
+  for(const [temperature,solidFraction,seed=item.seed] of
+    [[850,1],[1538,.5],[1600,0],[650,1],[650,1,item.seed+1]]) {
+    item.seed=seed;
     item.thermal.temperature=temperature;item.thermal.solidFraction=solidFraction;
     draw();
     const cached=pixels();
@@ -240,4 +242,42 @@ test('settled thermal recolouring matches a complete raster and keeps picking af
   assert.ok(first(h=>h.surface==='section'));
   scene.section=null;draw();draw(300);
   assert.equal(bench.pick(hit.x,hit.y).surface,'top');
+});
+
+test('settled depth cache preserves moving occlusion, held pick-through and invalidates changed material',t=>{
+  const {scene,poses,bench,draw,first,pixels}=fixture(t);
+  const [target,tool,other]=scene.items;
+  scene.held=tool.id;
+  const shift=[0,4*Math.sin(1.08),4*Math.cos(1.08)];
+  poses.set(target.id,{...motion([0,1,0]),sleeping:true});
+  poses.set(other.id,{...motion([-5,1,0]),sleeping:true});
+  poses.set(tool.id,motion([0,1+shift[1],shift[2]]));
+  tool.size=[...target.size];
+  function compare() {
+    draw();draw();
+    const cached=pixels(),picks=[];
+    for(let y=20;y<250;y+=9)for(let x=12;x<360;x+=9)
+      picks.push([x,y,bench.pick(x,y),bench.pick(x,y,true)]);
+    poses.get(target.id).sleeping=poses.get(other.id).sleeping=false;
+    draw();
+    assert.ok(pixels().every((value,index)=>value===cached[index]),'cached raster differs from complete redraw');
+    for(const [x,y,front,behind] of picks) {
+      assert.deepEqual(bench.pick(x,y),front);
+      assert.deepEqual(bench.pick(x,y,true),behind);
+    }
+    poses.get(target.id).sleeping=poses.get(other.id).sleeping=true;
+    draw();
+  }
+  compare();
+  const held=first(h=>h.id===tool.id && h.surface==='top' && Math.abs(h.u-.5)<.1);
+  assert.equal(bench.pick(held.x,held.y,true)?.id,target.id);
+  poses.get(tool.id).position[0]+=1;
+  target.thermal.temperature=1200;
+  compare();
+  // Loading another scene can reuse the ID and geometry with a new surface seed.
+  target.seed+=1;
+  compare();
+  scene.section=target.id;draw();draw(300);compare();
+  scene.section=null;draw();draw(300);
+  other.stored=true;draw();draw(200);compare();
 });

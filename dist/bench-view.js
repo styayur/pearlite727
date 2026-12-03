@@ -387,8 +387,20 @@ export function createBench(canvas) {
     const cacheable=!transitioning && visible.every(b=>b.sleeping && !b.held && b.opacity===1) &&
       visible.some(b=>b.item.thermal?.process);
     const thermalKey=cacheable?JSON.stringify([rw,rh,camera,hover,
-      visible.map(b=>[b.item.id,b.pose,b.color,b.displaySize])]):null;
-    if(!raster.reuse(visible,thermalKey)) {
+      visible.map(b=>[b.item.id,b.item.seed,b.pose,b.color,b.displaySize])]):null;
+    const settled=!transitioning && !cacheable && visible.every(b=>b.opacity===1) ?
+      visible.filter(b=>b.sleeping && !b.held && !b.item.thermal?.process) : [];
+    const staticKey=settled.length>=2?JSON.stringify([rw,rh,camera,hover,
+      settled.map(b=>[b.id,b.item.id,b.item.seed,b.pose,b.color,b.displaySize,b.temperature,b.item.thermal?.solidFraction])]):null;
+    if(staticKey) {
+      if(!raster.reuseStatic(settled,staticKey)) {
+        raster.begin(rw,rh,visible.some(b=>b.held));
+        for(const body of settled)raster.paint(body,projectPixel,eye,hover);
+        raster.rememberStatic(settled,staticKey);
+      }
+      const ids=new Set(settled.map(b=>b.item.id));
+      for(const body of visible)if(!ids.has(body.item.id))raster.paint(body,projectPixel,eye,hover);
+    } else if(!raster.reuse(visible,thermalKey)) {
       raster.begin(rw,rh,visible.some(b=>b.held),cacheable);
       for(const body of visible)raster.paint(body,projectPixel,eye,hover);
       raster.remember(visible,thermalKey);

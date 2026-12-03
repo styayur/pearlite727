@@ -10,6 +10,7 @@ import { encodeScene, decodeScene } from '../dist/storage.js';
 import { fieldIdentity } from '../dist/metallogenesis.js';
 import { density } from '../dist/materials.js';
 import { partsOf } from '../dist/physics-geometry.js';
+import { deform, materialCoordinate } from '../dist/plasticity.js';
 
 const near=(a,b,tol=1e-7)=>assert.ok(Math.abs(a-b)<tol,`${a} != ${b}`);
 function setup(material='iron',temperature=1600,carbon) {
@@ -233,4 +234,47 @@ test('a body falls through the open cavity to its base and load changes preserve
   for(let i=0;i<120;i++)physics.step(1/60);
   near(byId(w.scene,id).motion.position[1],containerSpec('crucible').outer[1]/2,.04);
   assert.ok(byId(w.scene,id).motion.linear.every(Number.isFinite));
+});
+
+test('multiple cuts, an independent copy and recasting retain both original source shares across reload',()=>{
+  const {w,source,a,b,mass,id}=setup('copper',1150);
+  const second=w.run('supply',{material:'copper',temperature:1300,hold:false});
+  w.run('load',{id:b,other:second});
+  w.run('transfer',{id:source,other:a,mass});
+  w.run('transfer',{id:b,other:a,mass:mass/2});
+  process(w,a,'slow');
+  const cast=w.run('demold',{id:a}),original=byId(w.scene,cast);
+  deform(original,{mode:'contact',amount:.08,point:[.4,.5,.5]});
+  const field=fieldIdentity(original);
+  const first=w.run('cut',{id:cast,fraction:.6});
+  const child=w.run('cut',{id:first,fraction:.5});
+  const piece=byId(w.scene,child),grams=stockMass(piece);
+  assert.equal(fieldIdentity(piece),field);
+  assert.deepEqual(piece.domain,[0,.3]);
+  assert.equal(materialCoordinate(piece,[0,0,0]).ancestor,materialCoordinate(original,[0,0,0]).ancestor);
+  for(const p of w.scene.items.filter(p=>p.provenance)) {
+    near(p.provenance.sources[0].mass,stockMass(p)*2/3);
+    near(p.provenance.sources[1].mass,stockMass(p)/3);
+  }
+  w.run('store',{id:child});
+  const clone=w.run('copy',{id:child,hold:false});
+  assert.notEqual(fieldIdentity(byId(w.scene,clone)),field);
+  w.run('recycle',{id:child});w.run('undoRecycle');
+  w.restore(decodeScene(encodeScene(w.scene)));
+  assert.equal(fieldIdentity(byId(w.scene,child)),field);
+  process(w,clone,'heat',1200);
+  const remelt=byId(w.scene,clone);
+  assert.equal(remelt.micro.generation,1);
+  assert.equal(remelt.plastic,undefined);
+  w.run('load',{id:source,other:clone});
+  w.run('transfer',{id:source,other:a,mass:grams*.4});
+  w.restore(decodeScene(encodeScene(w.scene)));
+  w.run('transfer',{id:source,other:a,mass:batchOf(byId(w.scene,source)).flow.mass});
+  const received=batchOf(byId(w.scene,a));
+  assert.notEqual(fieldIdentity(received),field);
+  near(received.flow.mass,grams);
+  assert.deepEqual(received.flow.sources.map(p=>p.item),[id,second]);
+  near(received.flow.sources[0].mass,grams*2/3);
+  near(received.flow.sources[1].mass,grams/3);
+  decodeScene(encodeScene(w.scene));
 });
