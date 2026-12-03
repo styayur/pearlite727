@@ -29,13 +29,14 @@ test('tagged v0.2.0 hammer, imprint, recipe and active hold survive migration an
   assert.equal(scene.held,old.held);
   for(const src of old.items) {
     const dst=get(w,src.id);
-    const {thermal,recipe:mix,motion,...geometry}=dst;
+    const {thermal,recipe:mix,motion,micro,...geometry}=dst;
     const {thermal:prior,recipe:oldMix,...oldGeometry}=src;
     assert.deepEqual(geometry,oldGeometry);
     const height=src.size?.[1]??Math.max(...src.parts.map(id=>old.items.find(p=>p.id===id).size[1]));
     assert.deepEqual(motion,{position:[src.position[0],height/2,src.position[1]],rotation:[0,0,0,1],
       linear:[0,0,0],angular:[0,0,0],sleeping:src.id!==old.held});
     if(prior) {
+      assert.equal(micro.initialization,'legacy-unknown');
       assert.deepEqual(mix,{...oldMix,version:materialVersion});
       assert.deepEqual(thermal,{...prior,version:materialVersion,temperProgress:thermal.temperProgress,
         legacyTemperProgress:thermal.legacyTemperProgress});

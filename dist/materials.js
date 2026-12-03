@@ -3,6 +3,7 @@ import { simulateCooling } from './thermal.js';
 import { quenchedProduct, temperStep, temperReduction } from './material-temper.js';
 import { materialVersion, legacyMaterialVersion, preset, recipe, supportsQuench, isPureIron, density } from './material-recipes.js';
 import { stockMass } from './contact.js';
+import { remeltMicro } from './metallogenesis.js';
 export { materialVersion, presets, recipe, density, supportsQuench } from './material-recipes.js';
 export { constituents } from './material-sections.js';
 
@@ -200,6 +201,7 @@ export function stepThermal(item) {
     if (s.solidFraction === 0 || (s.solidFraction !== null && previousFraction !== null && s.solidFraction < previousFraction)) {
       if (s.solidFraction === 0 && previousFraction !== 0) {
         s.grainSeed = (s.grainSeed + 0x9e3779b9) >>> 0;
+        remeltMicro(item);
         clearMeltedSolid(item);
       }
       s.coldWork *= s.solidFraction ? s.solidFraction / previousFraction : 0;
@@ -208,7 +210,10 @@ export function stepThermal(item) {
         s.grainSize = null;
       }
     }
-    if (isPureIron(r) && s.temperature >= 550) s.coldWork = Math.max(0, s.coldWork - 0.10);
+    // Extend the existing illustrative recovery convention to supported
+    // iron-based solids. Historical plastic nodes remain an audit trail.
+    if (r.carbon !== null && r.carbon <= CONST.C_AUSTENITE_MAX && s.temperature >= 550)
+      s.coldWork = Math.max(0, s.coldWork - 0.10);
   }
   if (quenchedProduct(s.structure)) {
     s.temperProgress = temperStep(s.temperProgress, s.temperature);

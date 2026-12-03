@@ -2,7 +2,8 @@ import { Workshop, byId, tick } from './workshop.js';
 import { createBench } from './bench-view.js';
 import { Popover } from './popover.js';
 import { createMenus } from './menus.js';
-import { constituents } from './materials.js';
+import { microFeatures, clearMicroCache } from './metallogenesis.js';
+import { openMicro } from './micro-view.js';
 
 import { createInventory } from './inventory.js';
 import { createPhysics } from './physics.js';
@@ -29,12 +30,13 @@ function sync(reset=false, geometryChanged=false) {
 }
 function redraw() {sync();bench.draw(world.scene)}
 function rebuild() {
-  interrupt();gripOffset=[0,0];sync(true);
+  interrupt();clearMicroCache();gripOffset=[0,0];sync(true);
   const restored=physics.pose(world.scene.held,1);
   if(restored)holdHeight=restored.position[1];
 }
 for(const event of ['pointerdown','keydown','click'])document.addEventListener(event,()=>sound.unlock(),{capture:true});
-let pointer=[innerWidth/2,innerHeight/2], hit=null, reading=false;
+let pointer=[innerWidth/2,innerHeight/2], hit=null, reading=false, micro=null;
+const microHost=$('#micro-reader');
 let disposeGuide,guideFocus,noticeTimer,longTimer,helpTimer,gesture,pinchDistance,pinchUsed=false;
 const fingers=new Map();
 let keyboardSelection=false;
@@ -49,7 +51,7 @@ function point(x,y,selection) {
   const p=hit&&byId(world.scene,hit.part||hit.id);
   hover.hidden=!p||pop.open||reading||!!gesture;
   if(!hover.hidden) {
-    const name=hit.feature&&p.thermal?constituents(p).find(f=>f.id===hit.feature)?.name:null;
+    const name=hit.feature&&p.thermal?microFeatures(p).find(f=>f.id===hit.feature)?.name:null;
     hover.textContent=name||p.name;
     hover.style.left=Math.min(innerWidth-hover.offsetWidth-4,x+15)+'px';hover.style.top=Math.max(3,y-28)+'px';
   }
@@ -59,6 +61,7 @@ function act(action,p) {
   try {
     const id=world.run(action,p);
     close();redraw();
+    if(['recycle','store','undoRecycle'].includes(action))clearMicroCache();
     const selected=byId(world.scene,id);
     if(world.scene.held && ['take','supply','retrieve','copy'].includes(action)) {
       const pose=physics.pose(world.scene.held,1);
@@ -81,16 +84,37 @@ function interrupt() {
   for(const id of fingers.keys())if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
   fingers.clear();
 }
+function observeMicro(id) {
+  const item=byId(world.scene,id);
+  if(!item?.thermal || item.fixture)return;
+  interrupt();hover.hidden=true;
+  const camera=bench.getCamera(),focus=document.activeElement;
+  bench.setCamera(camera);
+  pop.host.inert=canvas.inert=true;
+  function leave() {
+    micro?.dispose();micro=null;
+    pop.host.inert=canvas.inert=inventory.isOpen();
+    bench.setCamera(camera);last=performance.now();redraw();
+    if(!pop.open || menus.ensure())(focus?.isConnected?focus:canvas).focus({preventScroll:true});
+  }
+  micro=openMicro(microHost,{
+    getItem:()=>byId(world.scene,id),onClose:leave,
+    onGuide:key=>guide(key,byId(world.scene,id)),onInventory:openInventory,
+    onPause:()=>world.run('time',{paused:!world.scene.paused}),
+    isPaused:()=>world.scene.paused
+  });
+}
 async function guide(key='index',p=null,sampleIndex,source) {
   if(reading)return;
   interrupt();
   const camera=bench.getCamera();
   bench.setCamera(camera);
   reading=true;guideFocus=source?.closest('button,input,select')??document.activeElement;hover.hidden=true;
-  reader.hidden=false;pop.host.inert=true;inventory.host.inert=true;canvas.inert=true;
+  reader.hidden=false;pop.host.inert=true;inventory.host.inert=true;canvas.inert=true;microHost.inert=true;
   function leave() {
     disposeGuide?.();disposeGuide=null;reading=false;reader.hidden=true;reader.replaceChildren();
-    pop.host.inert=inventory.isOpen();inventory.host.inert=false;canvas.inert=inventory.isOpen();
+    pop.host.inert=!!micro||inventory.isOpen();inventory.host.inert=false;canvas.inert=!!micro||inventory.isOpen();
+    microHost.inert=inventory.isOpen();
     history.replaceState(history.state,'',location.pathname+location.search);
     bench.setCamera(camera);last=performance.now();
     if(!pop.open || menus.ensure())(guideFocus?.isConnected?guideFocus:canvas).focus({preventScroll:true});
@@ -103,13 +127,14 @@ async function guide(key='index',p=null,sampleIndex,source) {
 const inventory=createInventory({world,act,close,guide,notice:note,onClose:restoreInventoryOpener});
 function openInventory() {
   interrupt();hover.hidden=true;$('#hint').hidden=true;
-  pop.host.inert=true;canvas.inert=true;inventory.open();
+  pop.host.inert=true;canvas.inert=true;microHost.inert=true;inventory.open();
 }
 function closeInventory() {
   inventory.close();
 }
 function restoreInventoryOpener() {
-  pop.host.inert=false;canvas.inert=false;
+  pop.host.inert=canvas.inert=!!micro;microHost.inert=false;
+  if(micro){micro.update(true);microHost.querySelector('button')?.focus();return}
   if(pop.open)pop.render();else canvas.focus({preventScroll:true});
 }
 function turn(axis,radians) {
@@ -126,9 +151,9 @@ function follow(x,y) {
   const [gx,gz]=bench.ground(x,y);
   physics.target([gx+gripOffset[0],holdHeight,gz+gripOffset[1]]);
 }
-const menus=createMenus({world,pop,act,close,note,guide,redraw,bench,rebuild,openInventory,turn,lift,move:id=>act('take',{id})});
+const menus=createMenus({world,pop,act,close,note,guide,redraw,bench,rebuild,openInventory,observeMicro,turn,lift,move:id=>act('take',{id})});
 function menuAt(x,y,selection) {
-  if(reading||inventory.isOpen())return;
+  if(reading||micro||inventory.isOpen())return;
   interrupt();
   hover.hidden=true;$('#hint').hidden=true;
   const picked=selection===undefined?bench.pick(x,y):selection;
@@ -247,7 +272,7 @@ window.addEventListener('keydown',e=>{
 if(matchMedia('(pointer:coarse)').matches)$('#hint').textContent='点物品拿起 · 长按操作 · 双指缩放';
 window.addEventListener('resize',()=>pop.place());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt();last=performance.now()});
-window.addEventListener('pagehide',e=>{interrupt();if(!e.persisted){physics.dispose();bench.destroy()}});
+window.addEventListener('pagehide',e=>{interrupt();if(!e.persisted){micro?.dispose();physics.dispose();bench.destroy()}});
 window.addEventListener('pageshow',()=>{last=performance.now()});
 const deepLink=()=>{if(location.hash.startsWith('#guide/'))guide(location.hash.slice(7))};
 window.addEventListener('hashchange',deepLink);
@@ -258,7 +283,7 @@ function frame(now) {
   if(!reading && !inventory.isOpen() && !document.hidden) {
     let changed=false;
     sync();
-    const active=physics.active;
+    const active=!micro&&physics.active;
     if(active) {
       physicsTime+=dt;
       while(physicsTime>=1/60) {
@@ -278,7 +303,8 @@ function frame(now) {
         if(surfaces.some(p=>!p.marks.length && !p.plastic))sync(false,true);
       }
     } else elapsed=0;
-    if(changed || bench.animating()){if(pop.open)menus.ensure();redraw()}
+    if(micro)micro.update();
+    else if(changed || bench.animating()){if(pop.open)menus.ensure();redraw()}
   } else {physicsTime=0;elapsed=0}
   last=now;requestAnimationFrame(frame);
 }

@@ -3,9 +3,10 @@ import { contact } from './contact.js';
 import { castInMold } from './casting.js';
 import { deformPoint, cutPlastic, validPlastic } from './plasticity.js';
 import { geometryBounds } from './shape-geometry.js';
+import { initializeMicro, copyMicro } from './metallogenesis.js';
 
-export const modelVersion = 'workshop-4';
-export const sceneVersion = 5;
+export const modelVersion = 'workshop-5';
+export const sceneVersion = 6;
 export const shapes = {block:[5,2.8,3.4], rod:[8.5,1.3,1.3], sheet:[6.2,0.75,4.4]};
 export const activeLimit = 64; // Top-level rigid bodies; a mounted tool is one body.
 export const collectionLimit = 128; // Stored entities, counting every component.
@@ -123,6 +124,7 @@ function create(scene,p) {
   const item=add(scene,{name:mix.name,kind:'stock',shape:p.shape,
     size:dimensions(p.size??shapes[p.shape]),position:position(p.position),recipe:mix});
   item.thermal=initialThermal(mix,item.seed);
+  initializeMicro(item);
   record(item,'取材','按配方取出新的材料');
   return item.id;
 }
@@ -213,6 +215,7 @@ function duplicate(scene,item,p) {
     const fields=structuredClone(source);
     delete fields.id;
     const result=add(scene,{...fields,parts:[],stored:false,parent,origin:source.id});
+    if(source.thermal) copyMicro(source,result);
     record(result,'沙盒复制',source.id);
     for(const id of source.parts) result.parts.push(cloneOne(byId(scene,id),result.id).id);
     return result;

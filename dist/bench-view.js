@@ -5,6 +5,7 @@ import { makeRaster } from './bench-raster.js';
 import { identity, interpolatePose, mix, multiply, offsetPose, smooth, tilt, worldTransform, yaw } from './bench-pose.js';
 import { bindStrike } from './strike-action.js';
 import { deformPoint, shapeKnots } from './plasticity.js';
+import { microFeatures, fieldSignature, clearMicroCache } from './metallogenesis.js';
 
 const home=()=>({yaw:.48,pitch:.57,zoom:1,target:[0,.7,-.35],heldView:null});
 const palette=new Map(presets.map(p=>[p.id,channels(p.color)]));
@@ -86,10 +87,9 @@ export function createBench(canvas) {
       memo.key=key;memo.mesh=buildMesh(surfaceItem(item),section,axisLimit,axis);
     }
     if(!section) {memo.atlas=memo.targetAtlas=memo.mixed=memo.blend=memo.atlasKey=null;return memo}
-    const features=constituents(item), t=item.thermal;
+    const features=microFeatures(item), t=item.thermal;
     const signature=features.map(f=>f.id).join(',');
-    const atlasKey=JSON.stringify([item.domain,t.grainSeed,t.seed,t.nuclei,t.solidFraction,section,axis,
-      features.map(f=>[f.id,f.color,Math.round(1000*(f.referenceMassFraction??f.fraction??0))])]);
+    const atlasKey=JSON.stringify([item.domain,fieldSignature(item),section,axis]);
     if(memo.atlasKey!==atlasKey) {
       const next=sectionAtlas(item,features,section,axis);
       if(memo.atlas && memo.signature!==signature && memo.atlas.pixels.length===next.pixels.length)
@@ -455,6 +455,7 @@ export function createBench(canvas) {
   const observer=typeof ResizeObserver==='function' ? new ResizeObserver(schedule) : null;
   observer?.observe(canvas);window.addEventListener('resize',schedule);
   function destroy() {
+    clearMicroCache();
     dead=true;cancelFrame();observer?.disconnect();window.removeEventListener('resize',schedule);
     for(const id of departures.keys())releaseDeparture(id);
     stored.clear();raster.dispose();shadowLayer.width=shadowLayer.height=1;cache.clear();bodies=[];animation=hover=null;scene={items:[],section:null,held:null};
