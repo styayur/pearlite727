@@ -181,48 +181,59 @@ with sync_playwright() as pw:
     assert pick()['phase'] == 'carbide'
     leave()
 
-    # Use the initial specimen's clear physical location for real press contact.
+    heat(steel,'缓冷',20)
+    assert item(steel)['thermal']['structure'] == 'tempered'
+    # Keep the same treated steel through physical processing and persistence.
     press = supply('平面压具',tools=True)
-    coordinate = page.evaluate("""()=>{
+    for _ in range(10):
+        page.keyboard.press('PageUp')
+    page.wait_for_timeout(650)
+    choose(steel)
+    click('查看')
+    click('放大观察')
+    page.wait_for_timeout(400)
+    coordinate = page.evaluate("""id=>{
       let best=null,score=Infinity;
       for(let y=40;y<innerHeight-30;y+=5)for(let x=30;x<innerWidth-30;x+=5){
         const h=inspection.bench.pick(x,y,true);
-        if(h?.id!=='p2'||h.surface!=='top')continue;
+        if(h?.id!==id||h.surface!=='top')continue;
         const value=Math.abs(h.u-.5)+Math.abs(h.v-.5);
         if(value<score){score=value;best=[x,y]}
       }
       return best;
-    }""")
+    }""",steel)
     assert coordinate
     page.mouse.click(*coordinate)
     page.wait_for_timeout(1700)
-    assert item('p2')['plastic']['revision'] == 1
+    assert item(steel)['plastic']['revision'] == 1
     for _ in range(10):
         page.keyboard.press('PageUp')
     page.wait_for_timeout(650)
     page.mouse.move(1040,660)
     page.wait_for_timeout(800)
     page.keyboard.press('Space')
-    observe('p2')
+    observe(steel)
     click('强化机制')
     page.get_by_label('强化机制', exact=True).select_option('work')
     expect(page.locator('.micro-explanation')).to_contain_text('局部累计加工')
-    assert item('p2')['thermal']['coldWork'] > 0
+    assert item(steel)['thermal']['coldWork'] > 0
     work = page.locator('.micro-explanation').inner_text()
     leave()
-    choose('p2')
+    choose(steel)
     click('剖视')
-    observe('p2')
+    observe(steel)
     selected = pick()
     field = page.locator('.micro-panel').get_attribute('data-field')
     leave()
-    assert state()['section'] == 'p2'
-    choose('p2')
+    assert state()['section'] == steel
+    choose(steel)
     click('成形与装配')
     click('切开')
     click('分成两件')
-    children = [p for p in state()['items'] if p['origin'] == 'p2']
+    children = [p for p in state()['items'] if p['origin'] == steel]
     assert len(children) == 2
+    assert all(child['thermal']['structure'] == 'tempered' for child in children)
+    assert all(child['thermal']['coldWork'] > 0 for child in children)
     for child in children:
         observe(child['id'])
         assert page.locator('.micro-panel').get_attribute('data-field') == field
