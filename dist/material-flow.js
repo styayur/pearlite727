@@ -2,8 +2,11 @@ import { density, stepThermal, validateThermal, recipe } from './materials.js';
 import { stockMass } from './contact.js';
 import { initializeMicro, fieldIdentity, validMicro } from './metallogenesis.js';
 import { containerSpec, cavityFloor, worldPoint, rotateVector, fillSize } from './containers.js';
+import { isIronCarbon } from './material-recipes.js';
+import { equilibrium } from './science.js';
 
 export const flowVersion='material-flow-1';
+export const alloyVersion='alloying-1';
 const copy=x=>structuredClone(x);
 const epsilon=1e-8;
 export const batchOf=item=>item?.container?.batches[0]??null;
@@ -25,17 +28,50 @@ function sameComposition(a,b) {
     (a.recipe.carbon!==null || a.recipe.id===b.recipe.id);
 }
 export function available(container,mix) {
-  return containerSpec(container.container.kind).capacity*density(mix)-contentMass(container);
+  const target=batchOf(container);
+  // Every nonzero-carbon Fe-C recipe uses the same declared 7.8 reference
+  // density. Adding carbon to zero-carbon iron changes the entire fill volume.
+  const finalRecipe=target && isIronCarbon(target.recipe) && isIronCarbon(mix) &&
+    (target.recipe.carbon>0 || mix.carbon>0) ? recipe('alloy',1) : mix;
+  return containerSpec(container.container.kind).capacity*density(finalRecipe)-contentMass(container);
+}
+export function elementMasses(mix,mass) {
+  if(!isIronCarbon(mix))return null;
+  const carbon=mass*mix.carbon/100;
+  return {iron:mass-carbon,carbon};
+}
+function mixedRecipe(source,target,grams) {
+  if(!target || sameComposition(source,target))return copy(target?.recipe??source.recipe);
+  if(!isIronCarbon(source.recipe) || !isIronCarbon(target.recipe))
+    throw Error('非铁基材料只合并相同成分的完全熔体');
+  const total=target.flow.mass+grams;
+  return recipe('alloy',(target.flow.mass*target.recipe.carbon+grams*source.recipe.carbon)/total);
+}
+function requireLiquid(mix,temperature) {
+  if(!Number.isFinite(temperature)||temperature<20||temperature>1600)
+    throw Error('混合温度超出模型范围');
+  if(!isIronCarbon(mix))return;
+  const eq=equilibrium(mix.carbon,temperature);
+  if(!eq.supported || eq.phases.find(p=>p.id==='liquid')?.fraction!==1)
+    throw Error('混合后的成分与温度须处于已支持的完全液态相区');
+}
+function withThermalStage(contribution,batch) {
+  const result=copy(contribution),field=fieldIdentity(batch);
+  const stages=(result.thermalStages??[]).filter(stage=>stage.field!==field);
+  stages.push({field,recipe:copy(batch.recipe),history:copy(batch.thermal.history)});
+  result.thermalStages=stages.slice(-16);
+  return result;
 }
 function sourcesOf(item,mass) {
   if(item.provenance) {
     const total=item.provenance.sources.reduce((s,p)=>s+p.mass,0);
     return item.provenance.sources.map(p=>({
-      ...copy(p),mass:p.mass*mass/total,
+      ...withThermalStage(p,item),mass:p.mass*mass/total,
       history:[...copy(p.history),...copy(item.history)].slice(-48)
     }));
   }
   return [{item:item.id,field:fieldIdentity(item),mass,recipe:copy(item.recipe),
+    thermalHistory:copy(item.thermal.history),
     history:copy(item.history)}];
 }
 function history(batch,action,detail) {
@@ -61,6 +97,7 @@ export function loadMaterial(scene,container,item) {
   batch.origin=item.id;batch.kind='stock';
   batch.flow={version:flowVersion,mass:grams,sources:sourcesOf(item,grams),received:false,
     enthalpy:grams*(batch.thermal.temperature+100*(1-batch.thermal.solidFraction)),revision:0};
+  if(item.provenance?.alloy)batch.flow.alloy=copy(item.provenance.alloy);
   // The old solid micro field remains until complete melting. Molten input
   // already has no old grains, and gets a receiving domain immediately.
   if(batch.thermal.solidFraction===0) {
@@ -84,13 +121,14 @@ function receivedBatch(scene,source,grams,container) {
   batch.thermal.seed=seed;batch.thermal.grainSeed=seed;
   batch.thermal.nuclei=batch.thermal.grainSize=batch.thermal.lastSolidification=null;
   batch.flow={version:flowVersion,mass:grams,enthalpy:grams*(batch.thermal.temperature+100),
-    sources:source.flow.sources.map(p=>({...copy(p),mass:p.mass*grams/source.flow.mass})),received:true,revision:0};
+    sources:source.flow.sources.map(p=>({...withThermalStage(p,source),mass:p.mass*grams/source.flow.mass})),received:true,revision:0};
+  if(source.flow.alloy)batch.flow.alloy=copy(source.flow.alloy);
   initializeMicro(batch,'solidification');
   history(batch,'接收熔体',source.id+' → '+container.id);
   return batch;
 }
 // The normalized specific enthalpy is h=T+100(1-fs). Both inputs are fully
-// liquid of identical composition, with the same illustrative heat capacity.
+// liquid, with the same illustrative heat capacity and latent equivalent.
 // This makes mixing energy-conserving within this contract, without J/g claims.
 export function transfer(scene,sourceContainer,targetContainer,requested) {
   const source=batchOf(sourceContainer),target=batchOf(targetContainer);
@@ -99,29 +137,59 @@ export function transfer(scene,sourceContainer,targetContainer,requested) {
   fullyLiquid(source);
   if(target) {
     fullyLiquid(target);
-    if(!sameComposition(source,target))throw Error('本版只合并相同成分的完全熔体');
   }
   if(!Number.isFinite(requested)||requested<=0)throw Error('转移量须为有限正数');
-  const room=available(targetContainer,source.recipe);
+  const mix=mixedRecipe(source,target,requested);
+  const room=containerSpec(targetContainer.container.kind).capacity*density(mix)-contentMass(targetContainer);
   if(room<=epsilon)throw Error('接收容器已满，转移停止');
   if(requested>source.flow.mass+epsilon || requested>room+epsilon)
     throw Error('转移量超过源端余额或接收容量');
   const grams=Math.min(requested,source.flow.mass,room);
+  const total=(target?.flow.mass??0)+grams;
+  const energy=(target?.flow.enthalpy??0)+grams*(source.thermal.temperature+100);
+  // Numerically stable evaluation of H / M - 100 at the 1600°C boundary.
+  const temperature=target ? target.thermal.temperature+
+    (source.thermal.temperature-target.thermal.temperature)*(grams/total) : source.thermal.temperature;
+  requireLiquid(source.recipe,source.thermal.temperature);
+  if(target)requireLiquid(target.recipe,target.thermal.temperature);
+  requireLiquid(mix,temperature);
   const sourceKeys=new Set([...(target?.flow.sources??[]),...source.flow.sources].map(p=>p.item+'/'+p.field));
   if(sourceKeys.size>256)throw Error('来源账本已达预算，请先脱模');
   // Construct both new states before committing either one.
   const from=copy(source),to=target?copy(target):receivedBatch(scene,source,grams,targetContainer);
   if(target) {
-    const total=to.flow.mass+grams;
-    const energy=to.flow.enthalpy+grams*(source.thermal.temperature+100);
-    // Equivalent to the enthalpy balance for identical liquid heat capacities.
-    // Preserve equal temperatures exactly at the model's upper boundary.
-    to.thermal.temperature+=(source.thermal.temperature-to.thermal.temperature)*(grams/total);
+    const changed=target.recipe.carbon!==mix.carbon;
+    to.recipe=mix;to.name=mix.name;
+    to.thermal.temperature=temperature;
     to.flow.enthalpy=energy;to.flow.mass=total;
+    if(changed || source.flow.alloy) {
+      to.flow.sources=to.flow.sources.map(entry=>withThermalStage(entry,target));
+      to.flow.alloy={version:alloyVersion,method:'ideal-liquid',revision:(target.flow.alloy?.revision??0)+1};
+      to.thermal.coldWork=0;to.thermal.temperProgress=0;to.thermal.legacyTemperProgress=null;
+      to.thermal.nuclei=to.thermal.grainSize=to.thermal.lastSolidification=null;
+      // The receiving liquid domain stays stable throughout continuous input.
+      // No source grain field or mechanical properties are averaged.
+      to.materialOrigin=to.id;
+      if(to.micro.owner!==to.id)initializeMicro(to,'solidification');
+      history(to,'合金化',`${grams} g 来自 ${source.id}，${mix.carbon} wt%C`);
+      // Earlier rows describe the previous composition. Provenance retains
+      // source histories, while the new material history starts at this event.
+      to.thermal.tick++;
+      to.thermal.history=[{t:to.thermal.tick,T:temperature,solidFraction:0,nuclei:null,tau:null,structure:'liquid'}];
+    }
     for(const contribution of source.flow.sources) {
       const entry=to.flow.sources.find(p=>p.item===contribution.item&&p.field===contribution.field);
       const amount=contribution.mass*grams/source.flow.mass;
-      if(entry)entry.mass+=amount;else to.flow.sources.push({...copy(contribution),mass:amount});
+      const incoming=withThermalStage(contribution,source);
+      if(entry) {
+        entry.mass+=amount;
+        const stages=new Map((entry.thermalStages??[]).map(stage=>[stage.field,stage]));
+        for(const stage of incoming.thermalStages) {
+          stages.delete(stage.field);
+          stages.set(stage.field,stage);
+        }
+        entry.thermalStages=[...stages.values()].slice(-16);
+      } else to.flow.sources.push({...incoming,mass:amount});
     }
     const last=to.thermal.history.at(-1);
     last.T=to.thermal.temperature;
@@ -160,6 +228,7 @@ export function demold(container) {
   const result=copy(batch);
   result.size=size;result.kind='stock';result.shape=['rod','sheet'].includes(container.container.kind)?container.container.kind:'block';
   result.provenance={version:flowVersion,batch:batch.id,sources:copy(batch.flow.sources)};
+  if(batch.flow.alloy)result.provenance.alloy=copy(batch.flow.alloy);
   delete result.flow;
   history(result,'脱模',container.id);
   container.container.batches=[];container.container.revision++;
@@ -198,6 +267,7 @@ export function validateContainer(item,seen,next) {
       f.mass>spec.capacity*density(b.recipe)+epsilon || !Array.isArray(f.sources)||!f.sources.length||f.sources.length>256 ||
       !Number.isSafeInteger(f.revision)||f.revision<0 || typeof f.received!=='boolean')throw Error('物料账本无效');
     validateSources(f.sources,f.mass);
+    validateAlloy(f,b.recipe,f.mass);
     if(!Number.isFinite(f.enthalpy)||Math.abs(f.enthalpy-f.mass*(b.thermal.temperature+100*(1-(b.thermal.solidFraction??1))))>1e-6)
       throw Error('归一化焓账本不一致');
     const mix=recipe(b.recipe.id,b.recipe.carbon);
@@ -214,6 +284,31 @@ export function validateSources(sources,mass) {
     if(!/^p[1-9]\d{0,8}$/.test(p.item)||!/^p[1-9]\d{0,8}@\d{1,12}$/.test(p.field)||
       !Number.isFinite(p.mass)||p.mass<=0||!Array.isArray(p.history)||p.history.length>48)throw Error('来源质量无效');
     recipe(p.recipe.id,p.recipe.carbon);
+    if(p.thermalHistory!==undefined && (!Array.isArray(p.thermalHistory)||p.thermalHistory.length>192||
+      p.thermalHistory.some(row=>!Number.isFinite(row.T)||row.T<20||row.T>1600)))
+      throw Error('来源热历史无效');
+    if(p.thermalStages!==undefined) {
+      if(!Array.isArray(p.thermalStages)||p.thermalStages.length>16)throw Error('来源热阶段无效');
+      for(const stage of p.thermalStages) {
+        recipe(stage.recipe.id,stage.recipe.carbon);
+        if(!/^p[1-9]\d{0,8}@\d{1,12}$/.test(stage.field)||!Array.isArray(stage.history)||
+          stage.history.length>192||stage.history.some(row=>!Number.isFinite(row.T)||row.T<20||row.T>1600))
+          throw Error('来源热阶段无效');
+      }
+    }
   }
   if(Math.abs(sources.reduce((s,p)=>s+p.mass,0)-mass)>Math.max(1e-7,mass*1e-10))throw Error('来源质量不守恒');
+}
+export function validateAlloy(record,mix,mass) {
+  const a=record.alloy;
+  if(a && (a.version!==alloyVersion || a.method!=='ideal-liquid' ||
+    !Number.isSafeInteger(a.revision)||a.revision<1))throw Error('合金化契约无效');
+  if(!isIronCarbon(mix)) {
+    if(a)throw Error('非铁基材料不能使用铁碳合金化契约');
+    return;
+  }
+  const elements=record.sources.map(s=>elementMasses(s.recipe,s.mass));
+  if(elements.some(e=>e===null) ||
+    Math.abs(elements.reduce((sum,e)=>sum+e.carbon,0)-mass*mix.carbon/100)>Math.max(1e-8,mass*1e-10))
+    throw Error('来源铁碳成分不守恒');
 }

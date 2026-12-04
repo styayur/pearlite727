@@ -167,8 +167,8 @@ function follow(x,y) {
   physics.target([gx+gripOffset[0],holdHeight,gz+gripOffset[1]]);
 }
 const menus=createMenus({world,pop,act,close,note,guide,redraw,bench,rebuild,openInventory,observeMicro,turn,lift,
-  pour:(source,target)=>{
-    try {pouring.start(source,target);close();note('正在对准与倾转 · Esc 停止并保留已转移物料')}
+  pour:(source,target,grams)=>{
+    try {pouring.start(source,target,grams);close();note('正在对准与倾转 · Esc 停止并保留已转移物料')}
     catch(error){pop.error(error.message)}
   },move:id=>act('take',{id})});
 function menuAt(x,y,selection) {

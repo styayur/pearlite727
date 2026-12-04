@@ -12,7 +12,7 @@ export function createPouring({getScene,physics,onStop=()=>{}}) {
     gesture=null;
     if(active)onStop(message);
   }
-  function start(sourceId,targetId) {
+  function start(sourceId,targetId,grams=null) {
     stop();
     const scene=getScene(),source=scene.items.find(p=>p.id===sourceId),target=scene.items.find(p=>p.id===targetId);
     if(!source?.container || !target?.container || source===target || source.stored || target.stored)
@@ -20,6 +20,8 @@ export function createPouring({getScene,physics,onStop=()=>{}}) {
     if(scene.held!==sourceId)throw Error('先拿起供料容器，再选择接收模具');
     if(scene.paused)throw Error('继续模拟时间后再浇注');
     fullyLiquid(batchOf(source));
+    if(grams!==null && (!Number.isFinite(grams)||grams<=0||grams>batchOf(source).flow.mass+1e-8))
+      throw Error('浇注质量须为不超过当前余量的有限正数');
     if(batchOf(target))fullyLiquid(batchOf(target));
     const up=rotateVector(source.motion.rotation,[0,1,0]);
     if(rotateVector(target.motion.rotation,[0,1,0])[1]<.98)throw Error('请先将接收容器开口朝上放稳');
@@ -27,7 +29,7 @@ export function createPouring({getScene,physics,onStop=()=>{}}) {
     if(!aligned && up[1]<.98)throw Error('先将供料容器扶正，或将倾斜开口移到模腔上方');
     const radius=Math.hypot(...source.size)/2;
     const height=Math.max(source.motion.position[1],target.motion.position[1]+target.size[1]/2+radius+3);
-    gesture={scene,sourceId,targetId,phase:aligned?'pour':'lift',height,
+    gesture={scene,sourceId,targetId,remaining:grams,phase:aligned?'pour':'lift',height,
       origin:[...source.motion.position],ticks:0};
   }
   function step(dt) {
@@ -64,11 +66,13 @@ export function createPouring({getScene,physics,onStop=()=>{}}) {
       const room=available(target,batch.recipe);
       if(room<=1e-8) {stop('接收容器已满，转移停止');return false}
       const rate=7*Math.max(.1,Math.sin(geometry.tilt))*density(batch.recipe);
-      const grams=Math.min(rate*Math.min(dt,1/60),batch.flow.mass,room);
+      const grams=Math.min(rate*Math.min(dt,1/60),batch.flow.mass,room,g.remaining??Infinity);
       transfer(scene,source,target,grams);
       scene.pourStream=geometry;
       physics.updateLoads();
+      if(g.remaining!==null)g.remaining=Math.max(0,g.remaining-grams);
       if(!batchOf(source))stop('供料批次已全部转移');
+      else if(g.remaining!==null && g.remaining<1e-8)stop('已达到指定浇注质量');
       return true;
     } catch(error) {stop(error.message);return false}
   }

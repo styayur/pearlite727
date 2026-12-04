@@ -1,0 +1,14 @@
+{
+  "version": "alloying-validation-1",
+  "evidence": "analytical",
+  "source": "Project-authored conservation examples, MIT. No experimental calibration.",
+  "formula": "M=sum(m); Cwt=sum(m*Cwt)/M; carbon_g=sum(m*Cwt/100); iron_g=M-carbon_g; H=sum(m*(T+100)); Tmix=H/M-100",
+  "tolerance": {"mass_g": 1e-7, "carbon_wt_percent": 1e-10, "enthalpy_normalized": 1e-6},
+  "cases": [
+    {"name":"acceptance", "inputs":[["low",0.18,150,1600],["high",0.9,90,1600]], "mass":240, "carbon":0.45, "carbonMass":1.08, "ironMass":238.92, "temperature":1600, "enthalpy":408000},
+    {"name":"zero-carbon-iron", "inputs":[["iron",0,100,1600],["high",0.9,100,1600]], "mass":200, "carbon":0.45, "carbonMass":0.9, "ironMass":199.1, "temperature":1600, "enthalpy":340000},
+    {"name":"unequal-heat", "inputs":[["low",0.18,150,1600],["high",0.9,90,1550]], "mass":240, "carbon":0.45, "carbonMass":1.08, "ironMass":238.92, "temperature":1581.25, "enthalpy":403500},
+    {"name":"custom-eutectic", "inputs":[["medium",4.3,100,1600],["iron",0,100,1600]], "mass":200, "carbon":2.15, "carbonMass":4.3, "ironMass":195.7, "temperature":1600, "enthalpy":340000},
+    {"name":"high-carbon-boundary", "inputs":[["medium",6.67,100,1600],["iron",0,100,1600]], "mass":200, "carbon":3.335, "carbonMass":6.67, "ironMass":193.33, "temperature":1600, "enthalpy":340000}
+  ]
+}

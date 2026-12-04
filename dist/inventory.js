@@ -130,6 +130,12 @@ export function createInventory({world,act,close,guide,notice,onClose=close}) {
     const shape=field(f,'形状',select(Object.entries(shapeNames),'block'));
     const dims=el('div','',{className:'inv-dims'});f.append(dims);
     const size=['长','高','宽'].map((label,i)=>field(dims,label+'（cm）',numeric(custom.size[i],.4,18)));
+    const amount=field(f,'取材依据',select([['size','尺寸'],['mass','质量']],'size'));
+    const grams=field(f,'取材质量（g）',numeric(150,.001,100000));
+    grams.parentElement.hidden=true;grams.disabled=true;
+    amount.onchange=()=>{
+      grams.disabled=amount.value!=='mass';grams.parentElement.hidden=grams.disabled;
+    };
     const temp=field(f,'取出温度（°C）',numeric(20,20,1600));
     material.onchange=()=>{
       const p=presets.find(p=>p.id===material.value);
@@ -140,7 +146,8 @@ export function createInventory({world,act,close,guide,notice,onClose=close}) {
     f.append(submit);f.onsubmit=e=>{
       e.preventDefault();
       invoke('supply',{material:material.value,carbon:carbon.disabled?undefined:carbon.valueAsNumber,shape:shape.value,
-        size:size.map(n=>n.valueAsNumber),temperature:temp.valueAsNumber,remember:true,hold:true});
+        size:size.map(n=>n.valueAsNumber),mass:grams.disabled?undefined:grams.valueAsNumber,
+        temperature:temp.valueAsNumber,remember:true,hold:true});
     };
     body.append(f);material.focus();
   }
