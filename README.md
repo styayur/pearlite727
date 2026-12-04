@@ -2,9 +2,11 @@
 
 珠熹727 是一个自由材料与工具沙盒。把一块钢装成锤头，拿起来敲铜片，再沿着压痕剖开观察。同一件材料可以继续受热、冷却、拆装、切分和保存。台面从三件材料开始，取材与工具始终开放。
 
-**珠熹727 v0.6.1 · Consolidation / 整合**　[在线试玩](https://styayur.github.io/pearlite727/) · [下载与发行说明](https://github.com/styayur/pearlite727/releases/tag/v0.6.1)
+**珠熹727 v0.7.0 · Alloying / 合金化**　[在线试玩](https://styayur.github.io/pearlite727/) · [下载与发行说明](https://github.com/styayur/pearlite727/releases/tag/v0.7.0)
 
-本版让物品栏中的容器显示真实比例的开口与内腔，并复用静止物体的绘制结果，减少满载台面的重复绘制开销。第二阶段知识覆盖、模型边界和跨浏览器验收记录随包提供。
+本版可以按质量取材，将不同碳含量的铁基材料分别熔清，再通过坩埚连续混合。150 g、0.18 wt%C 的低碳钢与 90 g、0.90 wt%C 的高碳钢可得到 240 g、0.45 wt%C 的新合金。浇注可指定质量，分批铸件保留成分、来源与独立凝固域，继续支持热处理、加工、剖视和保存。
+
+B 的配置配方中选择“按质量”，E 装料后通过批次热处理完成熔清。拿起供料坩埚，选择“浇注到…”及接收容器，再选全部余量或指定质量。E 查看按需显示成分、铁碳质量和来源。混合遵循完全液态均匀混合与归一化焓教学近似，实际相区和容量不满足条件时停止转移。铜、铝继续采用同成分铸造路径。
 
 **English.** A free materials and tools sandbox. Make a hammer or a flat-ended punch, use it on another piece, explore its interior and return to the same work after saving. Runs locally in a browser with an offline illustrated handbook in Chinese.
 

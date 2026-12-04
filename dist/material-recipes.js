@@ -18,6 +18,7 @@ export const presets = Object.freeze([
 ].map(p => Object.freeze({ densityUnit: 'g/cm³', densityEvidence: 'reference', ...p })));
 
 export function preset(id) {
+  if (id === 'alloy') return {...steel, id, name:'混合铁碳合金', carbon:null, color:'#929e9f'};
   const p = presets.find(entry => entry.id === id);
   if (!p) throw new RangeError('无法识别材料预设');
   return p;
@@ -32,7 +33,8 @@ export function recipe(id, carbon) {
   } else if (c !== p.carbon) {
     throw new RangeError('纯元素预设的成分固定；自配铁碳成分请使用钢预设');
   }
-  return { id, carbon: c, name: c === p.carbon ? p.name : `自配铁碳 · ${c} wt%C`,
+  return { id, carbon: c, name: id === 'alloy' ? `混合铁碳 · ${Number(c.toPrecision(8))} wt%C` :
+    c === p.carbon ? p.name : `自配铁碳 · ${c} wt%C`,
     color: p.color, basis: 'wt%', family: p.family, version: materialVersion,
     condition: p.condition, evidence: 'illustrative' };
 }
@@ -43,5 +45,8 @@ export function density(r) {
   return r.carbon === 0 ? preset('iron').density : p.density;
 }
 
-export function isPureIron(r) { return r.carbon === 0; }
+export function isIronCarbon(r) {
+  return ['iron','steel'].includes(r.family) && Number.isFinite(r.carbon) && r.carbon>=0 && r.carbon<=CONST.MAX_C;
+}
+export function isPureIron(r) { return isIronCarbon(r) && r.carbon === 0; }
 export function supportsQuench(r) { return r.carbon !== null && r.carbon >= 0.40 && r.carbon <= 0.50; }

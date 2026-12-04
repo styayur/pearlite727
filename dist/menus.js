@@ -5,7 +5,7 @@ import { byId, shapes, freshScene } from './workshop.js';
 import { decodeScene,encodeScene,saveKey,maxSaveBytes,download,decodeRecipe,encodeRecipe } from './storage.js';
 import { button, choices, el, field, numeric, select } from './popover.js';
 import { microFeatures, fieldIdentity } from './metallogenesis.js';
-import { batchOf } from './material-flow.js';
+import { batchOf, elementMasses } from './material-flow.js';
 import { containerSpec } from './containers.js';
 
 const shapeNames={block:'块',rod:'方棒',sheet:'片'};
@@ -66,7 +66,7 @@ export function createMenus(ctx) {
     const f=form(existing?'等体积造型':'取出材料',existing?'shape':'create');
     let material,carbon;
     if(!existing) {
-      material=field(f.f,'材料',select(presets.map(p=>[p.id,p.name]),mix?.id??'medium'));
+      material=field(f.f,'材料',select(presets.map(p=>[p.id,p.name]),mix?.id==='alloy'?'medium':mix?.id??'medium'));
       carbon=field(f.f,'碳含量（wt%）',numeric(.45,0,6.67));
       function update() {
         const p=presets.find(p=>p.id===material.value);
@@ -150,6 +150,9 @@ export function createMenus(ctx) {
         ['配方',batch.recipe.carbon==null?batch.recipe.name:batch.recipe.carbon+' wt%C'],
         ['固相',batch.thermal.solidFraction==null?'未覆盖相区':(100*batch.thermal.solidFraction).toFixed(1)+'%'],
         ['材料空间',fieldIdentity(batch)],['来源',batch.flow.sources.map(s=>s.item+' / '+s.field+' · '+s.mass.toFixed(4)+' g').join('；')]);
+      const elements=batch && elementMasses(batch.recipe,batch.flow.mass);
+      if(elements)pairs.push(['铁 / 碳质量',`${elements.iron.toFixed(6)} / ${elements.carbon.toFixed(6)} g`]);
+      if(batch?.flow.alloy)pairs.push(['混合模型','完全液态均匀混合 · 归一化焓守恒 · 教学示意']);
     }
     if(p.thermal) pairs.push([p.plastic?'参考长度 × 高 × 宽':'长度 × 高 × 宽',p.size.map(n=>n.toFixed(2)).join(' × ')+' cm'],['温度',p.thermal.temperature.toFixed(1)+' °C'],
       ['配方',p.recipe.carbon==null?p.recipe.name:p.recipe.carbon+' wt%C'],['内部示意',constituents(p).map(f=>f.name).join('、')],['接触印记',String(p.marks.length)]);
@@ -179,6 +182,14 @@ export function createMenus(ctx) {
     c.append(button('阅读解释','inspect',()=>guide('inspect',p)));
     pop.show(c,'查看',pop.layer.context,'inspect');
   }
+  function pourAmount(source,target) {
+    const f=form('浇注质量','foundry');
+    const amount=field(f.f,'浇注量',select([['all','全部余量'],['mass','指定质量']],'all'));
+    const grams=field(f.f,'浇注质量（g）',numeric(batchOf(item(source)).flow.mass,.001,100000));
+    grams.disabled=true;grams.parentElement.hidden=true;
+    amount.onchange=()=>{grams.disabled=amount.value!=='mass';grams.parentElement.hidden=grams.disabled};
+    f.submit('开始浇注',()=>ctx.pour(source,target,grams.disabled?null:grams.valueAsNumber));
+  }
   function objectMenu(rootId,id,sub=false,feature=null) {
     const p=item(id),root=item(rootId);
     const context=binding(rootId,id===rootId?null:id,feature),assembly=binding(rootId);
@@ -203,7 +214,7 @@ export function createMenus(ctx) {
         free().filter(q=>q.thermal&&!q.fixture&&!q.parts.length),'foundry',q=>act('load',{id,other:q.id}))]);
       if(batch)rows.push(
         ['浇注到…','foundry',()=>selectItem('选择接收容器',
-          free().filter(q=>q.container&&q.id!==id),'foundry',q=>ctx.pour(id,q.id))],
+          free().filter(q=>q.container&&q.id!==id),'foundry',q=>pourAmount(id,q.id))],
         ['批次热处理','process',()=>thermalMenu(id)],
         ['观察批次内部','metallogenesis',()=>ctx.observeMicro(id)],
         ['批次热过程曲线','curve',()=>curve(batch)],

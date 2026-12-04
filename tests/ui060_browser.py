@@ -84,6 +84,7 @@ with sync_playwright() as pw:
         choose(source)
         click('浇注到…')
         page.get_by_role('button', name=' · ' + target, exact=False).click()
+        click('开始浇注')
     def wait_mass(id, minimum):
         try:
             page.wait_for_function("""({id,minimum})=>

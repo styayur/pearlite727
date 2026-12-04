@@ -1,4 +1,4 @@
-import { recipe, initialThermal, startThermal, stepThermal } from './materials.js';
+import { recipe, density, initialThermal, startThermal, stepThermal } from './materials.js';
 import { contact, stockMass } from './contact.js';
 import { castInMold } from './casting.js';
 import { deformPoint, cutPlastic, validPlastic } from './plasticity.js';
@@ -242,7 +242,13 @@ function duplicate(scene,item,p) {
 export function supplyRecipe(p) {
   const mix=recipe(p.material??'medium',p.carbon),shape=p.shape??'block';
   if(!Object.hasOwn(shapes,shape)) throw Error('未知形状');
-  return {material:mix.id,carbon:mix.carbon,shape,size:dimensions(p.size??shapes[shape]),
+  let size=dimensions(p.size??shapes[shape]);
+  if(p.mass!==undefined) {
+    const grams=bounded(p.mass,.001,100000,'质量');
+    const scale=Math.cbrt(grams/(size.reduce((a,b)=>a*b,1)*density(mix)));
+    size=dimensions(size.map(n=>n*scale));
+  }
+  return {material:mix.id,carbon:mix.carbon,shape,size,
     temperature:bounded(p.temperature??20,20,1600,'初温')};
 }
 function supply(scene,p) {
