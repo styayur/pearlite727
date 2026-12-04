@@ -123,6 +123,7 @@ test('mixing preserves distinct original thermal histories and records receiving
   const {w,stock,batch,container}=setup();
   const a=stock('low',.18,150,1600),b=stock('high',.9,90,1550),target=container();
   const original=batch(b).flow.sources[0].thermalHistory;
+  const originalField=fieldIdentity(batch(b));
   delete batch(a).flow.sources[0].thermalHistory;
   w.run('transfer',{id:a,other:target,mass:150});
   for(let i=0;i<90;i++)w.run('transfer',{id:b,other:target,mass:1});
@@ -130,8 +131,19 @@ test('mixing preserves distinct original thermal histories and records receiving
   assert.equal(sources[0].thermalHistory,undefined);
   assert.deepEqual(sources[1].thermalHistory,original);
   assert.equal(sources[1].thermalHistory.at(-1).T,1550);
-  assert.equal(sources[1].thermalStages[0].history.at(-1).T,1550);
+  assert.equal(sources[1].thermalStages.find(stage=>stage.field===originalField).history.at(-1).T,1550);
   assert.ok(sources.every(p=>p.thermalStages.length<=2));
+  // Two branches from the same original contributions must retain both
+  // receiving histories when their masses are recombined under one source key.
+  w.run('transfer',{id:target,other:a,mass:100});
+  w.run('transfer',{id:target,other:b,mass:batch(target).flow.mass});
+  const branchFields=[fieldIdentity(batch(a)),fieldIdentity(batch(b))];
+  for(const id of [a,b])w.run('transfer',{id,other:target,mass:batch(id).flow.mass});
+  near(batch(target).flow.mass,240);
+  for(const contribution of batch(target).flow.sources) {
+    assert.ok(branchFields.every(field=>contribution.thermalStages.some(stage=>stage.field===field)));
+  }
+  assert.deepEqual(batch(target).flow.sources[1].thermalHistory,original);
   assert.equal(encodeScene(decodeScene(encodeScene(w.scene))),encodeScene(w.scene));
 });
 test('mass-based supply is authoritative and invalid dimensions do not consume identities',()=>{

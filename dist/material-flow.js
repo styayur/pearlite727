@@ -180,7 +180,16 @@ export function transfer(scene,sourceContainer,targetContainer,requested) {
     for(const contribution of source.flow.sources) {
       const entry=to.flow.sources.find(p=>p.item===contribution.item&&p.field===contribution.field);
       const amount=contribution.mass*grams/source.flow.mass;
-      if(entry)entry.mass+=amount;else to.flow.sources.push({...withThermalStage(contribution,source),mass:amount});
+      const incoming=withThermalStage(contribution,source);
+      if(entry) {
+        entry.mass+=amount;
+        const stages=new Map((entry.thermalStages??[]).map(stage=>[stage.field,stage]));
+        for(const stage of incoming.thermalStages) {
+          stages.delete(stage.field);
+          stages.set(stage.field,stage);
+        }
+        entry.thermalStages=[...stages.values()].slice(-16);
+      } else to.flow.sources.push({...incoming,mass:amount});
     }
     const last=to.thermal.history.at(-1);
     last.T=to.thermal.temperature;
