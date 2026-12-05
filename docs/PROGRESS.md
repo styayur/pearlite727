@@ -1,6 +1,10 @@
 # v0.8.0 动力学交接 · 2026-12-05
 
-研发基于 v0.7.0 发行提交 `4e812d01ad04d304f6e09cf937fde1171618c398` 及维护提交 `7d8a657e14213881eb8bd09f897a348622239c33`。正式发行链接与附件哈希在发布后由独立文档维护提交补记。
+研发基于 v0.7.0 发行提交 `4e812d01ad04d304f6e09cf937fde1171618c398` 及维护提交 `7d8a657e14213881eb8bd09f897a348622239c33`。v0.8.0 已于 2026-12-05 正式发布，发行提交为 `57a619e2228450a0807d7a0b89b6e32f2a5a7281`。[正式发行与附件](https://github.com/styayur/pearlite727/releases/tag/v0.8.0) · [在线试玩](https://styayur.github.io/pearlite727/)
+
+- PR #16 已合并。PR 测试构建与 CodeQL 三类扫描通过，标签 CI 通过，main 的三类 CodeQL 分析结果为零。Pages 使用同一 `expected_sha` 核验并完成 139 组测试、构建及部署。[PR #16](https://github.com/styayur/pearlite727/pull/16) · [CI](https://github.com/styayur/pearlite727/actions/runs/47485683345) · [CodeQL](https://github.com/styayur/pearlite727/actions/runs/47485682135) · [Pages](https://github.com/styayur/pearlite727/actions/runs/47485905833)
+- 注解标签、线上 `version.json`、网页 ZIP 与源码 ZIP 均对应上述发行提交。Release 为 `draft=false`、`prerelease=false`，线上元数据为 `version=0.8.0`、`modified=false`、`modelVersion=workshop-7`、`materialVersion=reforge-materials-2`。四个附件发布后再次回下载，与干净构建逐字节一致，SHA256SUMS 全部通过；网页 ZIP 内 54 个文件与 Pages 逐字节一致，源码 ZIP 通过 139 组测试并重建相同网页 ZIP。网页 ZIP 的 SHA-256 为 `03e4e33468129d9b8e2d4750020f54502ecc1c0baf080d9f59313653dcc732d3`，源码 ZIP 为 `6cbc62383f3f17a50cd379a858eb0d4c03134ef50e0cef76818e6ae16d4015f6`。
+- 线上 Chrome 158.0.8127.91 复验 UI080 完整闭环（475 °C 保温、暂停继续、保存刷新恢复），页面错误为零。完整核验记录见 VALIDATION.md v0.8.0 正式发行核验小节。
 
 - P0-A 数据核查完成：MC-2-2 成分、奥氏体化、单位与许可逐项对照 Zenodo v1.0 与论文 DOI，运行时只携带曲线数值与身份（时间 2 位、分数 5 位小数），原始信号、模型输出与拟合工具不入运行时。
 - P0-B/C 模型验证结论为 calibrated-model 门槛未达成。Model A/S 的 LOCO 留出在 500–530 °C 劣于最近邻基线，结构性原因是 500→525 °C 的贝氏体上限陡坎与采样空洞，与模型族无关；论文模型不可得。按约定降级为 measured（第三方）参考曲线重放，LOCO 数据与工具保留于 artifacts/v080/，正式报告移植于 VALIDATION.md。

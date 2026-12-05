@@ -4,6 +4,21 @@
 
 研发基线为 v0.7.0 发行提交 `4e812d01ad04d304f6e09cf937fde1171618c398` 和维护提交 `7d8a657e14213881eb8bd09f897a348622239c33`。正式发行核验在发布后由独立的文档维护提交补记。
 
+### 正式发行核验
+
+PR #16 合并后的发行提交为 `57a619e2228450a0807d7a0b89b6e32f2a5a7281`，注解标签 `v0.8.0` 解析至该提交。PR 测试构建与 CodeQL 的 actions、javascript-typescript、python 扫描通过，标签推送触发 CI 通过，main 的三类 CodeQL 分析结果为零。Pages run `47485905833` 通过 `expected_sha` 核验、139 组测试、构建与部署。正式 Release 的 `draft` 和 `prerelease` 均为 false。[PR](https://github.com/styayur/pearlite727/pull/16) · [CI](https://github.com/styayur/pearlite727/actions/runs/47485683345) · [CodeQL](https://github.com/styayur/pearlite727/actions/runs/47485682135) · [Pages](https://github.com/styayur/pearlite727/actions/runs/47485905833) · [Release](https://github.com/styayur/pearlite727/releases/tag/v0.8.0)
+
+正式附件发布后回下载，与干净工作树构建逐字节一致，SHA256SUMS 清单全部通过。网页包 54 个文件与线上逐字节一致，`version.json` 保存 `0.8.0`、上述提交、`modified=false`、`modelVersion=workshop-7` 与 `materialVersion=reforge-materials-2`。源码 ZIP 解压后通过 139 组测试，重建网页 ZIP 与正式网页 ZIP 逐字节相同。
+
+| 附件 | SHA-256 |
+| --- | --- |
+| 网页 ZIP | `03e4e33468129d9b8e2d4750020f54502ecc1c0baf080d9f59313653dcc732d3` |
+| 源码 ZIP | `6cbc62383f3f17a50cd379a858eb0d4c03134ef50e0cef76818e6ae16d4015f6` |
+| RUN.txt | `f2f19c6a7118565f92e16caa8ef0a0add97b19110757cfe84cb0d668dfe958de` |
+| SHA256SUMS | `d68895b8cb16332e262351e6c52c11f9373b703a3a913df1e40c0161ebc70b0d` |
+
+线上 Chrome 158.0.8127.91 以相同 UI080 路径完成取参考钢、475 °C 等温保温（120 倍回放）、暂停与继续、查看、内部观察、手册与保存刷新恢复，参考件 `p4` 恢复后 `holdT=475`、实验秒 294，页面错误与失败请求为零。本机 Playwright 驱动进程解析 `styayur.github.io` 失败（EAI_AGAIN，仅影响插桩转发），线上插桩改为提供与已核验发布包同字节的本地 `app.js`，线上 54 个文件已另行逐字节比对。发布后交接以独立文档维护提交保存。
+
 ### 离线模型留出验证
 
 候选数据为 Zenodo 15487157 v1.0 的 MC-2-2 等温曲线（六条，425–530 °C，共约 9500 重采样点）。离线尝试两种拟合模型：Model A（JMAK 形式、温度插值参数）与 Model S（全局 sigmoid 转变量模型，每条曲线独立位移与尺度），以最近邻温度曲线重放为基线。逐曲线留出（LOCO）整条曲线验证，评估 MAE 与 max：
