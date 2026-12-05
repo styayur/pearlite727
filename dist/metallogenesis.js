@@ -1,5 +1,6 @@
 import { constituents } from './material-sections.js';
 import { materialCoordinate, samplePlastic } from './plasticity.js';
+import { isReference, fractionOf } from './kinetics.js';
 
 export const microVersion = 'metallogenesis-1';
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -9,6 +10,13 @@ let builds = 0;
 // Only the reconstruction contract is saved. Spatial indices belong to an
 // observation and can be discarded without changing any material identity.
 export function initializeMicro(item, initialization = 'supplied') {
+  if (isReference(item)) {
+    return item.micro = {
+      version:microVersion, evidence:'illustrative', owner:item.id,
+      generation:0, seed:item.seed, initialization:'kinetics',
+      copiedFrom:null, previous:[]
+    };
+  }
   let owner = item.materialOrigin ?? item.plastic?.ancestor ?? item.origin ?? item.id;
   if(initialization === 'legacy-unknown') {
     const history = item.history ?? [], copied = history.findLastIndex(entry=>entry.action === '沙盒复制');
@@ -37,12 +45,18 @@ export function remeltMicro(item) {
 export function copyMicro(source, copy) {
   const state = source.micro ?? initializeMicro(source, 'legacy-unknown');
   copy.micro = {...structuredClone(state), owner:copy.id, copiedFrom:fieldIdentity(source)};
+  if(isReference(copy)) return;
   copy.materialOrigin = copy.id;
   if(copy.plastic) copy.plastic.ancestor = copy.id;
 }
 export function validMicro(item) {
   const m = item.micro, id = x => typeof x === 'string' && /^p[1-9]\d{0,8}$/.test(x);
   const identity = x => typeof x === 'string' && /^p[1-9]\d{0,8}@\d{1,12}$/.test(x);
+  if(isReference(item))
+    return !!m && m.version === microVersion && m.evidence === 'illustrative' &&
+      id(m.owner) && m.owner === item.id && m.seed === item.seed &&
+      m.generation === 0 && m.initialization === 'kinetics' &&
+      m.copiedFrom === null && m.previous.length === 0;
   return !!m && m.version === microVersion && m.evidence === 'illustrative' &&
     id(m.owner) && Number.isSafeInteger(m.generation) && m.generation >= 0 && m.generation < 1e12 &&
     m.seed === item.thermal.grainSeed &&
@@ -69,7 +83,7 @@ export function grainSites(seed, count, mode = 'initial') {
   });
 }
 function siteMode(item) {
-  const t = item.thermal, input = t.front ?? t.lastSolidification;
+  const input = item.thermal?.front ?? item.thermal?.lastSolidification;
   return input?.treatment === 'inoculation' ? 'inoculation' : input?.nucleation ?? 'initial';
 }
 function tree(sites, depth = 0) {
@@ -110,6 +124,7 @@ const phaseInfo = {
   alpha:['铁素体','#bacbd0','bcc'], gamma:['奥氏体','#77aaa8','fcc'],
   delta:['δ 铁素体','#91bdb6','bcc'], cementite:['渗碳体','#c49b6a','compound'],
   martensite:['马氏体','#728898',null], carbide:['碳化物（种类未定）','#ba8656',null],
+  bainite:['贝氏体','#7d958f','bcc'],
   copper:['铜固相','#cb9774','fcc'], aluminium:['铝固相','#b9c8c9','fcc'],
   liquid:['液相','#ce876c',null], unresolved:['相待定','#a8a29c',null]
 };
@@ -130,9 +145,11 @@ export function microFeatures(item) {
   return result;
 }
 export function fieldSignature(item) {
-  const t = item.thermal;
+  const t = item.thermal ?? {};
+  // Quantizing the measured fraction bounds rebuilds while it advances.
+  const kinetics = isReference(item) ? ['kinetics',item.kinetics.holdT,item.kinetics.phase,Math.round(fractionOf(item)*100)] : [];
   return [fieldIdentity(item),item.micro?.seed ?? t.grainSeed,t.nuclei,t.solidFraction,siteMode(item),
-    t.structure,item.plastic?.revision,t.coldWork,
+    t.structure,item.plastic?.revision,t.coldWork,...kinetics,
     ...constituents(item).map(f=>`${f.id}/${f.color}/${f.referenceMassFraction}`)].join('|');
 }
 export function createSampler(item, features = constituents(item)) {
@@ -164,6 +181,9 @@ export function createSampler(item, features = constituents(item)) {
         Math.sin(coordinate[1]*95+site.direction[1]*7)**2+Math.sin(coordinate[2]*95+site.direction[2]*7)**2;
       phase = particles < .18+.55*band ? 'carbide' : 'alpha';
       morphology = 'precipitates';
+    } else if(structure === 'bainite') {
+      // Sheaf contrast is illustrative; the fraction shown elsewhere is measured.
+      phase = 'bainite'; morphology = 'sheaves';
     } else if(structure === 'martensite') morphology = 'laths';
     if(structure.includes('ferrite')) phase = 'alpha';
     if(structure.includes('cementite')) phase = 'cementite';
@@ -195,7 +215,7 @@ export const sampleLocal = (item, point) => sampleMaterial(item,materialCoordina
 export function strengtheningState(item, coordinate = [.5,.5,.5]) {
   const domain = item.domain ?? [0,1], u = clamp((coordinate[0]-domain[0])/(domain[1]-domain[0]),0,1);
   return {evidence:'illustrative',historyWork:item.plastic ? samplePlastic(item.plastic,u).work : 0,
-    coldWork:item.thermal.coldWork,localState:'schematic',density:null,strength:null};
+    coldWork:item.thermal?.coldWork ?? 0,localState:'schematic',density:null,strength:null};
 }
 export function clearMicroCache() {fields.clear()}
 export function microResources() {

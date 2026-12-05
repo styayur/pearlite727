@@ -2,6 +2,7 @@ import { topics, anchorFor, references } from './guide-content.js';
 import { constituents, presets } from './materials.js';
 import { mountFigure } from './guide-figures.js';
 import { entryChapter, specimenIntro } from './guide-context.js';
+import { isReference, fractionOf } from './kinetics.js';
 
 export { topics, anchorFor };
 const opened = new WeakMap();
@@ -37,6 +38,10 @@ function context(doc, item) {
   const recipe = item.recipe;
   const model = presets.find(p => p.id === recipe?.id);
   const values = [];
+  if (isReference(item)) {
+    values.push('MC-2-2', item.kinetics.holdT === null ? '待等温处理' : item.kinetics.holdT + ' °C 等温',
+      '贝氏体 ' + +(fractionOf(item) * 100).toFixed(1) + '%（measured）');
+  }
   if (model) values.push(recipe.name || model.name);
   if (Number.isFinite(recipe?.carbon)) values.push(recipe.carbon + ' wt%C');
   if (Number.isFinite(item.thermal?.temperature)) values.push(+item.thermal.temperature.toFixed(1) + ' °C');

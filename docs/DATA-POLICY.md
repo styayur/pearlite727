@@ -2,6 +2,30 @@
 
 本文规定 PearLite727 中每个数值、曲线和三维模型应怎样被理解、引用、修改和扩展。它是项目内容正确性的一部分。
 
+## v0.8.0 动力学契约与证据
+
+2026-12-05，现场升至 v8 / `workshop-7`，继续读取 v2–v7（旧档不可能包含参考钢）。新增独立 `kinetics-1` 参考钢轨道：物品携带 `reference:{steel:'MC-2-2',version:'kinetics-1'}` 与 `kinetics:{phase,holdT,seconds,playback}`，不携带 recipe、thermal、plastic、marks、container、flow、provenance 或 domain。`validKinetics` 在读取与存档时拒绝任何自由轨道契约泄漏及不成立的相位组合。
+
+| 知识主题 | 证据与实现 | 定量范围 |
+| --- | --- | --- |
+| MC-2-2 成分与奥氏体化 | measured（第三方），kinetics-data-1 | C 0.20、Si 1.46、Mn 0.89、Cr 1.18、Mo 0.67、Al 0.021、V 0.10、P 0.0037、S 0.002 wt%；960 °C × 1800 s，晶粒 50.5 µm |
+| 等温贝氏体分数 | measured（第三方）曲线重放 | 六条实测曲线（425/450/475/500/525/530 °C），单条内按实验秒线性插值，端点钳制；重采样折线误差 ≤ 0.012 |
+| 540 °C 未转变 | measured（第三方） | 约 10798 s 无转变，仅作参考记录，不进入可选温点 |
+| 连续冷却参考 | measured（第三方） | 仅 1.0 与 0.5 °C/s 两条实测曲线的对照视图，无任意冷速外推 |
+| 时间轴 | 运行时约定 | 实验秒独立于沙盒归一化时间；`seconds` 每沙盒步推进 `0.05 × 场景速度 × playback`，存档按实验秒继续 |
+| 参考密度 | illustrative | 7.8 g/cm³ 教学近似，数据集未给密度，质量显示不作为实测值 |
+| 三维贝氏体形貌 | illustrative，metallogenesis-1 | 场身份沿用 kinetics 初始化；分数按量化步驱动重建，形貌不代表实测 |
+
+数据来源为 Bloder、Schuscha、Brandl、Antretter、Raninger 的 bainite-transformation-kinetics v1.0（Zenodo DOI 10.5281/zenodo.15487157，CC BY 4.0，核对日期 2026-12-05），论文 DOI 10.1016/j.mtla.2025.102637。运行时仅携带曲线数值、身份与出处（`dist/kinetics-data.js` 由 `tools/build-kinetics-data.mjs` 从 `tests/fixtures/kinetics-mc22.json` 生成，时间 2 位小数、分数 5 位小数）；原始膨胀信号、论文模型输出与离线拟合工具不入运行时。离线验证完整记录见源码仓库 artifacts/v080/validation-report.md（摘要见 VALIDATION.md）。
+
+模型判定：JMAK 温度插值（Model A）与全局 sigmoid（Model S）经逐曲线留出（LOCO）验证，425–475 °C 的 MAE 为 0.027–0.054，500 °C 0.163、525 °C 0.165、530 °C 0.073，劣于最近邻温度基线；500→525 °C 之间存在贝氏体上限陡坎（0.521→0.120）且无中间测量，属数据密度限制而非模型族选择问题。论文完整模型不可得（全文被出版方拦截，数据仓库无模型代码）。**calibrated-model 正式门槛未达成，运行时不提供任何动力学模型插值或外推**，分数身份固定为 measured（第三方）。
+
+双轨规则：参考钢不接受自由轨道的热处理、敲击、塑变、切分、造型、压头成形与浇注，反向亦然；拒绝消息说明轨道边界。复制保留契约与 micro 场身份，收藏与取回不改变实验时间轴。等温操作只允许从奥氏体化状态整条开始（每件一次），暂停与终止后实验时间与分数保留。回放倍率（1/5/30/120）只影响演示速度。CCT 不做 Scheil 加和性合成：等温模型未过验证门槛，且两条 CCT 曲线无法构成独立验证集（循环论证），贝氏体孕育期对加和性的偏离也未量化。
+
+### 仍为候选的数据
+
+MC-2-5（0.52 wt%C，TTT 325–470 °C）与 Cambridge MAP F 钢保持候选状态，未导入。使用前须按本文与候选表核对许可、单位与分数定义，整钢种或整条热路径留出。
+
 ## v0.7.0 合金化契约与证据
 
 2026-12-04，现场继续使用 v7 / `workshop-6`，兼容 v2–v7。`material-flow-1` 增加可选 `alloy` 元数据，其版本为 `alloying-1`、方法为 `ideal-liquid`，revision 表示接收批次的混合修订。脱模后随 `provenance.alloy` 保存。缺少元数据的旧账本保持缺失，读取时仍核对已有的来源质量与 Fe-C 成分。
@@ -27,9 +51,9 @@
 
 铁的参考密度与熔点已对照 RSC 页面复核。钢的 7.80 g/cm³ 继续作为统一教学参考密度，液态实际密度、热膨胀和凝固收缩尚未求解。相图沿用 `fe-fe3c-teaching-v1`，区分质量分数、体积分数、平衡相区与实际动力学，未增加氧化烧损、偏析或扩散预测。资料来源见 [RSC Iron](https://periodic-table.rsc.org/element/26/Iron)及 [Cambridge 钢组织](https://www.phase-trans.msm.cam.ac.uk/2008/Steel_Microstructure/SM.html)。
 
-### v0.8.0 Kinetics 候选资料
+### v0.8.0 Kinetics 候选资料（v0.8.0 发布前整理，现况见上文契约）
 
-本轮核查了公开元数据、许可与样本条件，候选数据尚未导入产品或用于标定。
+本轮核查了公开元数据、许可与样本条件。MC-2-2 已于 v0.8.0 导入为 kinetics-1 参考轨道；其余候选未导入。
 
 | 候选 | 实验条件与内容 | 使用与独立验证约定 |
 | --- | --- | --- |

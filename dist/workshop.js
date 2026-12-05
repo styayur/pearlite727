@@ -6,9 +6,10 @@ import { geometryBounds } from './shape-geometry.js';
 import { initializeMicro, copyMicro } from './metallogenesis.js';
 import { containerSpec } from './containers.js';
 import { newContainer, batchOf, loadMaterial, transfer, demold, stepContainer } from './material-flow.js';
+import { isReference, createReferenceItem, referenceInfo, startHold, pauseHold, resumeHold, stopHold, stepKinetics } from './kinetics.js';
 
-export const modelVersion = 'workshop-6';
-export const sceneVersion = 7;
+export const modelVersion = 'workshop-7';
+export const sceneVersion = 8;
 export const shapes = {block:[5,2.8,3.4], rod:[8.5,1.3,1.3], sheet:[6.2,0.75,4.4]};
 export const activeLimit = 64; // Top-level rigid bodies; a mounted tool is one body.
 export const collectionLimit = 128; // Stored entities, counting every component.
@@ -33,6 +34,7 @@ function offset(pos,dx,dz) {
   return [Math.min(50,Math.max(-50,pos[0]+dx)),Math.min(50,Math.max(-50,pos[1]+dz))];
 }
 function solid(item) {
+  if (isReference(item)) throw Error('实验参考钢不参与自由材料的凝固加工');
   if (item.thermal?.solidFraction !== 1) throw Error('材料完全凝固后再加工');
 }
 const activeRoots = scene => scene.items.filter(p=>!p.parent && !p.stored);
@@ -143,6 +145,7 @@ function freeItem(scene,id) {
 }
 function mountable(scene,id) {
   const item=freeItem(scene,id);
+  if (isReference(item)) throw Error('实验参考钢不装配为工具');
   if (item.kind!=='stock'||item.fixture||item.container) throw Error('请选择独立材料部件');
   solid(item);
   return item;
@@ -221,7 +224,7 @@ function duplicate(scene,item,p) {
     const fields=structuredClone(source);
     delete fields.id;
     const result=add(scene,{...fields,parts:[],stored:false,parent,origin:source.id});
-    if(source.thermal) copyMicro(source,result);
+    if(source.thermal || source.reference) copyMicro(source,result);
     if(source.container) for(const batch of result.container.batches) {
       const original=structuredClone(batch);
       batch.id='p'+scene.next++;
@@ -254,7 +257,7 @@ export function supplyRecipe(p) {
 function supply(scene,p) {
   needRoom(scene);
   const kind=p.kind??'stock';
-  if(!['stock','hammer','punch','press','support','container'].includes(kind)) throw Error('未知的供应物品');
+  if(!['stock','hammer','punch','press','support','container','reference'].includes(kind)) throw Error('未知的供应物品');
   needIds(scene,kind==='hammer'?3:1);
   // Build off-scene so an invalid recipe or unavailable spawn never leaves loose parts.
   const batch={next:scene.next,items:[],held:null};
@@ -264,6 +267,12 @@ function supply(scene,p) {
     const spec=containerSpec(p.container);
     id=add(batch,{name:spec.name,kind:'container',shape:'block',size:spec.outer,
       position:[0,0],container:newContainer(p.container)}).id;
+  } else if(kind==='reference') {
+    id=add(batch,{...createReferenceItem(),name:referenceInfo.name,kind:'stock',
+      shape:'block',size:[...shapes.block],position:[0,0]}).id;
+    const item=byId(batch,id);
+    initializeMicro(item);
+    record(item,'取材','实验参考钢 · 960 °C × 1800 s 奥氏体化状态');
   } else if(kind==='hammer') {
     const head=create(batch,{material:'medium',shape:'block',size:[3.5,2,2],position:[0,0]});
     const handle=create(batch,{material:'low',shape:'rod',size:[5.5,.8,.8],position:[0,0]});
@@ -309,6 +318,19 @@ export function applyCommand(scene,action,p={}) {
     return;
   }
   if (action==='effort') {scene.effort=bounded(p.value,.05,1,'力度');return}
+  if (action==='kinetics') {
+    const item=byId(scene,p.id);
+    if(!item || !isReference(item)) throw Error('等温贝氏体处理仅用于实验参考钢');
+    const op=p.op??'hold';
+    if(op==='hold') startHold(item,p.temperature,p.playback??30);
+    else if(op==='pause') pauseHold(item);
+    else if(op==='resume') resumeHold(item);
+    else if(op==='stop') stopHold(item);
+    else throw Error('未知的动力学操作');
+    const label={hold:'等温保温',pause:'暂停保温',resume:'继续保温',stop:'终止保温'}[op];
+    record(item,label,op==='hold'?`${p.temperature} °C · 回放 ${p.playback??30}× · 实测曲线`:'');
+    return item.id;
+  }
   if (action==='retrieve') {
     const item=byId(scene,p.id);
     if (!item?.stored || item.parent) throw Error('该物品未收起');
@@ -328,6 +350,7 @@ export function applyCommand(scene,action,p={}) {
   if (!item || item.stored || byId(scene,item.parent)?.stored) throw Error('物品已移出现场');
   if (['heat','slow','quench','temper'].includes(action)) {
     if(item.fixture)throw Error('弯折支承仅提供常温约束');
+    if (isReference(item)) throw Error('实验参考钢不接受自由二元热处理，请使用等温贝氏体处理');
     if (item.parts.length) throw Error('请选定需要处理的部件');
     const subject=item.container?batchOf(item):item;
     if(!subject)throw Error('容器为空，请先装料');
@@ -338,6 +361,7 @@ export function applyCommand(scene,action,p={}) {
     return item.id;
   }
   if(action==='load') {
+    if(isReference(byId(scene,p.other))) throw Error('实验参考钢不装入容器或重熔');
     const result=loadMaterial(scene,item,byId(scene,p.other));
     return result;
   }
@@ -375,6 +399,7 @@ export function applyCommand(scene,action,p={}) {
     return item.id;
   }
   if (action==='strike') {
+    if(isReference(item)) throw Error('实验参考钢不参与敲击与塑变');
     const tool=freeItem(scene,scene.held);
     const {head,depth,mode}=contact(scene,tool,item,p.u,p.v,scene.effort,p);
     const label=mode==='press'?'压扁':mode==='bend'?'弯折':tool.kind==='punch'?'压入':'敲击';
@@ -387,6 +412,7 @@ export function applyCommand(scene,action,p={}) {
   switch(action) {
     case 'take': return hold(scene,item);
     case 'cast': {
+      if(isReference(item)) throw Error('实验参考钢不浇铸');
       castInMold(item,p.mold);
       item.motion=restMotion(item.position,item.size[1]/2);
       if(scene.held===item.id) scene.held=null;
@@ -424,6 +450,7 @@ export function applyCommand(scene,action,p={}) {
       if(item.container)throw Error('容器保持开放空腔，可装料、浇注、脱模与收纳');
       if(item.parts.length) throw Error('请先拆下部件');
       if(item.fixture) throw Error('支承保持固定几何，可拿持、收藏与回收');
+      if(isReference(item)) throw Error('实验参考钢保持实验形态，可观察、收纳、复制或回收');
       if(action==='cut') return cut(scene,item,p.fraction);
       if(action==='shape'||action==='punch') {form(item,p,action==='punch');return item.id}
       throw Error('未知操作');
@@ -435,6 +462,11 @@ export function tick(scene,items=scene.items) {
   let changed=false;
   for(const item of items) {
     if(item.container) {changed=stepContainer(item)||changed;continue}
+    if(isReference(item)) {
+      if(item.kinetics.phase!=='holding' || item.stored || item.parent && byId(scene,item.parent).stored) continue;
+      stepKinetics(item,.05*scene.speed);changed=true;
+      continue;
+    }
     if(!item.thermal?.process || item.stored || (item.parent && byId(scene,item.parent).stored)) continue;
     stepThermal(item);changed=true;
   }
