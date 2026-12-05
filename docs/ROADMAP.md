@@ -87,6 +87,16 @@ GPU P1 仅完成三引擎 WebGL2 有界重放实验。基础三角形、热色�
 
 v0.8.0 Kinetics 的候选数据、许可、实验条件和独立留出验证要求列于 DATA-POLICY.md。后续应先确定可验证材料范围，再决定动力学模型。本轮完成 v0.7.0 发行与交接后结束。
 
+## v0.8.0 Kinetics 相变动力学
+
+第四阶段从第三方实测数据引入相变动力学。现场 v8 / `workshop-7` 新增 `kinetics-1` 参考钢轨道：`reference` 与 `kinetics` 字段成对出现，`validKinetics` 在命令、读取与存档时守卫契约，v2–v7 旧档结构上不可能携带参考件。
+
+`dist/kinetics-data.js` 由 `tools/build-kinetics-data.mjs` 从 `tests/fixtures/kinetics-mc22.json` 生成，只含 MC-2-2 的六条等温曲线、540 °C 未转变记录、两条 CCT 参考曲线与身份出处。运行时 `fractionAt(T, seconds)` 在单条曲线内做线性插值并钳制端点；支持温点即实测温点本身。实验秒独立于沙盒时间：`stepKinetics` 每沙盒步推进 `0.05 × 场景速度 × playback`，分数身份为 measured（第三方）。
+
+模型侧的诚实边界是本版的核心决策：LOCO 留出验证未达 calibrated-model 门槛（500–530 °C 劣于基线，Bs 陡坎与采样空洞所致），运行时不做任何模型插值或外推，`modelStatus` 保存判定与各折 MAE 供手册与测试引用。三维形貌沿用 `metallogenesis-1` 场身份（initialization `kinetics`），量化分数驱动重建。CCT 为参考重放，不做 Scheil 加和性合成。
+
+v0.9.0 交接：MC-2-5 与 Cambridge MAP F 候选须先核许可、单位与分数定义；若取得 Bs 附近更密测量或论文模型，可重启模型评估，否则维持参考重放。新钢种应沿用 kinetics-1 的双轨契约与整钢种留出约定。本轮到正式发行与交接结束。
+
 ## 贡献流程
 
 从独立分支开始。修改资料时同时记录出处、单位、处理状态和适用范围；调整方程或存档契约时更新版本，补一条能揭露实际回归的测试。新增操作应有教程锚点。运行 `npm test`、`npm run build`，再在浏览器执行受改动影响的一条物品路径。推送与 PR 触发核心检查。发布 Pages 时，从 main 单独触发 pages.yml，传入发行提交的完整 expected_sha。

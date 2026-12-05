@@ -2,6 +2,7 @@ import { createSampler, fieldIdentity, fieldSignature, microFeatures, strengthen
 import { deformPoint } from './plasticity.js';
 import { surfaceOffset } from './contact.js';
 import { crystalGeometry } from './guide-structures.js';
+import { isReference, referenceInfo, fractionOf, displaySeconds } from './kinetics.js';
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const state={views:0,voxels:0,faces:0,builds:0,draws:0,buildMs:0,drawMs:0};
@@ -43,8 +44,8 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
   const header=node('header'),back=button('返回原剖面',onClose,header),title=node('strong');
   header.append(title);
   button('物品栏 · B',onInventory,header);
-  button('解释 · i',()=>onGuide('metallogenesis'),header);
-  button('热过程曲线',()=>onGuide('cooling-curves'),header);
+  button('解释 · i',()=>onGuide(isReference(item)?'kinetics':'metallogenesis'),header);
+  button('热过程曲线',()=>onGuide(isReference(item)?'kinetics':'cooling-curves'),header);
   const pause=button(isPaused()?'继续热过程':'暂停热过程',()=>{onPause();update(true)},header);
   const toolbar=node('nav','',{className:'micro-toolbar'}),canvas=node('canvas','',{tabIndex:0});
   canvas.setAttribute('aria-label','三维材料空间。拖动旋转，滚轮缩放，点击选取材料点。');
@@ -66,7 +67,7 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
     if(level==='cell')cell=selected?.cell??'bcc';
     signature='';configure();draw();
   });
-  button('强化机制',()=>{mode=mode==='mechanism'?'space':'mechanism';configure();draw()},toolbar);
+  if(!isReference(item)) button('强化机制',()=>{mode=mode==='mechanism'?'space':'mechanism';configure();draw()},toolbar);
   function configure() {
     featureKey=microFeatures(item).map(f=>f.id).join();
     controls.replaceChildren();legend.replaceChildren();
@@ -97,6 +98,29 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
     }
   }
   function readout() {
+    if(isReference(item)) {
+      const k=item.kinetics,f=fractionOf(item),seconds=displaySeconds(item);
+      title.textContent=item.name+' · '+item.id;
+      const phaseText={austenitized:'奥氏体化 · 待等温处理',holding:'等温保温中',paused:'保温已暂停',ended:'到达实测终点',stopped:'保温已终止'}[k.phase];
+      summary.textContent=phaseText+
+        (k.holdT===null?'':` · ${k.holdT} °C 等温`)+
+        (seconds===null?'':` · 实验时间 ${seconds.toFixed(1)} s`)+
+        (k.phase==='austenitized'?'':` · 贝氏体 ${(f*100).toFixed(1)}%（measured）`)+
+        ` · 回放 ${k.playback}× · ${referenceInfo.datasetDoi}`;
+      if(selected) {
+        // Re-read the point when the transformation advances. Its spatial
+        // identity is stable while its constituent ownership changes.
+        selected=createSampler(item)(selected.coordinate);
+        selectedText.textContent=`${selected.grain??'未定'} · ${selected.name} · 材料坐标 `+
+          selected.coordinate.map(x=>x.toFixed(4)).join(', ')+
+          (selected.orientation?' · 取向轴 '+selected.orientation.map(x=>x.toFixed(2)).join(', '):'');
+        selectedText.dataset.grain=selected.grain??'';
+        selectedText.dataset.phase=selected.phase;
+        selectedText.dataset.coordinate=JSON.stringify(selected.coordinate);
+      } else selectedText.textContent='点击材料内部，选取同一空间中的晶粒与相。';
+      panel.dataset.field=fieldIdentity(item);
+      return;
+    }
     const t=item.thermal,f=t.solidFraction;
     title.textContent=item.name+' · '+item.id+' · '+fieldIdentity(item);
     summary.textContent=`${t.temperature.toFixed(1)} °C · ${f===null?'固相比例未定':`固相 ${(f*100).toFixed(1)}%`}`+
@@ -252,8 +276,19 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
     if(dead)return;
     const now=performance.now();if(!force&&now-lastUpdate<100)return;lastUpdate=now;
     const next=getItem();if(!next){onClose();return}item=next;
-    if(thermalTick!==item.thermal.tick || force) {
-      thermalTick=item.thermal.tick;
+    const progress=isReference(item)?Math.floor(item.kinetics.seconds):item.thermal.tick;
+    if(thermalTick!==progress || force) {
+      thermalTick=progress;
+      if(isReference(item)) {
+        // Temperature alone never repaints this field; only the quantized
+        // measured fraction in the field signature triggers a rebuild.
+        const nextField=fieldSignature(item);
+        if(force || panel.dataset.signature!==nextField) {
+          panel.dataset.signature=nextField;
+          draw();
+        } else readout();
+        return;
+      }
       // Temperature alone does not change a material field. Readouts can
       // advance without rebuilding or repainting a static microstructure.
       const nextField=fieldSignature(item);

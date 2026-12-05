@@ -5,6 +5,7 @@ import { byId, shapes, freshScene } from './workshop.js';
 import { decodeScene,encodeScene,saveKey,maxSaveBytes,download,decodeRecipe,encodeRecipe } from './storage.js';
 import { button, choices, el, field, numeric, select } from './popover.js';
 import { microFeatures, fieldIdentity } from './metallogenesis.js';
+import { isReference, holdCurves, playbackChoices, fractionOf, displaySeconds, referenceInfo, steelSummary, dataIdentity } from './kinetics.js';
 import { batchOf, elementMasses } from './material-flow.js';
 import { containerSpec } from './containers.js';
 
@@ -80,8 +81,32 @@ export function createMenus(ctx) {
     const dims=['长','高','宽'].map((n,i)=>field(d,n+(existing?'（比例）':' cm'),numeric(shapes[shape.value][i],.4,18)));
     shape.onchange=()=>dims.forEach((input,i)=>input.value=shapes[shape.value][i]);
     if(existing) f.f.append(el('p','按比例重新分配尺寸，保留材料体积与原有压痕。'));
+    else f.f.append(el('p','自由轨道使用二元铁碳配方；实验参考钢为独立轨道。'));
     f.submit(existing?'应用造型':'取到台面',()=>act(existing?'shape':'create',{id:existing?.id,shape:shape.value,size:dims.map(d=>d.valueAsNumber),
       material:material?.value,carbon:carbon&&!carbon.disabled?carbon.valueAsNumber:undefined,position:ground}));
+    if(!existing) {
+      const supply=el('button','另取实验参考钢 MC-2-2（含实测贝氏体等温曲线）',{type:'button'});
+      supply.onclick=()=>act('supply',{kind:'reference',position:ground});
+      f.f.append(supply);
+    }
+  }
+  function kineticsMenu(id) {
+    const p=material(id),k=p.kinetics;
+    const rows=[];
+    if(k.phase==='austenitized')rows.push(['开始等温保温','kinetics',()=>holdForm(id),binding(id)]);
+    if(k.phase==='holding')rows.push(['暂停保温','kinetics',()=>act('kinetics',{id,op:'pause'}),binding(id)]);
+    if(k.phase==='paused')rows.push(['继续保温','kinetics',()=>act('kinetics',{id,op:'resume'}),binding(id)]);
+    if(['holding','paused'].includes(k.phase))rows.push(['终止保温','kinetics',()=>act('kinetics',{id,op:'stop'}),binding(id)]);
+    rows.push(['实验曲线与数据','kinetics',()=>guide('kinetics',p),binding(id)]);
+    list('等温贝氏体处理',rows,'kinetics',binding(id));
+  }
+  function holdForm(id) {
+    const f=form('等温保温','kinetics');
+    const options=holdCurves.map(c=>[c.temperature,`${c.temperature} °C · 末段 ${(c.fMaxObserved*100).toFixed(0)}% · 约 ${Math.round(c.durationSeconds/60)} min`]);
+    const T=field(f.f,'等温温度（实测温点）',select(options,475));
+    const rate=field(f.f,'回放倍率（实验时间加速）',select(playbackChoices.map(v=>[v,v+' 倍']),30));
+    f.f.append(el('p','保温沿实测曲线推进真实实验秒。540 °C 实测未转变，不在可选温点内。'));
+    f.submit('开始保温',()=>act('kinetics',{id,op:'hold',temperature:Number(T.value),playback:Number(rate.value)}));
   }
   function heat(id,mode) {
     const p=material(id),f=form(modes[mode],mode);
@@ -154,7 +179,20 @@ export function createMenus(ctx) {
       if(elements)pairs.push(['铁 / 碳质量',`${elements.iron.toFixed(6)} / ${elements.carbon.toFixed(6)} g`]);
       if(batch?.flow.alloy)pairs.push(['混合模型','完全液态均匀混合 · 归一化焓守恒 · 教学示意']);
     }
-    if(p.thermal) pairs.push([p.plastic?'参考长度 × 高 × 宽':'长度 × 高 × 宽',p.size.map(n=>n.toFixed(2)).join(' × ')+' cm'],['温度',p.thermal.temperature.toFixed(1)+' °C'],
+    if(isReference(p)) {
+      const k=p.kinetics, frac=fractionOf(p), seconds=displaySeconds(p);
+      const phaseText={austenitized:'奥氏体化 · 待处理',holding:'等温保温中',paused:'保温已暂停',ended:'到达实测终点',stopped:'保温已终止'}[k.phase];
+      pairs.push(['实验钢种',referenceInfo.name],['成分（实测）',steelSummary()],
+        ['奥氏体化',`${referenceInfo.austenitizationC} °C × ${referenceInfo.austenitizationSeconds} s · 晶粒 ${referenceInfo.priorAusteniteGrainSizeUm} µm`],
+        ['长度 × 高 × 宽',p.size.map(n=>n.toFixed(2)).join(' × ')+' cm'],
+        ['质量',mass(scene(),p).toFixed(2)+' g · 密度按 7.8 近似（数据集未给密度）'],
+        ['处理状态',phaseText],
+        ['等温温度',k.holdT===null?'未选择':k.holdT+' °C'],
+        ['实验时间',seconds===null?'—':seconds.toFixed(1)+' s（实测秒）'],
+        ['贝氏体分数',(frac*100).toFixed(1)+'% · measured（第三方）'],
+        ['回放倍率',k.playback+' 倍'],['数据身份',dataIdentity()]);
+    }
+    else if(p.thermal) pairs.push([p.plastic?'参考长度 × 高 × 宽':'长度 × 高 × 宽',p.size.map(n=>n.toFixed(2)).join(' × ')+' cm'],['温度',p.thermal.temperature.toFixed(1)+' °C'],
       ['配方',p.recipe.carbon==null?p.recipe.name:p.recipe.carbon+' wt%C'],['内部示意',constituents(p).map(f=>f.name).join('、')],['接触印记',String(p.marks.length)]);
     else pairs.push(['部件',p.parts.map(i=>label(item(i))).join(' + ')]);
     if(p.plastic)pairs.push(['塑变模型','教学示意 · '+p.plastic.version],['已提交塑变',String(p.plastic.revision)],['参考材料',p.plastic.ancestor]);
@@ -166,7 +204,8 @@ export function createMenus(ctx) {
     const log=el('ol');p.history.slice(-5).forEach(e=>log.append(el('li',e.action+' '+e.detail)));
     c.append(dl,log);
     c.append(button('放大观察','inspect',()=>done(()=>bench.focus(p.id))));
-    if(p.thermal)c.append(button('热过程曲线','curve',()=>curve(p)),button('导出配方','recipe',()=>download(p.id+'-recipe.json',encodeRecipe(p.recipe))),
+    if(isReference(p))c.append(button('实验曲线与数据','kinetics',()=>guide('kinetics',p)));
+    else if(p.thermal)c.append(button('热过程曲线','curve',()=>curve(p)),button('导出配方','recipe',()=>download(p.id+'-recipe.json',encodeRecipe(p.recipe))),
       button('按此配方取材','recipe',()=>makeShape(null,p.recipe)));
     if(p.recipe && supportsQuench(p.recipe)) c.append(button('对照 C45 资料','hardness',guarded(async()=>{
       const layer=pop.layer,{MATERIALS}=await import('./data.js');
@@ -201,7 +240,7 @@ export function createMenus(ctx) {
         ['水平转动','rotate',()=>ctx.turn('y',Math.PI/6)],['翻转','rotate',()=>ctx.turn('x',Math.PI/6)],
         ['抬高','take',()=>{ctx.lift(1.5);close()}],['降低','drop',()=>{ctx.lift(-1.5);close()}]],'take',assembly)]);
       if(root.parts.length)rows.push(['锤与部件','assemble',()=>partsMenu(root),assembly]);
-      else if(!p.container)rows.push(['成形与装配','shape',()=>craft(p)]);
+      else if(!p.container && !isReference(p))rows.push(['成形与装配','shape',()=>craft(p)]);
       if(['hammer','punch'].includes(root.kind)) rows.push(['加工方式','plasticity',()=>list('加工方式',[
         ['局部接触','plasticity',()=>act('workMode',{id:rootId,mode:'contact'})],
         ['压扁','press',()=>act('workMode',{id:rootId,mode:'press'})],
@@ -225,8 +264,9 @@ export function createMenus(ctx) {
     if(scene().section===id)rows.push(['改变剖视方向','section',()=>list('剖视方向',[
       ['沿长度正向','x'],['沿长度反向','-x'],['沿宽度正向','z'],['沿宽度反向','-z']
     ].map(([label,axis])=>[label,'section',()=>done(()=>bench.setSectionAxis(axis))]),'section')]);
-    if(p.thermal&&!p.fixture)rows.push(['热处理','process',()=>thermalMenu(id)]);
-    if(p.thermal&&!p.fixture)rows.push(['进入材料内部','metallogenesis',()=>ctx.observeMicro(id)]);
+    if(isReference(p)&&!p.parent)rows.push(['等温贝氏体处理','kinetics',()=>kineticsMenu(id),binding(id)]);
+    else if(p.thermal&&!p.fixture)rows.push(['热处理','process',()=>thermalMenu(id)]);
+    if((p.thermal||isReference(p))&&!p.fixture)rows.push(['进入材料内部','metallogenesis',()=>ctx.observeMicro(id)]);
     rows.push([scene().section===id?'合上剖面':'剖视','section',()=>act('section',{id})],['查看','inspect',()=>inspect(p)]);
     if(!sub&&p.parent)rows.push(['选中'+(root.parts[0]===id?'锤头':'柄'),'inspect',()=>objectMenu(rootId,id,true,feature)]);
     if(feature && p.thermal) {

@@ -2,6 +2,7 @@ import { recipe, materialVersion, migrateLegacyThermal, validateThermal } from '
 import { legacyMaterialVersion } from './material-recipes.js';
 import { validPlastic } from './plasticity.js';
 import { initializeMicro, validMicro } from './metallogenesis.js';
+import { validKinetics } from './kinetics.js';
 import { validateContainer, validateSources, validateAlloy, flowVersion } from './material-flow.js';
 import { stockMass } from './contact.js';
 import { byId, modelVersion, sceneVersion, limit, activeLimit, collectionLimit, inventoryUsage, restMotion, shapes, bounded, supplyRecipe, recipeLimit } from './workshop.js';
@@ -87,6 +88,12 @@ export function decodeScene(source) {
       check(data.version>=7 && !p.parts.length && p.parent===null && !p.thermal && !p.recipe &&
         !p.plastic && !p.marks.length && numbers(p.size,3,.1,32));
       validateContainer(p,ids,s.next);
+      continue;
+    }
+    if(p.reference) {
+      check(data.version>=8 && p.kind==='stock' && numbers(p.size,3,.4,18) && Object.hasOwn(shapes,p.shape));
+      check(validKinetics(p));
+      check(validMicro(p));
       continue;
     }
     check(!p.container && !p.flow);

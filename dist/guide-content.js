@@ -12,6 +12,8 @@ export const references = {
   strength: ['MIT · 位错运动、晶界和强化机制', 'https://ocw.mit.edu/courses/3-40j-physical-metallurgy-fall-2009/pages/lecture-notes/'],
   copper: ['英国皇家化学学会 · 铜的熔点与密度', 'https://periodic-table.rsc.org/element/29/copper'],
   aluminium: ['英国皇家化学学会 · 铝的熔点与密度', 'https://periodic-table.rsc.org/element/13/aluminium'],
+  kinetics: ['Bloder 等 · 贝氏体等温与连续冷却动力学数据集 v1.0（Zenodo · CC BY 4.0）', 'https://zenodo.org/records/15487157'],
+  'kinetics-paper': ['Bloder 等 · Modeling the bainite transformation kinetics（Materialia · DOI 10.1016/j.mtla.2025.102637）', 'https://doi.org/10.1016/j.mtla.2025.102637'],
 };
 
 function chapter(id, title, group, intro, paragraphs, related, sources = [], figure = null) {
@@ -164,6 +166,13 @@ export const topics = [
     '冷回室温再比较：处理量较大的试样在相同压头下较易压入，剖面中的板条纹理也较淡。再回火或普通再加热经过有效温区都会继续累计。重新进入共析转变区后，模型另行追踪新组织；再从单相奥氏体淬火就有新的起点。已有几何压痕仍在。',
     '处理量、纹理和工具系数都用于比较沙盒中的路径。实际保温时间、析出物比例、硬度和韧性需要试验来确定。厂家的资料只适用于其牌号、热处理和尺寸条件。',
   ], ['quenching', 'strengthening', 'contact'], ['temper']),
+  chapter('kinetics', '贝氏体等温动力学 · 实验参考钢', '加工经历', 'MC-2-2 是一炉有公开实测数据的中碳多元钢。取一件参考钢，选一个实测等温温度保温，转变量按实验记录推进真实实验秒。', [
+    '成分与条件来自数据集：C 0.20、Si 1.46、Mn 0.89、Cr 1.18、Mo 0.67 wt%（另含 Al 0.021、V 0.10、P 0.0037、S 0.002），先经 960 °C × 1800 s 奥氏体化，奥氏体晶粒约 50.5 µm。它与自由轨道的二元铁碳配方相互独立；等温动力学曲线不得按碳含量移植到其他成分。',
+    '取件后在「等温贝氏体处理」中选一个实测温点（425–530 °C）并选回放倍率。保温沿该温点的实测曲线推进：转变分数直接读取实验记录，时间轴显示实验秒，与沙盒归一化时间、浏览器帧时间和回放加速相区分。可暂停、继续或终止；保存与刷新按实验秒恢复。',
+    '分数是实验测得的转变量（数据集经膨胀法测量与论文后处理），残余奥氏体未单独计量，全部等温曲线的马氏体分数为零。三维剖视中的贝氏体几何与纹样为示意；进入材料内部可看到贝氏体区随实测分数生长，晶粒分区由固定种子决定。',
+    '模型校准状态：本版尝试了 JMAK 温度插值与全局 sigmoid 转变两类模型，按整条曲线留出验证。在 425–475 °C 折达到留出 MAE 约 0.03–0.06，但 500–530 °C 折为 0.16–0.17，劣于最近邻曲线基线，未达预设门槛（MAE ≤ 0.05 且优于基线）。原因是 500→525 °C 之间的转变陡坎两侧没有测量曲线。因此本版未标记任何 calibrated-model：运行时只重放实测曲线，不做跨温度插值、外推或任意冷速预测。',
+    '540 °C 实测约 3 小时未发生转变，仅作参考记录，不进入可选温点。连续冷却页提供两条实测参考曲线（1.0 与 0.5 °C/s）的对照，不代表任意冷速。数据集与论文均以 CC BY 4.0 提供，出处见下方链接；取材菜单的密度显示为 7.8 g/cm³ 近似（数据集未给出密度）。',
+  ], ['metallogenesis', 'quenching', 'cooling-curves'], ['kinetics', 'kinetics-paper'], 'kinetics'),
   chapter('strengthening', '材料为何更难压动', '加工经历', '许多金属在塑性变形时，晶体中的线状缺陷沿滑移面移动。这些缺陷叫位错。阻碍位错运动的办法有好几种。', [
     '细化晶粒增加晶界，使滑移在一个晶粒内较快遇到障碍。固溶强化来自溶质原子附近的局部畸变对位错的影响。加工硬化则源于塑性变形带来的位错增殖及相互阻碍。',
     '第二相强化涉及另一相的粒子对滑移的阻碍，效果取决于粒子尺寸、间距和界面。热加工时还可同时发生回复与再结晶，不能照搬冷加工积累硬化的规律。',
@@ -185,6 +194,7 @@ const actions = {
   melt: 'melting', cast: 'melting', pour: 'melting', mold: 'melting', crucible: 'melting',
   part: 'assembly', hammer: 'assembly', handle: 'assembly', head: 'assembly',
   create: 'materials', recipe: 'materials', material: 'materials', heat: 'heating', slow: 'slow-cooling',
+  kinetics: 'kinetics', reference: 'kinetics',
   quench: 'quenching', temper: 'tempering', shape: 'assembly', assemble: 'assembly', disassemble: 'assembly',
   replace: 'assembly', tool: 'assembly', punch: 'contact', strike: 'contact', contact: 'contact',
   section: 'section', sectionAxis: 'section', cut: 'section', inspect: 'section', phase: 'phase-diagram', structure: 'structures',

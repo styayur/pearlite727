@@ -1,6 +1,7 @@
 import { applyColdWork, density, resistance } from './materials.js';
 import { deform } from './plasticity.js';
 import { containerSpec } from './containers.js';
+import { isReference, referenceDensity } from './kinetics.js';
 
 export function stockMass(item) {
   if(item.flow)return item.flow.mass;
@@ -12,7 +13,7 @@ export function stockMass(item) {
   for (const {u,v,rx,rz,rim,depth} of item.marks) {
     volume+=depth*(rim*area(u,v,length,width,2*rx,2*rz)-area(u,v,length,width,rx,rz));
   }
-  return volume*density(item.recipe);
+  return volume*(isReference(item) ? referenceDensity : density(item.recipe));
 }
 
 export function mass(scene, item) {

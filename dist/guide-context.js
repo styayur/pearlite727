@@ -2,6 +2,7 @@ import { anchorFor } from './guide-content.js';
 import { constituents, presets } from './materials.js';
 import { batchOf } from './material-flow.js';
 import { containerSpec } from './containers.js';
+import { isReference, fractionOf, displaySeconds } from './kinetics.js';
 
 // Resolve only the entry from the workshop. Following a chapter link always
 // opens the chapter the reader selected, even when a specimen is attached.
@@ -31,6 +32,13 @@ export function specimenIntro(chapter, item, scene) {
     if (chapter==='foundry') return item.name+'的空腔为 '+spec.capacity+' cm³。'+
       (batch?'当前批次 '+batch.id+' 含 '+batch.flow.mass.toFixed(2)+' g '+batch.recipe.name+'。':'目前为空，可以装入材料。');
     item=batch??item;
+  }
+  if (chapter === 'kinetics' && isReference(item)) {
+    const k = item.kinetics, seconds = displaySeconds(item);
+    if (k.phase === 'austenitized') return '这件 MC-2-2 参考钢处于数据集给定的奥氏体化状态（960 °C × 1800 s，晶粒约 50.5 µm），可以选择实测温点开始等温保温。';
+    return `这件参考钢正在 ${k.holdT} °C 等温，实验时间 ${+seconds.toFixed(1)} s，实测贝氏体分数 ${+(fractionOf(item) * 100).toFixed(1)}%。` +
+      (k.phase === 'holding' ? '分数读取实验曲线，回放倍率只影响演示速度。' : k.phase === 'paused' ? '保温已暂停，实验时间保留。' :
+        k.phase === 'ended' ? '已到达该温点实测曲线的终点。' : '保温已终止，实验时间与分数保留。');
   }
   const { recipe, thermal } = item;
   const parent = item.parent && scene?.items.find(p => p.id === item.parent);

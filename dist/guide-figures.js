@@ -2,6 +2,7 @@ import { CONST, equilibrium, pureIronState, reactions, slowCooled } from './scie
 import { simulateCooling } from './thermal.js';
 import { button, control, element, number, percent, plot, select } from './guide-plot.js';
 import { structureFigure } from './guide-structures.js';
+import { isReference, fractionOf, holdCurves, cctReferenceCurves } from './kinetics.js';
 
 const feRecipe = item => ['iron', 'low', 'medium', 'high'].includes(item?.recipe?.id);
 const allowed = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
@@ -222,7 +223,122 @@ function solidFigure(host,item,kind) {
   return stop;
 }
 
+// Measured MC-2-2 curves. The time axis is logarithmic so both the incubation
+// seconds and the long plateaus stay readable; readouts always cite the real
+// experiment seconds behind the transformed position.
+function kineticsFigure(host, item) {
+  const live = isReference(item) && item.kinetics.phase !== 'austenitized' ? item.kinetics : null;
+  const colors = ['#315b50', '#7a5c3e', '#5b6d9a', '#8a4a4a', '#4a7a6a', '#6a5a8a'];
+  const modeBar = element(host, 'div');
+  let mode = 'isothermal';
+  const body = element(host, 'div');
+  const read = readout(host);
+  select(modeBar, '曲线族', [['isothermal', '等温保持（实测 TTT）'], ['cct', '连续冷却（实测参考）']], 'isothermal', v => { mode = v; build(); });
+  function build() {
+    body.replaceChildren();
+    const doc = host.ownerDocument, ns = 'http://www.w3.org/2000/svg';
+    const svg = doc.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 438 228');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', mode === 'isothermal' ? 'MC-2-2 实测等温转变曲线族' : 'MC-2-2 实测连续冷却参考曲线');
+    const left = 46, right = 412, top = 26, bottom = 191;
+    const node = (tag, attributes, text) => {
+      const el = doc.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attributes)) el.setAttribute(k, v);
+      if (text != null) el.textContent = text;
+      svg.append(el);
+      return el;
+    };
+    let X, Y;
+    const curves = [];
+    if (mode === 'isothermal') {
+      X = t => left + Math.log10(t + 1) / Math.log10(3601) * (right - left);
+      Y = f => bottom - f * (bottom - top);
+      for (const f of [0, .25, .5, .75, 1]) node('text', {x: left - 6, y: Y(f) + 4, 'text-anchor': 'end'}, number(f, 2));
+      for (const t of [0, 10, 100, 1000, 3600]) node('text', {x: X(t), y: 208, 'text-anchor': 'middle'}, t + (t === 3600 ? ' s' : ''));
+      node('text', {x: 8, y: 15}, '转变分数');
+      node('text', {x: 412, y: 225, 'text-anchor': 'end'}, '等温后实验时间（对数）');
+      holdCurves.forEach((c, i) => curves.push({color: colors[i], width: c.temperature === (live?.holdT ?? -1) ? 2.4 : 1.4,
+        points: rows(c.points, 2, 150).map(r => [X(r[0]), Y(r[1])]), label: c.temperature + ' °C'}));
+    } else {
+      const maxT = 320;
+      X = t => left + t / maxT * (right - left);
+      Y = T => bottom - (T - 150) / 550 * (bottom - top);
+      for (const T of [200, 300, 400, 500]) node('text', {x: left - 6, y: Y(T) + 4, 'text-anchor': 'end'}, number(T, 0));
+      for (const t of [0, 100, 200, 300]) node('text', {x: X(t), y: 208, 'text-anchor': 'middle'}, number(t, 0));
+      node('text', {x: 8, y: 15}, '温度 °C');
+      node('text', {x: 412, y: 225, 'text-anchor': 'end'}, '实验时间 s');
+      cctReferenceCurves.forEach((c, i) => {
+        const sampled = rows(c.points, 3, 160);
+        curves.push({color: colors[i], width: 1.6,
+          points: sampled.map(p => [X(p[0]), Y(p[1])]), label: c.rate + ' °C/s · 实测 ' + c.label,
+          markers: sampled.filter(p => p[2] >= .5).slice(0, 1).map(p => [X(p[0]), Y(p[1])])});
+      });
+    }
+    for (const c of curves) {
+      node('polyline', {points: c.points.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '),
+        fill: 'none', stroke: c.color, 'stroke-width': c.width});
+      for (const [mx, my] of c.markers ?? []) node('circle', {cx: mx, cy: my, r: 3, fill: c.color});
+    }
+    if (mode === 'cct') for (const c of curves) node('circle', {cx: c.points.at(-1)[0], cy: c.points.at(-1)[1], r: 2.5, fill: c.color});
+    if (live && mode === 'isothermal')
+      node('circle', {cx: X(live.seconds), cy: Y(fractionOf(item)), r: 5, fill: '#994c33', stroke: '#f7faf1', 'stroke-width': 1});
+    const legend = element(body, 'p', '', 'pg-readout');
+    legend.textContent = curves.map(c => c.label).join(' · ');
+    svg.onclick = e => {
+      const rect = svg.getBoundingClientRect();
+      const px = 438 * (e.clientX - rect.left) / rect.width;
+      if (px < left - 5 || px > right + 5) return;
+      if (mode === 'isothermal') {
+        const t = Math.round(10 ** ((px - left) / (right - left) * Math.log10(3601)) - 1);
+        read.textContent = '实验 ' + number(t, 0) + ' s　' + holdCurves.map(c =>
+          c.temperature + ' °C ' + percent(curveValue(c, t))).join(' · ') + '（measured）';
+      } else {
+        const t = (px - left) / (right - left) * 320;
+        read.textContent = cctReferenceCurves.map(c => {
+          const p = cctValue(c, t);
+          return c.rate + ' °C/s　' + number(p[0], 0) + ' °C · ' + percent(p[1]);
+        }).join(' · ') + '（measured）';
+      }
+    };
+    body.append(svg);
+    read.textContent = live ? `现场试样：${live.holdT} °C · 实验 ${number(Math.min(live.seconds, 3600), 1)} s · 贝氏体 ${percent(fractionOf(item))}` :
+      '点击曲线族查看同一实验秒各温点的实测转变分数。';
+  }
+  function rows(points, stride, target) {
+    const n = points.length / stride, step = Math.max(1, Math.floor(n / target));
+    const result = [];
+    for (let i = 0; i < n; i += step) result.push(points.slice(i * stride, i * stride + stride));
+    result.push(points.slice((n - 1) * stride, (n - 1) * stride + stride));
+    return result;
+  }
+  build();
+}
+
+function curveValue(curve, seconds) {
+  const p = curve.points, n = p.length / 2;
+  if (seconds <= 0) return 0;
+  if (seconds >= p[2 * (n - 1)]) return p[2 * (n - 1) + 1];
+  let lo = 0, hi = n - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (p[2 * mid] <= seconds) lo = mid; else hi = mid; }
+  const t0 = p[2 * lo], f0 = p[2 * lo + 1], t1 = p[2 * hi], f1 = p[2 * hi + 1];
+  return f0 + (seconds - t0) * (f1 - f0) / (t1 - t0);
+}
+function cctValue(curve, seconds) {
+  const points = curve.points;
+  if (seconds <= points[0]) { const i = 0; return [points[1], points[2]]; }
+  for (let i = 3; i < points.length; i += 3) {
+    if (points[i] >= seconds) {
+      const t0 = points[i - 3], T0 = points[i - 2], f0 = points[i - 1], t1 = points[i], T1 = points[i + 1], f1 = points[i + 2];
+      const w = (seconds - t0) / (t1 - t0 || 1);
+      return [T0 + w * (T1 - T0), f0 + w * (f1 - f0)];
+    }
+  }
+  return [points.at(-2), points.at(-1)];
+}
+
 export function mountFigure(host, kind, item, sampleIndex) {
+  if (kind === 'kinetics') return kineticsFigure(host, item);
   if (kind==='phase') return phaseFigure(host,item);
   if (kind==='curve'||kind==='pure') return curveFigure(host,item,kind==='pure',sampleIndex);
   if (['solid','first-nucleus','growth','completion'].includes(kind)) return solidFigure(host,item,kind);

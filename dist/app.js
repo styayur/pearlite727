@@ -11,6 +11,7 @@ import { createSound } from './sound.js';
 import { bindStrike } from './strike-action.js';
 import { batchOf } from './material-flow.js';
 import { createPouring } from './pouring.js';
+import { isReference } from './kinetics.js';
 
 const $=s=>document.querySelector(s), canvas=$('#bench'), reader=$('#reader'), hover=$('#hover');
 const world=new Workshop(), bench=createBench(canvas), pop=new Popover($('#menu'),canvas);
@@ -28,12 +29,13 @@ pouring=createPouring({getScene:()=>world.scene,physics,onStop(message){
   if(message)note(message);
 }});
 const thermalOf=p=>p.container?batchOf(p)?.thermal:p.thermal;
+const busyItem=p=>thermalOf(p)?.process || (isReference(p)&&p.kinetics.phase==='holding');
 bench.setPoseSource(id=>physics.pose(id,alpha));
 function sync(reset=false, geometryChanged=false) {
   if(reset || geometryChanged || synced!==world.scene) {
     physics.sync(world.scene,{reset});
     synced=world.scene;
-    processing=world.scene.items.filter(p=>thermalOf(p)?.process && !p.stored &&
+    processing=world.scene.items.filter(p=>busyItem(p) && !p.stored &&
       (!p.parent || !byId(world.scene,p.parent)?.stored));
   }
 }
@@ -82,7 +84,7 @@ function act(action,p) {
     if(action==='recycle')note('已回收原件 · 台面或个人收藏可撤销最近回收');
     if(action==='undoRecycle')note('已恢复原件和部件');
     if(action==='take')note('移动指针把玩 · Q / R 转动 · 滚轮升降 · 点空处放手');
-    if(['slow','heat','quench','temper'].includes(action)&&world.scene.paused)note('处理已就绪，热过程已暂停');
+    if(['slow','heat','quench','temper','kinetics'].includes(action)&&world.scene.paused)note('处理已就绪，热过程已暂停');
     return true;
   } catch(e) {
     if(pop.open)pop.error(e.message);else note(e.message);
@@ -99,7 +101,7 @@ function interrupt() {
 function observeMicro(id) {
   const subject=()=>{const root=byId(world.scene,id);return root?.container?batchOf(root):root};
   const item=subject();
-  if(!item?.thermal || item.fixture)return;
+  if(item?.fixture || (!item?.thermal && !isReference(item)))return;
   micro?.dispose();
   micro=null;
   interrupt();hover.hidden=true;
@@ -183,6 +185,7 @@ function tap(x,y) {
   const held=byId(world.scene,world.scene.held);
   const h=bench.pick(x,y,!!held);
   if(held && h && h.id!==held.id && ['hammer','punch'].includes(held.kind)) {
+    if(isReference(byId(world.scene,h.id))) {note('实验参考钢不参与敲击与塑变');return}
     const binding=bindStrike(world.scene,h);
     if(!binding || !h.worldPoint) {note('请选择另一件固态材料的实体表面');return}
     const started=physics.strike(held.id,h.id,h.part??h.id,h.worldPoint,h.normal,()=>{
@@ -319,7 +322,7 @@ function frame(now) {
         // Only complete melting can level a marked stock surface and change its collider.
         const surfaces=processing.filter(p=>p.marks.length || p.plastic);
         changed=tick(world.scene,processing)||changed;
-        if(processing.some(p=>!thermalOf(p)?.process))processing=processing.filter(p=>thermalOf(p)?.process);
+        if(processing.some(p=>!busyItem(p)))processing=processing.filter(busyItem);
         physics.updateLoads();
         if(surfaces.some(p=>!p.marks.length && !p.plastic))sync(false,true);
       }

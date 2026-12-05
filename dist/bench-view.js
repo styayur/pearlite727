@@ -9,9 +9,11 @@ import { microFeatures, fieldSignature, clearMicroCache } from './metallogenesis
 import { containerSpec, cavityFloor, rotateVector } from './containers.js';
 import { batchOf } from './material-flow.js';
 import { density } from './materials.js';
+import { isReference, referenceColor } from './kinetics.js';
 
 const home=()=>({yaw:.48,pitch:.57,zoom:1,target:[0,.7,-.35],heldView:null});
 const palette=new Map(presets.map(p=>[p.id,channels(p.color)]));
+const referencePalette=channels(referenceColor);
 
 // In the assembly frame the head runs along X. Handle local +X maps to
 // assembly +Z and its near end meets the middle of the head's +Z face.
@@ -223,7 +225,7 @@ export function createBench(canvas) {
         }
         result.push({...part,item,pose,world:worldTransform(pose),held,sleeping:base.sleeping,section,open,axis,targetAxis:sectionAxis,
           travel,form,clip,arrival,opacity,domain:[...(source.domain??[0,1])],targetSize:[...source.size],displaySize:[...item.size],
-          color:item.container?[157,146,131]:(palette.get(item.recipe.id)||channels(item.recipe.color)),temperature:item.thermal?.temperature??20});
+          color:item.container?[157,146,131]:(isReference(item)?referencePalette:(palette.get(item.recipe.id)||channels(item.recipe.color))),temperature:item.thermal?.temperature??20});
         const batch=item.container && batchOf(item);
         if(batch) {
           const spec=containerSpec(item.container.kind),floor=cavityFloor(item);
@@ -384,12 +386,13 @@ export function createBench(canvas) {
       const geom=geometry(body.item,body.section,body.axis,axisLimit,now);
       body.mesh=geom.mesh;body.atlas=geom.atlas;
     }
+    const kineticsBusy=b=>isReference(b.item)&&b.item.kinetics.phase==='holding';
     const cacheable=!transitioning && visible.every(b=>b.sleeping && !b.held && b.opacity===1) &&
-      visible.some(b=>b.item.thermal?.process);
+      (visible.some(b=>b.item.thermal?.process)||visible.some(kineticsBusy));
     const thermalKey=cacheable?JSON.stringify([rw,rh,camera,hover,
       visible.map(b=>[b.item.id,b.item.seed,b.pose,b.color,b.displaySize])]):null;
     const settled=!transitioning && !cacheable && visible.every(b=>b.opacity===1) ?
-      visible.filter(b=>b.sleeping && !b.held && !b.item.thermal?.process) : [];
+      visible.filter(b=>b.sleeping && !b.held && !b.item.thermal?.process && !kineticsBusy(b)) : [];
     const staticKey=settled.length>=2?JSON.stringify([rw,rh,camera,hover,
       settled.map(b=>[b.id,b.item.id,b.item.seed,b.pose,b.color,b.displaySize,b.temperature,b.item.thermal?.solidFraction])]):null;
     if(staticKey) {

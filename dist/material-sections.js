@@ -1,6 +1,7 @@
 import { CONST, equilibrium, slowCooled } from './science.js';
 import { isPureIron, preset } from './material-recipes.js';
 import { quenchedProduct, temperReduction } from './material-temper.js';
+import { isReference, fractionOf, referenceInfo } from './kinetics.js';
 
 const catalog = {
   alpha: ['铁素体', '#bacbd0', 'phase', '体心立方的铁基固相，碳在晶格间隙中的溶解度很低。'],
@@ -14,6 +15,7 @@ const catalog = {
   'primary-austenite-products': ['初生奥氏体的转变区', '#918881', 'structure', '亚共晶成分先析出初生奥氏体；缓冷后可见它的转变产物。剩余熔体发生共晶反应，形成另一类区域。'],
   'primary-cementite': ['初生渗碳体', '#b89a73', 'phase', '过共晶成分在亚稳白口铸铁路径中先析出渗碳体，剩余熔体凝固形成共晶组织。'],
   martensite: ['马氏体', '#728898', 'phase', '奥氏体快速冷却后，晶格通过切变重排，碳来不及充分扩散。板条纹理示意这种产物，保留奥氏体量未计算。'],
+  bainite: ['贝氏体', '#7d958f', 'structure', '奥氏体在珠光体转变温度以下、马氏体转变之上的等温保持中转变的组织。三维几何与切面纹样为示意，数量分数来自实验参考钢的实测曲线。'],
   tempered: ['回火马氏体组织', '#88988e', 'structure', '淬火后再次在共析温度以下受热，过饱和碳重新分配，形成铁素体基体与弥散碳化物。析出物尺寸和体积分数未计算。'],
   quenching: ['快速冷却中的母相', '#89a2ac', 'unknown', '冷却已从奥氏体开始。转变进度、残余奥氏体和各产物的比例尚未定量。'],
   liquid: ['液相', '#ce876c', 'phase', '液体没有固定的晶格取向。熔清后再次凝固会形成新晶粒。'],
@@ -29,6 +31,15 @@ function section(id, extra = {}) {
 
 export function constituents(item) {
   const { recipe: r, thermal: s } = item;
+  if (isReference(item)) {
+    const k = item.kinetics, f = fractionOf(item);
+    if (k.phase === 'austenitized') return [section('gamma', { referenceMassFraction: 1,
+      referenceCondition: `${referenceInfo.austenitizationC} °C × ${referenceInfo.austenitizationSeconds} s 实验奥氏体化 · 晶粒 ${referenceInfo.priorAusteniteGrainSizeUm} µm` })];
+    const held = `${k.holdT} °C 等温保持 · measured（第三方曲线）`;
+    const rows = [section('bainite', { referenceMassFraction: f, referenceCondition: held })];
+    if (f < 1) rows.push(section('gamma', { referenceMassFraction: 1 - f, referenceCondition: '未转变的剩余奥氏体（实测分数）' }));
+    return rows;
+  }
   if (s.solidFraction === 0) return [section('liquid')];
   if (isPureIron(r) && s.temperature === CONST.T_MELT && s.solidFraction === 1) return [section('delta')];
   if (s.solidFraction === null) {
