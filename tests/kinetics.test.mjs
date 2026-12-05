@@ -55,7 +55,7 @@ test('dist hold curves carry the fixture points with rounding, and nothing else 
       assert.ok(Math.abs(runtime.points[i + 1] - +original[1].toFixed(5)) < 1e-9, temperature + ' f ' + j);
     }
   }
-  assert.deepEqual(holdTemperatures, [425, 450, 475, 500, 525, 530]);
+  assert.deepEqual(holdTemperatures, [425, 450, 475, 500, 525, 530, 540]);
   assert.equal(noTransformation.temperature, 540);
   assert.equal(noTransformation.durationSeconds, 10797.98);
   assert.ok(noTransformation.points.every((v, i) => i % 2 === 0 || v === 0));
@@ -89,9 +89,12 @@ test('fractionAt replays one measured curve by linear time interpolation only', 
     const mid = (points[2] + points[4]) / 2;
     assert.ok(Math.abs(fractionAt(temperature, mid) - (points[3] + points[5]) / 2) < 1e-9);
   }
-  // Unsupported temperatures never invent a curve.
-  for (const bad of [400, 426, 535, 540, 600]) assert.equal(holdCurve(bad), null);
-  assert.equal(fractionAt(540, 1000), null);
+  // Unsupported temperatures never invent a curve; 540 is the measured control.
+  for (const bad of [400, 426, 535, 545, 600]) assert.equal(holdCurve(bad), null);
+  assert.equal(holdCurve(540).temperature, 540);
+  assert.equal(fractionAt(540, 0), 0);
+  assert.equal(fractionAt(540, 1000), 0);
+  assert.equal(fractionAt(540, noTransformation.durationSeconds), 0);
   assert.equal(fractionAt(424, 1), null);
 });
 
@@ -135,6 +138,35 @@ test('validKinetics accepts the full lifecycle and rejects every free-track cont
   rejects(item => { item.kinetics.seconds = 1 });
 });
 
+test('the 540 °C control runs the measured no-transformation path end to end', () => {
+  const {live} = supply();
+  const item = live();
+  startHold(item, 540, 120);
+  assert.equal(item.kinetics.holdT, 540);
+  assert.ok(validKinetics(item));
+  for (let i = 0; i < 100; i++) stepKinetics(item, .05);
+  assert.equal(fractionOf(item), 0);
+  assert.equal(item.kinetics.phase, 'holding');
+  item.kinetics.seconds = durationOf(540) - .05;
+  stepKinetics(item, .05);
+  assert.equal(item.kinetics.phase, 'ended');
+  assert.equal(item.kinetics.seconds, durationOf(540));
+  assert.equal(fractionOf(item), 0);
+  assert.equal(displaySeconds(item), durationOf(540));
+  assert.ok(validKinetics(item));
+});
+
+test('CCT reference curves carry the dataset fraction-field identity', () => {
+  for (const c of cctReferenceCurves) {
+    assert.ok(c.startC > 515 && c.startC < 525, 'recorded segment starts near 519 °C');
+    assert.equal(c.fractionFields.total, 'f');
+    assert.match(c.fractionFields.bainite, /fB = f/);
+    assert.match(c.fractionFields.martensite, /fM = 0/);
+    assert.equal(c.points[0], 0);
+    assert.ok(Math.abs(c.points[1] - c.startC) < 0.01);
+  }
+});
+
 test('hold operations enforce the single measured path from austenite', () => {
   const item = createReferenceItem();
   item.kind = 'stock'; item.parent = null; item.parts = []; item.marks = [];
@@ -142,7 +174,7 @@ test('hold operations enforce the single measured path from austenite', () => {
   assert.throws(() => startHold(foreign, 475, 30), /请选择实验参考钢/);
   startHold(item, 475, 30);
   assert.throws(() => startHold(item, 500, 30), /另取一件/);
-  assert.throws(() => startHold({...item, kinetics: {phase: 'austenitized', holdT: null, seconds: 0, playback: 30}}, 540, 30));
+  assert.throws(() => startHold({...item, kinetics: {phase: 'austenitized', holdT: null, seconds: 0, playback: 30}}, 545, 30));
   assert.throws(() => pauseHold({...item, kinetics: {phase: 'austenitized', holdT: null, seconds: 0, playback: 30}}), /保温进行中/);
   assert.throws(() => resumeHold(item), /先暂停/);
   pauseHold(item);
@@ -308,7 +340,7 @@ test('saves round-trip kinetics state and old versions can never carry a referen
   // Malformed kinetics payloads reject the whole save atomically.
   for (const mutate of [
     scene => { scene.items.find(p => p.reference).kinetics.playback = 9 },
-    scene => { scene.items.find(p => p.reference).kinetics.holdT = 540 },
+    scene => { scene.items.find(p => p.reference).kinetics.holdT = 545 },
     scene => { scene.items.find(p => p.reference).thermal = {temperature: 20} },
     scene => { scene.items.find(p => p.reference).micro.owner = 'p999' },
   ]) {
@@ -347,7 +379,12 @@ test('the handbook resolves kinetics chapters, sources and search terms offline'
   assert.ok(searchTopics('贝氏体').some(t => t.id === 'kinetics'));
   assert.ok(searchTopics('MC-2-2').some(t => t.id === 'kinetics'));
   assert.ok(topic.paragraphs.some(p => p.includes('留出验证')));
-  assert.ok(topic.paragraphs.some(p => p.includes('0.16')));
+  assert.ok(topic.paragraphs.some(p => p.includes('0.054 超出 0.05 门槛')));
+  assert.ok(topic.paragraphs.some(p => p.includes('0.07–0.17')));
+  assert.ok(topic.paragraphs.some(p => p.includes('475 °C 留出 0.058 仍未过门槛')));
+  assert.ok(topic.paragraphs.some(p => p.includes('全路径 MAE 0.094–0.118')));
+  assert.ok(topic.paragraphs.some(p => p.includes('在记录条件与实验时长（约 3 小时）内未观察到转变')));
+  assert.ok(topic.paragraphs.some(p => p.includes('fB = f、fM = 0')));
   const {w, live} = supply();
   assert.equal(entryChapter('kinetics', live()), 'kinetics');
   assert.match(specimenIntro('kinetics', live(), w.scene), /MC-2-2 参考钢/);

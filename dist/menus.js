@@ -5,7 +5,7 @@ import { byId, shapes, freshScene } from './workshop.js';
 import { decodeScene,encodeScene,saveKey,maxSaveBytes,download,decodeRecipe,encodeRecipe } from './storage.js';
 import { button, choices, el, field, numeric, select } from './popover.js';
 import { microFeatures, fieldIdentity } from './metallogenesis.js';
-import { isReference, holdCurves, playbackChoices, fractionOf, displaySeconds, referenceInfo, steelSummary, dataIdentity } from './kinetics.js';
+import { isReference, holdCurves, noTransformation, playbackChoices, fractionOf, displaySeconds, referenceInfo, steelSummary, dataIdentity } from './kinetics.js';
 import { batchOf, elementMasses } from './material-flow.js';
 import { containerSpec } from './containers.js';
 
@@ -102,10 +102,11 @@ export function createMenus(ctx) {
   }
   function holdForm(id) {
     const f=form('等温保温','kinetics');
-    const options=holdCurves.map(c=>[c.temperature,`${c.temperature} °C · 末段 ${(c.fMaxObserved*100).toFixed(0)}% · 约 ${Math.round(c.durationSeconds/60)} min`]);
+    const options=[...holdCurves.map(c=>[c.temperature,`${c.temperature} °C · 末段 ${(c.fMaxObserved*100).toFixed(0)}% · 约 ${Math.round(c.durationSeconds/60)} min`]),
+      [noTransformation.temperature,`${noTransformation.temperature} °C · 未转变对照 · 约 ${Math.round(noTransformation.durationSeconds/60)} min`]];
     const T=field(f.f,'等温温度（实测温点）',select(options,475));
     const rate=field(f.f,'回放倍率（实验时间加速）',select(playbackChoices.map(v=>[v,v+' 倍']),30));
-    f.f.append(el('p','保温沿实测曲线推进真实实验秒。540 °C 实测未转变，不在可选温点内。'));
+    f.f.append(el('p','保温沿实测曲线推进真实实验秒。540 °C 为实测未转变对照：在记录条件与实验时长内未观察到转变。'));
     f.submit('开始保温',()=>act('kinetics',{id,op:'hold',temperature:Number(T.value),playback:Number(rate.value)}));
   }
   function heat(id,mode) {
