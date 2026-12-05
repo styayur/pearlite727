@@ -1,5 +1,36 @@
 # 验收记录
 
+## v0.8.1 · Empiricism / 实证研发 · 2026-12-05
+
+研发基线为 v0.8.0 发行提交 `57a619e2228450a0807d7a0b89b6e32f2a5a7281` 和维护提交 `9878869eb32f703f0dec48f4fff356a5f9f3f0af`。正式发行核验在发布后由独立的文档维护提交补记（本节）。
+
+### 正式发行核验
+
+PR #18 合并后的发行提交为 `ab24a97e5062638e640f729ed264cef71c9c2b97`，注解标签 `v0.8.1`（对象 `69a4c96a`）解析至该提交。PR 测试构建与 CodeQL 三类扫描通过，标签推送触发 CI 通过，main 的三类 CodeQL 分析结果为零、开放告警为零。Pages run `47497995451` 通过 `expected_sha` 核验、141 组测试、构建与部署。正式 Release 的 `draft` 和 `prerelease` 均为 false。[PR](https://github.com/styayur/pearlite727/pull/18) · [标签 CI](https://github.com/styayur/pearlite727/actions/runs/47497980864) · [CodeQL](https://github.com/styayur/pearlite727/actions/runs/47497921005) · [Pages](https://github.com/styayur/pearlite727/actions/runs/47497995451) · [Release](https://github.com/styayur/pearlite727/releases/tag/v0.8.1)
+
+正式附件发布后回下载，四个附件与干净构建逐字节一致，SHA256SUMS 清单全部通过。网页包 54 个文件与线上逐字节一致，`version.json` 保存 `0.8.1`、上述提交、`modified=false`、`modelVersion=workshop-7` 与 `materialVersion=reforge-materials-2`。源码 ZIP 解压后通过 141 组测试，重建网页 ZIP 与 RUN.txt 均与正式附件逐字节相同。
+
+| 附件 | SHA-256 |
+| --- | --- |
+| 网页 ZIP | `3d418435811cfb457f93ced0bf82c47179ecaf4eaa7b8cdeaca737f6a2afed56` |
+| 源码 ZIP | `76b1ce6d94b6890541869949a366faab5fc4a0b315863e12167a77affa1759fd` |
+| RUN.txt | `85a3c794ae0477d7c4bc19a9976ebb1727c561c1f6b413c674cd09626a08f089` |
+| SHA256SUMS | `b9f6a0fb6e3c516aa623bd7be527b9b3eff5b067da3671d887fe8ed848b707b4` |
+
+本机 Playwright 驱动进程解析 `styayur.github.io` 失败（与 v0.8.0 相同的网络限制），线上 54 个文件已逐字节比对，正式包复验以回下载的网页 ZIP 本地服务执行：Chrome 158.0.8127.91 完成 ui081 完整闭环（475 °C 转变件与 540 °C 对照件并行、内部连续观察、暂停、保存刷新恢复、终止、零错误、堆增长为负），页面错误为零。
+
+### 离线模型研究（v081-rc1 冻结协议）
+
+协议、门槛与完整结果见 `tools/kinetics-research/README.md` 及 `v081/results/`，按预注册顺序一次性执行。内部交叉验证：450 °C 0.0287/0.0282 通过，475 °C 0.0575/0.0580 未过 0.05 门槛（均优于基线 0.1556）。一次性 CCT 终验：全路径 MAE 0.1179（1.0 °C/s）与 0.0938（0.5 °C/s），平台 0.889/0.950 被高估至 1.000，t02 误差 ≤ 4.2 s、t50 相对误差 ≤ 20%。540 °C 检查预测 0.034–0.036 而实测 0。判定 `gate failed: reference-only`，运行时不启用任何模型；两轮 v0.8.0 复现链与 v0.8.1 协议链均从哈希核验输入确定性重跑，结果逐字节一致。
+
+### 真实页面输入
+
+`python tests/ui081_browser.py` 覆盖 Chrome 158.0.8127.91、Firefox 155.0、Playwright WebKit 26.6（开发工作树，视口 1100 × 730）。三引擎均通过：两件参考钢并行等温（A 475 °C @120 倍、B 540 °C 未转变对照 @120 倍）、B 内部读数保持「贝氏体 0.0%（measured）」、A 内部读数持续变化、暂停 B 后保存刷新恢复（A 继续 holding、B 精确恢复 paused 与实验秒）、Chrome 5 次内部进出的堆增长 < 50 MB（实测为负）、终止 B 后秒数冻结、页面错误为零。ui080 三引擎回归、guide（两种视口）、inventory、ui061 回归全部通过。性能基准未重跑（动力学路径与 v0.8.0 相同）。
+
+### 验证边界
+
+真实 Safari、手机真机、新玩家独立体验、数小时运行和浏览器总进程内存未验证。线上直接驱动仅受本机 DNS 限制，线上内容已逐字节比对。运行时不含任何动力学模型插值或外推；calibrated-model 门槛两轮均未达成并如实记录。MC-2-3/4/5 与 Cambridge MAP F 数据未导入。v0.9.0 交接见 PROGRESS.md 与 ROADMAP.md。
+
 ## v0.8.0 · Kinetics / 相变动力学 · 2026-12-05
 
 研发基线为 v0.7.0 发行提交 `4e812d01ad04d304f6e09cf937fde1171618c398` 和维护提交 `7d8a657e14213881eb8bd09f897a348622239c33`。正式发行核验在发布后由独立的文档维护提交补记。
