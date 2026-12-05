@@ -66,7 +66,8 @@ with sync_playwright() as pw:
         click('等温贝氏体处理')
         click('开始等温保温')
         options = page.get_by_label('等温温度（实测温点）', exact=True)
-        assert '540' not in options.inner_text()
+        option_text = ' '.join(options.locator('option').all_inner_texts())
+        assert '540' in option_text and '未转变对照' in option_text
         options.select_option('475')
         page.get_by_label('回放倍率（实验时间加速）', exact=True).select_option('120')
         click('开始保温')

@@ -8,15 +8,15 @@ export const referenceInfo = referenceSteel;
 export const referenceDensity = 7.8;
 export const referenceColor = '#97a8a4';
 export const playbackChoices = [1, 5, 30, 120];
-export const holdTemperatures = holdCurves.map(c => c.temperature);
+export const holdTemperatures = [...holdCurves.map(c => c.temperature), noTransformationHold.temperature];
 export const noTransformation = noTransformationHold;
 export const cctReferenceCurves = continuousCooling;
 export { holdCurves };
 
 export const modelStatus = {
   status: 'reference-only',
-  summary: '贝氏体等温动力学模型尝试（JMAK 温度插值、全局 sigmoid 转变）经逐曲线留出验证未达正式门槛，'
-    + '未标记为 calibrated-model。运行时仅重放实测曲线，不做跨温度模型插值或外推。',
+  summary: '贝氏体等温动力学模型尝试（v0.8.0 JMAK 温度插值、全局 sigmoid；v0.8.1 路径可积分 ODE）经冻结协议留出验证未达正式门槛，'
+    + '未标记为 calibrated-model。运行时仅重放实测曲线，不做跨温度模型插值或外推。完整脚本、逐折误差与基线见仓库 tools/kinetics-research/。',
   heldOut: holdCurves.map(c => {
     const T = c.temperature;
     return { temperature: T,
@@ -25,7 +25,7 @@ export const modelStatus = {
   })
 };
 
-const byTemperature = new Map(holdCurves.map(c => [c.temperature, c]));
+const byTemperature = new Map([...holdCurves, noTransformationHold].map(c => [c.temperature, c]));
 
 export function holdCurve(T) { return byTemperature.get(T) ?? null }
 export function durationOf(T) { return holdCurve(T)?.durationSeconds ?? null }
@@ -74,7 +74,7 @@ export function startHold(item, temperature, playback) {
   const k = kineticsState(item);
   require(k, '请选择实验参考钢');
   require(k.phase === 'austenitized', '这件参考钢已开始过等温处理。实验曲线只覆盖从奥氏体开始的整条路径，请另取一件对比');
-  require(holdTemperatures.includes(temperature), '等温温度须为实测温点之一（425–530 °C）');
+  require(holdTemperatures.includes(temperature), '等温温度须为实测温点之一（425–530 °C）或 540 °C 未转变对照');
   require(playbackChoices.includes(playback), '回放倍率须为 1、5、30 或 120');
   k.phase = 'holding'; k.holdT = temperature; k.seconds = 0; k.playback = playback;
 }
@@ -120,7 +120,7 @@ export function validKinetics(item) {
   if (k.phase === 'austenitized') {
     if (k.holdT !== null || k.seconds !== 0) throw Error('未开始处理的参考钢不得携带等温状态');
   } else {
-    if (!holdTemperatures.includes(k.holdT)) throw Error('参考钢等温温度不在实测温点内');
+    if (!holdTemperatures.includes(k.holdT)) throw Error('参考钢等温温度不在实测温点或未转变对照内');
     const duration = durationOf(k.holdT);
     if (k.seconds > duration + 1e-9) throw Error('参考钢实验时间超过实测时长');
     if (k.phase === 'ended' && Math.abs(k.seconds - duration) > 1e-9) throw Error('实验终点与实测时长不一致');

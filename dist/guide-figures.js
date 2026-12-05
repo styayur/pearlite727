@@ -298,7 +298,7 @@ function kineticsFigure(host, item) {
         read.textContent = cctReferenceCurves.map(c => {
           const p = cctValue(c, t);
           return c.rate + ' °C/s　' + number(p[0], 0) + ' °C · ' + percent(p[1]);
-        }).join(' · ') + '（measured）';
+        }).join(' · ') + '（measured，总转变分数 f；本数据集全部记录点贝氏体 fB = f、马氏体 fM = 0）';
       }
     };
     body.append(svg);

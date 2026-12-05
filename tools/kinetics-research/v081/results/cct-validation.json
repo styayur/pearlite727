@@ -1,0 +1,55 @@
+{
+ "family": "F2",
+ "theta": [
+  -2.4189672533763837,
+  -0.00791269987757191,
+  0.7483831120281628,
+  0.6415290323273543,
+  -0.005026969411318609,
+  -0.27848657846636293,
+  509.2521514299589,
+  0.45414295971429935,
+  0.5065762637919288,
+  -29.964174523684704
+ ],
+ "cct": {
+  "1.0": {
+   "points": 289,
+   "mae": 0.11792414037559358,
+   "maxDev": 0.2101181995044672,
+   "plateauErr": 0.11116099999999973,
+   "fEndMeasured": 0.888839,
+   "fEndPredicted": 0.9999999999999998,
+   "t02Measured": 12.55,
+   "t02Predicted": 8.37,
+   "t02Error": -4.1800000000000015,
+   "t50Measured": 51.61,
+   "t50Predicted": 47.43,
+   "t50RelError": -0.08099205580313892,
+   "baselineConstantMae": 0.697769152249135,
+   "gatePass": false
+  },
+  "0.5": {
+   "points": 294,
+   "mae": 0.0938084946932242,
+   "maxDev": 0.20732962664082055,
+   "plateauErr": 0.049865999999999744,
+   "fEndMeasured": 0.950134,
+   "fEndPredicted": 0.9999999999999998,
+   "t02Measured": 5.58,
+   "t02Predicted": 5.58,
+   "t02Error": 0,
+   "t50Measured": 83.7,
+   "t50Predicted": 66.96,
+   "t50RelError": -0.2000000000000001,
+   "baselineConstantMae": 0.7506549013605446,
+   "gatePass": false
+  }
+ },
+ "interiorCvGate": {
+  "held450Mae": 0.02816058515355108,
+  "held475Mae": 0.057972206541029164,
+  "gatePass": false
+ },
+ "verdict": "gate failed: reference-only"
+}

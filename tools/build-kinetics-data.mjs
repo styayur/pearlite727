@@ -17,13 +17,14 @@ function curve(T) {
 const holds = [425, 450, 475, 500, 525, 530].map(curve);
 const noTransformationHold = curve(540);
 const cct = Object.entries(fixture.cct).map(([rate, c]) => ({
-  rate: +rate, label: c.label, points: c.points.flatMap(p => [round(p[0], 2), round(p[1], 2), round(p[2], 5)])
+  rate: +rate, label: c.label, startC: c.startC, fractionFields: c.fractionFields,
+  points: c.points.flatMap(p => [round(p[0], 2), round(p[1], 2), round(p[2], 5)])
 }));
 
 const out = `// 由 tools/build-kinetics-data.mjs 从 tests/fixtures/kinetics-mc22.json 生成。
 // 数据身份：measured（第三方）。Bloder/Schuscha/Brandl/Antretter/Raninger，
 // Materialia 论文 DOI 10.1016/j.mtla.2025.102637；数据集 DOI 10.5281/zenodo.15487157 v1.0，CC BY 4.0。
-// 时间为等温保持开始后的秒（540 °C 曲线全程未转变，仅保留起点与时长）。
+// 时间为等温保持开始后的秒（540 °C 曲线全程 f = 0，仅作未转变对照；CCT 记录段起点约 519 °C）。
 export const kineticsDataVersion = 'kinetics-data-1';
 export const referenceSteel = ${JSON.stringify({
   id: 'MC-2-2', name: 'MC-2-2 实验参考钢',

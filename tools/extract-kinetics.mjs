@@ -78,7 +78,17 @@ const cct = {};
 for (const [rate, c] of Object.entries(d.CCT ?? {})) {
   const points = [];
   for (let i = 0; i < c.t_s.length; i++) points.push([+c.t_s[i].toFixed(2), +c.T_C[i].toFixed(2), +c.f[i].toFixed(6)]);
-  cct[rate] = { label: c.label, points };
+  // The raw dataset records f, fB and fM per point. On every point of both
+  // CCT curves fB equals f and fM is zero (verified here, not assumed).
+  for (let i = 0; i < points.length; i++) {
+    if (Math.abs(c.fB[i] - c.f[i]) > 1e-12 || c.fM[i] !== 0) throw new Error(`CCT fraction fields deviate at ${rate} °C/s point ${i}`);
+  }
+  cct[rate] = {
+    label: c.label,
+    startC: +c.T_C[0].toFixed(2),
+    fractionFields: { total: 'f', bainite: 'fB = f at every recorded point', martensite: 'fM = 0 at every recorded point' },
+    points,
+  };
 }
 
 const steels = {};
@@ -93,7 +103,7 @@ const fixture = {
   steel: 'MC-2-2',
   compositionWtPct: steels['MC-2-2'].compositionWtPct,
   austenitization: { temperatureC: 960, seconds: 1800, priorGrainSizeUm: 50.5 },
-  units: { time: 's (from start of isothermal hold)', temperature: '°C', fraction: '0–1 (bainite fraction of austenite decomposed; fM = 0 in all isothermal curves)' },
+  units: { time: 's (TTT: from start of isothermal hold; CCT: from start of the recorded segment at ~519 °C)', temperature: '°C', fraction: '0–1 (phase fraction of decomposed austenite as provided by the dataset; f = fB and fM = 0 in every TTT and CCT curve)' },
   source: {
     authors: ['Bernhard Bloder', 'Bernd Schuscha', 'Dominik Brandl', 'Thomas Antretter', 'Peter Raninger'],
     title: 'Modeling the bainite transformation kinetics during isothermal holding and continuous cooling for different carbon concentrations',
