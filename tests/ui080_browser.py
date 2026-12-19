@@ -5,6 +5,7 @@ Usage: python tests/ui080_browser.py site [chrome|firefox|webkit]
 import json
 import sys
 from playwright.sync_api import sync_playwright, expect
+from thermal_save import save_kinetics
 
 base = sys.argv[1].rstrip('/') + '/'
 with sync_playwright() as pw:
@@ -120,9 +121,7 @@ with sync_playwright() as pw:
 
         scene()
         click('保存与载入')
-        click('保存到浏览器')
-        page.get_by_text('现场已保存并验证', exact=True).wait_for()
-        saved = item(rid)['kinetics']
+        saved, = save_kinetics(page, rid)
         page.reload(wait_until='networkidle')
         scene()
         click('保存与载入')
