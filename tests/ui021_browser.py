@@ -299,6 +299,7 @@ def strike_checks(page, kind):
     clear()
     strike()
     scene_option(page, "保存与载入", "保存到浏览器")
+    page.get_by_text('现场已保存并验证', exact=True).wait_for()
     clear()
     strike()
     with page.expect_download() as result:
@@ -310,12 +311,14 @@ def strike_checks(page, kind):
     clear()
     strike()
     scene_option(page, "保存与载入", "恢复保存")
+    page.get_by_text('已恢复现场', exact=True).wait_for()
     clear()
     strike()
     scene_option(page, "重新摆台", "恢复初始三件材料")
     assert state(page)["held"] is None
     page.clock.fast_forward(1200)
     scene_option(page, "保存与载入", "恢复保存")
+    page.get_by_text('已恢复现场', exact=True).wait_for()
     clear()
     strike()
     other = page.context.new_page()
@@ -375,8 +378,10 @@ def strike_checks(page, kind):
     assert not page.evaluate("ui.bench.striking") and page.evaluate("sounds") == 2
     marked = state(page)
     scene_option(page, "保存与载入", "保存到浏览器")
+    page.get_by_text('现场已保存并验证', exact=True).wait_for()
     scene_option(page, "重新摆台", "恢复初始三件材料")
     scene_option(page, "保存与载入", "恢复保存")
+    page.get_by_text('已恢复现场', exact=True).wait_for()
     assert state(page) == marked and not page.evaluate("ui.bench.striking")
     # Import pre-contact state over a marked scene, keeping the same IDs.
     page.mouse.click(h["x"], h["y"])

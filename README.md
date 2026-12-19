@@ -61,7 +61,7 @@ npm test
 npm run build
 ```
 
-也可直接运行 `python -m http.server 8000 --directory dist`。构建结果位于 `release/v0.8.1/`。网页包内的 `version.json` 记录发行提交、材料版本与场景模型版本。下载源码包时保留根目录中的 `.git_archival.txt`，构建脚本从中读取归档对应的提交。
+也可直接运行 `python -m http.server 8000 --directory dist`。当前候选的构建结果位于 `release/v0.8.2-rc.1/`。网页包内的 `version.json` 记录发行提交、材料版本与场景模型版本。下载源码包时保留根目录中的 `.git_archival.txt`，构建脚本从中读取归档对应的提交。
 
 维护者从 main 手动运行 Pages 工作流，输入已核验的完整提交 SHA。工作流测试该提交、生成网页 ZIP，并将同一 ZIP 解压到独立目录发布。在线试玩与离线包使用同一套静态资源。
 

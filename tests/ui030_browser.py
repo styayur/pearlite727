@@ -45,8 +45,8 @@ with sync_playwright() as pw, chrome_session(pw) as chrome:
         scene();click('选择物品');click(s)
     def save():
         scene();click('保存与载入');click('保存到浏览器')
-        return page.evaluate("""() => Object.values(localStorage).map(s=>{try{return JSON.parse(s)}catch{return {}}})
-          .find(o=>o.scene?.application==='PearLite727').scene""")
+        page.get_by_text('现场已保存并验证', exact=True).wait_for()
+        return page.evaluate("async () => (await import('./browser-save.js')).load()")
     def at(x,y,z):
         scale=min(1100/23,730/15);z+=.35;y-=.7
         return (round(550+(cos(.48)*x-sin(.48)*z)*scale),
@@ -116,6 +116,7 @@ with sync_playwright() as pw, chrome_session(pw) as chrome:
     retrieved=next(p for p in save()['items'] if p['id']=='p2')
     assert not retrieved['stored'] and retrieved['marks']==copper['marks']
     page.reload(wait_until='networkidle');scene();click('保存与载入');click('恢复保存')
+    page.get_by_text('已恢复现场', exact=True).wait_for()
     restored=next(p for p in save()['items'] if p['id']=='p2')
     assert restored['marks']==retrieved['marks'] and restored['history']==retrieved['history']
     choose('铜 · p2');click('成形与装配');click('切开');click('分成两件')

@@ -102,18 +102,18 @@ with sync_playwright() as pw:
         scene()
         click('保存与载入')
         click('保存到浏览器')
+        page.get_by_text('现场已保存并验证', exact=True).wait_for()
     def restore():
         page.reload(wait_until='networkidle')
         watch_notices()
         scene()
         click('保存与载入')
         click('恢复保存')
+        page.wait_for_function("!document.querySelector('#notice').textContent.includes('正在读取')")
         if page.locator('#menu').is_visible():
             diagnostics = page.evaluate("""async()=>{
-              const {saveKey,decodeScene}=await import('./storage.js');
-              const source=localStorage.getItem(saveKey);
-              try{decodeScene(source);return {source}}
-              catch(error){return {source,error:error.stack}}
+              try{return {source:JSON.stringify(await (await import('./browser-save.js')).load())}}
+              catch(error){return {source:null,error:error.stack}}
             }""")
             Path('artifacts/v060/failed-save.json').write_text(
                 diagnostics['source'] or 'null', encoding='utf8')

@@ -67,7 +67,8 @@ with sync_playwright() as pw:
         page.wait_for_function("id=>inspection.world.scene.items.find(p=>p.id===id).motion.sleeping",arg=id)
     def save():
         scene();click('保存与载入');click('保存到浏览器')
-        return page.evaluate("""Object.values(localStorage).map(s=>JSON.parse(s)).find(s=>s.type==='scene').scene""")
+        page.get_by_text('现场已保存并验证', exact=True).wait_for()
+        return page.evaluate("async () => (await import('./browser-save.js')).load()")
 
     press=supply('平面压具')
     hit('p2',cancel=True)
@@ -112,6 +113,7 @@ with sync_playwright() as pw:
     children=[p for p in saved['items'] if p['origin']=='p3']
     assert len(children)==2 and all(p['plastic']['ancestor']=='p3' for p in children)
     page.reload(wait_until='networkidle');scene();click('保存与载入');click('恢复保存')
+    page.get_by_text('已恢复现场', exact=True).wait_for()
     restored=save()
     for child in children:
         assert next(p for p in restored['items'] if p['id']==child['id'])['plastic']==child['plastic']

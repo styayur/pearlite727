@@ -35,8 +35,8 @@ def exercise(browser, base):
     def read_save():
         menu = save_menu()
         menu.get_by_role("button", name="保存到浏览器").click()
-        return page.evaluate("""() => Object.values(localStorage).map(v => JSON.parse(v))
-            .find(record => record.type === 'scene').scene""")
+        page.get_by_text('现场已保存并验证', exact=True).wait_for()
+        return page.evaluate("async () => (await import('./browser-save.js')).load()")
 
     def import_save(document):
         menu = save_menu()

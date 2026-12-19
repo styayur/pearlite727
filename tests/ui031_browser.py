@@ -51,7 +51,8 @@ with sync_playwright() as pw:
         if button(page,'台面').is_visible():click('台面')
     def save():
         scene();click('保存与载入');click('保存到浏览器')
-        return page.evaluate("JSON.parse(Object.values(localStorage).find(s=>JSON.parse(s).type==='scene')).scene")
+        page.get_by_text('现场已保存并验证', exact=True).wait_for()
+        return page.evaluate("async () => (await import('./browser-save.js')).load()")
     def personal():
         page.keyboard.press('b');click('个人收藏')
     def choose(name):
@@ -77,6 +78,7 @@ with sync_playwright() as pw:
     personal();page.get_by_role('button',name='组合锤 '+hammer).click()
     assert save()['held']==hammer
     page.reload(wait_until='networkidle');scene();click('保存与载入');click('恢复保存')
+    page.get_by_text('已恢复现场', exact=True).wait_for()
     assert save()['held']==hammer
     scene();click('保存与载入');click('导入现场 JSON')
     page.get_by_label('选择 JSON 文件').set_input_files({'name':'v030.json','mimeType':'application/json','buffer':full.encode()})
