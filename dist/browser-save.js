@@ -59,16 +59,16 @@ async function publish(db,raw,previous) {
 }
 async function current(db) {
   const row=await read(db,'active');
-  if(row!==undefined){validate(row);return {row,migrated:false}}
+  if(row!==undefined)return {row,scene:validate(row),migrated:false};
   const raw=legacy();
   return raw===null?{}:{row:await publish(db,raw),migrated:true};
 }
 export const migrate=()=>withStore(async db=>(await current(db)).migrated);
 export const save=raw=>withStore(async db=>publish(db,raw,(await current(db)).row));
 export const load=()=>withStore(async db=>{
-  const {row}=await current(db);
+  const {row,scene}=await current(db);
   if(!row)throw Error('此浏览器尚无重铸版存档');
-  return validate(row);
+  return scene??validate(row);
 });
 export async function backup() {
   const row=await withStore(db=>read(db,'previous')).catch(()=>undefined);

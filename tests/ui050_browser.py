@@ -89,7 +89,8 @@ with sync_playwright() as pw:
         scene()
         click('保存与载入')
         click('保存到浏览器')
-        return page.evaluate("Object.values(localStorage).map(s=>JSON.parse(s)).find(s=>s.type==='scene').scene")
+        page.get_by_text('现场已保存并验证', exact=True).wait_for()
+        return page.evaluate("async () => (await import('./browser-save.js')).load()")
 
     speed(4)
     iron = supply('纯铁')
@@ -244,6 +245,7 @@ with sync_playwright() as pw:
     scene()
     click('保存与载入')
     click('恢复保存')
+    page.get_by_text('已恢复现场', exact=True).wait_for()
     for child in children:
         assert item(child['id'])['micro'] == child['micro']
         assert item(child['id'])['plastic'] == child['plastic']

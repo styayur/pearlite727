@@ -110,11 +110,13 @@ with sync_playwright() as pw:
             scene_menu()
             click('保存与载入')
             click('保存到浏览器')
+            page.get_by_text('现场已保存并验证', exact=True).wait_for()
             before = next(p for p in state()['items'] if p['id'] == copper)
             page.reload(wait_until='networkidle')
             scene_menu()
             click('保存与载入')
             click('恢复保存')
+            page.get_by_text('已恢复现场', exact=True).wait_for()
             after = next(p for p in state()['items'] if p['id'] == copper)
             for key in ('micro', 'thermal', 'recipe', 'size'):
                 assert before[key] == after[key], key

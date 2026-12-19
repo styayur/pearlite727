@@ -103,10 +103,12 @@ with sync_playwright() as pw:
             scene()
             click('保存与载入')
             click('保存到浏览器')
+            page.get_by_text('现场已保存并验证', exact=True).wait_for()
             page.reload(wait_until='networkidle')
             scene()
             click('保存与载入')
             click('恢复保存')
+            page.get_by_text('已恢复现场', exact=True).wait_for()
             assert page.locator('#menu').is_hidden(), page.locator('#notice').inner_text()
         def observe(id):
             choose(id)
