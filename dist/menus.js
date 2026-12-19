@@ -1,8 +1,9 @@
+import {migrate,save,load,backup} from './browser-save.js';
 import { castingMolds } from './casting.js';
 import { presets, constituents, supportsQuench } from './materials.js';
 import { mass } from './contact.js';
 import { byId, shapes, freshScene } from './workshop.js';
-import { decodeScene,encodeScene,saveKey,maxSaveBytes,download,decodeRecipe,encodeRecipe } from './storage.js';
+import { decodeScene,encodeScene,maxSaveBytes,download,decodeRecipe,encodeRecipe } from './storage.js';
 import { button, choices, el, field, numeric, select } from './popover.js';
 import { microFeatures, fieldIdentity } from './metallogenesis.js';
 import { isReference, holdCurves, noTransformation, playbackChoices, fractionOf, displaySeconds, referenceInfo, steelSummary, dataIdentity } from './kinetics.js';
@@ -20,6 +21,16 @@ export function createMenus(ctx) {
   const free=()=>scene().items.filter(p=>!p.parent&&!p.stored);
   const list=(title,rows,help,context)=>pop.show(choices(rows),title,context,help);
   const done=(fn,msg)=>{fn();close();redraw();if(msg)note(msg)};
+  migrate().then(changed=>{if(changed)note('旧现场已迁移并验证，原副本已保留')},e=>note(e.message));
+  function restore(read,message) {
+    return guarded(async()=>{
+      const layer=pop.layer;
+      note('正在读取现场…');
+      const snapshot=await read();
+      if(pop.layer===layer && !pop.host.inert && ensure())
+        done(()=>{world.restore(snapshot);ctx.rebuild()},message);
+    });
+  }
   let ground=[0,0];
   function binding(id=null,part=null,feature=null) {
     const root=item(id);
@@ -292,12 +303,16 @@ export function createMenus(ctx) {
       ['选择物品','inspect',()=>selectItem('台面上的物品',free(),'inspect',p=>objectMenu(p.id,p.id,true))],
       ['时间与力度','time',timeMenu],['撤销','undo',guarded(()=>done(()=>{world.undo();ctx.rebuild()},'已撤销'))],
       ['保存与载入','save',()=>list('保存与载入',[
-        ['保存到浏览器','save',guarded(()=>done(()=>{
-          try {localStorage.setItem(saveKey,encodeScene(scene()))}
-          catch(error) {if(error.name==='QuotaExceededError')throw Error('浏览器存储空间不足，可选择导出现场 JSON');throw error}
-        },'现场已保存'))],
-        ['恢复保存','load',guarded(()=>{const s=localStorage.getItem(saveKey);if(!s)throw Error('此浏览器尚无重铸版存档');done(()=>{world.restore(decodeScene(s));ctx.rebuild()},'已恢复现场')})],
-        ['导出现场 JSON','export',()=>download('pearlite727-scene.json',encodeScene(scene()))],
+        ['保存到浏览器','save',guarded(async()=>{
+          const layer=pop.layer;
+          note('正在保存现场…');
+          await save(encodeScene(scene()));
+          if(pop.layer===layer)close();
+          note('现场已保存并验证');
+        })],
+        ['恢复保存','load',restore(load,'已恢复现场')],
+        ['恢复副本','load',restore(backup,'已恢复上一份现场或迁移副本，请导出 JSON 备份')],
+        ['导出现场 JSON','export',guarded(()=>download('pearlite727-scene.json',encodeScene(scene())))],
         ['导入现场 JSON','import',()=>pickFile('import',s=>done(()=>{world.restore(decodeScene(s));ctx.rebuild()},'已载入现场'))],
         ['导入配方','recipe',()=>pickFile('recipe',s=>makeShape(null,decodeRecipe(s)))]],'save')],
       ['全台视角','inspect',()=>done(()=>bench.focus(null))],['教程','guide',()=>guide('index',null)],['重新摆台','restart',()=>list('重新摆台',[['恢复初始三件材料','restart',()=>done(()=>{world.restore(freshScene());ctx.rebuild();bench.focus(null)},'已重新摆台，可撤销')]],'restart')]];

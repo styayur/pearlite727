@@ -16,13 +16,17 @@ const plain=x=>x!==null && typeof x==='object' && !Array.isArray(x);
 const text=(x,n)=>typeof x==='string' && x.length<=n;
 const id=x=>typeof x==='string' && /^p[1-9]\d{0,8}$/.test(x);
 const numbers=(v,count,lo,hi)=>Array.isArray(v)&&v.length===count&&v.every(n=>Number.isFinite(n)&&n>=lo&&n<=hi);
+function checked(source) {
+  if(typeof source!=='string'||new Blob([source]).size>maxSaveBytes) throw Error('文件超过 32 MB 或内容无效');
+  return source;
+}
 function parse(source) {
-  if(typeof source!=='string'||source.length>maxSaveBytes) throw Error('文件超过 32 MB 或内容无效');
+  checked(source);
   let data;
   try {data=JSON.parse(source)} catch {throw Error('无法读取 JSON 文本')}
   if(!plain(data)||data.application!==header.application||
     !models.has(data.version)||data.model!==models.get(data.version))
-    throw Error('支持 v0.2.0 至 v0.6.0 现场或配方。v0.1 实验记录请用原型打开。');
+    throw Error('支持 v0.2.0 至 v0.8.1 现场或配方。v0.1 实验记录请用原型打开。');
   return data;
 }
 function validatedRecipe(value,legacy) {
@@ -36,7 +40,7 @@ export function encodeRecipe(mix) {return JSON.stringify({...header,type:'recipe
 export function decodeRecipe(source) {const d=parse(source);check(d.type==='recipe');return validatedRecipe(d.recipe,d.version===2)}
 export function encodeScene(scene) {
   const {pourStream,...committed}=scene;
-  return JSON.stringify({...header,type:'scene',scene:committed});
+  return checked(JSON.stringify({...header,type:'scene',scene:committed}));
 }
 function validateMotion(m) {
   check(plain(m) && numbers(m.position,3,-10000,10000) && numbers(m.linear,3,-10000,10000) &&
