@@ -116,12 +116,12 @@ function observeMicro(id) {
   }
   micro=openMicro(microHost,{
     getItem:subject,onClose:leave,
-    onGuide:key=>guide(key,subject()),onInventory:openInventory,
+    onGuide:(key,coordinate)=>guide(key,subject(),undefined,undefined,coordinate),onInventory:openInventory,
     onPause:()=>world.run('time',{paused:!world.scene.paused}),
     isPaused:()=>world.scene.paused
   });
 }
-async function guide(key='index',p=null,sampleIndex,source) {
+async function guide(key='index',p=null,sampleIndex,source,coordinate) {
   if(reading)return;
   interrupt();
   const camera=bench.getCamera();
@@ -138,7 +138,7 @@ async function guide(key='index',p=null,sampleIndex,source) {
   }
   try {
     const {openGuide}=await import('./guide.js');
-    disposeGuide=openGuide(reader,{anchor:key,item:p,scene:world.scene,sampleIndex,onClose:leave});
+    disposeGuide=openGuide(reader,{anchor:key,item:p,scene:world.scene,sampleIndex,coordinate,onClose:leave});
   } catch(e) {leave();note(e.message)}
 }
 const inventory=createInventory({world,act,close,guide,notice:note,onClose:restoreInventoryOpener});

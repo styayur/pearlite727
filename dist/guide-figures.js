@@ -1,4 +1,5 @@
-import { CONST, equilibrium, pureIronState, reactions, slowCooled } from './science.js';
+import { phaseFigure } from './phase-workbench.js';
+import { pureIronState } from './science.js';
 import { simulateCooling } from './thermal.js';
 import { button, control, element, number, percent, plot, select } from './guide-plot.js';
 import { structureFigure } from './guide-structures.js';
@@ -6,7 +7,6 @@ import { isReference, fractionOf, holdCurves, cctReferenceCurves } from './kinet
 
 const feRecipe = item => ['iron', 'low', 'medium', 'high'].includes(item?.recipe?.id);
 const allowed = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
-const fractionList = rows => rows.map(row => row.name + ' ' + percent(row.fraction)).join('，');
 const plotArea = parent => element(parent, 'div', '', 'pg-plot');
 const toolbar = parent => element(parent, 'div', '', 'pg-controls');
 const readout = parent => element(parent, 'p', '', 'pg-readout');
@@ -16,61 +16,6 @@ function chapter(parent, id, text) {
   a.dataset.chapter=id;
   a.href='#guide/'+id;
 }
-const sourcePoint = item => feRecipe(item) && allowed(item.recipe.carbon, 0, CONST.MAX_C)
-  && allowed(item.thermal?.temperature, CONST.MIN_T, CONST.MAX_T);
-
-function phaseFigure(host, item) {
-  const hasPoint = sourcePoint(item);
-  let c = hasPoint ? item.recipe.carbon : CONST.C_EUTECTOID;
-  let t = hasPoint ? item.thermal.temperature : CONST.T_EUTECTOID;
-  desc(host, (hasPoint ? '由现场成分与温度定位。' : '独立铁碳示例。') + '点图选样，或在反应点上下各走 1 °C。');
-  const graph = plotArea(host);
-  const choices = toolbar(host);
-  for (const r of reactions) button(choices, r.name, () => update(r.carbon,r.temperature));
-  button(choices, '低 1 °C', () => update(c, Math.max(20,t-1)));
-  button(choices, '高 1 °C', () => update(c, Math.min(1600,t+1)));
-  if (hasPoint) button(choices, '定位现场', () => update(item.recipe.carbon,item.thermal.temperature));
-  const carbon = control(host, '碳质量百分比',0,6.67,.001,c,v => update(v,t));
-  const temp = control(host, '样点温度',20,1600,1,t,v => update(c,v));
-  const result = readout(host);
-  const atlas = element(host,'div','','pg-links');
-  const reaction = element(host,'p');
-  const slow = element(host,'p');
-  function update(nextC,nextT) {
-    c = nextC; t = nextT;
-    carbon.update(c, number(c,3) + ' wt%C');
-    temp.update(t, number(t) + ' °C');
-    const state = equilibrium(c,t);
-    result.textContent = state.supported ? state.region + '　' + fractionList(state.phases) + '（质量分数）' : state.note;
-    atlas.replaceChildren();
-    const anchors={alpha:'ferrite',gamma:'austenite',delta:'delta-ferrite',liquid:'solidification',cementite:'cementite'};
-    for (const phase of state.phases) chapter(atlas, anchors[phase.id], '观察'+phase.name);
-    const r = reactions.find(p => Math.abs(c-p.carbon)<.0001 && Math.abs(t-p.temperature)<=1.001);
-    reaction.textContent = r ? r.name + '　' + r.equation + '。' + r.description + '　各相碳含量（wt%C）' +
-      [...r.reactants,...r.products].map(p=>({alpha:'α',delta:'δ',gamma:'γ',cementite:'Fe₃C',liquid:'L'}[p.id])+' '+p.carbon).join('，') : '';
-    const ideal = slowCooled(c);
-    slow.textContent = '同成分理想缓冷至 727 °C 刚下方　' +
-      (ideal.supported ? fractionList(ideal.constituents) + '（组织质量分数）' : ideal.note);
-    plot(graph,{ xRange:[0,6.67], yRange:[20,1600], xticks:[0,.76,2.14,4.3,6.67], yticks:[20,727,1147,1538],
-      xlabel:'碳含量 / wt%C', ylabel:'温度 / °C', label:'铁碳亚稳相图，点图或用滑块选样',
-      pick:(a,b)=>update(+a.toFixed(3),Math.round(b)),
-      draw:({x,y,line,dot,labelAt})=>{
-        const boundaries=[
-          [[0,1538],[.53,1493],[4.3,1147]],[[0,1538],[.09,1493],[0,1394],[.16,1493],[2.14,1147]],
-          [[.09,1493],[.53,1493]],[[0,912],[.76,727],[2.14,1147],[6.67,1147]],
-          [[0,912],[.022,727],[.008,20]],[[.022,727],[6.67,727]],[[6.67,20],[6.67,1147]],
-        ];
-        return '<rect class="pg-gap" x="'+x(4.3)+'" y="'+y(1538)+'" width="'+(x(6.67)-x(4.3))+'" height="'+(y(1147)-y(1538))+'"/>'+
-          boundaries.map(p=>line(p)).join('') + labelAt(.76,1030,'γ') + labelAt(1.2,1370,'γ + L') +
-          labelAt(2.9,1510,'L') + labelAt(4.2,900,'γ + Fe₃C') + labelAt(3.1,420,'α + Fe₃C') +
-          labelAt(5.5,1340,'未覆盖') + line([[c,20],[c,1600]],'pg-cursor') +
-          reactions.map(p=>dot(p.carbon,p.temperature,2.6)).join('') + dot(c,t,5);
-      },
-    });
-  }
-  update(c,t);
-}
-
 const ironPath = [[0,1600],[1,1538],[1.7,1538],[3.2,1394],[3.7,1394],[6.7,912],[7.3,912],[8.2,770],[11,300]];
 function ironAt(x) {
   const i = ironPath.findIndex(([time])=>time>=x);
@@ -337,9 +282,9 @@ function cctValue(curve, seconds) {
   return [points.at(-2), points.at(-1)];
 }
 
-export function mountFigure(host, kind, item, sampleIndex) {
+export function mountFigure(host, kind, item, sampleIndex, coordinate) {
   if (kind === 'kinetics') return kineticsFigure(host, item);
-  if (kind==='phase') return phaseFigure(host,item);
+  if (kind==='phase') return phaseFigure(host,item,coordinate);
   if (kind==='curve'||kind==='pure') return curveFigure(host,item,kind==='pure',sampleIndex);
   if (['solid','first-nucleus','growth','completion'].includes(kind)) return solidFigure(host,item,kind);
   if (kind==='lattice' && ['copper','aluminium'].includes(item?.recipe?.id)) return structureFigure(host,'fcc');

@@ -62,7 +62,7 @@ function context(doc, item) {
 }
 
 /** Mount in the supplied host. Return an idempotent disposer for router-driven exits. */
-export function openGuide(host, { anchor, item = null, scene, sampleIndex, onClose } = {}) {
+export function openGuide(host, { anchor, item = null, scene, sampleIndex, coordinate, onClose } = {}) {
   opened.get(host)?.();
   const doc = host.ownerDocument;
   const win = doc.defaultView;
@@ -116,6 +116,7 @@ export function openGuide(host, { anchor, item = null, scene, sampleIndex, onClo
     const topic = byId.get(active);
     const hash = '#guide/' + active;
     if (win.location.hash !== hash) win.history.replaceState(win.history.state, '', hash);
+    article.classList.toggle('pg-phase', topic.figure === 'phase');
     article.replaceChildren();
     const title = node(doc, 'h1', topic.title);
     title.tabIndex = -1;
@@ -123,11 +124,8 @@ export function openGuide(host, { anchor, item = null, scene, sampleIndex, onClo
     article.append(node(doc, 'div', topic.group, 'pg-group'), title, node(doc, 'p', intro || topic.intro, 'pg-intro'));
     if (item) article.append(context(doc, item));
     if (intro) article.append(node(doc, 'p', topic.intro));
-    if (topic.figure) {
-      const figure = node(doc, 'figure');
-      article.append(figure);
-      releaseFigure = mountFigure(figure, topic.figure, item, sampleIndex);
-    }
+    const figure = topic.figure && node(doc, 'figure');
+    if (figure) article.append(figure);
     for (const p of topic.paragraphs) article.append(node(doc, 'p', p));
     if (topic.sources.length) {
       const details = node(doc, 'details');
@@ -140,13 +138,14 @@ export function openGuide(host, { anchor, item = null, scene, sampleIndex, onClo
         link.rel = 'noopener noreferrer';
         details.append(link);
       }
-      details.append(node(doc, 'small', '资料核对日期　2026-12-01 · 外部原文需联网'));
+      details.append(node(doc, 'small', '外部原文需联网'));
       article.append(details);
     }
     const more = node(doc, 'footer');
     more.append(node(doc, 'h2', active === 'index' ? '从这里读起' : '接着读'));
     for (const id of topic.related) more.append(chapterLink(doc, id));
     article.append(more);
+    if (figure) releaseFigure = mountFigure(figure, topic.figure, item, sampleIndex, coordinate);
     directory(false);
     drawList();
     article.scrollTop = 0;
@@ -157,6 +156,7 @@ export function openGuide(host, { anchor, item = null, scene, sampleIndex, onClo
     if (disposed) return;
     disposed = true;
     releaseFigure?.();
+    doc.removeEventListener('keydown', navigationKeys);
     root.remove();
     opened.delete(host);
     if (previousFocus?.isConnected && (doc.activeElement === doc.body || host.contains(doc.activeElement))) {
@@ -182,7 +182,9 @@ export function openGuide(host, { anchor, item = null, scene, sampleIndex, onClo
       go(link.dataset.chapter);
     }
   });
-  root.addEventListener('keydown', e => {
+  // WebKit can leave focus on <body> after a pointer click in the guide.
+  function navigationKeys(e) {
+    if (!root.contains(e.target) && e.target!==doc.body) return;
     if(e.key==='Tab' && host.id==='reader') {
       const controls=[...root.querySelectorAll('button,a[href],input,select,summary')].filter(n=>!n.disabled && n.getClientRects().length);
       const first=controls[0],last=controls.at(-1);
@@ -195,7 +197,8 @@ export function openGuide(host, { anchor, item = null, scene, sampleIndex, onClo
       e.stopPropagation();
       close();
     }
-  });
+  }
+  doc.addEventListener('keydown', navigationKeys);
   opened.set(host, dispose);
   go(entryChapter(anchor ?? win.location.hash, item));
   if (active === 'index' && !win.matchMedia('(min-width: 751px)').matches) {

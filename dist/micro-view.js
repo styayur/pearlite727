@@ -1,4 +1,5 @@
 import { createSampler, fieldIdentity, fieldSignature, microFeatures, strengtheningState, clearMicroCache } from './metallogenesis.js';
+import { isIronCarbon } from './material-recipes.js';
 import { deformPoint } from './plasticity.js';
 import { surfaceOffset } from './contact.js';
 import { crystalGeometry } from './guide-structures.js';
@@ -56,6 +57,8 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
   panel.append(header,toolbar,canvas,details);host.replaceChildren(panel);host.hidden=false;
   let item=getItem(),yaw=.55,pitch=.48,zoom=1,level='material',axis=2,cut=.65,filter='all';
   let focus=[((item.domain??[0,1])[0]+(item.domain??[0,1])[1])/2,.5,.5],selected=null;
+  if (!isReference(item) && item.recipe && isIronCarbon(item.recipe))
+    button('铁碳相图',()=>onGuide('phase',selected?.coordinate??focus),header);
   let faces=[],projected=[],signature='',lastUpdate=0,thermalTick=-1,dead=false,drag=null,pinch=0,featureKey='';
   let mode='space',cell='bcc',mechanism='boundary',drive=.4,obstacles=.45;
   const pointers=new Map();

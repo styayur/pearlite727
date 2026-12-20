@@ -1,5 +1,6 @@
 // Offline reading text. Link sources for their specific claims; illustrations are drawn locally.
 export const references = {
+  okamoto: ['H. Okamoto · The C-Fe (Carbon-Iron) System (1992), Table 1, Figs. 1 & 7, p. 550', 'https://doi.org/10.1007/BF02665767'],
   diagram: ['Iowa State · 铁碳平衡图，教学坐标（wt%C、°C）', 'https://faculty.sites.iastate.edu/tec/files/inline-files/L19%20-%20Phase%20Equilibria%205.pdf#page=29'],
   heat: ['Speer 与 Gaster · 钢的奥氏体化、温度与动力学', 'https://wpfiles.mines.edu/wp-content/uploads/aspprc/ResearchMaterials/Publications/566-Speer.pdf'],
   lattice: ['Iowa State · 晶胞、最近邻与密排堆垛', 'https://faculty.sites.iastate.edu/tec/files/inline-files/L5%20-%20Crystal%20Structures%203.pdf'],
@@ -114,11 +115,11 @@ export const topics = [
     '继续缓冷，奥氏体中可以析出二次渗碳体。在共析温度附近，剩余奥氏体又会转变为珠光体。两次转变发生在不同温度，起始相也不同。切换图中的阶段，可跟踪原先奥氏体所在的位置。',
     '这一讨论取渗碳体路径，适用于理解白口铸铁。石墨的形核与长大需要另外的模型；图中的岛状轮廓只用来识别组成。',
   ], ['pearlite', 'phase-diagram'], ['diagram', 'cementite'], 'ledeburite'),
-  chapter('phase-diagram', '沿铁碳相图读一次冷却', '成分与温度', '横轴是碳的质量百分比，纵轴是温度。点一个位置，再固定成分向下走，可以读出缓慢冷却时可能进入的相区。', [
+  chapter('phase-diagram', '沿铁碳相图读一次冷却', '成分与温度', 'Fe–Fe₃C · 常压亚稳平衡，分段直线近似。点图选样，拖动平移，滚轮或双指缩放。', [
     '图采用常压 Fe–Fe₃C 亚稳平衡与分段直线边界。单相区的成分等于整体成分。在两相区画一条水平线，两端读出的成分 C₁、C₂ 决定各相质量分数：右端相的质量分数 w₂ = (C₀ − C₁)/(C₂ − C₁)，左端为 1 − w₂。C₀ 是试样的整体成分。',
-    '共析是一个固相生成两个固相；共晶是液相生成两个固相；包晶是液相和一个固相生成另一固相。下方按钮精确定位到反应点。比较刚上方和刚下方可读转变方向；恰在反应温度还需知道反应走了多远才能给出各相的量。',
-    '全图覆盖 0–6.67 wt%C、20–1600 °C。高碳侧一段液相边界缺少统一取值，图上保留空缺。对淬火钢，实际组织还取决于扩散能否及时进行。铜、铝以及任意多元配方须用它们自己的相图。',
-  ], ['slow-cooling', 'pearlite', 'ledeburite', 'quenching'], ['diagram', 'heat'], 'phase'),
+    '共析是一个固相生成两个固相；共晶是液相生成两个固相；包晶是液相和一个固相生成另一固相。用反应按钮精确定位到反应点。比较刚上方和刚下方可读转变方向；恰在反应温度还需知道反应走了多远才能给出各相的量。',
+    '全图覆盖 0–6.67 wt%C、20–1600 °C。虚线 CD 以 Okamoto 表 1 的亚稳同成分熔化估值 1252 °C 为端点，另有 1227 °C 的估算。Fe₃C 取 6.67 wt%C。图中不含稳定石墨平衡。对淬火钢，实际组织还取决于扩散能否及时进行。铜、铝以及任意多元配方须用它们自己的相图。',
+  ], ['slow-cooling', 'pearlite', 'ledeburite', 'quenching'], ['okamoto', 'diagram', 'heat'], 'phase'),
   chapter('cooling-curves', '读曲线上的一个时刻', '成分与温度', '沿曲线向右移动，观察一小段时间内温度怎样变化。先确认横轴和数据来源，再判断一个平台或回升段的含义。', [
     '纯铁的理想慢冷顺序为液相 → δ 铁素体（BCC）→ 奥氏体（FCC）→ α 铁素体（BCC）。常压下对应约 1538、1394、912 °C。相变进行时释放潜热，纯物质的理想平衡冷却曲线可出现平台；平台长度在此只表示先后。',
     '约 770 °C 的居里转变使铁在继续冷却后进入铁磁有序状态，此处的 α 铁仍为 BCC。把光标移到其两侧，看磁性读数与晶格读数分别如何变化。',
@@ -180,7 +181,7 @@ export const topics = [
   ], ['solutions', 'solidification', 'contact'], ['strength']),
   chapter('boundaries', '资料、示意与模型边界', '阅读', '看一个数值时，先问它属于哪种材料、什么状态，用了什么单位，又是量得的还是算得的。', [
     '资料参考（reference）是有出处的事实或在指定试样上报告的数据。教学示意（illustrative）使用便于辨认机制的几何或参数。标定模型（calibrated-model）还需要拟合数据、独立验证和误差说明。',
-    '相图采用 fe-fe3c-teaching-v1 的整套教学坐标。两相区给出质量分数；换算体积分数还需要相应温度下各相的密度。三相线上的“未定”表示反应进度未知，“未覆盖”表示缺少适用模型，二者都不能写成零。',
+    '相图采用 fe-fe3c-teaching-v2 的整套教学坐标。两相区给出质量分数；换算体积分数还需要相应温度下各相的密度。三相线上的“未定”表示反应进度未知，“未覆盖”表示缺少适用模型，二者都不能写成零。',
     '凝固插图沿用固定种子的集中温度模型；同样的输入可重现同一条曲线。球、线条和纹理均为程序绘制。正文、公式与插图随包提供，以下文献用于联网核查。',
   ], ['phase-diagram', 'solidification', 'contact'], Object.keys(references)),
 ];

@@ -110,8 +110,8 @@ test('material identity, composition basis and room-temperature mass references'
   assert.equal(constituents(eutectoid)[0].referenceMassFraction, 1);
   const high = stock('high', 5.2);
   run(high, 'heat', { target: 1250 });
-  assert.equal(high.thermal.solidFraction, null);
-  assert.deepEqual(ids(high), ['unresolved']);
+  assert.equal(high.thermal.solidFraction, 0);
+  assert.deepEqual(ids(high), ['liquid']);
   assert.ok(resistance(high) > 0);
   assert.throws(() => applyColdWork(high, 0.1));
 });

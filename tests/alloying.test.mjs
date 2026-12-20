@@ -107,7 +107,15 @@ test('null carbon cannot enter Fe-C and density expansion or unsupported liquid 
   const eutectic=stock('medium',4.3,100,1200);
   const carbonRich=stock('medium',6.67,100);
   before=encodeScene(w.scene);
-  assert.throws(()=>transfer(w.scene,byId(w.scene,carbonRich),byId(w.scene,eutectic),10),/相区/);
+  // A mixture above the new CD liquidus is transferable.
+  transfer(w.scene,byId(w.scene,carbonRich),byId(w.scene,eutectic),10);
+  assert.equal(batch(eutectic).thermal.solidFraction,0);
+  assert.equal(encodeScene(decodeScene(encodeScene(w.scene))),encodeScene(w.scene));
+  // Two liquid charges spanning the eutectic can still mix below the
+  // left liquidus at the low-carbon end (AB and BC have different slopes).
+  const lean=stock('iron',0,100,1540), rich=stock('high',4.3,100,1148);
+  before=encodeScene(w.scene);
+  assert.throws(()=>transfer(w.scene,byId(w.scene,rich),byId(w.scene,lean),15),/相区/);
   assert.equal(encodeScene(w.scene),before);
 });
 test('old ledgers retain unknown mixing metadata and forged composition cannot survive a reload',()=>{

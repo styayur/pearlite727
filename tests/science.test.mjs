@@ -93,7 +93,7 @@ test('microconstituent bookkeeping also conserves phase mass and carbon', () => 
 });
 
 test('unsupported regions and invalid inputs remain explicit and contain no NaN', () => {
-  for (const [c, t] of [[-1, 800], [7, 800], [0.4, -20], [NaN, 800], [0.4, Infinity], [5, 1200]]) {
+  for (const [c, t] of [[-1, 800], [7, 800], [0.4, -20], [NaN, 800], [0.4, Infinity], [5, 1601]]) {
     const r = equilibrium(c, t);
     assert.equal(r.supported, false);
     assert.deepEqual(r.phases, []);
@@ -102,6 +102,7 @@ test('unsupported regions and invalid inputs remain explicit and contain no NaN'
   assert.equal(slowCooled(3).supported, false);
   assert.deepEqual(slowCooled(3).constituents, []);
   assert.equal(equilibrium(5, 800).supported, true, 'low-temperature high-carbon phase field is covered');
+  assert.equal(equilibrium(5, 1200).regionId, 'liquid');
   assert.equal(equilibrium(5, 1600).regionId, 'liquid');
   assert.equal(slowCooled(NaN).supported, false);
 });

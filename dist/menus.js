@@ -7,6 +7,7 @@ import { decodeScene,encodeScene,maxSaveBytes,download,decodeRecipe,encodeRecipe
 import { button, choices, el, field, numeric, select } from './popover.js';
 import { microFeatures, fieldIdentity } from './metallogenesis.js';
 import { isReference, holdCurves, noTransformation, playbackChoices, fractionOf, displaySeconds, referenceInfo, steelSummary, dataIdentity } from './kinetics.js';
+import { isIronCarbon } from './material-recipes.js';
 import { batchOf, elementMasses } from './material-flow.js';
 import { containerSpec } from './containers.js';
 
@@ -185,7 +186,7 @@ export function createMenus(ctx) {
       if(batch)pairs.push(['批次',batch.id],['物料质量',batch.flow.mass.toFixed(6)+' g'],
         ['温度',batch.thermal.temperature.toFixed(1)+' °C'],
         ['配方',batch.recipe.carbon==null?batch.recipe.name:batch.recipe.carbon+' wt%C'],
-        ['固相',batch.thermal.solidFraction==null?'未覆盖相区':(100*batch.thermal.solidFraction).toFixed(1)+'%'],
+        ['固相',batch.thermal.solidFraction==null?'固相比例未定':(100*batch.thermal.solidFraction).toFixed(1)+'%'],
         ['材料空间',fieldIdentity(batch)],['来源',batch.flow.sources.map(s=>s.item+' / '+s.field+' · '+s.mass.toFixed(4)+' g').join('；')]);
       const elements=batch && elementMasses(batch.recipe,batch.flow.mass);
       if(elements)pairs.push(['铁 / 碳质量',`${elements.iron.toFixed(6)} / ${elements.carbon.toFixed(6)} g`]);
@@ -219,6 +220,9 @@ export function createMenus(ctx) {
     if(isReference(p))c.append(button('实验曲线与数据','kinetics',()=>guide('kinetics',p)));
     else if(p.thermal)c.append(button('热过程曲线','curve',()=>curve(p)),button('导出配方','recipe',()=>download(p.id+'-recipe.json',encodeRecipe(p.recipe))),
       button('按此配方取材','recipe',()=>makeShape(null,p.recipe)));
+    const specimen = p.container ? batchOf(p) : p;
+    if(specimen?.recipe && isIronCarbon(specimen.recipe) && !isReference(specimen))
+      c.append(button('铁碳相图','phase',()=>guide('phase',specimen)));
     if(p.recipe && supportsQuench(p.recipe)) c.append(button('对照 C45 资料','hardness',guarded(async()=>{
       const layer=pop.layer,{MATERIALS}=await import('./data.js');
       if(pop.layer!==layer || pop.host.inert || !ensure())return;

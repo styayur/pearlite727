@@ -292,7 +292,11 @@ function checkThermal(item, legacy) {
   } else {
     const eq = equilibrium(r.carbon, s.temperature);
     const liquid = eq.phases.find(p => p.id === 'liquid');
-    checkSaved(s.solidFraction === (!eq.supported || liquid?.fraction === null ? null : 1 - (liquid?.fraction ?? 0)));
+    // v1 saved the missing high-carbon arm as unresolved. Preserve those
+    // historical snapshots (and their enthalpy) until the next thermal step.
+    const oldGap = r.carbon > CONST.C_EUTECTIC && s.temperature > CONST.T_EUTECTIC
+      && s.temperature < CONST.T_MELT && s.solidFraction === null && s.structure === 'unresolved';
+    checkSaved(oldGap || s.solidFraction === (liquid?.fraction === null ? null : 1 - (liquid?.fraction ?? 0)));
     if (s.structure === 'austenite') checkSaved(eq.regionId === 'gamma');
   }
   if (s.process !== null) {
