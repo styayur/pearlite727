@@ -1,5 +1,5 @@
 /**
- * PearLite727 teaching model — dataset fe-fe3c-teaching-v1.
+ * PearLite727 teaching model — dataset fe-fe3c-teaching-v2.
  *
  * Scope: atmospheric pressure, binary metastable Fe–Fe3C, mass-% carbon.
  * These are deliberately approximate textbook coordinates. Every curved phase
@@ -27,6 +27,7 @@
  */
 
 const SOURCES = Object.freeze({
+  assessment: 'https://doi.org/10.1007/BF02665767',
   phase: 'https://wpfiles.mines.edu/wp-content/uploads/aspprc/ResearchMaterials/Publications/566-Speer.pdf',
   pearlite: 'https://www.phase-trans.msm.cam.ac.uk/2022/EMS523U_book.pdf',
   teaching: 'https://faculty.sites.iastate.edu/tec/files/inline-files/L19%20-%20Phase%20Equilibria%205.pdf',
@@ -36,7 +37,7 @@ const SOURCES = Object.freeze({
 });
 
 export const CONST = Object.freeze({
-  DATASET: 'fe-fe3c-teaching-v1',
+  DATASET: 'fe-fe3c-teaching-v2',
   MIN_C: 0, MAX_C: 6.67, MIN_T: 20, MAX_T: 1600,
   C_EUTECTOID: 0.76,
   C_FERRITE_EUTECTOID: 0.022,
@@ -53,6 +54,9 @@ export const CONST = Object.freeze({
   T_ALPHA_GAMMA: 912,
   T_GAMMA_DELTA: 1394,
   T_MELT: 1538,
+  // Okamoto (1992), Table 1, Fig. 7 and p.550. Metastable congruent
+  // estimate (another assessment gives 1227 °C), not a stable melting point.
+  T_CEMENTITE_MELT: 1252,
   T_CURIE: 770,
   SOURCES,
 });
@@ -74,7 +78,7 @@ const phase = (id, fraction, carbon) => ({ ...PHASES[id], fraction, carbon });
 function base() {
   return { supported: true, approximate: true, invariant: false,
     fractionsIndeterminate: false, calculationBasis: 'mass',
-    dataset: CONST.DATASET, sourceUrls: [SOURCES.phase, SOURCES.teaching], note: BASE_NOTE };
+    dataset: CONST.DATASET, sourceUrls: [SOURCES.assessment, SOURCES.phase, SOURCES.teaching], note: BASE_NOTE };
 }
 
 function unsupported(note, regionId = 'unsupported') {
@@ -95,7 +99,7 @@ function two(a, ca, b, cb, c0) {
   if (!(wb >= 0 && wb <= 1) || !Number.isFinite(wb)) {
     return unsupported('该点不在指定两相连线内；未返回伪造比例。', 'invalid-tie-line');
   }
-  return { ...base(), phases: [phase(a, 1 - wb, ca), phase(b, wb, cb)],
+  return { ...base(), tieLine: {left: ca, right: cb, bulk: c0}, phases: [phase(a, 1 - wb, ca), phase(b, wb, cb)],
     region: `${PHASES[a].name} + ${PHASES[b].name}`, regionId: `${a}+${b}` };
 }
 
@@ -129,66 +133,85 @@ export function equilibrium(Cwt, Tc) {
     return single('liquid', 0);
   }
 
-  if (near(T, CONST.T_EUTECTOID) && C > CONST.C_FERRITE_EUTECTOID && C < CONST.C_CEMENTITE) {
-    return invariant('eutectoid-invariant', '共析温度：α + γ + Fe₃C 可共存',
-      [['alpha', CONST.C_FERRITE_EUTECTOID], ['gamma', CONST.C_EUTECTOID], ['cementite', CONST.C_CEMENTITE]]);
+  if (C === CONST.C_CEMENTITE && near(T, CONST.T_CEMENTITE_MELT)) {
+    return invariant('cementite-melting', '渗碳体亚稳同成分熔化', [['cementite', C], ['liquid', C]]);
   }
-  if (near(T, CONST.T_EUTECTIC) && C > CONST.C_AUSTENITE_MAX && C < CONST.C_CEMENTITE) {
-    return invariant('eutectic-invariant', '共晶温度：γ + 液相 + Fe₃C 可共存',
-      [['gamma', CONST.C_AUSTENITE_MAX], ['liquid', CONST.C_EUTECTIC], ['cementite', CONST.C_CEMENTITE]]);
-  }
-  if (near(T, CONST.T_PERITECTIC) && C > CONST.C_DELTA_PERITECTIC && C < CONST.C_LIQUID_PERITECTIC) {
-    return invariant('peritectic-invariant', '包晶温度：δ + γ + 液相可共存',
-      [['delta', CONST.C_DELTA_PERITECTIC], ['gamma', CONST.C_GAMMA_PERITECTIC], ['liquid', CONST.C_LIQUID_PERITECTIC]]);
-  }
-
-  if (T <= CONST.T_EUTECTOID) {
-    // The RT-to-A1 ferrite solvus is a teaching interpolation, not a solubility law.
-    const ca = lerp(T, CONST.MIN_T, CONST.C_FERRITE_RT, CONST.T_EUTECTOID, CONST.C_FERRITE_EUTECTOID);
-    return C <= ca ? single('alpha', C) : two('alpha', ca, 'cementite', CONST.C_CEMENTITE, C);
-  }
-
-  if (T <= CONST.T_EUTECTIC) {
-    const cgCm = lerp(T, CONST.T_EUTECTOID, CONST.C_EUTECTOID, CONST.T_EUTECTIC, CONST.C_AUSTENITE_MAX);
-    if (T < CONST.T_ALPHA_GAMMA) {
-      const ca = lerp(T, CONST.T_EUTECTOID, CONST.C_FERRITE_EUTECTOID, CONST.T_ALPHA_GAMMA, 0);
-      const cgAlpha = lerp(T, CONST.T_EUTECTOID, CONST.C_EUTECTOID, CONST.T_ALPHA_GAMMA, 0);
-      if (C <= ca) return single('alpha', C);
-      if (C < cgAlpha) return two('alpha', ca, 'gamma', cgAlpha, C);
+  for (const r of reactions) {
+    if (!near(r.temperature, T)) continue;
+    const ends = reactionEnds(r);
+    if (C > ends[0].carbon && C < ends.at(-1).carbon) {
+      return invariant(r.id + '-invariant', r.name + ' · ' + ends.map(p=>PHASES[p.id].symbol).join(' + '),
+        ends.map(p=>[p.id,p.carbon]));
     }
-    return C <= cgCm ? single('gamma', C) : two('gamma', cgCm, 'cementite', CONST.C_CEMENTITE, C);
   }
 
-  // The inspected phase diagrams place all of this carbon range in the liquid
-  // field above iron's melting point, without requiring the uncertain right arm.
-  if (T >= CONST.T_MELT) return single('liquid', C);
-
-  // Published teaching diagrams differ substantially at the high-carbon end of
-  // the cementite/liquid boundary (and use different data assessments). Do not
-  // stitch one guessed melting point into this declared coordinate set.
-  if (C > CONST.C_EUTECTIC) {
-    return unsupported('高碳侧 1147–1538°C 的液相／渗碳体边界未选定统一数据集，因此不报告相比例。', 'high-carbon-liquidus-uncovered');
+  // Sweep an isotherm from left to right. A gap between two coexistence
+  // intervals is the shared single phase. Extreme compositions on a
+  // reaction isotherm are single phases by mass balance.
+  let last = 'liquid';
+  for (const field of coexistence) {
+    if (T < field.low || T > field.high) continue;
+    const [a,b] = field.edges;
+    const ca = a.at(T), cb = b.at(T);
+    if (C <= ca) return single(a.phase,C);
+    if (C <= cb) return two(a.phase,ca,b.phase,cb,C);
+    last = b.phase;
   }
+  return single(last,C);
+}
 
-  if (T >= CONST.T_PERITECTIC) {
-    const cd = lerp(T, CONST.T_PERITECTIC, CONST.C_DELTA_PERITECTIC, CONST.T_MELT, 0);
-    const cl = lerp(T, CONST.T_PERITECTIC, CONST.C_LIQUID_PERITECTIC, CONST.T_MELT, 0);
-    if (C <= cd) return single('delta', C);
-    if (C < cl) return two('delta', cd, 'liquid', cl, C);
-    return single('liquid', C);
-  }
+// The two edges of each two-phase field supply both SVG geometry and
+// tie-line endpoints. Order matters only for overlapping temperature ranges.
+function field(low, high, left, right) {
+  const edges = [left,right].map(([phase, c0, c1, id]) => Object.freeze({
+    phase, id, start: Object.freeze([c0,low]), end: Object.freeze([c1,high]),
+    at: t => t === low ? c0 : t === high ? c1 : lerp(t,low,c0,high,c1),
+  }));
+  return Object.freeze({low, high, edges: Object.freeze(edges)});
+}
+const {MIN_T, T_EUTECTOID, T_ALPHA_GAMMA, T_EUTECTIC, T_GAMMA_DELTA, T_PERITECTIC,
+  T_MELT, T_CEMENTITE_MELT, C_FERRITE_RT, C_FERRITE_EUTECTOID, C_EUTECTOID, C_CEMENTITE,
+  C_AUSTENITE_MAX, C_EUTECTIC, C_GAMMA_PERITECTIC, C_DELTA_PERITECTIC, C_LIQUID_PERITECTIC} = CONST;
 
-  const cgLiquid = lerp(T, CONST.T_EUTECTIC, CONST.C_AUSTENITE_MAX, CONST.T_PERITECTIC, CONST.C_GAMMA_PERITECTIC);
-  const cl = lerp(T, CONST.T_EUTECTIC, CONST.C_EUTECTIC, CONST.T_PERITECTIC, CONST.C_LIQUID_PERITECTIC);
-  if (T > CONST.T_GAMMA_DELTA) {
-    const cd = lerp(T, CONST.T_GAMMA_DELTA, 0, CONST.T_PERITECTIC, CONST.C_DELTA_PERITECTIC);
-    const cgDelta = lerp(T, CONST.T_GAMMA_DELTA, 0, CONST.T_PERITECTIC, CONST.C_GAMMA_PERITECTIC);
-    if (C <= cd) return single('delta', C);
-    if (C < cgDelta) return two('delta', cd, 'gamma', cgDelta, C);
+export const coexistence = Object.freeze([
+  field(MIN_T,T_EUTECTOID,
+    ['alpha',C_FERRITE_RT,C_FERRITE_EUTECTOID,'PQ'], ['cementite',C_CEMENTITE,C_CEMENTITE,'Fe₃C']),
+  field(T_EUTECTOID,T_ALPHA_GAMMA,
+    ['alpha',C_FERRITE_EUTECTOID,0,'GP'], ['gamma',C_EUTECTOID,0,'GS · A₃']),
+  field(T_EUTECTOID,T_EUTECTIC,
+    ['gamma',C_EUTECTOID,C_AUSTENITE_MAX,'ES · Acm'], ['cementite',C_CEMENTITE,C_CEMENTITE,'Fe₃C']),
+  field(T_GAMMA_DELTA,T_PERITECTIC,
+    ['delta',0,C_DELTA_PERITECTIC,'HN'], ['gamma',0,C_GAMMA_PERITECTIC,'JN · A₄']),
+  field(T_EUTECTIC,T_PERITECTIC,
+    ['gamma',C_AUSTENITE_MAX,C_GAMMA_PERITECTIC,'JE'], ['liquid',C_EUTECTIC,C_LIQUID_PERITECTIC,'BC']),
+  field(T_EUTECTIC,T_CEMENTITE_MELT,
+    ['liquid',C_EUTECTIC,C_CEMENTITE,'CD'], ['cementite',C_CEMENTITE,C_CEMENTITE,'Fe₃C']),
+  field(T_PERITECTIC,T_MELT,
+    ['delta',C_DELTA_PERITECTIC,0,'AH'], ['liquid',C_LIQUID_PERITECTIC,0,'AB']),
+]);
+
+export function reactionEnds(r) {
+  return [...r.reactants,...r.products].sort((a,b)=>a.carbon-b.carbon);
+}
+
+// Intersect the vertical composition path analytically, including narrow
+// fields missed by temperature sampling. There is no physical time axis.
+export function coolingPath(c) {
+  if (!Number.isFinite(c) || c < CONST.MIN_C || c > CONST.MAX_C) return [];
+  const cuts = [CONST.MAX_T,MIN_T];
+  for (const {edges} of coexistence) for (const {start:[a,t0],end:[b,t1]} of edges) {
+    if (a === b || c < Math.min(a,b) || c > Math.max(a,b)) continue;
+    cuts.push(c === a ? t0 : c === b ? t1 : lerp(c,a,t0,b,t1));
   }
-  if (C <= cgLiquid) return single('gamma', C);
-  if (C < cl) return two('gamma', cgLiquid, 'liquid', cl, C);
-  return single('liquid', C);
+  for (const r of reactions) {
+    const ends = reactionEnds(r);
+    if (c > ends[0].carbon && c < ends.at(-1).carbon) cuts.push(r.temperature);
+  }
+  const levels = [...new Set(cuts)].sort((a,b)=>b-a);
+  return levels.map((temperature,i) => ({
+    temperature, state: equilibrium(c,temperature),
+    below: i+1 < levels.length ? equilibrium(c,(temperature+levels[i+1])/2).regionId : null,
+  }));
 }
 
 /**
@@ -205,6 +228,11 @@ export function slowCooled(Cwt) {
     sourceUrls: [SOURCES.pearlite, SOURCES.phase],
     note: '理想缓冷至 727°C 刚下方。组织组成与相组成分别列示；珠光体是铁素体和渗碳体的组织，不是独立相。结果不是室温精确比例。' };
 
+  if (C === CONST.C_CEMENTITE) {
+    return { ...common, regionId: 'cementite', region: '渗碳体',
+      constituents: [{ id: 'cementite', name: '渗碳体', fraction: 1 }],
+      phases: [phase('cementite',1,C)], pearliteFraction: 0 };
+  }
   if (C > CONST.C_AUSTENITE_MAX) {
     const regionId = near(C, CONST.C_EUTECTIC) ? 'eutectic-cast-iron' : C < CONST.C_EUTECTIC ? 'hypoeutectic-cast-iron' : 'hypereutectic-cast-iron';
     const region = near(C, CONST.C_EUTECTIC) ? '共晶成分（亚稳白口铸铁路径）' : C < CONST.C_EUTECTIC ? '亚共晶铸铁（亚稳路径）' : '过共晶铸铁（亚稳路径）';
@@ -245,18 +273,18 @@ export const reactions = Object.freeze([
     description: '一个固相生成两个固相；层片状组合称珠光体。箭头是相转变式，比例须由碳质量守恒计算。',
     reactants: [{ id: 'gamma', carbon: CONST.C_EUTECTOID }],
     products: [{ id: 'alpha', carbon: CONST.C_FERRITE_EUTECTOID }, { id: 'cementite', carbon: CONST.C_CEMENTITE }],
-    sourceUrls: [SOURCES.phase, SOURCES.pearlite] }),
+    sourceUrls: [SOURCES.assessment, SOURCES.phase, SOURCES.pearlite] }),
   Object.freeze({ id: 'eutectic', name: '共晶转变', temperature: CONST.T_EUTECTIC,
     carbon: CONST.C_EUTECTIC, equation: 'L → γ + Fe₃C',
     description: '液相生成两个固相；共晶组合称莱氏体。低于共析温度后，莱氏体中的奥氏体还会发生转变。',
     reactants: [{ id: 'liquid', carbon: CONST.C_EUTECTIC }],
     products: [{ id: 'gamma', carbon: CONST.C_AUSTENITE_MAX }, { id: 'cementite', carbon: CONST.C_CEMENTITE }],
-    sourceUrls: [SOURCES.phase, SOURCES.teaching] }),
+    sourceUrls: [SOURCES.assessment, SOURCES.phase, SOURCES.teaching] }),
   Object.freeze({ id: 'peritectic', name: '包晶转变', temperature: CONST.T_PERITECTIC,
     carbon: CONST.C_GAMMA_PERITECTIC, equation: 'L + δ → γ',
     description: '液相与一个固相共同生成另一固相；0.53、0.09、0.16 wt%C 分别是三相组成，不能作为等质量相加。',
     reactants: [{ id: 'liquid', carbon: CONST.C_LIQUID_PERITECTIC }, { id: 'delta', carbon: CONST.C_DELTA_PERITECTIC }],
-    products: [{ id: 'gamma', carbon: CONST.C_GAMMA_PERITECTIC }], sourceUrls: [SOURCES.phase] }),
+    products: [{ id: 'gamma', carbon: CONST.C_GAMMA_PERITECTIC }], sourceUrls: [SOURCES.assessment, SOURCES.phase] }),
 ]);
 
 export function pureIronState(Tc) {

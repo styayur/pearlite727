@@ -49,7 +49,6 @@
 .pg-line { stroke: #356e59; stroke-width: 2; }
 .pg-grid { stroke: #d4dbcf; stroke-width: 1; }
 .pg-axis { stroke: #86978a; stroke-width: 1; }
-.pg-gap { fill: #dddfd6; }
 .pg-cursor { stroke: #9c623e; stroke-width: 1.2; stroke-dasharray: 3 3; }
 .pg-dot { fill: #9e5735; stroke: #faf9f0; stroke-width: 1.4; }
 .pg-baseline { stroke: #915d47; stroke-width: 2.5; stroke-dasharray: 4 3; }
@@ -78,3 +77,51 @@
   .pg-list a { padding-block:10px; }
   .pg-article figure { margin-inline:-4px; }
 }
+
+.pg-article.pg-phase { padding: 18px clamp(14px,3vw,34px) 56px; }
+.pg-phase h1 { font-size:clamp(23px,2.3vw,31px); }
+.pg-phase .pg-intro { font-size:.92rem; color:var(--pg-muted); margin:6px 0; }
+.pg-phase figure { margin:12px 0; padding:12px clamp(10px,2vw,18px); font-variant-numeric:tabular-nums; }
+.pd-bar, .pd-actions, .pd-path { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.pg-phase figure button, .pg-phase figure select { font-size:.84rem; min-width:36px; min-height:36px; padding:4px 10px; }
+.pd-bar button:last-child { margin-left:auto; }
+.pd-actions button:last-child { background:#326a54; color:white; margin-left:auto; }
+.pd-actions button:disabled { opacity:.55; cursor:default; }
+.pd-bar button:nth-child(3), .pd-bar button:nth-child(4) { font-size:1rem; }
+.pd-plot svg { max-height:none; height:clamp(278px,41vh,460px); touch-action:none; user-select:none; }
+.pd-plot svg:active { cursor:grabbing; }
+.pd-plot .pd-label { font:600 14px Georgia,serif; fill:#375b50; stroke:#fffcf6; stroke-width:3; paint-order:stroke; }
+.pd-grid { stroke:#dce2d8; stroke-width:1; }
+.pd-plot polygon { fill-opacity:.78; }
+.pd-edge, .pd-isotherm { stroke:#366b57; stroke-width:1.7; }
+.pd-isotherm { stroke-width:1.2; }
+.pd-estimate { stroke-dasharray:5 3; }
+.pd-tie { stroke:#ad5429; stroke-width:2.5; }
+.pd-sliders { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.pd-sliders .pg-slider { color:var(--pg-muted); font-size:.82rem; }
+.pd-sliders input { min-width:0; }
+.pg-phase figure .pg-readout { margin-top:0; }
+.pd-detail, .pd-path, .pd-slow, .pd-probe { font-size:.84rem; line-height:1.75; }
+.pd-detail { white-space:pre-line; color:#8a492b; }
+.pd-path { margin:10px 0; gap:2px 7px; border-top:1px solid var(--pg-line); padding-top:8px; }
+.pg-phase figure .pd-path button { min-width:0; padding:4px 3px; border:0; background:transparent; color:var(--pg-accent); text-decoration:underline; text-underline-offset:4px; }
+.pg-phase .pd-probe { margin:6px 0; }
+.pd-probe>div { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+.pd-probe canvas { width:192px; max-width:100%; cursor:crosshair; }
+.pd-probe>div>div { flex:1 1 196px; }
+.pg-phase figure figcaption { margin-bottom:0; font-size:.78rem; }
+@media(max-width:750px) {
+  .pg-phase .pg-group { display:none; }
+  .pg-phase figure button,.pg-phase figure select { min-height:42px; padding:4px 7px; font-size:.8rem; }
+  .pd-actions, .pd-bar { gap:4px; }
+  .pd-actions button { flex:1 0 auto; }
+  .pd-plot svg { height:clamp(244px,36vh,330px); }
+  .pd-sliders { gap:12px; }
+  .pd-sliders .pg-slider { font-size:.75rem; }
+}
+
+.pd-sliders .pg-slider input[type=number] {
+  width:6.8em; min-height:26px; margin:0 2px 0 0; text-align:right; border:0;
+  border-bottom:1px solid #b1c2b4; background:transparent; appearance:textfield; cursor:text;
+}
+.pd-sliders input[type=number]::-webkit-inner-spin-button { appearance:none; }

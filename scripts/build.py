@@ -27,8 +27,9 @@ if not re.fullmatch(r'[a-f0-9]{40}', revision):
 versions = json.loads(subprocess.check_output([
     'node', '--input-type=module', '-e',
     "import {materialVersion} from './dist/material-recipes.js';"
+    "import {CONST} from './dist/science.js';"
     "import {modelVersion} from './dist/workshop.js';"
-    "console.log(JSON.stringify({materialVersion, modelVersion}));",
+    "console.log(JSON.stringify({materialVersion, modelVersion, phaseDataset:CONST.DATASET}));",
 ], cwd=root, text=True))
 metadata = {'version': version, 'commit': revision, 'modified': modified, **versions}
 instructions = f"""珠熹727 v{version} · 运行说明
