@@ -21,6 +21,7 @@ export function advanceFronts(item,mode) {
   const hypo=c<CONST.C_EUTECTOID;
   const product=hypo?'proeutectoid-ferrite':'proeutectoid-cementite';
   const ideal=slowCooled(c).constituents.find(p=>p.id===product)?.fraction??0;
+  if(!heating && !old && eq.regionId==='gamma' && last?.T>1000)a=1;
   if(heating && above) {
     if(eq.regionId==='gamma' && last?.structure==='equilibrium' && !old &&
       last.T>1000)a=1;

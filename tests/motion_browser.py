@@ -1,5 +1,6 @@
 """Material lifecycle via public controls only. Pass URL, output directory and minor release (10–12)."""
 import json
+import re
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -58,7 +59,7 @@ def exercise(browser, engine, mobile):
     thermal('slow')
     steel()
     action('metallogenesis')
-    expect(micro.locator('.micro-status')).to_contain_text('20.0 °C',timeout=20000)
+    expect(micro.locator('.micro-status')).to_contain_text(re.compile(r'^20\.0 °C'),timeout=20000)
     click(micro.locator('canvas'))
     click(micro.locator('.history-track summary'))
     track=micro.locator('.history-track input')
@@ -68,6 +69,9 @@ def exercise(browser, engine, mobile):
     track.press('End')
     micro.locator('.micro-controls select').last.select_option('grain')
     assert micro.locator('.history-track img').count()==2
+    click(micro.locator('.micro-controls button').filter(has_text='Local transformation history'))
+    expect(micro.locator('.micro-events')).to_contain_text('Austenite')
+    micro.locator('.history-track img').first.scroll_into_view_if_needed()
     snap('compare')
     click(micro.locator('header button').filter(has_text='Fe–C diagram'))
     phase=page.locator('.pg-article')
@@ -81,7 +85,7 @@ def exercise(browser, engine, mobile):
     click(phase.locator('.pd-probe button'))
     snap('probe')
     page.keyboard.press('Escape')
-    expect(micro.locator('.micro-status')).to_contain_text('20.0 °C')
+    expect(micro.locator('.micro-status')).to_contain_text(re.compile(r'^20\.0 °C'))
     page.keyboard.press('Escape')
     scene()
     action('save')

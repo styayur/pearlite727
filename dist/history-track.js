@@ -27,8 +27,9 @@ export function historyTrack(parent,getItem,seek) {
   input.type='range';input.min=0;input.step=1;
   const play=add(section,'button'),live=add(section,'button');
   const compare=add(section,'details'),summary=add(compare,'summary');
+  const grid=add(compare,'div');
   const panels=[0,1].map(()=>{
-    const figure=add(compare,'figure'),canvas=doc.createElement('canvas'),image=add(figure,'img');
+    const figure=add(grid,'figure'),canvas=doc.createElement('canvas'),image=add(figure,'img');
     canvas.width=128;canvas.height=78;
     return {canvas,image,caption:add(figure,'figcaption')};
   });

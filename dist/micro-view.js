@@ -16,7 +16,7 @@ const mechanisms={
   particle:['第二相强化','位错被第二相颗粒阻碍，可以弯曲并绕过颗粒。形貌与数量为机制演示。']
 };
 
-import {frontsOf} from './solid-state.js';
+import {frontsOf,replayRows,snapshot} from './solid-state.js';
 import {historyTrack} from './history-track.js';
 import {constituentName} from './material-sections.js';
 import {label,languageControl} from './i18n.js';
@@ -107,6 +107,25 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
       select('晶粒与相界',[['none','无'],['grain','晶界'],['phase','相界']],edges,controls,value=>{
         edges=value;signature='';draw();
       });
+      if(track) {
+        const sequence=node('p');
+        button('局部形成历史',()=>{
+          if(!selected){sequence.textContent='先点选材料位置';return}
+          const events=[];
+          let previous;
+          for(const row of replayRows(item)) {
+            const v=createSampler(snapshot(item,row))(selected.coordinate);
+            const key=v.structure+'/'+v.phase;
+            if(key===previous)continue;
+            previous=key;
+            const text=[...new Set([constituentName(v.structure),v.name])].join(' / ');
+            events.push(row.t+' · '+Number(row.T.toFixed(1))+' °C · '+text);
+          }
+          sequence.textContent=events.join('\n');
+        },controls);
+        controls.append(sequence);
+        sequence.className='micro-events';
+      }
       const isolate=button('仅看选中晶粒',()=>{
         if(!selected?.grain&&!isolated){selectedText.textContent='选择晶粒后筛选';return}
         isolated=isolated?null:selected.grain;
@@ -365,7 +384,7 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
         }
         return inside;
       });
-      if(found){selected=found.value;focus=[...selected.coordinate];draw()}
+      if(found){controls.querySelector('.micro-events')?.replaceChildren();selected=found.value;focus=[...selected.coordinate];draw()}
     }
     drag=null;
   },options);

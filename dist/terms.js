@@ -1,5 +1,7 @@
 // Canonical Chinese labels stay in legacy records. English is presentation only.
 export const terms = {
+  "局部形成历史":"Local transformation history",
+  "先点选材料位置":"Select a material point first",
   "奥氏体化前沿":"Austenitisation front",
   "母相奥氏体":"Parent austenite",
   "先共析前沿":"Proeutectoid front",
