@@ -16,6 +16,8 @@ const mechanisms={
   particle:['第二相强化','位错被第二相颗粒阻碍，可以弯曲并绕过颗粒。形貌与数量为机制演示。']
 };
 
+import {frontsOf} from './solid-state.js';
+import {historyTrack} from './history-track.js';
 import {constituentName} from './material-sections.js';
 import {label,languageControl} from './i18n.js';
 export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPaused}) {
@@ -63,6 +65,13 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
     button('铁碳相图',()=>onGuide('phase',selected?.coordinate??focus),header);
   let faces=[],projected=[],signature='',lastUpdate=0,thermalTick=-1,dead=false,drag=null,pinch=0,featureKey='';
   let mode='space',cell='bcc',mechanism='boundary',drive=.4,obstacles=.45;
+  let isolated=null,edges='none';
+  const historyHost=node('div');
+  selectedText.after(historyHost);
+  const track=isReference(item)?null:historyTrack(historyHost,getItem,(frame,historical)=>{
+    if(historical&&!isPaused()&&getItem().thermal.process)onPause();
+    thermalTick=getItem().thermal.tick;item=frame;signature='';configure();draw();
+  });
   const pointers=new Map();
   const ctx=canvas.getContext('2d'),abort=new AbortController(),options={signal:abort.signal};
   state.views++; 
@@ -95,6 +104,15 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
         f.id.includes('ferrite')?'alpha':f.id.includes('cementite')?'cementite':f.id,f.name])).entries()];
       if(!phases.some(([id])=>id===filter))filter='all';
       select('观察相',[['all','全部相'],...phases],filter,controls,value=>{filter=value;signature='';draw()});
+      select('晶粒与相界',[['none','无'],['grain','晶界'],['phase','相界']],edges,controls,value=>{
+        edges=value;signature='';draw();
+      });
+      const isolate=button('仅看选中晶粒',()=>{
+        if(!selected?.grain&&!isolated){selectedText.textContent='选择晶粒后筛选';return}
+        isolated=isolated?null:selected.grain;
+        isolate.setAttribute('aria-pressed',String(!!isolated));signature='';draw();
+      },controls);
+      isolate.setAttribute('aria-pressed',String(!!isolated));
       for(const [id,name] of phases) {
         const b=button(name,()=>{filter=filter===id?'all':id;level='phase';signature='';configure();draw()},legend);
         b.setAttribute('aria-pressed',String(filter===id));
@@ -145,6 +163,7 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
       selectedText.dataset.coordinate=JSON.stringify(selected.coordinate);
     } else selectedText.textContent='点击材料内部，选取同一空间中的晶粒与相。';
     panel.dataset.field=fieldIdentity(item);
+    if(selected&&frontsOf(item))selectedText.append(' · '+'前沿起始步'+' '+frontsOf(item).start);
     if(mode==='mechanism' && mechanism==='work') {
       const work=strengtheningState(item,selected?.coordinate??focus);
       explanation.textContent=`局部累计加工 ${work.historyWork.toFixed(3)} · 当前冷作 ${work.coldWork.toFixed(3)}。`+
@@ -174,7 +193,7 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
       const p=reference(coordinate),u=p[0]/item.size[0]+.5,v=p[2]/item.size[2]+.5;
       if(p[1]>item.size[1]/2+surfaceOffset(item,u,v))continue;
       const value=sample(coordinate);
-      if(filter!=='all' && value.phase!==filter)continue;
+      if((filter!=='all' && value.phase!==filter)||(isolated && value.grain!==isolated))continue;
       voxels[index(x,y,z)]=value;
     }
     const corner=grid=>deformPoint(item,reference(grid.map((v,i)=>lo[i]+v/n*(hi[i]-lo[i]))));
@@ -190,7 +209,14 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
       for(let side=0;side<6;side++) {
         const [dx,dy,dz]=offsets[side];
         if(at(x+dx,y+dy,z+dz))continue;
-        faces.push({points:vertices[side].map(v=>corner([x+v[0],y+v[1],z+v[2]])),value,side});
+        const verts=vertices[side],borders=[];
+        if(edges!=='none')for(let i=0;i<4;i++) {
+          const a=verts[i],b=verts[(i+1)%4];
+          const dir=a.map((v,j)=>offsets[side][j]||v!==b[j]?0:v*2-1);
+          const neighbour=at(x+dir[0],y+dir[1],z+dir[2]);
+          if(neighbour && neighbour[edges]!==value[edges])borders.push(i);
+        }
+        faces.push({points:verts.map(v=>corner([x+v[0],y+v[1],z+v[2]])),value,side,borders});
       }
     }
     state.voxels=voxels.filter(Boolean).length;state.faces=faces.length;state.builds++;state.buildMs=performance.now()-begin;
@@ -225,6 +251,11 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
       ctx.beginPath();face.points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();
       ctx.strokeStyle=selected?.grain===face.value.grain && selected?.phase===face.value.phase?'#ffffff70':ctx.fillStyle;
       ctx.lineWidth=.5;ctx.stroke();
+      for(const i of face.borders) {
+        const a=face.points[i],b=face.points[(i+1)%4];
+        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
+        ctx.strokeStyle=edges==='grain'?'#203d38':'#9b4928';ctx.lineWidth=1.6;ctx.stroke();
+      }
     }
   }
   function drawCell() {
@@ -280,8 +311,10 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
   function update(force=false) {
     if(dead)return;
     const now=performance.now();if(!force&&now-lastUpdate<100)return;lastUpdate=now;
-    const next=getItem();if(!next){onClose();return}item=next;
-    const progress=isReference(item)?Math.floor(item.kinetics.seconds):item.thermal.tick;
+    const next=getItem();if(!next){onClose();return}
+    if(track && !force && thermalTick===next.thermal.tick)return;
+    item=track?track.update():next;
+    const progress=isReference(item)?Math.floor(item.kinetics.seconds):next.thermal.tick;
     if(thermalTick!==progress || force) {
       thermalTick=progress;
       if(isReference(item)) {
@@ -353,8 +386,12 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
   doc.addEventListener("pearlite-language",()=>draw(),options);
   const resize=new ResizeObserver(()=>draw());resize.observe(canvas);
   configure();update(true);back.focus();
-  return {update,dispose() {
-    if(dead)return;dead=true;abort.abort();resize.disconnect();
+  return {update,locate(point) {
+    if(!point)return;
+    track?.reset();item=getItem();focus=point.slice();selected=createSampler(item)(focus);
+    isolated=null;filter='all';level='grain';mode='space';signature='';configure();draw();
+  },dispose() {
+    if(dead)return;dead=true;track?.dispose();abort.abort();resize.disconnect();
     canvas.width=canvas.height=1;faces=[];projected=[];pointers.clear();
     host.replaceChildren();host.hidden=true;clearMicroCache();state.views--;state.voxels=state.faces=0;
   }};

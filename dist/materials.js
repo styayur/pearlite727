@@ -1,3 +1,4 @@
+import { advanceFronts, validFronts } from './solid-state.js';
 import { CONST, equilibrium, slowCooled } from './science.js';
 import { simulateCooling } from './thermal.js';
 import { quenchedProduct, temperStep, temperReduction } from './material-temper.js';
@@ -228,8 +229,12 @@ export function stepThermal(item) {
       if (++p.hold >= 24) p.stage = 'cool';
     } else s.process = null;
   }
+  const fronts=advanceFronts(item,p.mode);
   s.tick++;
-  s.history.push(sample(s, tau));
+  const row=sample(s,tau);
+  if(fronts)row.fronts=fronts;
+  if(s.structure==='tempered')row.dose=s.temperProgress;
+  s.history.push(row);
   if (s.history.length > HISTORY_LIMIT) s.history.shift();
   return true;
 }
@@ -340,6 +345,8 @@ function checkThermal(item, legacy) {
   for (const row of s.history) {
     checkSaved(row && row.t === step++ && row.t >= 0 && inRange(row.T, ROOM, MAX_T) && fraction(row.solidFraction)
       && count(row.nuclei) && pathways.includes(row.structure) && (row.tau === null || inRange(row.tau, 0, 3600)));
+    checkSaved(validFronts(row,r.carbon) && (row.dose===undefined ||
+      row.structure==='tempered' && inRange(row.dose,0,1)));
     if (row.t === 0) checkSaved(row.T === ROOM && row.solidFraction === 1
       && row.structure === (r.carbon === null || isPureIron(r) ? 'elemental' : 'slow-cooled'));
     if (previous && row.structure === 'martensite' && previous.structure !== 'martensite')

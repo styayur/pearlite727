@@ -1,0 +1,111 @@
+"""Material lifecycle via public controls only. Pass URL, output directory and minor release (10–12)."""
+import json
+import sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+
+def exercise(browser, engine, mobile):
+    lang = 'bi' if mobile else 'en'
+    page = browser.new_page(viewport=dict(width=390 if mobile else 1120, height=844 if mobile else 760),
+                            has_touch=mobile)
+    errors = []
+    page.set_default_timeout(14000)
+    page.on('pageerror', lambda e: (print(str(e),flush=True),errors.append(str(e))))
+    page.on('requestfailed', lambda r: print(r.url,r.failure,flush=True))
+    page.on('response', lambda r: errors.append(r.status) if r.status >= 400 else None)
+    page.goto(sys.argv[1].rstrip('/')+'/?lang='+lang, wait_until='networkidle')
+
+    def click(node):
+        node.tap() if mobile else node.click()
+
+    def action(key):
+        click(page.locator('#menu .choices button[data-help="'+key+'"]').first)
+
+    def close():
+        for _ in range(7):
+            if page.locator('#menu').is_hidden():
+                break
+            page.keyboard.press('Escape')
+
+    def scene():
+        close()
+        page.wait_for_selector('#bench[data-ready]')
+        page.mouse.click(25, 100)
+        expect(page.locator('#menu')).to_be_visible()
+
+    def steel():
+        scene()
+        click(page.locator('#menu button').filter(has_text='Choose item'))
+        click(page.locator('#menu button').filter(has_text='p1').first)
+
+    def snap(name):
+        page.screenshot(path=out/f'{engine}-{lang}-{name}.png')
+
+    def thermal(key):
+        steel()
+        action('process')
+        action(key)
+        click(page.locator('#menu button.apply'))
+        expect(page.locator('#menu')).to_be_hidden()
+
+    thermal('heat')
+    steel()
+    action('metallogenesis')
+    micro=page.locator('.micro-panel')
+    expect(micro.locator('.micro-status')).to_contain_text('850.0',timeout=15000)
+    page.keyboard.press('Escape')
+    thermal('slow')
+    steel()
+    action('metallogenesis')
+    expect(micro.locator('.micro-status')).to_contain_text('20.0 °C',timeout=20000)
+    click(micro.locator('canvas'))
+    click(micro.locator('.history-track summary'))
+    track=micro.locator('.history-track input')
+    track.focus()
+    track.press('Home')
+    expect(micro.locator('.history-track output')).to_contain_text('0 · 20')
+    track.press('End')
+    micro.locator('.micro-controls select').last.select_option('grain')
+    assert micro.locator('.history-track img').count()==2
+    snap('compare')
+    click(micro.locator('header button').filter(has_text='Fe–C diagram'))
+    phase=page.locator('.pg-article')
+    expect(phase.locator('.pd-probe [data-grain]')).to_be_visible()
+    cursor=phase.locator('.history-track input')
+    cursor.focus()
+    cursor.press('Home')
+    cursor.press('ArrowRight')
+    expect(phase.locator('.pg-readout')).to_have_attribute('data-temperature','50')
+    click(phase.locator('.pd-probe canvas'))
+    click(phase.locator('.pd-probe button'))
+    snap('probe')
+    page.keyboard.press('Escape')
+    expect(micro.locator('.micro-status')).to_contain_text('20.0 °C')
+    page.keyboard.press('Escape')
+    scene()
+    action('save')
+    action('save')
+    expect(page.locator('#notice')).to_contain_text('verified',timeout=10000)
+    page.reload(wait_until='networkidle')
+    scene()
+    action('save')
+    action('load')
+    expect(page.locator('#notice')).to_contain_text('restored',timeout=10000)
+    steel()
+    action('metallogenesis')
+    expect(micro.locator('.history-track output')).to_contain_text('Pearlite')
+    page.keyboard.press('Escape')
+    assert not errors,errors
+    print(json.dumps(dict(engine=engine,version=browser.version,lang=lang,errors=errors)),flush=True)
+    page.close()
+
+
+if __name__=='__main__':
+    out=Path(sys.argv[2])
+    out.mkdir(parents=True,exist_ok=True)
+    with sync_playwright() as pw:
+        for name,engine,options in [('chrome',pw.chromium,dict(channel='chrome')),('firefox',pw.firefox,{}),('webkit',pw.webkit,{})]:
+            with engine.launch(**options) as browser:
+                exercise(browser,name,False)
+                exercise(browser,name,True)

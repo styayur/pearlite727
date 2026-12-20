@@ -282,9 +282,9 @@ function cctValue(curve, seconds) {
   return [points.at(-2), points.at(-1)];
 }
 
-export function mountFigure(host, kind, item, sampleIndex, coordinate) {
+export function mountFigure(host, kind, item, sampleIndex, coordinate, onProbe) {
   if (kind === 'kinetics') return kineticsFigure(host, item);
-  if (kind==='phase') return phaseFigure(host,item,coordinate);
+  if (kind==='phase') return phaseFigure(host,item,coordinate,onProbe);
   if (kind==='curve'||kind==='pure') return curveFigure(host,item,kind==='pure',sampleIndex);
   if (['solid','first-nucleus','growth','completion'].includes(kind)) return solidFigure(host,item,kind);
   if (kind==='lattice' && ['copper','aluminium'].includes(item?.recipe?.id)) return structureFigure(host,'fcc');

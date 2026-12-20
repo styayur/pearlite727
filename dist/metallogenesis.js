@@ -1,3 +1,5 @@
+import {frontsOf,localProduct} from './solid-state.js';
+import {slowCooled} from './science.js';
 import { constituents } from './material-sections.js';
 import { materialCoordinate, samplePlastic } from './plasticity.js';
 import { isReference, fractionOf } from './kinetics.js';
@@ -107,18 +109,19 @@ export function materialField(item) {
   }
   return field;
 }
-export function nearestGrain(field, point) {
-  let best = null, distance = Infinity;
+export function nearestGrain(field, point, pair=false) {
+  let best = null, distance = Infinity, second=Infinity;
   function visit(node) {
     if(!node) return;
     const s = node.site, d = (point[0]-s.x)**2+(point[1]-s.y)**2+(point[2]-s.z)**2;
-    if(d < distance || d === distance && s.id < best.id) {distance=d;best=s}
+    if(d < distance || d === distance && s.id < best.id) {second=distance;distance=d;best=s}
+    else if(d<second)second=d;
     const delta = point[node.axis]-s[['x','y','z'][node.axis]];
     visit(delta < 0 ? node.left : node.right);
-    if(delta*delta <= distance) visit(delta < 0 ? node.right : node.left);
+    if(delta*delta <= (pair?second:distance)) visit(delta < 0 ? node.right : node.left);
   }
   visit(field.tree);
-  return {site:best,distance};
+  return pair?{site:best,distance,second}:{site:best,distance};
 }
 const phaseInfo = {
   alpha:['铁素体','#bacbd0','bcc'], gamma:['奥氏体','#77aaa8','fcc'],
@@ -142,6 +145,11 @@ export function microFeatures(item) {
     for(const id of ids) if(!result.some(row=>row.id===id))
       result.push({...phaseDescription(id),description:'同一材料场中的相。空间占比为形貌示意。',evidence:'illustrative',fraction:null});
   }
+  const f=frontsOf(item);
+  if(f) {
+    for(const id of ['alpha','cementite','gamma'])if(!result.some(p=>p.id===id))
+      result.push({...phaseDescription(id),evidence:'illustrative',fraction:null});
+  }
   return result;
 }
 export function fieldSignature(item) {
@@ -149,12 +157,14 @@ export function fieldSignature(item) {
   // Quantizing the measured fraction bounds rebuilds while it advances.
   const kinetics = isReference(item) ? ['kinetics',item.kinetics.holdT,item.kinetics.phase,Math.round(fractionOf(item)*100)] : [];
   return [fieldIdentity(item),item.micro?.seed ?? t.grainSeed,t.nuclei,t.solidFraction,siteMode(item),
-    t.structure,item.plastic?.revision,t.coldWork,...kinetics,
+    JSON.stringify(frontsOf(item)),t.structure,item.plastic?.revision,t.coldWork,...kinetics,
     ...constituents(item).map(f=>`${f.id}/${f.color}/${f.referenceMassFraction}`)].join('|');
 }
 export function createSampler(item, features = constituents(item)) {
   const field = materialField(item), fraction = item.thermal?.solidFraction ?? 1;
   const identity = fieldIdentity(item), grainIds = field.sites.map(site=>`${identity}/g${site.id}`);
+  const fronts=frontsOf(item);
+  const initial=fronts && slowCooled(item.recipe.carbon).constituents;
   const solids = features.filter(f=>f.id!=='liquid');
   const total = solids.reduce((sum,f)=>sum+Math.max(.002,f.referenceMassFraction??f.fraction??1),0);
   const labels = field.sites.map(site=>{
@@ -162,11 +172,16 @@ export function createSampler(item, features = constituents(item)) {
     return solids.find(f=>(rank-=Math.max(.002,f.referenceMassFraction??f.fraction??1))<=0) ?? solids.at(-1);
   });
   return (coordinate, nearest, output) => {
-    const {site,distance} = nearest ?? nearestGrain(field,coordinate);
+    const near=fronts?nearestGrain(field,coordinate,true):nearest??nearestGrain(field,coordinate);
+    const {site,distance}=near;
     const arrival = site ? 1-Math.exp(-4.19*field.sites.length*distance*Math.sqrt(distance)) : 1;
     const grown = fraction === 1 || fraction > arrival;
     const feature = grown && site ? labels[site.id] : null;
-    const structure = feature?.id ?? 'liquid';
+    let structure = feature?.id ?? 'liquid';
+    if(fronts && grown && site) {
+      const parent=site.rank<initial[0].fraction?initial[0].id:initial.at(-1).id;
+      structure=localProduct(fronts,site,near,parent);
+    }
     let phase = structure, morphology = 'grain';
     const across = site ? coordinate[0]*site.direction[0]+coordinate[1]*site.direction[1]+coordinate[2]*site.direction[2] : 0;
     if(structure === 'pearlite') {

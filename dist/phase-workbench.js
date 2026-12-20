@@ -1,3 +1,4 @@
+import {historyTrack} from './history-track.js';
 import {mode,pair,setLanguage} from './i18n.js';
 import { CONST, PHASES, coolingPath, equilibrium, reactionEnds, reactions, slowCooled } from './science.js';
 import { button, element, number } from './guide-plot.js';
@@ -27,10 +28,10 @@ export function specimenFor(item) {
 
 // A read-only slice in the specimen's own normalized material coordinates.
 // Keep this independent of the hypothetical point being swept on the chart.
-function fieldProbe(parent,item,coordinate,tr) {
+function fieldProbe(parent,item,coordinate,tr,onProbe) {
   const [a,b]=item.domain??[0,1];
   let point=coordinate??[(a+b)/2,.5,.5];
-  const sample=createSampler(item);
+  let sample=createSampler(item);
   const details=element(parent,'details','','pd-probe');
   details.open=!!coordinate;
   const caption=element(details,'summary');
@@ -38,6 +39,7 @@ function fieldProbe(parent,item,coordinate,tr) {
   const canvas=element(row,'canvas');
   canvas.width=192; canvas.height=104;
   const desc=element(row,'div');
+  const follow=coordinate && onProbe && button(details,'',()=>onProbe(point));
   const ctx=canvas.getContext('2d');
   let pixels;
   function draw() {
@@ -70,6 +72,10 @@ function fieldProbe(parent,item,coordinate,tr) {
       english[v.structure]??v.structure);
     caption.textContent=tr('现场材料场 · 只读剖面','Specimen · read-only section')+' · '+v.field;
     canvas.setAttribute('aria-label',tr('点选晶粒，读取现场相与组织','Pick a grain to inspect the specimen'));
+    if(follow) {
+      follow.textContent=tr('在三维视图定位','Locate in 3D');
+      follow.disabled=c!==item.recipe.carbon;
+    }
     const matches=state.phases.some(p=>p.id===v.phase);
     const comparison=c!==item.recipe.carbon ? tr('成分已改变，暂停对照。','Composition changed. Comparison paused.')
       : v.phase==='unresolved' || item.thermal.solidFraction===null ? tr('现场比例或局部相未定。','Local phase or solid fraction unknown.')
@@ -84,6 +90,15 @@ function fieldProbe(parent,item,coordinate,tr) {
     const r=canvas.getBoundingClientRect();
     point=[a+(b-a)*(e.clientX-r.left)/r.width,1-(e.clientY-r.top)/r.height,point[2]];
     draw();show(current.state,current.c);
+  };
+  show.setItem=next=>{item=next;sample=createSampler(next);pixels=null;draw()};
+  show.locate=id=>{
+    for(let y=0;y<52;y++)for(let x=0;x<96;x++) {
+      const pos=[a+(b-a)*(x+.5)/96,1-(y+.5)/52,point[2]];
+      if(sample(pos).phase!==id)continue;
+      point=pos;details.open=true;draw();show(current.state,current.c);return;
+    }
+    details.open=true;desc.textContent=tr('当前剖面未见所选相','No selected phase in this section');
   };
   return show;
 }
@@ -117,7 +132,7 @@ function axisControl(parent,label,unit,min,max,step,change) {
   };
 }
 
-export function phaseFigure(host,item,coordinate) {
+export function phaseFigure(host,item,coordinate,onProbe) {
   const doc=host.ownerDocument, win=doc.defaultView;
   host.dataset.localized='';
   const tr=(zh,en)=>pair(zh,en,zh.length<12);
@@ -129,7 +144,9 @@ export function phaseFigure(host,item,coordinate) {
   const reset=button(bar,'',()=>chart.draw(views.full));
   const preset=element(bar,'select');
   const minus=button(bar,'−',()=>chart.zoom(.65)), plus=button(bar,'+',()=>chart.zoom(1.55));
-  const locate=specimen && button(bar,'',()=>selectPoint(specimen.recipe.carbon,specimen.thermal.temperature));
+  const locate=specimen && button(bar,'',()=>{
+    track.reset();probe.setItem(specimen);selectPoint(specimen.recipe.carbon,specimen.thermal.temperature);
+  });
   const lang=button(bar,'',()=>setLanguage(mode==='en'?'zh':'en'));
   const graph=element(host,'div','','pg-plot pd-plot');
   const chart=mountChart(graph,'Fe–Fe₃C',selectPoint,view=>{
@@ -147,7 +164,10 @@ export function phaseFigure(host,item,coordinate) {
   sliders.addEventListener('focusin',stop);
   const result=element(host,'p','','pg-readout');
   const detail=element(host,'div','','pd-detail');
-  const probe=specimen && fieldProbe(host,specimen,coordinate,tr);
+  const probe=specimen && fieldProbe(host,specimen,coordinate,tr,onProbe);
+  const track=specimen && historyTrack(host,()=>specimen,frame=>{
+    probe.setItem(frame);selectPoint(frame.recipe.carbon,frame.thermal.temperature);
+  });
   const journey=element(host,'div','','pd-path');
   const slow=element(host,'div','','pd-slow');
   const atlas=element(host,'div','','pg-links');
@@ -214,7 +234,7 @@ export function phaseFigure(host,item,coordinate) {
     carbon.update(c);
     temp.update(t);
     down.disabled=t<=CONST.MIN_T;up.disabled=t>=CONST.MAX_T;
-    chart.mark(c,t,state);
+    chart.mark(c,t,state,specimen);
     result.dataset.region=state.regionId;
     result.dataset.carbon=c;
     result.dataset.temperature=t;
@@ -252,6 +272,7 @@ export function phaseFigure(host,item,coordinate) {
       atlas.lang=host.lang;previousRegion=state.regionId;atlas.replaceChildren();
       for (const p of state.phases) {
         const a=element(atlas,'a',tr('观察'+p.name,'Inspect '+english[p.id]));
+        if(probe)button(atlas,tr('按相定位','Locate phase')+' '+p.symbol,()=>probe.locate(p.id));
         a.dataset.chapter=chapters[p.id];a.href='#guide/'+a.dataset.chapter;
       }
     }
@@ -261,5 +282,5 @@ export function phaseFigure(host,item,coordinate) {
   const refresh=()=>{localize();update()};
   doc.addEventListener('pearlite-language',refresh);
   refresh();
-  return ()=>{stop();doc.removeEventListener('pearlite-language',refresh);doc.removeEventListener('visibilitychange',hidden);chart.dispose()};
+  return ()=>{track?.dispose();stop();doc.removeEventListener('pearlite-language',refresh);doc.removeEventListener('visibilitychange',hidden);chart.dispose()};
 }

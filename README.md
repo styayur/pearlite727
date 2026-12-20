@@ -2,9 +2,13 @@
 
 珠熹727 是一个自由材料与工具沙盒。把一块钢装成锤头，拿起来敲铜片，再沿着压痕剖开观察。同一件材料可以继续受热、冷却、拆装、切分和保存。台面从三件材料开始，取材与工具始终开放。
 
-**珠熹727 v0.9.1 · Consolidation**　[在线试玩](https://styayur.github.io/pearlite727/) · [下载与发行说明](https://github.com/styayur/pearlite727/releases/tag/v0.9.1)
+**珠熹727 v0.10.0 · Morphogenesis**　[在线试玩](https://styayur.github.io/pearlite727/) · [下载与发行说明](https://github.com/styayur/pearlite727/releases/tag/v0.10.0)
 
-**English.** A free materials and tools sandbox. Make a hammer or a flat-ended punch, use it on another piece, explore its interior and return to the same work after saving. Runs locally in a browser with an offline illustrated handbook in Chinese, English or parallel text.
+**English.** A free materials and tools sandbox. Make a hammer or a flat-ended punch, use it on another piece, explore its interior and return to the same work after saving. Runs locally in a browser with an offline illustrated handbook in Chinese, English or parallel text, English or parallel text.
+
+## v0.10.0 · Morphogenesis
+
+对中碳钢按 E → 热处理 → 加热至 850 °C，再缓冷。进入材料内部，拖动现场热历史、回放或展开前后对比，切换晶界、相界和单晶粒筛选。在铁碳相图拖动历史步可同步检查相区及剖面，试算不会改写工件。选择剖面位置后点“在三维视图定位”再返回。前沿行程使用示意步，实测动力学独立展示。
 
 ## v0.9.1 · Consolidation
 
@@ -75,7 +79,7 @@ npm test
 npm run build
 ```
 
-也可直接运行 `python -m http.server 8000 --directory dist`。构建结果位于 `release/v0.9.1/`。网页包内的 `version.json` 记录发行提交、材料版本与场景模型版本。相图的双语及触屏回归使用 Python Playwright，启动本地服务后执行 `python tests/phase_browser.py http://127.0.0.1:8000/`，需要 Chrome、Firefox 和 WebKit。下载源码包时保留根目录中的 `.git_archival.txt`，构建脚本从中读取归档对应的提交。
+也可直接运行 `python -m http.server 8000 --directory dist`。构建结果位于 `release/v0.10.0/`。网页包内的 `version.json` 记录发行提交、材料版本与场景模型版本。相图的双语及触屏回归使用 Python Playwright，启动本地服务后执行 `python tests/phase_browser.py http://127.0.0.1:8000/`，需要 Chrome、Firefox 和 WebKit。下载源码包时保留根目录中的 `.git_archival.txt`，构建脚本从中读取归档对应的提交。
 
 维护者从 main 手动运行 Pages 工作流，输入已核验的完整提交 SHA。工作流测试该提交、生成网页 ZIP，并将同一 ZIP 解压到独立目录发布。在线试玩与离线包使用同一套静态资源。
 

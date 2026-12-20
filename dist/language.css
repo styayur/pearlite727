@@ -28,3 +28,13 @@ body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidde
 }
 @media(pointer:coarse){[data-lang] :is(button,[data-language]){min-height:44px}}
 @media(max-width:380px){:is([data-lang=bi],[data-lang=en]) .inv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.history-track{font-size:13px;line-height:1.5; margin:10px 0;padding:10px 0;border-block:1px solid #bdcbc0}
+.history-track input{display:block;width:100%;min-height:32px;accent-color:#316451}
+.history-track button{white-space:pre-line;margin:2px 4px 3px 0}
+.history-track details summary{cursor:pointer;margin-top:6px}
+.history-track details[open]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.history-track details summary{grid-column:1/-1}
+.history-track figure,.pg-phase .history-track figure{margin:0;padding:0}
+.history-track figure img{width:100%;height:auto;display:block}
+.history-track figcaption{font-size:12px}
