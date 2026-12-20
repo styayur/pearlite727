@@ -149,11 +149,15 @@ async function guide(key='index',p=null,sampleIndex,source,coordinate) {
     microHost.inert=inventory.isOpen();
     history.replaceState(history.state,'',location.pathname+location.search);
     bench.setCamera(camera);last=performance.now();
-    if(!pop.open || menus.ensure())(guideFocus?.isConnected?guideFocus:canvas).focus({preventScroll:true});
+    if(!pop.open || menus.ensure()) {
+      const previous=guideFocus?.isConnected && guideFocus!==document.body && !guideFocus.closest('[inert]') ? guideFocus : null;
+      const fallback=micro?microHost.querySelector('header button'):inventory.isOpen()?inventory.host.querySelector('button'):canvas;
+      (previous??fallback)?.focus({preventScroll:true});
+    }
   }
   try {
     const {openGuide}=await import('./guide.js');
-    disposeGuide=openGuide(reader,{anchor:key,item:p,scene:world.scene,sampleIndex,coordinate,onClose:leave});
+    disposeGuide=openGuide(reader,{anchor:key,item:p,scene:world.scene,sampleIndex,coordinate,onProbe:point=>micro?.locate(point),onClose:leave});
   } catch(e) {leave();note(e.message)}
 }
 const inventory=createInventory({world,act,close,guide,notice:note,onClose:restoreInventoryOpener});
@@ -316,7 +320,7 @@ window.addEventListener('pageshow',()=>{last=performance.now()});
 const deepLink=()=>{if(location.hash.startsWith('#guide/'))guide(location.hash.slice(7))};
 window.addEventListener('hashchange',deepLink);
 let last=performance.now(), elapsed=0, physicsTime=0, wasActive=false;
-redraw();deepLink();
+redraw();canvas.dataset.ready='true';deepLink();
 function frame(now) {
   const dt=Math.min(.08,Math.max(0,(now-last)/1000));
   if(!reading && !inventory.isOpen() && !document.hidden) {

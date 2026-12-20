@@ -71,7 +71,7 @@ function context(doc, item) {
 }
 
 /** Mount in the supplied host. Return an idempotent disposer for router-driven exits. */
-export function openGuide(host, { anchor, item = null, scene, sampleIndex, coordinate, onClose } = {}) {
+export function openGuide(host, { anchor, item = null, scene, sampleIndex, coordinate, onProbe, onClose } = {}) {
   opened.get(host)?.();
   const doc = host.ownerDocument;
   const win = doc.defaultView;
@@ -157,7 +157,7 @@ export function openGuide(host, { anchor, item = null, scene, sampleIndex, coord
     more.append(node(doc, 'h2', active === 'index' ? '从这里读起' : '接着读'));
     for (const id of topic.related) more.append(chapterLink(doc, id));
     article.append(more);
-    if (figure) releaseFigure = mountFigure(figure, topic.figure, item, sampleIndex, coordinate);
+    if (figure) releaseFigure = mountFigure(figure, topic.figure, item, sampleIndex, coordinate, onProbe);
     directory(false);
     drawList();
     article.scrollTop = 0;

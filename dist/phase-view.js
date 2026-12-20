@@ -126,11 +126,19 @@ export function mountChart(host, label, pick, changed) {
   host.append(svg);
   let view=fullView, p, marker, selection, drag;
   const pointers=new Map();
-  function mark(c,t,state) {
-    selection=[c,t,state];
+  function mark(c,t,state,specimen) {
+    selection=[c,t,state,specimen];
     if (!p) return;
     const {x,y,top,bottom}=p, px=x(c), py=y(t);
     let html=`<path class="pg-cursor" d="M${px},${top}V${bottom}"/>`;
+    if(specimen) {
+      const col=x(specimen.recipe.carbon);
+      if(col>=p.left && col<=p.right) {
+        const ys=specimen.thermal.history.map(r=>clamp(top,y(r.T),bottom));
+        html+='<line stroke="#8f6946" stroke-width="3" opacity=".55" x1="'+col+'" x2="'+col+'" y1="'+Math.min(...ys)+'" y2="'+Math.max(...ys)+'"/>';
+        for(const py of ys)html+='<circle r="1.8" fill="#7a522e" cx="'+col+'" cy="'+py+'"/>';
+      }
+    }
     if (state.tieLine) {
       const a=x(state.tieLine.left), b=x(state.tieLine.right);
       html+=`<path class="pd-tie" d="M${a},${py}H${b}"/>`+

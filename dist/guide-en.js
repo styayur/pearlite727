@@ -19,6 +19,7 @@ export const handbook = {
     "Bounded growth and Voronoi cells give deterministic illustrative geometry from active nuclei and solid fraction. Voxel area cannot measure volume or equilibrium mass fractions. Quench and temper follow supported histories only.",
     "Pearlite has curved ferrite and cementite lamellae. Tempering changes the schematic carbide dispersion in ferrite. Martensite laths are illustrative. Carbide identity, lattice distortion and retained austenite remain unquantified.",
     "Explore dislocations, line defects impeded by boundaries, solutes, other dislocations or particles. Current cold work differs from cumulative work. Supported ferrous stock recovers above 550 °C in model steps. Strength and strain remain uncalibrated.",
+    "During heating and slow cooling of binary steel, illustrative fronts move from grain boundaries. Scrub the current generation or compare the same section at both ends. Pick a point to inspect local transformations or isolate grains, phases and interfaces. Travel has no conversion to seconds or phase fractions.",
     "Cuts inherit the parent domain. Storage, recovery and loading preserve identity. Copies record their origin under new IDs. Remelting starts another generation. Older saves initialise unknown history schematically.",
     "Rotate BCC, FCC, HCP and solid solutions. Fe₃C shows stoichiometry only. Orthorhombic coordinates are unavailable."
   ],

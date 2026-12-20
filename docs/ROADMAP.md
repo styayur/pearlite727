@@ -1,5 +1,9 @@
 # 产品与架构
 
+## v0.10.0 · Morphogenesis
+
+solid-state.js 在热历史采样行保存 illustrative-fronts-1。metallogenesis.js 用最近两晶核的距离差和稳定形核次序计算前沿，history-track.js 读取本代历史与共享截面。旧档不补造缺失的前沿。轨迹仅覆盖最多 192 个已保存的模型步。未保存的旧几何、真实晶体学取向关系和绝对时间仍待数据。
+
 ## v0.9.1 · Consolidation
 
 显示语言独立于材料存档。i18n.js 保留原文本与控件，terms.js 管理术语，guide-en.js 逐段配对，显式相图渲染随语言刷新。库存命令即时同步物理状态，绘制推迟到下一帧或首次命中测试。现有三条工作流分别负责校验、原生合并和指定 SHA 的 Pages 部署，保留各自权限边界。见 CONTRIBUTING.md。
