@@ -1,3 +1,4 @@
+import {routes,studies,optionsFor,formingState,thermalPath} from './processing.js';
 import {migrate,save,load,backup} from './browser-save.js';
 import { castingMolds } from './casting.js';
 import { presets, constituents, supportsQuench } from './materials.js';
@@ -208,12 +209,17 @@ export function createMenus(ctx) {
     else if(p.thermal) pairs.push([p.plastic?'参考长度 × 高 × 宽':'长度 × 高 × 宽',p.size.map(n=>n.toFixed(2)).join(' × ')+' cm'],['温度',p.thermal.temperature.toFixed(1)+' °C'],
       ['配方',p.recipe.carbon==null?p.recipe.name:p.recipe.carbon+' wt%C'],['内部示意',constituents(p).map(f=>f.name).join('、')],['接触印记',String(p.marks.length)]);
     else pairs.push(['部件',p.parts.map(i=>label(item(i))).join(' + ')]);
-    if(p.plastic)pairs.push(['塑变模型','教学示意 · '+p.plastic.version],['已提交塑变',String(p.plastic.revision)],['参考材料',p.plastic.ancestor]);
+    if(p.plastic)pairs.push(['当前主轴尺寸',p.size.map((x,i)=>(x*p.plastic.scale[i]).toFixed(2)).join(' × ')+' cm'],['塑变模型','教学示意 · '+p.plastic.version],['已提交塑变',String(p.plastic.revision)],['参考材料',p.plastic.ancestor]);
     if(p.micro)pairs.push(['材料空间',fieldIdentity(p)],['组织初始化',p.micro.initialization==='legacy-unknown'?'旧档示意初始化，既往组织未知':p.micro.initialization==='solidification'?'重凝固代次':'取材示意初始化']);
     if(p.origin)pairs.push(['源件',p.origin]);
     if(p.provenance)pairs.push(['铸造批次',p.provenance.batch],
       ['来源',p.provenance.sources.map(s=>s.item+' / '+s.field+' · '+s.mass.toFixed(4)+' g').join('；')]);
     for(const [k,v] of pairs)dl.append(el('dt',k),el('dd',v));
+    if(p.thermal&&!p.fixture) {
+      const work=formingState(p);
+      if(p.thermal.process?.cycle)work.unshift(routes[p.thermal.process.cycle.op]);
+      dl.append(el('dt','加工状态示意'),el('dd',work.join(' · ')));
+    }
     const log=el('ol');p.history.slice(-5).forEach(e=>log.append(el('li',e.action+' '+e.detail)));
     c.append(dl,log);
     c.append(button('放大观察','inspect',()=>done(()=>bench.focus(p.id))));
@@ -282,6 +288,7 @@ export function createMenus(ctx) {
     ].map(([label,axis])=>[label,'section',()=>done(()=>bench.setSectionAxis(axis))]),'section')]);
     if(isReference(p)&&!p.parent)rows.push(['等温贝氏体处理','kinetics',()=>kineticsMenu(id),binding(id)]);
     else if(p.thermal&&!p.fixture)rows.push(['热处理','process',()=>thermalMenu(id)]);
+    if(!isReference(p)&&optionsFor(p).length)rows.push(['加工工艺','craft',()=>craft(p)]);
     if((p.thermal||isReference(p))&&!p.fixture)rows.push(['进入材料内部','metallogenesis',()=>ctx.observeMicro(id)]);
     rows.push([scene().section===id?'合上剖面':'剖视','section',()=>act('section',{id})],['查看','inspect',()=>inspect(p)]);
     if(!sub&&p.parent)rows.push(['选中'+(root.parts[0]===id?'锤头':'柄'),'inspect',()=>objectMenu(rootId,id,true,feature)]);
@@ -302,10 +309,36 @@ export function createMenus(ctx) {
     const sound=field(f.f,'接触提示音',select([['off','静音'],['on','开启']],scene().muted===false?'on':'off'));
     f.submit('应用',()=>done(()=>{world.run('time',{paused:pause.value==='pause',speed:Number(rate.value),muted:sound.value==='off'});world.run('effort',{value:force.valueAsNumber/100})}));
   }
+  function craft(p) {
+    const f=form('加工工艺','craft');
+    const op=field(f.f,'工艺',select(optionsFor(p).map(key=>[key,routes[key]]),'roll'));
+    const effort=field(f.f,'相对力度（%）',numeric(60,10,100,1));
+    const station=field(f.f,'沿长度的位置（%）',numeric(50,10,90,1));
+    const description=el('p');
+    f.f.append(description,el('p','教学示意。可撤销，可继续加工，切削保留两件材料。'));
+    function change() {
+      const heat=['anneal','normalize','harden','temper'].includes(op.value);
+      effort.disabled=effort.parentElement.hidden=heat||op.value==='trim';
+      station.disabled=station.parentElement.hidden=!['forge','trim'].includes(op.value);
+      description.textContent=heat?thermalPath(op.value,p.recipe).map(x=>modes[x.mode]+' '+x.target+' °C').join(' → '):
+        formingState(p).join(' · ');
+    }
+    op.onchange=change;change();
+    f.submit('执行工艺',()=>act('craft',{id:p.id,op:op.value,effort:effort.disabled?.6:effort.valueAsNumber/100,
+      station:station.disabled?.5:station.valueAsNumber/100}));
+  }
+  function experiments() {
+    list('自由实验',Object.entries(studies).map(([key,[title,,instructions]])=>[title,'craft',()=>{
+      const c=el('div','',{className:'content'});
+      c.append(el('p',instructions),el('p','取样只增加材料，现有台面不变。可随时退出或更改条件。'),
+        button('取一组试样','craft',()=>act('study',{key})),button('阅读工艺说明','craft',()=>guide('craft',null)));
+      pop.show(c,title,binding(),'craft');
+    }]),'craft',binding());
+  }
   function sceneMenu(sub=false) {
     const rows=[['物品栏 · B','inventory',ctx.openInventory],['取材','create',()=>makeShape()],['取物','retrieve',()=>selectItem('收起的物品',scene().items.filter(p=>p.stored),'retrieve',p=>act('retrieve',{id:p.id,position:ground}))],
       ['选择物品','inspect',()=>selectItem('台面上的物品',free(),'inspect',p=>objectMenu(p.id,p.id,true))],
-      ['时间与力度','time',timeMenu],['撤销','undo',guarded(()=>done(()=>{world.undo();ctx.rebuild()},'已撤销'))],
+      ['自由实验','craft',experiments],['时间与力度','time',timeMenu],['撤销','undo',guarded(()=>done(()=>{world.undo();ctx.rebuild()},'已撤销'))],
       ['保存与载入','save',()=>list('保存与载入',[
         ['保存到浏览器','save',guarded(async()=>{
           const layer=pop.layer;

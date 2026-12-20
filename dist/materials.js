@@ -1,3 +1,4 @@
+import { advanceCycle, validCycle, validGrains, hotThreshold } from './processing.js';
 import { advanceFronts, validFronts } from './solid-state.js';
 import { CONST, equilibrium, slowCooled } from './science.js';
 import { simulateCooling } from './thermal.js';
@@ -202,6 +203,7 @@ export function stepThermal(item) {
     if (s.solidFraction === 0 || (s.solidFraction !== null && previousFraction !== null && s.solidFraction < previousFraction)) {
       if (s.solidFraction === 0 && previousFraction !== 0) {
         s.grainSeed = (s.grainSeed + 0x9e3779b9) >>> 0;
+        delete s.grains;
         remeltMicro(item);
         clearMeltedSolid(item);
       }
@@ -229,9 +231,12 @@ export function stepThermal(item) {
       if (++p.hold >= 24) p.stage = 'cool';
     } else s.process = null;
   }
+  if(r.carbon===null && s.temperature>=hotThreshold(r))s.coldWork=Math.max(0,s.coldWork-.05);
+  advanceCycle(item,p,startThermal);
   const fronts=advanceFronts(item,p.mode);
   s.tick++;
   const row=sample(s,tau);
+  if(s.grains)row.grains=structuredClone(s.grains);
   if(fronts)row.fronts=fronts;
   if(s.structure==='tempered')row.dose=s.temperProgress;
   s.history.push(row);
@@ -304,7 +309,9 @@ function checkThermal(item, legacy) {
     checkSaved(oldGap || s.solidFraction === (liquid?.fraction === null ? null : 1 - (liquid?.fraction ?? 0)));
     if (s.structure === 'austenite') checkSaved(eq.regionId === 'gamma');
   }
+  checkSaved(validGrains(s.grains) && (!s.grains || s.solidFraction!==0));
   if (s.process !== null) {
+    checkSaved(s.process && validCycle(item,s.process));
     const p = s.process;
     checkSaved(p && modes.includes(p.mode) && inRange(p.target, ROOM, MAX_T));
     checkSettings(p);
@@ -343,6 +350,7 @@ function checkThermal(item, legacy) {
   let step = s.tick - s.history.length + 1;
   let previous = null;
   for (const row of s.history) {
+    checkSaved(row && validGrains(row.grains));
     checkSaved(row && row.t === step++ && row.t >= 0 && inRange(row.T, ROOM, MAX_T) && fraction(row.solidFraction)
       && count(row.nuclei) && pathways.includes(row.structure) && (row.tau === null || inRange(row.tau, 0, 3600)));
     checkSaved(validFronts(row,r.carbon) && (row.dose===undefined ||

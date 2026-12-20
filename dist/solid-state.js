@@ -83,5 +83,5 @@ export function snapshot(item,row) {
   const index=s.history.indexOf(row);
   if(index<0 || !replayRows(item).includes(row))throw RangeError('超出范围');
   return {...item,thermal:{...s,temperature:row.T,tick:row.t,solidFraction:row.solidFraction,
-    nuclei:row.nuclei,structure:row.structure,temperProgress:row.dose??0,history:s.history.slice(0,index+1)}};
+    nuclei:row.nuclei,grains:row.grains,structure:row.structure,temperProgress:row.dose??0,history:s.history.slice(0,index+1)}};
 }

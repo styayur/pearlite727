@@ -1,4 +1,5 @@
-import { recipe, density, initialThermal, startThermal, stepThermal } from './materials.js';
+import {processItem,studies} from './processing.js';
+import { recipe, density, initialThermal, startThermal, stepThermal, resistance, applyColdWork } from './materials.js';
 import { contact, stockMass } from './contact.js';
 import { castInMold } from './casting.js';
 import { deformPoint, cutPlastic, validPlastic } from './plasticity.js';
@@ -304,6 +305,15 @@ function supply(scene,p) {
 }
 
 export function applyCommand(scene,action,p={}) {
+  if(action==='study' && Object.hasOwn(studies,p.key)) {
+    const [label,materials]=studies[p.key];
+    let id;
+    for(const material of materials) {
+      id=supply(scene,{material,shape:'rod',size:[4,.8,1],hold:false});
+      record(byId(scene,id),label);
+    }
+    return id;
+  }
   if (action==='create') {needRoom(scene);return create(scene,p)}
   if (action==='supply') return supply(scene,p);
   if (action==='forgetRecipe') {
@@ -451,6 +461,11 @@ export function applyCommand(scene,action,p={}) {
       if(item.parts.length) throw Error('请先拆下部件');
       if(item.fixture) throw Error('支承保持固定几何，可拿持、收藏与回收');
       if(isReference(item)) throw Error('实验参考钢保持实验形态，可观察、收纳、复制或回收');
+      if(action==='craft') {
+        const result=processItem(item,p,{startThermal,resistance,applyColdWork});
+        record(item,result.action,result.detail);
+        return result.cut?cut(scene,item,result.cut):item.id;
+      }
       if(action==='cut') return cut(scene,item,p.fraction);
       if(action==='shape'||action==='punch') {form(item,p,action==='punch');return item.id}
       throw Error('未知操作');

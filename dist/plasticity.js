@@ -67,19 +67,29 @@ export function validPlastic(item, state=item.plastic) {
         Math.abs(node.q-previous.q)>.16+1e-9) return false;
     }
   }
-  return state.events.every(event=>event && ['press','bend','contact','tool'].includes(event.mode) &&
+  return state.events.every(event=>event && ['press','bend','contact','tool','roll','draw','straighten'].includes(event.mode) &&
     Number.isInteger(event.axis) && event.axis>=0 && event.axis<=2 &&
     finite(event.point,0,1) && event.point.length===3 && Number.isFinite(event.amount) && event.amount>=0 && event.amount<=.3);
 }
 
 export function deform(item, {mode,axis=1,point=[.5,1,.5],amount,sign=-1,span=.38}) {
   if(item.fixture) throw Error('支承的几何固定，请加工放在其上的材料');
-  if(!['press','bend','contact','tool'].includes(mode) || ![0,1,2].includes(axis) ||
+  if(!['press','bend','contact','tool','roll','draw','straighten'].includes(mode) || ![0,1,2].includes(axis) ||
     !Number.isFinite(amount) || amount<0 || !Number.isFinite(span) || span<=0)
     throw Error('变形参数无效');
   const state=structuredClone(plasticState(item));
   const dose=clamp(amount,0,.25);
-  if(mode==='bend') {
+  if(mode==='straighten') {
+    if(!state.nodes.some(n=>Math.abs(n.y)+Math.abs(n.z)>1e-6))throw Error('请先选择已弯折的材料');
+    for(const n of state.nodes) {
+      n.work=clamp(n.work+dose*Math.min(1,Math.hypot(n.y,n.z)),0,1);
+      n.y*=1-dose*4;n.z*=1-dose*4;
+    }
+  } else if(mode==='roll'||mode==='draw') {
+    const strain=mode==='draw'?[dose,-dose/2,-dose/2]:[dose*.9,-dose,dose*.1];
+    state.scale=state.scale.map((x,i)=>x*Math.exp(strain[i]));
+    for(const node of state.nodes)node.work=clamp(node.work+dose,0,1);
+  } else if(mode==='bend') {
     if(axis===0 || item.size[0]*state.scale[0]<3*item.size[axis]*state.scale[axis])
       throw Error('弯折需要沿长度放置的棒或片，并从侧向压入');
     for(const node of state.nodes) {

@@ -166,7 +166,7 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
     const t=item.thermal,f=t.solidFraction;
     title.textContent=item.name+' · '+item.id+' · '+fieldIdentity(item);
     summary.textContent=`${t.temperature.toFixed(1)} °C · ${f===null?'固相比例未定':`固相 ${(f*100).toFixed(1)}%`}`+
-      ` · ${t.nuclei===null?'取材晶粒示意':`${t.nuclei} 个有效晶核`}`+
+      ` · ${t.grains?(t.grains.route==='anneal'?'再结晶示意':'正火细化示意'):t.nuclei===null?'取材晶粒示意':`${t.nuclei} 个有效晶核`}`+
       (t.front?' · 生长中':t.lastSolidification?' · 凝固完成':'')+
       (item.micro?.initialization==='legacy-unknown'?' · 旧档既往组织未知':'');
     pause.textContent=isPaused()?'继续热过程':'暂停热过程';
