@@ -1,3 +1,4 @@
+import {appendEvent as record,checkpoint} from './ledger.js';
 import {processItem,studies} from './processing.js';
 import { recipe, density, initialThermal, startThermal, stepThermal, resistance, applyColdWork } from './materials.js';
 import { contact, stockMass } from './contact.js';
@@ -23,10 +24,6 @@ export function bounded(value,min,max,label) {
 }
 export const byId = (scene,id) => scene.items.find(p=>p.id===id);
 export const materialName = item => item.recipe?.name || item.name;
-function record(item,action,detail='') {
-  item.history.push({action,detail});
-  if (item.history.length>48) item.history.shift();
-}
 function position(value) {
   if (!Array.isArray(value) || value.length!==2) throw Error('需要台面位置');
   return value.map(n=>bounded(n,-50,50,'位置'));
@@ -305,6 +302,11 @@ function supply(scene,p) {
 }
 
 export function applyCommand(scene,action,p={}) {
+  if(action==='checkpoint')return checkpoint(scene,p.id);
+  if(action==='unpin') {
+    if(!Number.isInteger(p.index)||!scene.milestones?.[p.index])throw Error('关键状态已变化');
+    scene.milestones.splice(p.index,1);return;
+  }
   if(action==='study' && Object.hasOwn(studies,p.key)) {
     const [label,materials]=studies[p.key];
     let id;
@@ -364,10 +366,11 @@ export function applyCommand(scene,action,p={}) {
     if (item.parts.length) throw Error('请选定需要处理的部件');
     const subject=item.container?batchOf(item):item;
     if(!subject)throw Error('容器为空，请先装料');
-    startThermal(subject,action,p.options??{});
+    const path=startThermal(subject,action,p.options??{});
     const label=({heat:'加热',slow:'缓冷',quench:'淬火',temper:'回火'})[action];
-    record(item,label);
-    if(item.container)record(subject,label,item.id);
+    const param=[path.target+' °C','×'+path.cooling,path.nucleation,path.treatment].join(' · ');
+    record(item,label,param);
+    if(item.container)record(subject,label,item.id+' · '+param);
     return item.id;
   }
   if(action==='load') {

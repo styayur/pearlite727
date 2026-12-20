@@ -1,3 +1,4 @@
+import {eligible,validEvents,pinLimit} from './ledger.js';
 import { recipe, materialVersion, migrateLegacyThermal, validateThermal } from './materials.js';
 import { legacyMaterialVersion } from './material-recipes.js';
 import { validPlastic } from './plasticity.js';
@@ -78,7 +79,7 @@ export function decodeScene(source) {
       p.position=[p.motion.position[0],p.motion.position[2]];
     }
     check(p.parent===null||id(p.parent));check(p.origin===null||id(p.origin));
-    check(Array.isArray(p.parts)&&Array.isArray(p.history)&&p.history.length<=48&&p.history.every(e=>plain(e)&&text(e.action,48)&&text(e.detail,240)));
+    check(Array.isArray(p.parts)&&validEvents(p));
     check(Array.isArray(p.marks)&&p.marks.length<=96);
     if(p.workMode!==undefined) check(['hammer','punch'].includes(p.kind)&&['contact','press','bend'].includes(p.workMode));
     if(p.support!==undefined)check(id(p.support));
@@ -137,13 +138,24 @@ export function decodeScene(source) {
   check(usage.active<=activeLimit && usage.stored<=collectionLimit);
   if(s.held!==null) check(byId(s,s.held)&&!byId(s,s.held).stored&&!byId(s,s.held).parent);
   if(s.section!==null) check(byId(s,s.section)&&!byId(s,s.section).stored&&!byId(s,byId(s,s.section).parent)?.stored);
+  if(s.milestones!==undefined) {
+    check(Array.isArray(s.milestones)&&s.milestones.length<=pinLimit && data.version===sceneVersion);
+    // Reuse the regular loader with a single detached root and no nested journal.
+    s.milestones=s.milestones.map(root=>{
+      check(plain(root)&&Array.isArray(root.parts)&&eligible(root));
+      const single={...s,items:[root],milestones:undefined,held:null,section:null,recipes:[]};
+      return decodeScene(encodeScene(single)).items[0];
+    });
+  }
+  if(s.comparison!==undefined)check(Array.isArray(s.comparison)&&s.comparison.length===2&&
+    s.comparison.every(x=>typeof x==='string'&&/^(p[1-9]\d{0,8}|m[0-7])$/.test(x)));
   delete s.pourStream;
   s.version=sceneVersion;
   s.modelVersion=modelVersion;
   return s;
 }
 export function download(name,data) {
-  const href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+  const href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:'application/json'}));
   const a=document.createElement('a');a.href=href;a.download=name;a.click();
   setTimeout(()=>URL.revokeObjectURL(href),1000);
 }

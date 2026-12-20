@@ -1,5 +1,9 @@
 # 验收记录
 
+## v0.12.0 · Materials in Motion
+
+tests/notebook.test.mjs 覆盖试样快照、超过 48 条的操作档案、旧存档默认值、损坏记录、混合批次、实测分轨及导入后逐步复算。tests/motion_browser.py URL 目录 12 用公共控件验证热过程、相图、加工、标记前后状态、导出三种文件、重新导入及移除快照。浏览器触屏为仿真。另运行 node --test tests/*.test.mjs、tests/languages.py、tests/phase_browser.py、tests/bench_consolidation.py --soak 与 tests/bench_app.py --churn。
+
 ## v0.11.0 · Craftsmanship
 
 运行 node --test tests/*.test.mjs。processing.test.mjs 检验六种材料同力度响应、热加工、五组试样撤销、退火与正火、保留余料、淬火回火、过程暂停、存档和非法状态。tests/motion_browser.py URL 目录 11 从公开控件操作轧制、正火与自由取样，覆盖三引擎桌面英文和双语触屏仿真。

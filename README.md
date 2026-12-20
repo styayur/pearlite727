@@ -2,9 +2,15 @@
 
 珠熹727 是一个自由材料与工具沙盒。把一块钢装成锤头，拿起来敲铜片，再沿着压痕剖开观察。同一件材料可以继续受热、冷却、拆装、切分和保存。台面从三件材料开始，取材与工具始终开放。
 
-**珠熹727 v0.11.0 · Craftsmanship**　[在线试玩](https://styayur.github.io/pearlite727/) · [下载与发行说明](https://github.com/styayur/pearlite727/releases/tag/v0.11.0)
+**珠熹727 v0.12.0 · Materials in Motion**　[在线试玩](https://styayur.github.io/pearlite727/) · [下载与发行说明](https://github.com/styayur/pearlite727/releases/tag/v0.12.0)
 
-**English.** A free materials and tools sandbox. Make a hammer or a flat-ended punch, use it on another piece, explore its interior and return to the same work after saving. Runs locally in a browser with an offline illustrated handbook in Chinese, English or parallel text, English or parallel text, English or parallel text.
+**English.** A free materials and tools sandbox. Make a hammer or a flat-ended punch, use it on another piece, explore its interior and return to the same work after saving. Runs locally in a browser with an offline illustrated handbook in Chinese, English or parallel text.
+
+## v0.12.0 · Materials in Motion
+
+用 E → 试样对照打开双试样工作台，选择实物或已装料容器。记录关键状态，返回现场继续热处理、加工，再选择 ◆ 快照比较。热曲线、材料中面、来源质量、平衡相和组织进度均来自现场。导出实验 JSON、CSV 或 PNG。用保存与载入 → 导入现场 JSON 复现实验。记录不增加台面质量。旧存档可继续使用。
+
+Open Compare specimens from the E menu. Save a snapshot, work the specimen, then compare the original and current states. Export a chart, a history table or a restorable experiment.
 
 ## v0.11.0 · Craftsmanship
 
@@ -83,7 +89,7 @@ npm test
 npm run build
 ```
 
-也可直接运行 `python -m http.server 8000 --directory dist`。构建结果位于 `release/v0.11.0/`。网页包内的 `version.json` 记录发行提交、材料版本与场景模型版本。相图的双语及触屏回归使用 Python Playwright，启动本地服务后执行 `python tests/phase_browser.py http://127.0.0.1:8000/`，需要 Chrome、Firefox 和 WebKit。下载源码包时保留根目录中的 `.git_archival.txt`，构建脚本从中读取归档对应的提交。
+也可直接运行 `python -m http.server 8000 --directory dist`。构建结果位于 `release/v0.12.0/`。网页包内的 `version.json` 记录发行提交、材料版本与场景模型版本。相图的双语及触屏回归使用 Python Playwright，启动本地服务后执行 `python tests/phase_browser.py http://127.0.0.1:8000/`，需要 Chrome、Firefox 和 WebKit。下载源码包时保留根目录中的 `.git_archival.txt`，构建脚本从中读取归档对应的提交。
 
 维护者从 main 手动运行 Pages 工作流，输入已核验的完整提交 SHA。工作流测试该提交、生成网页 ZIP，并将同一 ZIP 解压到独立目录发布。在线试玩与离线包使用同一套静态资源。
 
