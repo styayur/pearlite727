@@ -1,3 +1,4 @@
+import {eligible} from './ledger.js';
 import {routes,studies,optionsFor,formingState,thermalPath} from './processing.js';
 import {migrate,save,load,backup} from './browser-save.js';
 import { castingMolds } from './casting.js';
@@ -288,6 +289,7 @@ export function createMenus(ctx) {
     ].map(([label,axis])=>[label,'section',()=>done(()=>bench.setSectionAxis(axis))]),'section')]);
     if(isReference(p)&&!p.parent)rows.push(['等温贝氏体处理','kinetics',()=>kineticsMenu(id),binding(id)]);
     else if(p.thermal&&!p.fixture)rows.push(['热处理','process',()=>thermalMenu(id)]);
+    if(eligible(p))rows.push(['试样对照','notebook',()=>ctx.compare(p.id)]);
     if(!isReference(p)&&optionsFor(p).length)rows.push(['加工工艺','craft',()=>craft(p)]);
     if((p.thermal||isReference(p))&&!p.fixture)rows.push(['进入材料内部','metallogenesis',()=>ctx.observeMicro(id)]);
     rows.push([scene().section===id?'合上剖面':'剖视','section',()=>act('section',{id})],['查看','inspect',()=>inspect(p)]);
@@ -338,7 +340,7 @@ export function createMenus(ctx) {
   function sceneMenu(sub=false) {
     const rows=[['物品栏 · B','inventory',ctx.openInventory],['取材','create',()=>makeShape()],['取物','retrieve',()=>selectItem('收起的物品',scene().items.filter(p=>p.stored),'retrieve',p=>act('retrieve',{id:p.id,position:ground}))],
       ['选择物品','inspect',()=>selectItem('台面上的物品',free(),'inspect',p=>objectMenu(p.id,p.id,true))],
-      ['自由实验','craft',experiments],['时间与力度','time',timeMenu],['撤销','undo',guarded(()=>done(()=>{world.undo();ctx.rebuild()},'已撤销'))],
+      ['试样对照','notebook',()=>ctx.compare()],['自由实验','craft',experiments],['时间与力度','time',timeMenu],['撤销','undo',guarded(()=>done(()=>{world.undo();ctx.rebuild()},'已撤销'))],
       ['保存与载入','save',()=>list('保存与载入',[
         ['保存到浏览器','save',guarded(async()=>{
           const layer=pop.layer;

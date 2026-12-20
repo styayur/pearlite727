@@ -1,5 +1,11 @@
 # 版本记录
 
+## v0.12.0 · Materials in Motion
+
+用 E → 试样对照打开双试样工作台，选择实物或已装料容器。记录关键状态，返回现场继续热处理、加工，再选择 ◆ 快照比较。热曲线、材料中面、来源质量、平衡相和组织进度均来自现场。导出实验 JSON、CSV 或 PNG。用保存与载入 → 导入现场 JSON 复现实验。记录不增加台面质量。旧存档可继续使用。
+
+Open Compare specimens from the E menu. Save a snapshot, work the specimen, then compare the original and current states. Export a chart, a history table or a restorable experiment.
+
 ## v0.11.0 · Craftsmanship
 
 对独立实物按 E → 加工工艺，可选局部锻造、平轧、拉伸、压缩、矫直、保留余料的切削以及适用的退火、正火、奥氏体化与淬火、回火路径。查看菜单列出尺寸和冷作状态。台面空处按 E → 自由实验，可加入五组可修改试样。菜单、说明和手册支持三种语言。所有加工量和组织响应均为 illustrative。

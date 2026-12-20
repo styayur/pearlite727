@@ -1,3 +1,4 @@
+import {appendEvent} from './ledger.js';
 import { stockMass } from './contact.js';
 import { density, startThermal } from './materials.js';
 
@@ -41,7 +42,6 @@ export function castInMold(item, mold) {
   item.materialOrigin=item.id;
   item.thermal.coldWork = 0;
   item.thermal.lastSolidification = null;
-  item.history.push({action:'浇铸', detail:source + ' → ' + name + ' · ' + grams.toFixed(3) + ' g'});
-  if (item.history.length > 48) item.history.shift();
+  appendEvent(item,'浇铸',source+' → '+name+' · '+grams.toFixed(3)+' g');
   return item.id;
 }

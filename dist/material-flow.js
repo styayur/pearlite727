@@ -1,3 +1,4 @@
+import {events,appendEvent as history,validEvents} from './ledger.js';
 import { density, stepThermal, validateThermal, recipe } from './materials.js';
 import { stockMass } from './contact.js';
 import { initializeMicro, fieldIdentity, validMicro } from './metallogenesis.js';
@@ -65,17 +66,15 @@ function withThermalStage(contribution,batch) {
 function sourcesOf(item,mass) {
   if(item.provenance) {
     const total=item.provenance.sources.reduce((s,p)=>s+p.mass,0);
-    return item.provenance.sources.map(p=>({
-      ...withThermalStage(p,item),mass:p.mass*mass/total,
-      history:[...copy(p.history),...copy(item.history)].slice(-48)
-    }));
+    return item.provenance.sources.map(p=>{
+      const all=copy([...events(p),...events(item)]);
+      return {...withThermalStage(p,item),mass:p.mass*mass/total,
+        priorOperations:all.slice(0,-48),history:all.slice(-48)};
+    });
   }
   return [{item:item.id,field:fieldIdentity(item),mass,recipe:copy(item.recipe),
     thermalHistory:copy(item.thermal.history),
-    history:copy(item.history)}];
-}
-function history(batch,action,detail) {
-  batch.history.push({action,detail});batch.history=batch.history.slice(-48);
+    priorOperations:copy(item.priorOperations),history:copy(item.history)}];
 }
 function settleShape(container,batch) {
   if(batch.thermal.solidFraction!==0 && !batch.flow.received)return;
@@ -116,7 +115,7 @@ export function loadMaterial(scene,container,item) {
 function receivedBatch(scene,source,grams,container) {
   const id=nextIdentity(scene),seed=(source.seed+Number(id.slice(1))*2654435761)>>>0;
   const batch={id,seed,kind:'stock',name:source.recipe.name,shape:container.container.kind==='crucible'||container.container.kind==='tray'?'block':container.container.kind,
-    size:[1,1,1],marks:[],history:copy(source.history),origin:source.id,parent:null,parts:[],stored:false,
+    size:[1,1,1],marks:[],history:copy(source.history),priorOperations:copy(source.priorOperations),origin:source.id,parent:null,parts:[],stored:false,
     recipe:copy(source.recipe),thermal:copy(source.thermal),materialOrigin:id};
   batch.thermal.seed=seed;batch.thermal.grainSeed=seed;
   batch.thermal.nuclei=batch.thermal.grainSize=batch.thermal.lastSolidification=null;
@@ -273,7 +272,7 @@ export function validateContainer(item,seen,next) {
     const mix=recipe(b.recipe.id,b.recipe.carbon);
     if(JSON.stringify(mix)!==JSON.stringify(b.recipe)||!validMicro(b))throw Error('批次材料场无效');
     if(!Array.isArray(b.size)||b.size.length!==3||b.size.some(n=>!Number.isFinite(n)||n<=0||n>32)||
-      !Array.isArray(b.marks)||b.marks.length>96||!Array.isArray(b.history)||b.history.length>48)
+      !Array.isArray(b.marks)||b.marks.length>96||!validEvents(b))
       throw Error('批次几何无效');
     validateThermal(b);
   }
@@ -282,7 +281,7 @@ export function validateSources(sources,mass) {
   if(!Array.isArray(sources)||!sources.length||sources.length>256)throw Error('来源无效');
   for(const p of sources) {
     if(!/^p[1-9]\d{0,8}$/.test(p.item)||!/^p[1-9]\d{0,8}@\d{1,12}$/.test(p.field)||
-      !Number.isFinite(p.mass)||p.mass<=0||!Array.isArray(p.history)||p.history.length>48)throw Error('来源质量无效');
+      !Number.isFinite(p.mass)||p.mass<=0||!validEvents(p))throw Error('来源质量无效');
     recipe(p.recipe.id,p.recipe.carbon);
     if(p.thermalHistory!==undefined && (!Array.isArray(p.thermalHistory)||p.thermalHistory.length>192||
       p.thermalHistory.some(row=>!Number.isFinite(row.T)||row.T<20||row.T>1600)))

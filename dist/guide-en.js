@@ -1,5 +1,12 @@
 // Title, introduction, then one translation per source paragraph. Derived entries share their parent body.
 export const handbook = {
+  "notebook": [
+    "Specimen comparisons and records",
+    "Press E on the bench or on a separate specimen and choose Compare specimens. Progress pauses while the comparison is open and resumes on exit.",
+    "Save a snapshot of one specimen, exit and process it. Compare the current piece with its ◆ snapshot. These frozen records add no mass to the bench. Keep up to eight.",
+    "Compare cooling paths at equal carbon content or different compositions after the same treatment. The solid A and dashed B curves start at their respective first retained steps. Midplane sections track material coordinates and project nominal deformation at the same centimetre scale. Area does not measure mass fraction.",
+    "Experiment JSON carries the restorable scene, process conditions, origins and selection. The CSV separates model steps from measured seconds. Export the plot as PNG for class. Normalized enthalpy is a sandbox ledger quantity. Relative resistance and supplier data have different evidence levels."
+  ],
   "craft": [
     "Processing and open experiments",
     "Press E over empty bench space and open Experiments to add a set. Press E on one specimen and choose Processing.",

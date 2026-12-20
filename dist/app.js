@@ -101,7 +101,7 @@ function act(action,p) {
     if(action==='craft')note(selected?.thermal?.process?'热处理已启动，可在材料内部观察':'加工已完成，可查看材料和加工历史');
     if(action==='undoRecycle')note('已恢复原件和部件');
     if(action==='take')note('移动指针把玩 · Q / R 转动 · 滚轮升降 · 点空处放手');
-    if(['slow','heat','quench','temper','kinetics'].includes(action)&&world.scene.paused || action==='craft'&&selected?.thermal?.process&&world.scene.paused)note('处理已就绪，热过程已暂停');
+    if(world.scene.paused && (['slow','heat','quench','temper','kinetics'].includes(action) || action==='craft'&&selected?.thermal?.process))note('处理已就绪，热过程已暂停');
     return true;
   } catch(e) {
     if(pop.open)pop.error(e.message);else note(e.message);
@@ -189,7 +189,16 @@ function follow(x,y) {
   const [gx,gz]=bench.ground(x,y);
   physics.target([gx+gripOffset[0],holdHeight,gz+gripOffset[1]]);
 }
-const menus=createMenus({world,pop,act,close,note,guide,redraw,bench,rebuild,openInventory,observeMicro,turn,lift,
+async function compare(id) {
+  if(reading)return;
+  interrupt();close();reading=true;
+  const leave=()=>{reading=false;last=performance.now();redraw();canvas.focus({preventScroll:true})};
+  try {
+    const {openLab}=await import('./notebook.js');
+    openLab(world,id,leave);
+  } catch(e) {if(reading)leave();note(e.message)}
+}
+const menus=createMenus({world,compare,pop,act,close,note,guide,redraw,bench,rebuild,openInventory,observeMicro,turn,lift,
   pour:(source,target,grams)=>{
     try {pouring.start(source,target,grams);close();note('正在对准与倾转 · Esc 停止并保留已转移物料')}
     catch(error){pop.error(error.message)}
