@@ -24,6 +24,8 @@ const catalog = {
   unresolved: ['组织待定', '#a8a29c', 'unknown', '这条成分或处理路径缺少组织模型。剖面保留材料轮廓，具体相比例和形貌待定。'],
 };
 
+export function constituentName(id) {return catalog[id]?.[0]??catalog.unresolved[0]}
+
 function section(id, extra = {}) {
   const [name, color, kind, description] = catalog[id];
   return { id, name, color, kind, description, evidence: 'illustrative', fraction: null, ...extra };

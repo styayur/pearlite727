@@ -802,7 +802,7 @@ export const terms = {
   "台面没有足够的空位，请先移开或收起物品": "Clear space on the bench",
   "需要长、高、宽": "Length, height and width required",
   "未知形状": "Unknown shape",
-  "按配方取出新的材料": "Supply fresh stock from recipe",
+  "按配方取出新的材料": "Fresh stock from recipe",
   "请先取出或拆下这件物品": "Retrieve or detach this item first",
   "实验参考钢不装配为工具": "Reference steel cannot be a tool",
   "请选择独立材料部件": "Select independent stock",

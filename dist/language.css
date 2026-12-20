@@ -5,7 +5,7 @@ body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidde
 [data-lang] :is(.pg-head,.inventory header,.inventory nav,.micro-toolbar) { flex-wrap:wrap; gap:6px }
 [data-lang] :is(.pg-shell,.pg-body,.inv-panel,.inv-slot,.micro-toolbar label,.pg-head button,.micro-panel select,.pg-guide select,#menu select) {min-width:0;max-width:100%}
 [data-lang] :is(.inventory,.micro-panel,.pg-guide,#menu,button,#hover,#notice) { overflow-wrap:anywhere }
-[data-lang=bi] :is(button, label, a, p, .pg-group, .pg-context, h1, h2, h3, strong, small, summary, figcaption, .pd-slow, .pd-probe, #notice, #hover, #menu .heading span) {white-space:pre-line}
+[data-lang=bi] :is(button, label, a, p, li, .pg-group, .pg-context, h1, h2, h3, strong, small, summary, figcaption, .pd-slow, .pd-probe, #notice, #hover, #menu .heading span) {white-space:pre-line}
 [data-lang] #hint { width:max-content;max-width:94vw;text-align:center;white-space:pre-line }
 [data-lang] #hover {max-width:94vw}
 [data-lang] #menu dl {grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6px}

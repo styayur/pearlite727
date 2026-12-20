@@ -16,6 +16,7 @@ const mechanisms={
   particle:['第二相强化','位错被第二相颗粒阻碍，可以弯曲并绕过颗粒。形貌与数量为机制演示。']
 };
 
+import {constituentName} from './material-sections.js';
 import {label,languageControl} from './i18n.js';
 export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPaused}) {
   const doc=host.ownerDocument;
@@ -136,7 +137,7 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
       // Re-read the point when the material transforms. Its spatial identity
       // is stable even while its phase or grain ownership changes.
       selected=createSampler(item)(selected.coordinate);
-      selectedText.textContent=`${selected.grain??'液体 / 组织待定'} · ${selected.name} · ${selected.structure} · 材料坐标 `+
+      selectedText.textContent=`${selected.grain??'液体 / 组织待定'} · ${[...new Set([selected.name,constituentName(selected.structure)])].join(' / ')} · 材料坐标 `+
         selected.coordinate.map(x=>x.toFixed(4)).join(', ')+
         (selected.orientation?' · 取向轴 '+selected.orientation.map(x=>x.toFixed(2)).join(', '):'');
       selectedText.dataset.grain=selected.grain??'';

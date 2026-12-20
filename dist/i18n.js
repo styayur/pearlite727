@@ -25,7 +25,10 @@ export function english(raw) {
 export function pair(zh,en,compact=false) {
   if(mode==='zh'||!en||zh===en)return zh;
   if(mode==='en')return en;
-  return compact?zh+' ('+en+')':zh+'\n'+en;
+  if(!compact)return zh+'\n'+en;
+  const shared=zh.match(/^(?:°C · |· |s · |°C |Fe₃C |δ )/)?.[0];
+  if(shared && en.startsWith(shared))return zh+' ('+en.slice(shared.length)+')';
+  return zh+' ('+en+')';
 }
 export function label(zh,compact=false) {
   if(mode==='zh'||!han.test(zh))return zh;
