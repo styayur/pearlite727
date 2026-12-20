@@ -1,3 +1,4 @@
+import {localize} from './i18n.js';
 export function el(tag,txt='',props={}) {
   const node=document.createElement(tag);node.textContent=txt;
   Object.assign(node,props);return node;
@@ -48,7 +49,7 @@ export class Popover {
     const top=this.stack.at(-1);
     if(this.onLayer && !this.onLayer(top.context))return;
     this.host.hidden=false;this.host.replaceChildren(top.pane);
-    this.place();
+    localize(top.pane);this.place();
     (top.focus?.isConnected?top.focus:this.host.querySelector('button,input,select'))?.focus({preventScroll:true});
   }
   place() {

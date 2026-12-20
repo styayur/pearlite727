@@ -1,3 +1,4 @@
+import {installLanguage,languageControl,localize} from './i18n.js';
 import { Workshop, byId, tick } from './workshop.js';
 import { createBench } from './bench-view.js';
 import { Popover } from './popover.js';
@@ -14,6 +15,10 @@ import { createPouring } from './pouring.js';
 import { isReference } from './kinetics.js';
 
 const $=s=>document.querySelector(s), canvas=$('#bench'), reader=$('#reader'), hover=$('#hover');
+installLanguage();
+const switcher=languageControl();
+switcher.id='bench-language';
+document.body.append(switcher);
 const world=new Workshop(), bench=createBench(canvas), pop=new Popover($('#menu'),canvas);
 const sound=createSound(()=>world.scene);
 let processing=[];
@@ -39,7 +44,14 @@ function sync(reset=false, geometryChanged=false) {
       (!p.parent || !byId(world.scene,p.parent)?.stored));
   }
 }
-function redraw() {sync();bench.draw(world.scene)}
+// Keep physics and grip queries synchronous. Submit at most one visible scene
+// for a burst of inventory edits, flushing early for a pointer hit test.
+let pendingDraw=false;
+function redraw() {pendingDraw=false;sync();bench.draw(world.scene)}
+function pick(...args) {
+  if(pendingDraw)redraw();
+  return bench.pick(...args);
+}
 function rebuild() {
   interrupt();clearMicroCache();gripOffset=[0,0];sync(true);
   const restored=physics.pose(world.scene.held,1);
@@ -57,13 +69,14 @@ function note(message) {
 }
 function point(x,y,selection) {
   keyboardSelection=selection!==undefined;
-  pointer=[x,y];hit=selection===undefined?bench.pick(x,y):selection;
+  pointer=[x,y];hit=selection===undefined?pick(x,y):selection;
   bench.highlight(hit);
   const p=hit&&byId(world.scene,hit.part||hit.id);
   hover.hidden=!p||pop.open||reading||!!gesture;
   if(!hover.hidden) {
     const name=hit.feature&&p.thermal?microFeatures(p).find(f=>f.id===hit.feature)?.name:null;
     hover.textContent=name||p.name;
+    localize(hover);
     hover.style.left=Math.min(innerWidth-hover.offsetWidth-4,x+15)+'px';hover.style.top=Math.max(3,y-28)+'px';
   }
 }
@@ -73,7 +86,9 @@ function act(action,p) {
     pouring.stop();
     const id=world.run(action,p);
     micro?.update(true);
-    close();redraw();
+    close();
+    if(action==='supply' || action==='recycle') {sync();pendingDraw=true}
+    else redraw();
     if(['recycle','store','undoRecycle'].includes(action))clearMicroCache();
     const selected=byId(world.scene,id);
     if(world.scene.held && ['take','supply','retrieve','copy'].includes(action)) {
@@ -177,13 +192,13 @@ function menuAt(x,y,selection) {
   if(reading||micro||inventory.isOpen())return;
   interrupt();
   hover.hidden=true;$('#hint').hidden=true;
-  const picked=selection===undefined?bench.pick(x,y):selection;
+  const picked=selection===undefined?pick(x,y):selection;
   bench.highlight(picked);hit=picked;menus.open(picked,x,y,bench.ground(x,y));
 }
 function tap(x,y) {
   if(physics.striking)return;
   const held=byId(world.scene,world.scene.held);
-  const h=bench.pick(x,y,!!held);
+  const h=pick(x,y,!!held);
   if(held && h && h.id!==held.id && ['hammer','punch'].includes(held.kind)) {
     if(isReference(byId(world.scene,h.id))) {note('实验参考钢不参与敲击与塑变');return}
     const binding=bindStrike(world.scene,h);
@@ -293,6 +308,7 @@ window.addEventListener('keydown',e=>{
   }
 });
 if(matchMedia('(pointer:coarse)').matches)$('#hint').textContent='点物品拿起 · 长按操作 · 双指缩放';
+document.addEventListener('pearlite-language',()=>pop.place());
 window.addEventListener('resize',()=>pop.place());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt();last=performance.now()});
 window.addEventListener('pagehide',e=>{interrupt();if(!e.persisted){micro?.dispose();physics.dispose();bench.destroy()}});
@@ -328,7 +344,7 @@ function frame(now) {
       }
     } else elapsed=0;
     if(micro)micro.update();
-    else if(changed || bench.animating()){if(pop.open)menus.ensure();redraw()}
+    else if(pendingDraw || changed || bench.animating()){if(pop.open)menus.ensure();redraw()}
   } else {physicsTime=0;elapsed=0}
   last=now;requestAnimationFrame(frame);
 }

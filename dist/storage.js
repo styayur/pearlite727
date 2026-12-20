@@ -9,7 +9,7 @@ import { byId, modelVersion, sceneVersion, limit, activeLimit, collectionLimit, 
 
 export const saveKey='pearlite727.workshop.v2';
 const header={application:'PearLite727',version:sceneVersion,model:modelVersion};
-const models=new Map([[2,'workshop-1'],[3,'workshop-2'],[4,'workshop-3'],[5,'workshop-4'],[6,'workshop-5'],[sceneVersion,modelVersion]]);
+const models=new Map([[2,'workshop-1'],[3,'workshop-2'],[4,'workshop-3'],[5,'workshop-4'],[6,'workshop-5'],[7,'workshop-6'],[sceneVersion,modelVersion]]);
 export const maxSaveBytes=32_000_000;
 function check(ok) {if (!ok) throw Error('存档内容无效，原现场已保留')}
 const plain=x=>x!==null && typeof x==='object' && !Array.isArray(x);
@@ -26,7 +26,7 @@ function parse(source) {
   try {data=JSON.parse(source)} catch {throw Error('无法读取 JSON 文本')}
   if(!plain(data)||data.application!==header.application||
     !models.has(data.version)||data.model!==models.get(data.version))
-    throw Error('支持 v0.2.0 至 v0.9.0 现场或配方。v0.1 实验记录请用原型打开。');
+    throw Error('支持 v0.2.0 起的正式现场或配方。v0.1 实验记录请用原型打开。');
   return data;
 }
 function validatedRecipe(value,legacy) {

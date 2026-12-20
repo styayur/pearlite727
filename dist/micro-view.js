@@ -16,6 +16,8 @@ const mechanisms={
   particle:['第二相强化','位错被第二相颗粒阻碍，可以弯曲并绕过颗粒。形貌与数量为机制演示。']
 };
 
+import {constituentName} from './material-sections.js';
+import {label,languageControl} from './i18n.js';
 export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPaused}) {
   const doc=host.ownerDocument;
   function node(tag,text,attributes={}) {
@@ -43,7 +45,7 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
   const panel=node('section','',{className:'micro-panel'});
   panel.setAttribute('role','dialog');panel.setAttribute('aria-label','材料内部');
   const header=node('header'),back=button('返回原剖面',onClose,header),title=node('strong');
-  header.append(title);
+  header.append(title,languageControl());
   button('物品栏 · B',onInventory,header);
   button('解释 · i',()=>onGuide(isReference(item)?'kinetics':'metallogenesis'),header);
   button('热过程曲线',()=>onGuide(isReference(item)?'kinetics':'cooling-curves'),header);
@@ -135,7 +137,7 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
       // Re-read the point when the material transforms. Its spatial identity
       // is stable even while its phase or grain ownership changes.
       selected=createSampler(item)(selected.coordinate);
-      selectedText.textContent=`${selected.grain??'液体 / 组织待定'} · ${selected.name} · ${selected.structure} · 材料坐标 `+
+      selectedText.textContent=`${selected.grain??'液体 / 组织待定'} · ${[...new Set([selected.name,constituentName(selected.structure)])].join(' / ')} · 材料坐标 `+
         selected.coordinate.map(x=>x.toFixed(4)).join(', ')+
         (selected.orientation?' · 取向轴 '+selected.orientation.map(x=>x.toFixed(2)).join(', '):'');
       selectedText.dataset.grain=selected.grain??'';
@@ -208,7 +210,7 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
   }
   function drawSpace() {
     build();projected=[];
-    if(!faces.length) {ctx.fillStyle='#556760';ctx.textAlign='center';ctx.fillText('当前剖面未见所选相',canvas.width/2,canvas.height/2);return}
+    if(!faces.length) {ctx.fillStyle='#556760';ctx.textAlign='center';ctx.fillText(label('当前剖面未见所选相',true),canvas.width/2,canvas.height/2,canvas.width*.96);return}
     const project=projection(faces.flatMap(f=>f.points));
     for(const face of faces) {
       const points=face.points.map(project);
@@ -262,7 +264,7 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
     }
     ctx.stroke();
     ctx.fillStyle='#315b50';ctx.textAlign='left';ctx.font='14px sans-serif';
-    ctx.fillText('位错线 · 机制示意',left,top-18);
+    ctx.fillText(label('位错线 · 机制示意',true),left,top-18,canvas.width-left);
     readout();
   }
   function draw() {
@@ -348,6 +350,7 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
       }
     }
   },options);
+  doc.addEventListener("pearlite-language",()=>draw(),options);
   const resize=new ResizeObserver(()=>draw());resize.observe(canvas);
   configure();update(true);back.focus();
   return {update,dispose() {

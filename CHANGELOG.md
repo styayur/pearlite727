@@ -1,5 +1,9 @@
 # 版本记录
 
+## v0.9.1 · Consolidation
+
+右上角切换简体中文、English 或中英对照。可用 [?lang=bi#guide/phase-diagram](https://styayur.github.io/pearlite727/?lang=bi#guide/phase-diagram) 直达双语相图。菜单、物品栏、材料内部与 46 章手册共用语言选择，手册支持双语搜索。恢复 v0.6–0.7 现场读取，合并同一帧内连续取材和回收的重复绘制。
+
 ## v0.9.0 · Fe–Fe₃C / 铁碳相图
 
 - 相图与材料计算共用 `fe-fe3c-teaching-v2`。依据 Okamoto 的亚稳估值补齐高碳侧液相线、液相与渗碳体共存区及渗碳体端点。新热步骤会识别这一区域内的部分凝固和熔清。旧档原有的未知记录仍可读取。

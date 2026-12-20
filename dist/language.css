@@ -1,0 +1,30 @@
+
+[data-language] { min-height:38px; max-width:100%; font:14px system-ui; border:1px solid #abb9ae; background:#f8faf6; color:#315b50; border-radius:6px; padding:4px }
+#bench-language { position:fixed; top:max(10px,env(safe-area-inset-top)); right:12px; background:#f8faf699; z-index:2; }
+body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidden]),#menu:not([hidden])) #bench-language { display:none }
+[data-lang] :is(.pg-head,.inventory header,.inventory nav,.micro-toolbar) { flex-wrap:wrap; gap:6px }
+[data-lang] :is(.pg-shell,.pg-body,.inv-panel,.inv-slot,.micro-toolbar label,.pg-head button,.micro-panel select,.pg-guide select,#menu select) {min-width:0;max-width:100%}
+[data-lang] :is(.inventory,.micro-panel,.pg-guide,#menu,button,#hover,#notice) { overflow-wrap:anywhere }
+[data-lang=bi] :is(button, label, a, p, li, .pg-group, .pg-context, h1, h2, h3, strong, small, summary, figcaption, .pd-slow, .pd-probe, #notice, #hover, #menu .heading span) {white-space:pre-line}
+[data-lang] #hint { width:max-content;max-width:94vw;text-align:center;white-space:pre-line }
+[data-lang] #hover {max-width:94vw}
+[data-lang] #menu dl {grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6px}
+[data-lang] .inventory {grid-template-columns:minmax(0,1fr)}
+[data-lang] .inventory .inv-card {grid-template-columns:minmax(0,1fr)}
+[data-lang] .pg-guide .pg-head {padding:7px 12px}
+[data-lang] .pg-head [data-language] {font-size:13px}
+[data-lang] .micro-panel {overflow:auto}
+[data-lang] .micro-toolbar select {width:100%}
+@media(max-width:760px){
+  [data-lang] .pg-head {display:grid;grid-template-columns:1fr 1.3fr 1fr}
+  [data-lang] .pg-head span {display:none}
+  [data-lang] .pg-head :is(button,select){padding:4px;font-size:12px}
+  [data-lang] .micro-panel {grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(220px,1fr) minmax(195px,34vh)}
+  [data-lang] .micro-panel header button{padding:6px;font-size:13px}
+  [data-lang] .inventory nav button {font-size:13px;padding:6px}
+  [data-lang] .inventory [data-language] {max-width:44%}
+  [data-lang] .micro-controls {grid-template-columns:1fr}
+  [data-lang] .micro-toolbar label {flex:1 1 100px}
+}
+@media(pointer:coarse){[data-lang] :is(button,[data-language]){min-height:44px}}
+@media(max-width:380px){:is([data-lang=bi],[data-lang=en]) .inv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

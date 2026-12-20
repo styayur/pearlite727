@@ -58,6 +58,7 @@ function thumbnail(kind,size,color,handle,cavity) {
   const url=canvas.toDataURL();thumbs.set(key,url);return url;
 }
 
+import {languageControl} from './i18n.js';
 export function createInventory({world,act,close,guide,notice,onClose=close}) {
   if(![...document.querySelectorAll('link[rel=stylesheet]')].some(l=>l.href===sheetURL)) {
     document.head.append(el('link','',{rel:'stylesheet',href:sheetURL}));
@@ -153,7 +154,7 @@ export function createInventory({world,act,close,guide,notice,onClose=close}) {
   }
   function render() {
     hovered=null;error.textContent='';
-    heading.replaceChildren(el('h2','物品栏'),control('关闭','inventory',dismiss));
+    heading.replaceChildren(el('h2','物品栏'),languageControl(),control('关闭','inventory',dismiss));
     nav.replaceChildren();body.replaceChildren();
     for(const [value,title] of Object.entries(tabs)) {
       const b=control(title,value==='personal'?'store':'inventory',()=>{

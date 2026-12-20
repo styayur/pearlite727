@@ -4,6 +4,15 @@ import { mountFigure } from './guide-figures.js';
 import { entryChapter, specimenIntro } from './guide-context.js';
 import { isReference, fractionOf } from './kinetics.js';
 
+import {registerText,english,languageControl,mode} from './i18n.js';
+import {handbook} from './guide-en.js';
+for(const t of topics) {
+  const [title,intro,...body]=handbook[t.id];
+  registerText(t.title,title);
+  registerText(t.intro,intro);
+  body.forEach((p,i)=>registerText(t.paragraphs[i],p));
+}
+
 export { topics, anchorFor };
 const opened = new WeakMap();
 const byId = new Map(topics.map(t => [t.id, t]));
@@ -26,7 +35,7 @@ function chapterLink(doc, id) {
 export function searchTopics(query) {
   const words = query.trim().normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
   return topics.filter(topic => {
-    const text = [topic.id, topic.title, topic.intro, ...topic.paragraphs].join(' ').normalize('NFKC').toLowerCase();
+    const text = [topic.id, topic.title, topic.intro, ...topic.paragraphs, ...handbook[topic.id], ...topic.paragraphs.map(english)].join(' ').normalize('NFKC').toLowerCase();
     return words.every(word => text.includes(word));
   });
 }
@@ -74,12 +83,15 @@ export function openGuide(host, { anchor, item = null, scene, sampleIndex, coord
   }
   const previousFocus = doc.activeElement;
   const root = node(doc, 'section', '', 'pg-guide');
-  root.lang = 'zh-CN';
+  const updateLang=()=>root.lang=mode==='en'?'en':'zh-CN';
+  updateLang();
+  doc.addEventListener('pearlite-language',updateLang);
   root.setAttribute('aria-label', '材料手册');
   root.innerHTML = `<div class="pg-shell"><header class="pg-head"><button type="button" data-contents>目录与搜索</button>
     <span>珠熹 727 · 材料手册</span><button type="button" data-close>返回现场</button></header>
     <div class="pg-body"><nav aria-label="手册目录" class="pg-nav"><label>搜索手册<input type="search" placeholder="术语或章节名"></label>
     <div class="pg-list"></div></nav><article class="pg-article"></article></div></div>`;
+  root.querySelector('[data-close]').before(languageControl());
   host.replaceChildren(root);
   const article = root.querySelector('article');
   const nav = root.querySelector('nav');
@@ -156,6 +168,7 @@ export function openGuide(host, { anchor, item = null, scene, sampleIndex, coord
     if (disposed) return;
     disposed = true;
     releaseFigure?.();
+    doc.removeEventListener('pearlite-language',updateLang);
     doc.removeEventListener('keydown', navigationKeys);
     root.remove();
     opened.delete(host);
