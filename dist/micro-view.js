@@ -390,7 +390,9 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
   },options);
   canvas.addEventListener('pointercancel',()=>{pointers.clear();drag=null},options);
   canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-Math.sign(e.deltaY)*.12),.5,4);draw()},{...options,passive:false});
-  panel.addEventListener('keydown',e=>{
+  doc.addEventListener('keydown',e=>{
+    if(host.inert || host.hidden || e.defaultPrevented || e.isComposing)return;
+    if(!panel.contains(e.target) && e.target!==doc.body)return;
     if(e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.key==='Escape' || e.key.toLowerCase()==='e'){e.preventDefault();e.stopPropagation();onClose()}
     else if(e.key.toLowerCase()==='i'){e.preventDefault();e.stopPropagation();onGuide('metallogenesis')}

@@ -86,7 +86,9 @@ def exercise(browser, engine, mobile):
     snap('probe')
     page.keyboard.press('Escape')
     expect(micro.locator('.micro-status')).to_contain_text(re.compile(r'^20\.0 °C'))
+    assert micro.locator(':focus').count()==1
     page.keyboard.press('Escape')
+    expect(micro).to_be_hidden()
     scene()
     action('save')
     action('save')

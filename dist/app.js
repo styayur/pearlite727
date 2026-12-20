@@ -149,7 +149,11 @@ async function guide(key='index',p=null,sampleIndex,source,coordinate) {
     microHost.inert=inventory.isOpen();
     history.replaceState(history.state,'',location.pathname+location.search);
     bench.setCamera(camera);last=performance.now();
-    if(!pop.open || menus.ensure())(guideFocus?.isConnected?guideFocus:canvas).focus({preventScroll:true});
+    if(!pop.open || menus.ensure()) {
+      const previous=guideFocus?.isConnected && guideFocus!==document.body && !guideFocus.closest('[inert]') ? guideFocus : null;
+      const fallback=micro?microHost.querySelector('header button'):inventory.isOpen()?inventory.host.querySelector('button'):canvas;
+      (previous??fallback)?.focus({preventScroll:true});
+    }
   }
   try {
     const {openGuide}=await import('./guide.js');
