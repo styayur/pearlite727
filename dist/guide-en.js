@@ -1,5 +1,13 @@
 // Title, introduction, then one translation per source paragraph. Derived entries share their parent body.
 export const handbook = {
+  "craft": [
+    "Processing and open experiments",
+    "Press E over empty bench space and open Experiments to add a set. Press E on one specimen and choose Processing.",
+    "Vary one condition at a time. Compare equal-sized pieces under the same relative effort. Rolling reduces thickness and increases length. Choose a position for local forging. Straightening progressively removes curvature. Trimming separates a transverse offcut and keeps it. Tool heating and chip formation are outside the model.",
+    "Work the stock after heating or at room temperature. Cold work increases indentation resistance. Recovery reduces current cold work while preserving history. After sufficient cold work, annealing introduces a new illustrative grain family at peak temperature. Normalizing uses faster cooling and finer grains. Both preserve the deformed shape.",
+    "Use pure iron, copper, aluminium or binary teaching steels up to 1 wt% C. Normalizing covers 0.08 to 1 wt% C. Quench and subsequent temper cycles cover 0.40 to 0.50 wt% C. Quenching can retain supersaturated carbon. Carbides can precipitate during tempering. Explore solute and particle obstacles separately in Strengthening. Their strength increments are uncalibrated.",
+    "Cycle temperatures, speeds, refinement and recrystallization criteria are classroom settings. Model steps have no experimental duration. A manual thermal operation replaces the cycle. Pausing and saving preserve progress."
+  ],
   "foundry": [
     "Foundry · splitting and demoulding",
     "Take a crucible and moulds from Tools in B. Divide one charge into castings you can work again.",

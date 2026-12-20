@@ -97,9 +97,11 @@ function act(action,p) {
     }
     sound.play(action,selected);
     if(action==='recycle')note('已回收原件 · 台面或个人收藏可撤销最近回收');
+    if(action==='study')note('试样已放在台面，选择物品后进入加工工艺');
+    if(action==='craft')note(selected?.thermal?.process?'热处理已启动，可在材料内部观察':'加工已完成，可查看材料和加工历史');
     if(action==='undoRecycle')note('已恢复原件和部件');
     if(action==='take')note('移动指针把玩 · Q / R 转动 · 滚轮升降 · 点空处放手');
-    if(['slow','heat','quench','temper','kinetics'].includes(action)&&world.scene.paused)note('处理已就绪，热过程已暂停');
+    if(['slow','heat','quench','temper','kinetics'].includes(action)&&world.scene.paused || action==='craft'&&selected?.thermal?.process&&world.scene.paused)note('处理已就绪，热过程已暂停');
     return true;
   } catch(e) {
     if(pop.open)pop.error(e.message);else note(e.message);

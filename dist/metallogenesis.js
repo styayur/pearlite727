@@ -97,13 +97,14 @@ function tree(sites, depth = 0) {
 }
 export function materialField(item) {
   const t = item.thermal ?? {};
-  const count = clamp(t.nuclei ?? 96,0,512), mode = siteMode(item);
+  const count = clamp(t.grains?(t.grains.route==='normalize'?192:136):t.nuclei ?? 96,0,512), mode = siteMode(item);
   const seed = item.micro?.seed ?? t.grainSeed ?? t.seed ?? item.seed;
-  const key = `${seed}/${count}/${mode}`;
+  const epoch=t.grains?.epoch??0,metric=t.grains?.metric;
+  const key = [seed,count,mode,epoch,metric?.join()].join('/');
   let field = fields.get(key);
   if(!field) {
-    const sites = grainSites(seed,count,mode);
-    field = {sites,tree:tree(sites)};
+    const sites = grainSites((seed+Math.imul(epoch,0x9e3779b9))>>>0,count,mode);
+    field = {sites,tree:tree(sites),metric};
     if(fields.size >= 8) fields.delete(fields.keys().next().value);
     fields.set(key,field); builds++;
   }
@@ -113,10 +114,12 @@ export function nearestGrain(field, point, pair=false) {
   let best = null, distance = Infinity, second=Infinity;
   function visit(node) {
     if(!node) return;
-    const s = node.site, d = (point[0]-s.x)**2+(point[1]-s.y)**2+(point[2]-s.z)**2;
+    const s = node.site, m=field.metric;
+    const d=m?((point[0]-s.x)*m[0])**2+((point[1]-s.y)*m[1])**2+((point[2]-s.z)*m[2])**2:
+      (point[0]-s.x)**2+(point[1]-s.y)**2+(point[2]-s.z)**2;
     if(d < distance || d === distance && s.id < best.id) {second=distance;distance=d;best=s}
     else if(d<second)second=d;
-    const delta = point[node.axis]-s[['x','y','z'][node.axis]];
+    const delta = (point[node.axis]-s[['x','y','z'][node.axis]])*(field.metric?.[node.axis]??1);
     visit(delta < 0 ? node.left : node.right);
     if(delta*delta <= (pair?second:distance)) visit(delta < 0 ? node.right : node.left);
   }
@@ -157,12 +160,12 @@ export function fieldSignature(item) {
   // Quantizing the measured fraction bounds rebuilds while it advances.
   const kinetics = isReference(item) ? ['kinetics',item.kinetics.holdT,item.kinetics.phase,Math.round(fractionOf(item)*100)] : [];
   return [fieldIdentity(item),item.micro?.seed ?? t.grainSeed,t.nuclei,t.solidFraction,siteMode(item),
-    JSON.stringify(frontsOf(item)),t.structure,item.plastic?.revision,t.coldWork,...kinetics,
+    JSON.stringify(frontsOf(item)),JSON.stringify(t.grains),t.structure,item.plastic?.revision,t.coldWork,...kinetics,
     ...constituents(item).map(f=>`${f.id}/${f.color}/${f.referenceMassFraction}`)].join('|');
 }
 export function createSampler(item, features = constituents(item)) {
   const field = materialField(item), fraction = item.thermal?.solidFraction ?? 1;
-  const identity = fieldIdentity(item), grainIds = field.sites.map(site=>`${identity}/g${site.id}`);
+  const identity = fieldIdentity(item), family=item.thermal?.grains, grainIds = field.sites.map(site=>identity+(family?'/r'+family.epoch:'')+'/g'+site.id);
   const fronts=frontsOf(item);
   const initial=fronts && slowCooled(item.recipe.carbon).constituents;
   const solids = features.filter(f=>f.id!=='liquid');
