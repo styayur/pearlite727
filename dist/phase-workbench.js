@@ -1,3 +1,4 @@
+import {mode,pair,setLanguage} from './i18n.js';
 import { CONST, PHASES, coolingPath, equilibrium, reactionEnds, reactions, slowCooled } from './science.js';
 import { button, element, number } from './guide-plot.js';
 import { views, mountChart } from './phase-view.js';
@@ -117,9 +118,9 @@ function axisControl(parent,label,unit,min,max,step,change) {
 }
 
 export function phaseFigure(host,item,coordinate) {
-  const doc=host.ownerDocument, win=doc.defaultView, url=new URL(win.location.href);
-  let en=url.searchParams.get('lang')==='en';
-  const tr=(zh,eng)=>en?eng:zh;
+  const doc=host.ownerDocument, win=doc.defaultView;
+  host.dataset.localized='';
+  const tr=(zh,en)=>pair(zh,en,zh.length<12);
   const specimen=specimenFor(item);
   let c=specimen?.recipe.carbon??CONST.C_EUTECTOID;
   let t=specimen?.thermal.temperature??CONST.T_EUTECTOID;
@@ -129,14 +130,7 @@ export function phaseFigure(host,item,coordinate) {
   const preset=element(bar,'select');
   const minus=button(bar,'−',()=>chart.zoom(.65)), plus=button(bar,'+',()=>chart.zoom(1.55));
   const locate=specimen && button(bar,'',()=>selectPoint(specimen.recipe.carbon,specimen.thermal.temperature));
-  const lang=button(bar,'',()=>{
-    en=!en;
-    const next=new URL(win.location.href);
-    if (en) next.searchParams.set('lang','en'); else next.searchParams.delete('lang');
-    win.history.replaceState(win.history.state,'',next);
-    localize();
-    update();
-  });
+  const lang=button(bar,'',()=>setLanguage(mode==='en'?'zh':'en'));
   const graph=element(host,'div','','pg-plot pd-plot');
   const chart=mountChart(graph,'Fe–Fe₃C',selectPoint,view=>{
     preset.value=Object.keys(views).find(k=>views[k]===view)??'custom';
@@ -158,26 +152,10 @@ export function phaseFigure(host,item,coordinate) {
   const slow=element(host,'div','','pd-slow');
   const atlas=element(host,'div','','pg-links');
   const note=element(host,'figcaption');
-  const article=host.closest('article');
-  const heading=article.querySelector('h1'), intro=article.querySelector('.pg-intro');
-  const zhTitle=heading.textContent, zhIntro=intro.textContent;
-  const notes=[...article.querySelectorAll(':scope > p:not(.pg-intro), :scope > details > summary')];
-  const original=notes.map(el=>el.textContent);
-  const explanations=[
-    'A horizontal tie line gives the carbon contents of two coexisting phases. The mass fraction of the right phase is (C₀ − C₁) / (C₂ − C₁). The other fraction is the remainder.',
-    'On cooling, a eutectoid splits one solid phase into two. A eutectic forms two solids from liquid. A peritectic combines a liquid and a solid into another solid. At the invariant temperature the transformation progress is unknown.',
-    'The domain covers 0–6.67 wt% C and 20–1600 °C. The dashed liquidus ends at the estimated congruent melting point of metastable cementite (Okamoto, Table 1). An alternative assessment gives 1227 °C. Graphite and multicomponent alloys are outside this model.',
-    'Sources and scope',
-  ];
-  const group=article.querySelector('.pg-group');
   function localize() {
-    host.lang=en?'en':'zh-CN';
-    heading.textContent=tr(zhTitle,'Following a cooling path');
-    group.textContent=tr('成分与温度','Composition and temperature');
-    intro.textContent=tr(zhIntro,'Fe–Fe₃C · Metastable equilibrium at 1 atm. Linear approximations. Tap to sample, drag to pan, scroll or pinch to zoom.');
-    for (const el of [heading,group,intro]) el.lang=host.lang;
-    notes.forEach((el,i)=>{el.lang=host.lang;el.textContent=tr(original[i],explanations[i])});
-    lang.textContent=tr('EN','中文');
+    host.lang=mode==='en'?'en':'zh-CN';
+    previousRegion=pathC=undefined;
+    lang.textContent=mode==='en'?'中文':'EN';
     reset.textContent=tr('全图','Reset');
     if (locate) locate.textContent=tr('定位现场','Specimen');
     minus.setAttribute('aria-label',tr('缩小','Zoom out'));
@@ -273,13 +251,15 @@ export function phaseFigure(host,item,coordinate) {
     if (previousRegion!==state.regionId || atlas.lang!==host.lang) {
       atlas.lang=host.lang;previousRegion=state.regionId;atlas.replaceChildren();
       for (const p of state.phases) {
-        const a=element(atlas,'a',tr('观察'+p.name,english[p.id]+' (中文)'));
+        const a=element(atlas,'a',tr('观察'+p.name,'Inspect '+english[p.id]));
         a.dataset.chapter=chapters[p.id];a.href='#guide/'+a.dataset.chapter;
       }
     }
   }
   const hidden=()=>{if (doc.hidden) stop()};
   doc.addEventListener('visibilitychange',hidden);
-  localize();update();
-  return ()=>{stop();doc.removeEventListener('visibilitychange',hidden);chart.dispose()};
+  const refresh=()=>{localize();update()};
+  doc.addEventListener('pearlite-language',refresh);
+  refresh();
+  return ()=>{stop();doc.removeEventListener('pearlite-language',refresh);doc.removeEventListener('visibilitychange',hidden);chart.dispose()};
 }

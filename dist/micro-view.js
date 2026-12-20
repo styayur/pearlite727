@@ -16,6 +16,7 @@ const mechanisms={
   particle:['第二相强化','位错被第二相颗粒阻碍，可以弯曲并绕过颗粒。形貌与数量为机制演示。']
 };
 
+import {label,languageControl} from './i18n.js';
 export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPaused}) {
   const doc=host.ownerDocument;
   function node(tag,text,attributes={}) {
@@ -43,7 +44,7 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
   const panel=node('section','',{className:'micro-panel'});
   panel.setAttribute('role','dialog');panel.setAttribute('aria-label','材料内部');
   const header=node('header'),back=button('返回原剖面',onClose,header),title=node('strong');
-  header.append(title);
+  header.append(title,languageControl());
   button('物品栏 · B',onInventory,header);
   button('解释 · i',()=>onGuide(isReference(item)?'kinetics':'metallogenesis'),header);
   button('热过程曲线',()=>onGuide(isReference(item)?'kinetics':'cooling-curves'),header);
@@ -208,7 +209,7 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
   }
   function drawSpace() {
     build();projected=[];
-    if(!faces.length) {ctx.fillStyle='#556760';ctx.textAlign='center';ctx.fillText('当前剖面未见所选相',canvas.width/2,canvas.height/2);return}
+    if(!faces.length) {ctx.fillStyle='#556760';ctx.textAlign='center';ctx.fillText(label('当前剖面未见所选相',true),canvas.width/2,canvas.height/2,canvas.width*.96);return}
     const project=projection(faces.flatMap(f=>f.points));
     for(const face of faces) {
       const points=face.points.map(project);
@@ -262,7 +263,7 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
     }
     ctx.stroke();
     ctx.fillStyle='#315b50';ctx.textAlign='left';ctx.font='14px sans-serif';
-    ctx.fillText('位错线 · 机制示意',left,top-18);
+    ctx.fillText(label('位错线 · 机制示意',true),left,top-18,canvas.width-left);
     readout();
   }
   function draw() {
@@ -348,6 +349,7 @@ export function openMicro(host,{getItem,onClose,onGuide,onInventory,onPause,isPa
       }
     }
   },options);
+  doc.addEventListener("pearlite-language",()=>draw(),options);
   const resize=new ResizeObserver(()=>draw());resize.observe(canvas);
   configure();update(true);back.focus();
   return {update,dispose() {

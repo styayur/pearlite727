@@ -2,9 +2,13 @@
 
 珠熹727 是一个自由材料与工具沙盒。把一块钢装成锤头，拿起来敲铜片，再沿着压痕剖开观察。同一件材料可以继续受热、冷却、拆装、切分和保存。台面从三件材料开始，取材与工具始终开放。
 
-**珠熹727 v0.9.0 · Fe–Fe₃C / 铁碳相图**　[在线试玩](https://styayur.github.io/pearlite727/) · [下载与发行说明](https://github.com/styayur/pearlite727/releases/tag/v0.9.0)
+**珠熹727 v0.9.1 · Consolidation**　[在线试玩](https://styayur.github.io/pearlite727/) · [下载与发行说明](https://github.com/styayur/pearlite727/releases/tag/v0.9.1)
 
-**English.** A free materials and tools sandbox. Make a hammer or a flat-ended punch, use it on another piece, explore its interior and return to the same work after saving. Runs locally in a browser with an offline illustrated handbook in Chinese.
+**English.** A free materials and tools sandbox. Make a hammer or a flat-ended punch, use it on another piece, explore its interior and return to the same work after saving. Runs locally in a browser with an offline illustrated handbook in Chinese, English or parallel text.
+
+## v0.9.1 · Consolidation
+
+右上角切换简体中文、English 或中英对照。可用 [?lang=bi#guide/phase-diagram](https://styayur.github.io/pearlite727/?lang=bi#guide/phase-diagram) 直达双语相图。菜单、物品栏、材料内部与 46 章手册共用语言选择，手册支持双语搜索。恢复 v0.6–0.7 现场读取，合并同一帧内连续取材和回收的重复绘制。
 
 ## 铁碳相图
 
@@ -14,7 +18,7 @@
 
 点图、移动滑块或直接输入碳含量与温度。滚轮围绕指针缩放，拖动平移，触屏用双指捏合。局部视图可放大钢、铁素体、包晶及共晶区域。**全图** 保留样点。虚线是高碳液相线的教学估算。
 
-指向铁碳材料或含铁碳批次的容器，按 **E → 查看 → 铁碳相图**。也可在材料内部点选晶粒再进入相图。展开只读剖面，对照现场局部相、组织和相图上的平衡相。修改样点不会改变物品。手册其余章节为中文。
+指向铁碳材料或含铁碳批次的容器，按 **E → 查看 → 铁碳相图**。也可在材料内部点选晶粒再进入相图。展开只读剖面，对照现场局部相、组织和相图上的平衡相。修改样点不会改变物品。
 
 ## 做一把锤子
 
@@ -47,9 +51,9 @@
 
 在工具页取 **平面压具**，点击固态材料的表面，可连续压扁并看到横向扩展。工具的 **E → 加工方式** 提供局部接触、压扁和支承弯折。取 **弯折支承** 后，对棒材选择 **成形与装配 → 放到弯折支承**，将工具切到支承弯折，点击两支点之间。翻转工件可加工其他表面。工具和工件都保留各自的永久变形与冷作历史，变形件可继续拿持、剖视、切分、回收恢复和保存。操作与模型范围见[塑变手册](https://styayur.github.io/pearlite727/#guide/plasticity)。
 
-B 的取材表单选择“另取实验参考钢 MC-2-2”取出参考件，E 的“等温贝氏体处理”设定温点与回放倍率。参考钢不接受自由二元热处理、敲击、塑变与切分，保持实测数据的身份；这些操作会得到说明而非换轨。分数与曲线标注 measured（第三方），模型校准门槛未达成的过程见[数据规范](docs/DATA-POLICY.md)。
+空处 E 的取材表单选择“另取实验参考钢 MC-2-2”取出参考件，E 的“等温贝氏体处理”设定温点与回放倍率。参考钢不接受自由二元热处理、敲击、塑变与切分，保持实测数据的身份；这些操作会得到说明而非换轨。分数与曲线标注 measured（第三方），模型校准门槛未达成的过程见[数据规范](docs/DATA-POLICY.md)。
 
-v0.2.0 至 v0.8.2-rc.1 的现场和配方可以直接读取。v0.2.x 平面坐标迁移为三维台面姿态，速度初始化为零。后续版本保留已保存的三维姿态、速度和塑变映射。旧档缺少的微观记录标为既往组织未知，以原种子初始化可重复的示意场。旧回火材料有连续、可识别的淬火后热历史时，按记录重算示意处理量，历史不足时保留旧版基线。完整物品关系与原有压痕一起恢复。旧存档不含实验参考钢；参考件的动力学状态按真实实验秒保存与继续。
+v0.2.0 起 的现场和配方可以直接读取。v0.2.x 平面坐标迁移为三维台面姿态，速度初始化为零。后续版本保留已保存的三维姿态、速度和塑变映射。旧档缺少的微观记录标为既往组织未知，以原种子初始化可重复的示意场。旧回火材料有连续、可识别的淬火后热历史时，按记录重算示意处理量，历史不足时保留旧版基线。完整物品关系与原有压痕一起恢复。旧存档不含实验参考钢；参考件的动力学状态按真实实验秒保存与继续。
 
 铜或铝完全熔清后，选择 **浇入模具**，或在物品栏的工具页选择熔清批次和模具。方锭、长条和平板模具按材料体积决定填充高度；冷却后的同一批材料可继续加工。打开剖面后从 **改变剖视方向** 切换四个方向，观察同一材料空间。
 
@@ -71,7 +75,7 @@ npm test
 npm run build
 ```
 
-也可直接运行 `python -m http.server 8000 --directory dist`。构建结果位于 `release/v0.9.0/`。网页包内的 `version.json` 记录发行提交、材料版本与场景模型版本。相图的双语及触屏回归使用 Python Playwright，启动本地服务后执行 `python tests/phase_browser.py http://127.0.0.1:8000/`，需要 Chrome、Firefox 和 WebKit。下载源码包时保留根目录中的 `.git_archival.txt`，构建脚本从中读取归档对应的提交。
+也可直接运行 `python -m http.server 8000 --directory dist`。构建结果位于 `release/v0.9.1/`。网页包内的 `version.json` 记录发行提交、材料版本与场景模型版本。相图的双语及触屏回归使用 Python Playwright，启动本地服务后执行 `python tests/phase_browser.py http://127.0.0.1:8000/`，需要 Chrome、Firefox 和 WebKit。下载源码包时保留根目录中的 `.git_archival.txt`，构建脚本从中读取归档对应的提交。
 
 维护者从 main 手动运行 Pages 工作流，输入已核验的完整提交 SHA。工作流测试该提交、生成网页 ZIP，并将同一 ZIP 解压到独立目录发布。在线试玩与离线包使用同一套静态资源。
 
