@@ -1,0 +1,28 @@
+{
+  "baseline": "1d8e6708150a94c6604f15ff50667bbeb2095342",
+  "application": "AGPL-3.0-only",
+  "applicationFiles": [
+    "dist/*.js",
+    "dist/*.css",
+    "dist/index.html"
+  ],
+  "retainedMIT": [
+    "dist/guide*",
+    "dist/kinetics-data.js",
+    "dist/data.js",
+    "docs/**",
+    "tests/**",
+    "tools/**",
+    "scripts/**"
+  ],
+  "excludedFromDefaults": [
+    "dist/vendor/**"
+  ],
+  "precedence": [
+    "third-party and explicit grants",
+    "excludedFromDefaults",
+    "retainedMIT",
+    "applicationFiles"
+  ],
+  "unmatched": "review original grant"
+}

@@ -20,7 +20,7 @@ if not re.fullmatch(r'[a-f0-9]{40}', revision):
     revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
     modified = bool(subprocess.check_output(
         ['git', 'status', '--porcelain', '--', 'dist', 'docs/DATA-POLICY.md',
-         'scripts/build.py', 'package.json', 'LICENSE'], cwd=root))
+         'scripts/build.py', 'package.json', 'LICENSE', 'LICENSES', 'LICENSING.md', 'licensing.json'], cwd=root))
 if not re.fullmatch(r'[a-f0-9]{40}', revision):
     raise ValueError('A git checkout or a release source archive is required')
 
@@ -45,7 +45,11 @@ version.json 记录本包的提交与模型版本。
 site = root / 'dist'
 files = {p.relative_to(site).as_posix(): p.read_bytes()
          for p in sorted(site.rglob('*')) if p.is_file()}
-files['LICENSE'] = (root / 'LICENSE').read_bytes()
+for item in ('LICENSE', 'LICENSES/MIT.txt', 'LICENSING.md', 'licensing.json'):
+    files[item] = (root / item).read_bytes()
+url = 'https://github.com/styayur/pearlite727/archive/' + revision + '.zip'
+instructions += 'Source / 对应源码 ' + url + '\n'
+files['guide.js'] = files['guide.js'].replace(b'https://github.com/styayur/pearlite727/tree/main', url.encode())
 files['RUN.txt'] = instructions.encode('utf8')
 files['DATA-POLICY.md'] = (root / 'docs/DATA-POLICY.md').read_bytes()
 files['version.json'] = (json.dumps(metadata, indent=2) + '\n').encode('utf8')

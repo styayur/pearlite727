@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "A quiet materials and tools sandbox · 珠熹727",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "scripts": {
     "start": "python -m http.server 8000 --bind 127.0.0.1 --directory dist",
     "build": "python scripts/build.py",
