@@ -41,15 +41,21 @@ jobs:
       - name: Extract the release website
         run: |
           version=$(node -p "require('./package.json').version")
-          python -m zipfile -e "release/v${version}/pearlite727-v${version}-web.zip" "$RUNNER_TEMP/pearlite-site"
-          test -f "$RUNNER_TEMP/pearlite-site/index.html"
+          python -m zipfile -e "release/v${version}/pearlite727-v${version}-web.zip" "$GITHUB_WORKSPACE/pearlite-site"
+          test -f "$GITHUB_WORKSPACE/pearlite-site/index.html"
       - name: Link the staged site to this source revision
         uses: styayur/portfolio-governance/actions/pages@7ee9c3edb9829c1c8d81e135580f819583f7d179
         with:
-          directory: ${{ runner.temp }}/pearlite-site
+          directory: pearlite-site
+      - uses: styayur/portfolio-governance/actions/build-receipt@78607e42d125af76dce2f88b5925d9794cb28e0a
+        with:
+          directory: pearlite-site
+          inputs: |
+            package-lock.json
+            LICENSE
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # originally v4, v4.0.0
         with:
-          path: ${{ runner.temp }}/pearlite-site
+          path: pearlite-site
   deploy:
     needs: build
     runs-on: ubuntu-latest
