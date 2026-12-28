@@ -44,10 +44,10 @@ jobs:
           python -m zipfile -e "release/v${version}/pearlite727-v${version}-web.zip" "$GITHUB_WORKSPACE/pearlite-site"
           test -f "$GITHUB_WORKSPACE/pearlite-site/index.html"
       - name: Link the staged site to this source revision
-        uses: styayur/portfolio-governance/actions/pages@7ee9c3edb9829c1c8d81e135580f819583f7d179
+        uses: styayur/pfgav/actions/pages@7ee9c3edb9829c1c8d81e135580f819583f7d179
         with:
           directory: pearlite-site
-      - uses: styayur/portfolio-governance/actions/build-receipt@78607e42d125af76dce2f88b5925d9794cb28e0a
+      - uses: styayur/pfgav/actions/build-receipt@78607e42d125af76dce2f88b5925d9794cb28e0a
         with:
           directory: pearlite-site
           inputs: |
