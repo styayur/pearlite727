@@ -19,10 +19,21 @@ def check(browser, name, mobile):
     page.on('requestfailed', lambda r: errors.append((r.url, r.failure)))
     page.on('response', lambda r: errors.append((r.url, r.status)) if r.status >= 400 else None)
     page.on('crash', lambda _: errors.append('crash'))
-    page.goto(base + '#guide/phase-diagram', wait_until='networkidle')
+    # Module evaluation sets data-ready before dynamically importing the guide.
+    # Network idle alone observes neither the bench nor the active chapter.
+    def ready():
+        expect(page.locator('#bench')).to_have_attribute('data-ready', 'true')
+        assert not errors, errors
+
+    def reload():
+        page.reload(wait_until='domcontentloaded')
+        ready()
+
+    page.goto(base + '#guide/phase-diagram', wait_until='domcontentloaded')
+    ready()
     svg = page.locator('.pd-plot svg')
     expect(svg).to_be_visible()
-    page.reload(wait_until='networkidle')
+    reload()
     expect(svg).to_be_visible()
     result = page.locator('.pg-readout')
     title = page.locator('article h1')
@@ -78,7 +89,7 @@ def check(browser, name, mobile):
     expect(title).to_have_text('Following a cooling path')
     expect(temp).to_have_value('726')
     expect(result).to_contain_text('Cementite')
-    page.reload(wait_until='networkidle')
+    reload()
     expect(title).to_have_text('Following a cooling path')
     click('Peritectic')
     preset.select_option('peritectic')
@@ -172,10 +183,17 @@ def check(browser, name, mobile):
                 if page.locator('#menu').is_hidden():
                     break
                 page.keyboard.press('Escape')
+            expect(page.locator('#menu')).to_be_hidden()
+            expect(page.locator('#reader')).to_be_hidden()
+            page.locator('#bench').focus()
             page.keyboard.press('ArrowRight')
             page.keyboard.press('e')
-            if page.get_by_role('button', name='台面', exact=True).is_visible():
+            desk = page.get_by_role('button', name='台面', exact=True)
+            items = page.get_by_role('button', name='选择物品', exact=True)
+            expect(desk.or_(items)).to_be_visible()
+            if desk.is_visible():
                 click('台面')
+            expect(items).to_be_visible()
 
         def steel():
             scene()
@@ -214,12 +232,34 @@ def check(browser, name, mobile):
         scene()
         click('保存与载入')
         click('保存到浏览器')
-        page.get_by_text('现场已保存并验证',exact=True).wait_for()
-        page.reload(wait_until='networkidle')
+        expect(page.locator('#notice')).to_have_text('现场已保存并验证')
+        expect(page.locator('#menu')).to_be_hidden()
+
+        # Read the committed scene from a separate IndexedDB connection.
+        def stored_scene():
+            return page.evaluate("""async () => {
+                const request = indexedDB.open('pearlite727.workshop')
+                return new Promise((resolve, reject) => {
+                    request.onerror = () => reject(request.error)
+                    request.onsuccess = () => {
+                        const db = request.result
+                        const tx = db.transaction('scenes', 'readonly')
+                        const row = tx.objectStore('scenes').get('active')
+                        tx.oncomplete = () => { db.close(); resolve(row.result) }
+                        tx.onabort = () => { db.close(); reject(tx.error) }
+                    }
+                })
+            }""")
+
+        saved = stored_scene()
+        assert saved['version'] == 1 and saved['raw']
+        reload()
+        assert stored_scene() == saved
         scene()
         click('保存与载入')
         click('恢复保存')
-        page.get_by_text('已恢复现场',exact=True).wait_for()
+        expect(page.locator('#notice')).to_have_text('已恢复现场')
+        expect(page.locator('#menu')).to_be_hidden()
         steel()
         click('查看')
         click('铁碳相图')
