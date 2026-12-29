@@ -19,8 +19,8 @@ modified = False
 if not re.fullmatch(r'[a-f0-9]{40}', revision):
     revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
     modified = bool(subprocess.check_output(
-        ['git', 'status', '--porcelain', '--', 'dist', 'docs/DATA-POLICY.md',
-         'scripts/build.py', 'package.json', 'LICENSE', 'LICENSES', 'LICENSING.md', 'licensing.json'], cwd=root))
+        ['git', 'status', '--porcelain', '--', 'dist',
+         'docs', 'scripts/build.py', 'package.json', 'LICENSE', 'LICENSES', 'LICENSING.md', 'licensing.json'], cwd=root))
 if not re.fullmatch(r'[a-f0-9]{40}', revision):
     raise ValueError('A git checkout or a release source archive is required')
 
@@ -41,6 +41,11 @@ python -m http.server 8000 --bind 127.0.0.1
 左上角选择探索、实验模式或沙盒。材料与计量实验可在手册目录“学习路径”进入。
 按 B 打开创造物品栏。指向物品按 E 操作，i 进入手册，Esc 返回或取消挥动。触屏长按物品或空处。
 点击物品拿起，空格或点空处放手。E 的移位与收纳、B 的个人收藏可回收原件和部件。本次现场可撤销最近回收。
+访问 #guide/atlas-1 阅读学术手册，资料区可下载 BibTeX 与 JSON。#guide/engineering 提供四个案例。
+从 #guide/dossier 复制工件、记录方案并导出报告。复原现场请使用保存与载入中的现场 JSON。
+Offline: serve this directory with the command above. Append ?lang=en#guide/engineering for English.
+Use #guide/dossier for reports. To restore the bench, keep a separate scene JSON.
+See docs/PRAXIS.md for instructions and docs/SAVE-MIGRATION.md for older scenes.
 version.json 记录本包的提交与模型版本。
 """
 site = root / 'dist'
@@ -52,7 +57,14 @@ url = 'https://github.com/styayur/pearlite727/archive/' + revision + '.zip'
 instructions += 'Source / 对应源码 ' + url + '\n'
 files['guide.js'] = files['guide.js'].replace(b'https://github.com/styayur/pearlite727/tree/main', url.encode())
 files['RUN.txt'] = instructions.encode('utf8')
-files['DATA-POLICY.md'] = (root / 'docs/DATA-POLICY.md').read_bytes()
+# The static site flattens dist. Source-only links must still identify this build.
+source_base = ('https://github.com/styayur/pearlite727/blob/' + revision + '/').encode()
+for doc in sorted((root / 'docs').glob('*.md')):
+    if doc.stem not in {'ROADMAP', 'ROADMAP-031-060', 'PROGRESS'}:
+        body = doc.read_bytes().replace(b'](../dist/', b'](../')
+        files['docs/' + doc.name] = body.replace(b'](../tests/', b'](' + source_base + b'tests/')
+# Keep the public data-policy URL used by earlier releases.
+files['DATA-POLICY.md'] = re.sub(rb'\]\(([A-Z0-9-]+\.md)', rb'](docs/\1', files['docs/DATA-POLICY.md'])
 files['version.json'] = (json.dumps(metadata, indent=2) + '\n').encode('utf8')
 with ZipFile(out / name, 'w') as archive:
     for path, data in sorted(files.items()):

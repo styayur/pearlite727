@@ -1,0 +1,2514 @@
+{
+  "atlas-1": [
+    {
+      "term": [
+        "原子结构",
+        "Atomic structure"
+      ],
+      "intuition": [
+        "原子核很小，周围电子占据的空间决定两个原子能靠多近。",
+        "The nucleus is tiny. The space occupied by electrons sets how close two atoms can approach."
+      ],
+      "mechanism": [
+        "质子数标识元素，中子数区分同位素。电子占据量子态，最外层参与成键的价电子尤其影响导电性和结合方式。",
+        "Proton number identifies the element and neutron number distinguishes isotopes. Electrons occupy quantum states. Valence electrons participate in bonding and strongly influence conduction."
+      ],
+      "limit": [
+        "电子云表示概率分布，不能沿图上的圆周追踪单个电子。",
+        "An electron cloud describes probability, so a drawn orbit cannot track one electron."
+      ],
+      "related": "structures",
+      "refs": [
+        "chem",
+        "thermo"
+      ]
+    },
+    {
+      "term": [
+        "化学键",
+        "Chemical bonds"
+      ],
+      "intuition": [
+        "拉开相邻原子要做功，把它们压得过近也要做功。",
+        "Work is needed both to separate neighbours and to push them too close together."
+      ],
+      "mechanism": [
+        "平衡间距对应相互作用能的极小值。离子键以异号离子吸引为主，共价键涉及电子共享，金属键允许电子在许多原子间离域。",
+        "Equilibrium spacing minimizes interaction energy. Ionic attraction acts between opposite charges, covalent bonds share electrons and metallic bonding allows delocalization across many sites."
+      ],
+      "limit": [
+        "势阱曲率提示小变形刚度。实际拉断载荷还受裂纹和缺陷支配。",
+        "Curvature near the minimum informs small-strain stiffness. Cracks and defects also govern breaking load."
+      ],
+      "related": "atlas-7",
+      "refs": [
+        "chem",
+        "thermo"
+      ]
+    },
+    {
+      "term": [
+        "晶体与非晶体",
+        "Crystals and amorphous solids"
+      ],
+      "intuition": [
+        "玻璃也有相邻原子的局部排列，却没有普通晶体那样的长程重复。",
+        "Glass has local order among neighbours without the long-range repetition of a conventional crystal."
+      ],
+      "mechanism": [
+        "晶格是一组周期性格点，给每个格点附上相同的一组原子就得到周期晶体。非晶态保留短程有序，衍射常出现较宽的峰。",
+        "A lattice is a periodic set of sites. Attach the same group of atoms to each site to form a periodic crystal. Short-range order in an amorphous solid often gives broad diffraction peaks."
+      ],
+      "limit": [
+        "这里讨论周期晶体。极小晶粒也会使峰展宽，单凭宽峰不能定相。",
+        "This model treats periodic crystals. Tiny crystallites also broaden peaks, so width alone cannot identify a phase."
+      ],
+      "related": "atlas-2",
+      "refs": [
+        "chem",
+        "thermo"
+      ]
+    },
+    {
+      "term": [
+        "晶胞与晶粒",
+        "Unit cells and grains"
+      ],
+      "intuition": [
+        "一颗晶粒里能排下很多晶胞。跨过晶界，格子的朝向往往会改变。",
+        "A grain contains many unit cells. The lattice usually turns when a grain boundary is crossed."
+      ],
+      "mechanism": [
+        "晶胞是平移重复的结构单元。常规晶胞便于表现对称性，原胞只含一个格点。晶粒则是取向大致连续的晶体区域。",
+        "A unit cell tiles the lattice by translation. A conventional cell highlights symmetry, while a primitive cell contains one lattice point. A grain is a region with roughly continuous orientation."
+      ],
+      "limit": [
+        "一个格点可以附带多个原子。示意图中的晶胞大小与晶粒直径没有比例关系。",
+        "A site can carry multiple atoms. Cell drawings and grain diameters have independent scales."
+      ],
+      "related": "grain-size",
+      "refs": [
+        "physical",
+        "chem"
+      ]
+    },
+    {
+      "term": [
+        "体心、面心与密排六方",
+        "BCC, FCC and HCP"
+      ],
+      "intuition": [
+        "在立方体中心放一个原子得到体心排列，在每个面中心放一个则得到面心排列。",
+        "Add an atom at the cube centre for a body-centred arrangement or at every face centre for a face-centred one."
+      ],
+      "mechanism": [
+        "体心立方 BCC 的接触沿体对角线。面心立方 FCC 的密排层按 ABC 重复，密排六方 HCP 则按 AB 重复。层间平移不同会改变可用滑移系。",
+        "Body-centred cubic spheres touch along body diagonals. Close-packed layers repeat ABC in face-centred cubic and AB in hexagonal close packing. The stacking changes possible slip systems."
+      ],
+      "limit": [
+        "接触方向采用等径球近似。真实 HCP 的轴比可偏离理想值。",
+        "Contact directions assume equal hard spheres. Real HCP axial ratios can depart from the ideal."
+      ],
+      "related": "hcp",
+      "refs": [
+        "physical",
+        "chem"
+      ]
+    },
+    {
+      "term": [
+        "晶向、晶面与密勒指数",
+        "Directions, planes and Miller indices"
+      ],
+      "intuition": [
+        "晶向标出沿哪条线走，晶面标出在哪一层切。",
+        "A direction tells you where to move. A plane tells you where to cut."
+      ],
+      "mechanism": [
+        "把位移写成晶轴基矢的最简整数比得到 [uvw]。平面截距按各轴晶格常数归一化，取倒数再化整得 (hkl)。截距 a、b、∞ 对应 (110)。",
+        "Reduce lattice-vector components of a displacement to integers for [uvw]. For a plane, normalize intercepts by each lattice parameter, invert and clear fractions to get (hkl). Intercepts a, b and ∞ give (110)."
+      ],
+      "limit": [
+        "平行某轴时该指数为零。仅在立方系等特定度量下才可直接把 [hkl] 当作 (hkl) 的法向。",
+        "A parallel axis has index zero. Only suitable metrics such as the cubic one allow [hkl] to be read directly as the normal to (hkl)."
+      ],
+      "related": "structures",
+      "refs": [
+        "physical"
+      ]
+    },
+    {
+      "term": [
+        "配位数与原子堆积因子",
+        "Coordination and packing"
+      ],
+      "intuition": [
+        "数紧邻一个球的球，再量出所有球占空间的比例。这是两种问题。",
+        "Count the neighbours touching one sphere. Then ask how much space all spheres fill. These are different questions."
+      ],
+      "mechanism": [
+        "等径球模型中，体心立方有 8 个最近邻，面心立方与理想密排六方各有 12 个。原子堆积因子是晶胞内原子球的合计体积除以晶胞体积。",
+        "For equal spheres BCC has eight nearest neighbours, FCC and ideal HCP have twelve. The atomic packing factor divides sphere volume assigned to a cell by cell volume."
+      ],
+      "limit": [
+        "密排度相同的晶体可有不同摩尔质量和晶格常数，因而密度不同。",
+        "Crystals of equal packing factor may differ in molar mass and lattice parameter, hence in density."
+      ],
+      "related": "fcc",
+      "refs": [
+        "physical",
+        "chem"
+      ]
+    }
+  ],
+  "atlas-2": [
+    {
+      "term": [
+        "空位与间隙原子",
+        "Vacancies and interstitials"
+      ],
+      "intuition": [
+        "原子离开正常格点会留下空位，额外原子也可挤在格点之间。",
+        "An atom leaving a regular site creates a vacancy. Another atom may occupy a gap between sites."
+      ],
+      "mechanism": [
+        "空位形成耗能，但增加可实现的微观排列数。升温通常提高平衡空位浓度，使邻近原子有更多机会换位。间隙原子会引起周围晶格畸变。",
+        "A vacancy costs energy but increases the number of possible configurations. Heating usually raises equilibrium vacancy concentration and opens more paths for exchanges. Interstitials distort neighbouring sites."
+      ],
+      "limit": [
+        "淬冷可能冻结超额空位，不能直接套用室温平衡值。",
+        "Rapid cooling can retain excess vacancies, invalidating a room-temperature equilibrium estimate."
+      ],
+      "related": "solutions",
+      "refs": [
+        "kinetic",
+        "thermo"
+      ]
+    },
+    {
+      "term": [
+        "置换与间隙固溶",
+        "Substitutional and interstitial solutions"
+      ],
+      "intuition": [
+        "黄铜中的锌占据部分铜位，钢中的碳则能进入铁原子间的空隙。",
+        "Zinc takes some copper sites in single-phase brass. Carbon in steel can occupy gaps between iron atoms."
+      ],
+      "mechanism": [
+        "固溶体保持一种母相结构。置换溶质占正常格点，间隙溶质占晶格孔隙。尺寸与化学作用都会影响溶解度和迁移势垒。",
+        "A solid solution retains one host structure. Substitutional solutes sit on regular sites and interstitial ones in lattice gaps. Size and chemical interactions affect solubility and migration barriers."
+      ],
+      "limit": [
+        "超过平衡固溶度可能析出第二相。名义含碳量不等于固溶碳量。",
+        "A second phase may precipitate above equilibrium solubility. Bulk carbon includes carbon outside solution."
+      ],
+      "related": "solutions",
+      "refs": [
+        "physical",
+        "kinetic"
+      ]
+    },
+    {
+      "term": [
+        "刃型与螺型位错",
+        "Edge and screw dislocations"
+      ],
+      "intuition": [
+        "滑移可以从一条线附近逐步发生，无需整层原子同时换位。",
+        "Slip can advance locally near a line without a whole plane changing neighbours at once."
+      ],
+      "mechanism": [
+        "位错是晶格中的线缺陷。刃型位错可看成多出半个原子面，其边缘附近有拉压区。螺型位错周围的原子面绕位错线形成螺旋台阶。",
+        "A dislocation is a line defect. An edge dislocation terminates an extra half-plane with local tension and compression. Around a screw dislocation the planes form a helical ramp."
+      ],
+      "limit": [
+        "实际弯曲的位错线常同时包含两种分量。图中的台阶不能表示真实芯区结构。",
+        "A curved line often has mixed character. The step picture does not resolve the atomic core."
+      ],
+      "related": "plasticity",
+      "refs": [
+        "physical",
+        "plastic"
+      ]
+    },
+    {
+      "term": [
+        "柏氏矢量",
+        "Burgers vector"
+      ],
+      "intuition": [
+        "沿晶格走一圈，若绕住一条位错，同样的步数可能无法闭合。",
+        "Walk a lattice circuit. The same sequence of steps can fail to close if it surrounds a dislocation."
+      ],
+      "mechanism": [
+        "按约定比较有缺陷晶体与完整晶体中的回路，闭合差给出柏氏矢量 b。它和平行的位错线构成纯螺型，和垂直的位错线构成纯刃型。",
+        "Compare corresponding circuits in defective and perfect crystals using a fixed convention. Their closure failure gives the Burgers vector b. A parallel line is pure screw and a perpendicular one pure edge."
+      ],
+      "limit": [
+        "须固定线方向、绕行和闭合约定。反转约定会改符号，不能只凭图面左右判断正负。",
+        "Fix line sense, circuit and closure conventions. Reversing the convention can change the sign."
+      ],
+      "related": "strengthening",
+      "refs": [
+        "physical"
+      ]
+    },
+    {
+      "term": [
+        "晶界",
+        "Grain boundaries"
+      ],
+      "intuition": [
+        "两个取向不同的晶粒相遇，界面上的排列必须彼此协调。",
+        "Where differently oriented grains meet, the atomic arrangements must accommodate each other."
+      ],
+      "mechanism": [
+        "同相晶界分隔取向不同的晶体。局部结构与体内不同，常阻碍滑移传递，也可能提供较快的扩散路径。晶界迁移能降低总界面能。",
+        "A same-phase grain boundary separates different orientations. Local structure can obstruct slip transfer and offer faster diffusion paths. Boundary migration can reduce total interfacial energy."
+      ],
+      "limit": [
+        "晶界性质取决于取向差和界面结构。相界还分隔不同的相。",
+        "Boundary properties depend on misorientation and structure. A phase boundary separates distinct phases."
+      ],
+      "related": "grain-size",
+      "refs": [
+        "physical",
+        "kinetic"
+      ]
+    },
+    {
+      "term": [
+        "扩散机制",
+        "Diffusion mechanisms"
+      ],
+      "intuition": [
+        "每次跳跃看似无序，一群原子却可从高浓度侧向低浓度侧净迁移。",
+        "Individual jumps look disordered, yet many atoms may move in net from high to low concentration."
+      ],
+      "mechanism": [
+        "置换原子常借邻近空位跳跃，间隙原子可在可用间隙间跳跃。化学势梯度提供驱动力，温度改变越过迁移势垒的概率。",
+        "Substitutional atoms often jump into vacancies. Interstitials hop between available gaps. A chemical potential gradient drives transport, and temperature affects barrier crossing."
+      ],
+      "limit": [
+        "强相互作用或多组元耦合时，浓度梯度本身未必给出通量方向。",
+        "Strong interactions or multicomponent coupling can make concentration alone misleading about flux direction."
+      ],
+      "related": "atlas-3",
+      "refs": [
+        "kinetic"
+      ]
+    },
+    {
+      "term": [
+        "菲克定律",
+        "Fick’s laws"
+      ],
+      "intuition": [
+        "穿过一小层左面的原子比离开右面的多，这一层就会积累原子。",
+        "When more atoms enter a thin layer than leave it, the layer gains atoms."
+      ],
+      "mechanism": [
+        "第一定律给出局部通量与浓度梯度的关系。把它代入守恒式，第二定律就给出浓度随时间的变化。梯度均匀时仍可有稳定通量。",
+        "The first law links local flux to concentration gradient. Substitution into conservation gives the second law for concentration evolution. A constant gradient can sustain a steady flux."
+      ],
+      "limit": [
+        "需要初始分布和边界条件才能解时变问题。稳态并非通量为零。",
+        "A transient solution needs an initial profile and boundary conditions. Steady state permits nonzero flux."
+      ],
+      "related": "atlas-6",
+      "refs": [
+        "kinetic"
+      ]
+    },
+    {
+      "term": [
+        "强化机制",
+        "Strengthening mechanisms"
+      ],
+      "intuition": [
+        "给位错增加障碍，继续塑性变形就需要更大的外力。",
+        "Adding obstacles to dislocation motion raises the load needed to continue plastic flow."
+      ],
+      "mechanism": [
+        "冷作增加位错间阻碍。晶界限制滑移，溶质的弹性畸变与位错相互作用，细小析出物可被切过或迫使位错绕行。",
+        "Cold work increases interactions among dislocations. Boundaries interrupt slip, solute strain fields interact with dislocations and fine precipitates can be cut or bypassed."
+      ],
+      "limit": [
+        "机制之间可能耦合。不能把四种教学增量直接相加来预测屈服强度或韧性。",
+        "Mechanisms may interact. Summing four classroom increments cannot predict yield stress or toughness."
+      ],
+      "related": "strengthening",
+      "refs": [
+        "physical",
+        "plastic",
+        "hall"
+      ]
+    }
+  ],
+  "atlas-3": [
+    {
+      "term": [
+        "内能、焓与熵",
+        "Internal energy, enthalpy and entropy"
+      ],
+      "intuition": [
+        "熔化中的纯铁可以继续吸热而温度几乎不变。能量还可用于改变物态。",
+        "Melting iron can take up heat with little change in temperature. Energy also changes the state of matter."
+      ],
+      "mechanism": [
+        "内能 U 描述系统内部能量，焓 H = U + pV 把压力与体积项计入。熵 S 描述可达微观状态的统计特征，可逆路径上 dS = δQᵣₑᵥ/T。",
+        "Internal energy U describes energy within a system. Enthalpy H = U + pV includes pressure and volume. Entropy S reflects accessible microscopic states and obeys dS = δQᵣₑᵥ/T on a reversible path."
+      ],
+      "limit": [
+        "定压封闭体系仅做体积功时，热量才可直接等于焓变。台面归一化焓不能读成焦耳。",
+        "Heat equals enthalpy change for a closed constant-pressure system with only volume work. The bench ledger has no joule scale."
+      ],
+      "related": "latent-heat",
+      "refs": [
+        "thermo"
+      ]
+    },
+    {
+      "term": [
+        "吉布斯自由能",
+        "Gibbs free energy"
+      ],
+      "intuition": [
+        "同一材料在不同温度可以偏好完全不同的结构。",
+        "The same material can favour different structures at different temperatures."
+      ],
+      "mechanism": [
+        "G = H − TS 使能量和熵在同一尺度上竞争。给定温度、压力和总组成，允许的相组合中总 G 最小者为稳定平衡。",
+        "G = H − TS weighs enthalpy against entropy. At fixed temperature, pressure and total composition, the phase assemblage of lowest total G gives stable equilibrium."
+      ],
+      "limit": [
+        "负的 ΔG 说明存在驱动力，形核势垒仍可能阻止转变。T 必须用开尔文。",
+        "Negative ΔG indicates a driving force. Nucleation barriers can still block transformation. Use kelvins for T."
+      ],
+      "related": "atlas-4",
+      "refs": [
+        "thermo",
+        "kinetic"
+      ]
+    },
+    {
+      "term": [
+        "化学势",
+        "Chemical potential"
+      ],
+      "intuition": [
+        "让少量碳从一个相进入另一个相，比较两边自由能的变化。",
+        "Move a small amount of carbon between phases and compare the changes of free energy."
+      ],
+      "mechanism": [
+        "组元 i 的化学势 μᵢ 是定温、定压及其他组元物质的量不变时，G 对 nᵢ 的偏导数，单位 J/mol。可交换组元达到平衡时在各相中化学势相等。",
+        "At fixed temperature, pressure and amounts of all other species, μᵢ is the partial derivative of G with respect to nᵢ in J/mol. Exchangeable species have equal chemical potentials across phases at equilibrium."
+      ],
+      "limit": [
+        "化学势相等允许两相浓度不同。比较时需统一参考态。",
+        "Equal chemical potentials allow unequal concentrations. Use a common reference state."
+      ],
+      "related": "atlas-2",
+      "refs": [
+        "thermo"
+      ]
+    },
+    {
+      "term": [
+        "相平衡",
+        "Phase equilibrium"
+      ],
+      "intuition": [
+        "在一定温度，两种成分不同的晶体可以长期共存。",
+        "Two crystals of different compositions can coexist at a given temperature."
+      ],
+      "mechanism": [
+        "相是具有统一结构和热力学性质的一部分。平衡要求热、力学及组元交换均无净驱动力。二元两相区的一条系线连接该温度下两相成分。",
+        "A phase is a region of consistent structure and thermodynamic character. At equilibrium there is no driving force for heat, mechanical or component exchange. A tie line joins coexisting binary compositions."
+      ],
+      "limit": [
+        "忽略曲率与应力。显微组织中可含多个相，同一种相也能出现在多个组织位置。",
+        "Curvature and stress are neglected. A microstructure may contain several phases and one phase may occur in several constituents."
+      ],
+      "related": "phase-diagram",
+      "refs": [
+        "thermo",
+        "steel"
+      ]
+    },
+    {
+      "term": [
+        "公切线",
+        "Common tangent"
+      ],
+      "intuition": [
+        "若把材料分成两相能降低总自由能，均匀组织就未必最稳定。",
+        "If separation lowers total free energy, a homogeneous state may be unstable."
+      ],
+      "mechanism": [
+        "在同一温度绘制摩尔自由能对摩尔分数的曲线。两相混合的能量沿连接两端的直线变化。位于允许曲线下方的公共支撑切线给出共存成分，截距对应组元化学势。",
+        "Plot molar free energy against mole fraction at one temperature. Mixture energy lies on a chord. A common supporting tangent below the admissible curves locates coexisting compositions. Its endpoint intercepts give chemical potentials."
+      ],
+      "limit": [
+        "在摩尔基准上作图。不能直接把质量百分比坐标与摩尔自由能混用。",
+        "Use a molar basis. Mass percent cannot simply replace mole fraction on this diagram."
+      ],
+      "related": "phase-diagram",
+      "refs": [
+        "thermo"
+      ]
+    },
+    {
+      "term": [
+        "吉布斯相律",
+        "Gibbs phase rule"
+      ],
+      "intuition": [
+        "固定压力下，两组元三相共存时没有可自由移动的温度。",
+        "At fixed pressure, three coexisting phases in a binary system leave no adjustable temperature."
+      ],
+      "mechanism": [
+        "自由度 F 统计不改变平衡相数时可独立改变的强度变量。定压二元体系有 F = 3 − P，P 为相数。三相共存时各相成分和温度均受约束。",
+        "Variance F counts independent intensive variables compatible with the phase count. At fixed pressure a binary system has F = 3 − P for P phases. Three phases fix temperature and phase compositions."
+      ],
+      "limit": [
+        "相量属于广延信息。三相反应进度还需热量、历史或额外相量条件约束。",
+        "Amounts are extensive. Three-phase progress needs heat, history or an additional amount constraint."
+      ],
+      "related": "phase-diagram",
+      "refs": [
+        "thermo",
+        "diagram"
+      ]
+    },
+    {
+      "term": [
+        "杠杆定律",
+        "Lever rule"
+      ],
+      "intuition": [
+        "整体成分靠近系线左端时，左边那一相通常占得更多。",
+        "When the overall composition lies near the left tie-line end, more of the left phase is present."
+      ],
+      "mechanism": [
+        "用总质量和组元守恒联立，某相的质量分数等于对侧臂长除以全长。体积分数还需各相密度，截面面积分数还受抽样和截取方式影响。",
+        "Combining total and component balances gives each mass fraction as opposite arm over full span. Volume fractions require densities. Section areas also depend on sampling and sectioning."
+      ],
+      "limit": [
+        "只对同温两端相异的两相系线直接成立。示意纹理的面积没有标定。",
+        "Use one temperature and two distinct end compositions. Illustrated texture areas carry no calibration."
+      ],
+      "related": "slow-cooling",
+      "refs": [
+        "thermo",
+        "steel"
+      ]
+    },
+    {
+      "term": [
+        "平衡与非平衡",
+        "Equilibrium and non-equilibrium"
+      ],
+      "intuition": [
+        "缓冷和急冷到同一温度，钢的组织可以完全不同。",
+        "Slow and rapid cooling to the same temperature can leave very different steels."
+      ],
+      "mechanism": [
+        "平衡计算比较可达状态的自由能。真实过程还受原子扩散、形核和界面迁移控制。局部极小值可让亚稳态在实验时间内保持。",
+        "Equilibrium compares admissible free energies. Real paths also depend on diffusion, nucleation and interface motion. A local minimum can retain a metastable state over experimental time."
+      ],
+      "limit": [
+        "相图上的平衡温度与实际升温、降温转变温度要分列记录。",
+        "Record equilibrium temperatures separately from transitions observed during heating and cooling."
+      ],
+      "related": "kinetics",
+      "refs": [
+        "thermo",
+        "kinetic",
+        "heat"
+      ]
+    }
+  ],
+  "atlas-4": [
+    {
+      "term": [
+        "形核",
+        "Nucleation"
+      ],
+      "intuition": [
+        "一小团固体刚出现就可能熔回去，长到一定尺度才有继续长大的优势。",
+        "A tiny solid cluster may remelt. Growth becomes favourable only beyond a critical size."
+      ],
+      "mechanism": [
+        "生成固体降低过冷熔体的体自由能，却要付出新界面能。小团簇的表面代价占优。合适的基底可改变接触几何，降低异质形核势垒。",
+        "Freezing lowers the bulk free energy of an undercooled melt but creates a costly surface. Small clusters are dominated by this cost. A suitable substrate can reduce the barrier by changing contact geometry."
+      ],
+      "limit": [
+        "球形均匀形核只是基准。实际晶核数还取决于基底、时间与原子迁移。",
+        "Homogeneous spherical nucleation is a baseline. Real counts depend on substrates, time and atomic mobility."
+      ],
+      "related": "undercooling",
+      "refs": [
+        "kinetic"
+      ]
+    },
+    {
+      "term": [
+        "过冷度",
+        "Undercooling"
+      ],
+      "intuition": [
+        "降到平衡熔点以下，液体仍可能短暂停留。",
+        "Liquid may persist below the equilibrium melting point."
+      ],
+      "mechanism": [
+        "对纯金属，过冷度是平衡熔点减去实际液体温度。过冷增加通常加大凝固驱动力。若潜热释放快于散热，温度会短时回升。",
+        "For a pure metal, undercooling is the equilibrium melting point minus liquid temperature. Greater undercooling usually increases the freezing drive. Rapid latent-heat release can cause recalescence."
+      ],
+      "limit": [
+        "合金需明确局部液相线和成分。最低温点未必等于首次形核时刻。",
+        "An alloy needs a local liquidus and composition. The temperature minimum need not coincide with first nucleation."
+      ],
+      "related": "latent-heat",
+      "refs": [
+        "kinetic"
+      ]
+    },
+    {
+      "term": [
+        "晶体生长",
+        "Crystal growth"
+      ],
+      "intuition": [
+        "晶核形成后，液体里的原子还要跨过界面才能加入晶体。",
+        "After a nucleus forms, atoms must cross the interface to join the crystal."
+      ],
+      "mechanism": [
+        "界面迁移受原子附着、潜热排出与溶质输运共同影响。不同取向的晶体相遇会形成晶界，最终晶粒尺度来自形核数量与生长竞争。",
+        "Attachment, removal of latent heat and solute transport influence interface advance. Differently oriented crystals meet at grain boundaries. Nucleation and competition determine the final grain scale."
+      ],
+      "limit": [
+        "此处不求解真实三维温度场。图中晶粒宽度不提供微米读数。",
+        "The lesson does not solve a three-dimensional temperature field. Grain width has no micrometre calibration."
+      ],
+      "related": "grain-size",
+      "refs": [
+        "kinetic"
+      ]
+    },
+    {
+      "term": [
+        "枝晶",
+        "Dendrites"
+      ],
+      "intuition": [
+        "凝固前沿的小凸起可能比周围长得快，逐渐分出主干和侧枝。",
+        "A protrusion can outrun the surrounding freezing front and develop a trunk and side branches."
+      ],
+      "mechanism": [
+        "当热或溶质梯度使界面失稳，凸起前方的生长条件可能更有利。界面各向异性选择优先生长方向，枝间液体继续富集或贫化。",
+        "Thermal or solutal gradients can destabilize a front, favouring growth at a protrusion. Interfacial anisotropy selects directions while interdendritic liquid changes composition."
+      ],
+      "limit": [
+        "同一枝晶的多条分枝可以属于同一晶粒。不能按枝数统计晶粒数。",
+        "Several arms of one dendrite may belong to the same grain. Arm count cannot substitute for grain count."
+      ],
+      "related": "foundry",
+      "refs": [
+        "kinetic",
+        "defects"
+      ]
+    },
+    {
+      "term": [
+        "偏析",
+        "Segregation"
+      ],
+      "intuition": [
+        "最早结晶的固体和最后冻结的液体可能含有不同数量的溶质。",
+        "The first solid and the last liquid can contain very different solute concentrations."
+      ],
+      "mechanism": [
+        "界面平衡分配比 k = Cₛ/Cₗ。若 k 小于一，固相排出的溶质会使附近液体富集。固态扩散有限时，凝固后仍保留微观成分差。",
+        "At local equilibrium the partition ratio is k = Cₛ/Cₗ. For k below one, rejected solute enriches nearby liquid. Limited solid-state diffusion can preserve microscopic gradients after freezing."
+      ],
+      "limit": [
+        "宏观偏析还涉及液体流动和输运，单个分配比无法确定其位置。",
+        "Large-scale segregation also depends on flow and transport. A partition ratio cannot locate it."
+      ],
+      "related": "atlas-2",
+      "refs": [
+        "kinetic"
+      ]
+    },
+    {
+      "term": [
+        "二元相图",
+        "Binary phase diagrams"
+      ],
+      "intuition": [
+        "给定温度和总成分，相图告诉我们哪些相可以共存。",
+        "A temperature and overall composition locate the phases that can coexist."
+      ],
+      "mechanism": [
+        "定压二元图横轴表示一种组元的含量。冷却越过液相线会开始出现固体，越过固相线后最后的液体消失。两线之间用系线读各相成分。",
+        "The horizontal axis of a fixed-pressure binary diagram measures one component. On equilibrium cooling, solid appears at the liquidus and the last liquid vanishes at the solidus. Tie lines give phase compositions between them."
+      ],
+      "limit": [
+        "限普通凝固区。恒温反应需另外追踪反应进度。",
+        "This reading applies in ordinary freezing fields. Invariant reactions require a separate progress variable."
+      ],
+      "related": "phase-diagram",
+      "refs": [
+        "thermo",
+        "diagram"
+      ]
+    },
+    {
+      "term": [
+        "Fe–Fe₃C 相图",
+        "The Fe–Fe₃C diagram"
+      ],
+      "intuition": [
+        "成分不变的钢沿竖线冷却，磁性变化和晶格改变可以先后发生。",
+        "A steel follows a vertical path at fixed composition. Magnetic order and crystal structure can change separately."
+      ],
+      "mechanism": [
+        "本图采用教学值 A₁ = 727 °C，共析成分 0.76 wt% C。A₃ 与 Acm 分别界定奥氏体区低碳侧和高碳侧。纯铁约 770 °C 改变磁性时仍为体心立方。",
+        "The teaching diagram sets A₁ at 727 °C and the eutectoid at 0.76 wt% C. A₃ and Acm bound austenite on its low- and high-carbon sides. Pure iron remains BCC across its magnetic change near 770 °C."
+      ],
+      "limit": [
+        "教材可取 0.77 或 0.80。此处保持整套坐标一致，不与原子百分比混算。",
+        "Other teaching conventions use 0.77 or 0.80. Keep coordinates consistent and separate atomic from mass percentages."
+      ],
+      "related": "pure-iron",
+      "refs": [
+        "rees",
+        "diagram",
+        "okamoto",
+        "physical"
+      ]
+    },
+    {
+      "term": [
+        "稳定铁碳系与亚稳铁碳系",
+        "Stable and metastable Fe–C"
+      ],
+      "intuition": [
+        "相同总碳量在铸铁中可能表现为石墨，也可能主要结合成渗碳体。",
+        "Equal total carbon in cast iron may appear as graphite or predominantly bound in cementite."
+      ],
+      "mechanism": [
+        "常压稳定平衡以石墨为富碳相。抑制石墨形成时可讨论亚稳 Fe–Fe₃C 平衡。合金元素、孕育条件及冷却路径影响石墨化倾向。",
+        "Graphite is the carbon-rich phase of stable equilibrium at ambient pressure. Suppressing graphite gives the metastable Fe–Fe₃C description. Alloying, inoculation and cooling affect graphitization."
+      ],
+      "limit": [
+        "6.67 wt% C 是教学化合物端界，不能把该图外推至石墨端。",
+        "The classroom compound endpoint is 6.67 wt% C. It cannot be extrapolated to graphite."
+      ],
+      "related": "cementite",
+      "refs": [
+        "okamoto",
+        "cast"
+      ]
+    },
+    {
+      "term": [
+        "包晶、共晶与共析",
+        "Peritectic, eutectic and eutectoid"
+      ],
+      "intuition": [
+        "先看反应前有没有液体，再看生成一个相还是两个相。",
+        "Start by checking for liquid, then count the product phases."
+      ],
+      "mechanism": [
+        "本图缓冷时，包晶 L + δ → γ，液体与固体生成另一固体。共晶 L → γ + Fe₃C，液体分成两固相。共析 γ → α + Fe₃C，全程为固态。",
+        "On cooling, the peritectic L + δ → γ combines liquid and solid. The eutectic L → γ + Fe₃C makes two solids from liquid. The eutectoid γ → α + Fe₃C proceeds entirely in the solid state."
+      ],
+      "limit": [
+        "三者均为定压二元三相反应。水平线不指定反应已经完成多少。",
+        "All three involve three phases in a fixed-pressure binary system. A horizontal line does not specify reaction progress."
+      ],
+      "related": "phase-diagram",
+      "refs": [
+        "thermo",
+        "diagram",
+        "okamoto"
+      ]
+    },
+    {
+      "term": [
+        "钢与铸铁的组织演化",
+        "Microstructures of steels and cast irons"
+      ],
+      "intuition": [
+        "先出现的相和随后形成的混合组织，在同一截面上可以并存。",
+        "Earlier phases and later mixtures can appear side by side on one section."
+      ],
+      "mechanism": [
+        "亚共析钢缓冷时先析出铁素体，余下奥氏体可形成珠光体。亚稳白口铸铁可形成含奥氏体和渗碳体的莱氏体，随后其中奥氏体也会继续转变。",
+        "Hypoeutectoid steel forms ferrite first on slow cooling. Remaining austenite can form pearlite. Metastable white iron can form ledeburite containing austenite and cementite. Its austenite can transform further."
+      ],
+      "limit": [
+        "珠光体和莱氏体是组织。珠光体质量分数不能当作渗碳体质量分数。",
+        "Pearlite and ledeburite are microconstituents. Pearlite mass fraction differs from cementite mass fraction."
+      ],
+      "related": "ledeburite",
+      "refs": [
+        "steel",
+        "diagram",
+        "cast"
+      ]
+    }
+  ],
+  "atlas-5": [
+    {
+      "term": [
+        "奥氏体化",
+        "Austenitization"
+      ],
+      "intuition": [
+        "钢达到炉温时，内部碳浓度仍可能不均匀。",
+        "Carbon can remain uneven even after the steel reaches furnace temperature."
+      ],
+      "mechanism": [
+        "加热使面心立方奥氏体形核并长大。原组织中的碳化物逐步溶解，碳在新相中扩散。层片间距、升温速率与保温时间都会改变进度。",
+        "Heating nucleates and grows FCC austenite. Carbides dissolve progressively and carbon diffuses in the new phase. Lamellar spacing, heating rate and hold time influence progress."
+      ],
+      "limit": [
+        "越过平衡相界不能保证瞬间完成溶解或均匀化。",
+        "Crossing an equilibrium boundary cannot ensure immediate dissolution or homogenization."
+      ],
+      "related": "heating",
+      "refs": [
+        "heat"
+      ]
+    },
+    {
+      "term": [
+        "珠光体",
+        "Pearlite"
+      ],
+      "intuition": [
+        "两种相相邻生长，可以缩短碳从一侧到另一侧的路程。",
+        "Two phases growing side by side shorten the path for carbon redistribution."
+      ],
+      "mechanism": [
+        "铁素体含碳少，生长时排出碳，邻近渗碳体吸收碳。协同生长形成交替层片。一个珠光体团中的层片常呈近似一致的方向。",
+        "Growing ferrite rejects carbon that nearby cementite takes up. Cooperative growth produces alternating lamellae. Plates in a pearlite colony often share a similar orientation."
+      ],
+      "limit": [
+        "截面倾角改变表观间距。珠光体可以占满组织，仍包含两种相。",
+        "Section angle changes apparent spacing. A fully pearlitic microstructure still contains two phases."
+      ],
+      "related": "pearlite",
+      "refs": [
+        "steel"
+      ]
+    },
+    {
+      "term": [
+        "贝氏体",
+        "Bainite"
+      ],
+      "intuition": [
+        "细小铁素体片成束出现，片内和片间能形成不同的碳化物分布。",
+        "Fine ferrite plates occur in sheaves with distinct carbide distributions within or between them."
+      ],
+      "mechanism": [
+        "贝氏体转变涉及铁素体形成和碳的再分配。上、下贝氏体可依碳化物位置与形貌辨别。足量硅等条件可抑制渗碳体，留下富碳奥氏体。",
+        "Bainitic transformation involves ferrite formation and carbon redistribution. Carbide position and morphology help distinguish upper and lower bainite. Sufficient silicon can suppress cementite and leave carbon-enriched austenite."
+      ],
+      "limit": [
+        "转变温区随钢种而变。这里的实测曲线只限 MC-2-2 指定路径。",
+        "The temperature interval depends on steel grade. The measured curves here cover specified MC-2-2 paths only."
+      ],
+      "related": "kinetics",
+      "refs": [
+        "steel",
+        "data",
+        "paper"
+      ]
+    },
+    {
+      "term": [
+        "马氏体",
+        "Martensite"
+      ],
+      "intuition": [
+        "快冷让碳难以及时扩散，晶格仍能迅速改变形状。",
+        "Rapid cooling limits carbon redistribution while the lattice can still change shape quickly."
+      ],
+      "mechanism": [
+        "钢中的马氏体由奥氏体发生协同位移形成。碳过饱和、晶格畸变和高缺陷密度共同影响强度。许多钢在继续降温时转变量增加。",
+        "Martensite forms by coordinated displacement of austenite. Carbon supersaturation, lattice distortion and defects all influence strength. In many steels more forms as temperature falls."
+      ],
+      "limit": [
+        "起始温度 Mₛ 与成分和状态有关。达到室温也未必转变完全。",
+        "The start temperature Mₛ depends on composition and condition. Room temperature need not imply completion."
+      ],
+      "related": "quenching",
+      "refs": [
+        "steel",
+        "heatlab"
+      ]
+    },
+    {
+      "term": [
+        "扩散型与无扩散型转变",
+        "Diffusional and diffusionless changes"
+      ],
+      "intuition": [
+        "观察新相出现时，原子是长程换位还是一群原子共同移动。",
+        "Ask whether atoms travel long distances or shift collectively as the new phase appears."
+      ],
+      "mechanism": [
+        "珠光体生长伴随碳的长程再分配。马氏体形成时原子协同位移，生长前沿通常无需长程成分分配。不同过程还可在同一热循环中先后发生。",
+        "Pearlite growth redistributes carbon over distance. The martensite front advances by coordinated motion, usually without long-range partitioning during growth. Both types can occur in one thermal cycle."
+      ],
+      "limit": [
+        "无扩散描述形成机制。形成后仍可能发生碳偏聚、析出与回火。",
+        "Diffusionless describes formation. Carbon segregation, precipitation and tempering can follow."
+      ],
+      "related": "tempering",
+      "refs": [
+        "steel",
+        "temper"
+      ]
+    },
+    {
+      "term": [
+        "TTT 与 CCT",
+        "TTT and CCT"
+      ],
+      "intuition": [
+        "恒温停留和持续降温经过同一个温度时，试样已经历的时间不同。",
+        "An isothermal hold and a continuous descent can reach one temperature with different histories."
+      ],
+      "mechanism": [
+        "时间–温度–转变图 TTT 比较各温度等温过程。连续冷却转变图 CCT 跟踪不同冷却路径。先对齐钢种、奥氏体化和转变量判据，再读开始或结束时间。",
+        "Time–temperature–transformation diagrams compare isothermal holds. Continuous-cooling-transformation diagrams follow cooling paths. Match grade, austenitization and fraction criterion before reading start or finish times."
+      ],
+      "limit": [
+        "这里展示特定实验轨迹。两条冷速记录不能给出任意冷速下的 CCT 预测。",
+        "Specific experimental traces are displayed. Two cooling rates cannot predict an arbitrary CCT path."
+      ],
+      "related": "kinetics",
+      "refs": [
+        "steel",
+        "data",
+        "paper"
+      ]
+    },
+    {
+      "term": [
+        "相变动力学",
+        "Transformation kinetics"
+      ],
+      "intuition": [
+        "新相先出现、再长大，彼此相遇后剩余可转变区域逐渐减少。",
+        "New regions appear, grow and impinge. Less untransformed material remains available as they meet."
+      ],
+      "mechanism": [
+        "等温转变量可用起始、半转变与平台描述。参考钢 MC-2-2 先经 960 °C 保温 1800 s，随后在指定温点测量。540 °C 对照在约三小时内未见转变。",
+        "An isothermal trace has an onset, a possible halfway point and a plateau. MC-2-2 was held at 960 °C for 1800 s before the specified runs. Its 540 °C control showed no transformation in roughly three hours."
+      ],
+      "limit": [
+        "未观察到转变只约束记录期。下方 JMAK 算例使用假设参数，不能替代实测曲线。",
+        "Non-observation applies to the record duration. The hypothetical JMAK exercise below cannot replace measured traces."
+      ],
+      "related": "kinetics",
+      "refs": [
+        "data",
+        "paper",
+        "physical"
+      ]
+    },
+    {
+      "term": [
+        "残余奥氏体",
+        "Retained austenite"
+      ],
+      "intuition": [
+        "淬火后仍可能有未转变的奥氏体薄膜或块状区域。",
+        "Films or blocks of untransformed austenite can survive quenching."
+      ],
+      "mechanism": [
+        "碳富集和局部约束可提高奥氏体稳定性。后续变形、冷却或回火时，它可能转变或分解，影响尺寸和载荷响应。",
+        "Carbon enrichment and local constraint can stabilize austenite. Deformation, cooling or tempering may later transform or decompose it, changing dimensions and load response."
+      ],
+      "limit": [
+        "总转变量的余数还可能包含其他未计量状态。要定量残余奥氏体需合适的独立测量。",
+        "The remaining fraction can include other unresolved states. Quantification requires an appropriate independent measurement."
+      ],
+      "related": "tempering",
+      "refs": [
+        "steel",
+        "temper",
+        "data"
+      ]
+    }
+  ],
+  "atlas-6": [
+    {
+      "term": [
+        "退火",
+        "Annealing"
+      ],
+      "intuition": [
+        "冷作后变硬的材料适当加热，可以重新获得塑性。",
+        "Proper heating can restore ductility to a cold-worked material."
+      ],
+      "mechanism": [
+        "回复使缺陷重新排列，再结晶形成低位错密度的新晶粒。继续保温可能使晶粒长大。钢的完全退火还包括奥氏体化和较慢冷却。",
+        "Recovery rearranges defects. Recrystallization forms new grains with low dislocation density, and further holding can coarsen them. Full annealing of steel also involves austenitization and slow cooling."
+      ],
+      "limit": [
+        "再结晶退火与钢的完全退火目的不同。温度和时间需按初始状态确定。",
+        "Recrystallization and full annealing serve different purposes. Temperature and time depend on initial state."
+      ],
+      "related": "craft",
+      "refs": [
+        "physical",
+        "heat"
+      ]
+    },
+    {
+      "term": [
+        "正火",
+        "Normalizing"
+      ],
+      "intuition": [
+        "相似的钢坯在空气中冷却，通常比随炉冷却更快。",
+        "Comparable steel stock usually cools faster in air than inside the furnace."
+      ],
+      "mechanism": [
+        "正火先使适用钢奥氏体化，再空冷。相对缓慢炉冷，较大过冷度在许多碳钢中能细化铁素体及珠光体组织。",
+        "Normalizing involves austenitizing a suitable steel and air cooling. Greater undercooling than in slow furnace cooling can refine ferrite and pearlite in many carbon steels."
+      ],
+      "limit": [
+        "大截面心部冷速较低，高淬透性钢也可能空冷硬化。",
+        "A thick core cools more slowly. High-hardenability steels may harden in air."
+      ],
+      "related": "slow-cooling",
+      "refs": [
+        "heat",
+        "heatlab",
+        "physical"
+      ]
+    },
+    {
+      "term": [
+        "淬火",
+        "Quenching"
+      ],
+      "intuition": [
+        "让钢迅速通过容易发生扩散转变的温区，更多奥氏体可保留到低温。",
+        "Rapid passage through a diffusional transformation range can retain more austenite to low temperature."
+      ],
+      "mechanism": [
+        "冷却路径与扩散转变竞争。剩余奥氏体降至 Mₛ 以下可形成马氏体。表面和心部冷速差异影响硬化深度和内部应力。",
+        "Cooling competes with diffusion. Austenite remaining below Mₛ can form martensite. Different surface and core rates affect hardening depth and stress."
+      ],
+      "limit": [
+        "台面特定淬火路径限 0.40–0.50 wt% C 教学配方，不提供工程淬火介质参数。",
+        "The bench path is limited to teaching recipes at 0.40–0.50 wt% C. It supplies no engineering quench-medium settings."
+      ],
+      "related": "quenching",
+      "refs": [
+        "heatlab",
+        "steel"
+      ]
+    },
+    {
+      "term": [
+        "回火",
+        "Tempering"
+      ],
+      "intuition": [
+        "把淬硬钢重新加热到较低温度，可以改变碳的分布和内应力。",
+        "Reheating hardened steel to a lower temperature redistributes carbon and changes internal stress."
+      ],
+      "mechanism": [
+        "低于奥氏体形成范围回火时，碳偏聚、碳化物析出及缺陷回复可同时进行。材料常以一部分硬度换取韧性和尺寸稳定性。",
+        "Below the austenite formation range, carbon segregation, carbide precipitation and recovery may overlap. Many steels trade some hardness for toughness and dimensional stability."
+      ],
+      "limit": [
+        "合金钢可出现二次硬化或回火脆性。硬度和韧性不一定单调变化。",
+        "Alloy steels can show secondary hardening or temper embrittlement. Hardness and toughness need not vary monotonically."
+      ],
+      "related": "tempering",
+      "refs": [
+        "temper",
+        "physical"
+      ]
+    },
+    {
+      "term": [
+        "调质",
+        "Quenching and high tempering"
+      ],
+      "intuition": [
+        "传动轴既要能承载，也要抵抗冲击，最高表面硬度未必最重要。",
+        "A shaft must carry load and tolerate impact. Maximum surface hardness alone may have limited value."
+      ],
+      "mechanism": [
+        "调质通常把淬火与高温回火组合起来。先形成硬化组织，再通过回火调节碳化物和缺陷状态，寻求强度与韧性的折中。",
+        "Quenching followed by high tempering first creates a hardened structure and then modifies carbides and defects to balance strength and toughness."
+      ],
+      "limit": [
+        "截面淬透程度、回火温度与冲击试验条件都要核验。这里不指定安全载荷。",
+        "Verify through-hardening, temper and impact conditions. The exercise supplies no safe working load."
+      ],
+      "related": "atlas-12",
+      "refs": [
+        "heatlab",
+        "temper"
+      ]
+    },
+    {
+      "term": [
+        "表面热处理",
+        "Surface heat treatment"
+      ],
+      "intuition": [
+        "只把靠近表面的区域加热，内部可以保留不同的组织。",
+        "Localized heating can leave a different microstructure in the core."
+      ],
+      "mechanism": [
+        "感应加热使导电工件表层产生热量，随后快冷可使适用钢表层硬化。热传导和奥氏体化深度共同影响硬化层。",
+        "Induction generates heat near a conducting surface. Fast cooling can then harden a suitable steel. Heat conduction and austenitization depth both affect the case."
+      ],
+      "limit": [
+        "局部热处理可以不改变名义成分。层深需用规定硬度或组织判据实测。",
+        "Localized heating can leave nominal composition unchanged. Case depth requires a specified hardness or structure criterion."
+      ],
+      "related": "atlas-2",
+      "refs": [
+        "surface",
+        "heat"
+      ]
+    },
+    {
+      "term": [
+        "渗碳与氮化",
+        "Carburizing and nitriding"
+      ],
+      "intuition": [
+        "让小原子从表面扩散进去，可以使表层和心部具有不同成分。",
+        "Diffusion of small atoms from a surface can give the case and core different compositions."
+      ],
+      "mechanism": [
+        "渗碳提高低碳钢表层含碳量，再淬火获得硬化层。氮化让氮进入表面，在合适合金中形成氮化物，通常可省去后续淬火。",
+        "Carburizing enriches the surface of low-carbon steel before quenching. Nitriding adds nitrogen and can form nitrides in suitable alloys, often without a subsequent quench."
+      ],
+      "limit": [
+        "需考虑外界传入的元素质量。不能把扩散练习直接读成实际硬化层深。",
+        "Account for mass entering from outside. A diffusion exercise cannot establish actual case depth."
+      ],
+      "related": "atlas-2",
+      "refs": [
+        "surface",
+        "carburising"
+      ]
+    },
+    {
+      "term": [
+        "淬透性与淬硬性",
+        "Hardenability and attainable hardness"
+      ],
+      "intuition": [
+        "薄片能淬硬，不代表同一种钢制成的粗轴心部也会硬化。",
+        "Hardening a thin sheet does not prove the centre of a heavy shaft will harden."
+      ],
+      "mechanism": [
+        "淬透性描述给定冷却条件下获得硬化组织的深度能力，受合金元素和晶粒等影响。淬硬性关注充分淬硬后可达到的硬度，受固溶碳量显著影响。",
+        "Hardenability concerns depth of hardening under a cooling condition and depends on alloying and grain size. Attainable hardness concerns the fully hardened state and depends strongly on carbon in solution."
+      ],
+      "limit": [
+        "单个表面压痕不能代替截面硬度分布或端淬试验。",
+        "One surface indentation cannot replace a cross-section traverse or end-quench test."
+      ],
+      "related": "atlas-7",
+      "refs": [
+        "heatlab",
+        "heat",
+        "physical"
+      ]
+    },
+    {
+      "term": [
+        "热处理缺陷",
+        "Heat-treatment defects"
+      ],
+      "intuition": [
+        "同一零件的表面和心部在不同时间收缩和发生相变，冷后可能弯曲。",
+        "Surface and core can contract and transform at different times, leaving a bent part."
+      ],
+      "mechanism": [
+        "温差应变叠加相变体积变化，约束会产生应力。局部塑性可留下变形，拉应力集中与原有缺陷共同促进裂纹。",
+        "Thermal strains combine with transformation volume changes. Constraint generates stress. Local plasticity leaves distortion, while concentrated tension can act on flaws to promote cracking."
+      ],
+      "limit": [
+        "裂纹也可能来自原材料或加工。结合热历史、断口和尺寸记录才能区分。",
+        "Stock defects or machining can also initiate cracks. Compare thermal records, fracture surfaces and dimensions."
+      ],
+      "related": "atlas-12",
+      "refs": [
+        "asm-quench",
+        "heatlab",
+        "expansion",
+        "mechanics"
+      ]
+    }
+  ],
+  "atlas-7": [
+    {
+      "term": [
+        "应力与应变",
+        "Stress and strain"
+      ],
+      "intuition": [
+        "同一拉力作用在细棒和粗棒上，细棒单位面积分担的力更大。",
+        "Under equal tension a thin rod carries more force per unit area than a thick one."
+      ],
+      "mechanism": [
+        "工程应力用轴向力除以初始面积，工程应变用伸长除以初始标距。前者衡量名义内力强度，后者无量纲，便于比较不同长度的试样。",
+        "Engineering stress divides axial force by original area. Engineering strain divides extension by original gauge length. The latter is dimensionless, allowing specimens of different lengths to be compared."
+      ],
+      "limit": [
+        "轴向平均值不能描述缺口峰值。工程应力也不直接等于颈缩区真实应力。",
+        "An axial average misses notch peaks. Engineering stress does not give local true stress in a neck."
+      ],
+      "related": "praxis",
+      "refs": [
+        "stressstrain",
+        "mechanics"
+      ]
+    },
+    {
+      "term": [
+        "弹性与塑性",
+        "Elasticity and plasticity"
+      ],
+      "intuition": [
+        "卸载后恢复的是弹性部分，保留下来的形状变化提示塑性变形。",
+        "Elastic deformation recovers on unloading. A permanent shape change suggests plastic flow."
+      ],
+      "mechanism": [
+        "晶格间距的小幅可逆改变产生弹性响应。金属中位错滑移可留下永久剪切。卸载斜率和残余应变能帮助区分两者。",
+        "Small reversible changes of lattice spacing give elastic response. Dislocation glide in metals can leave permanent shear. Unloading slope and residual strain help separate the contributions."
+      ],
+      "limit": [
+        "黏弹性材料可延迟恢复。立即读到的残余变形不一定全部永久。",
+        "Viscoelastic materials can recover slowly. An immediate offset need not all be permanent."
+      ],
+      "related": "plasticity",
+      "refs": [
+        "mechanics",
+        "physical"
+      ]
+    },
+    {
+      "term": [
+        "屈服与抗拉强度",
+        "Yield and ultimate tensile strength"
+      ],
+      "intuition": [
+        "开始明显永久变形和达到最大拉力，通常是两个不同的时刻。",
+        "Substantial permanent deformation and maximum load usually occur at different times."
+      ],
+      "mechanism": [
+        "没有清晰屈服平台时可用规定塑性延伸强度，例如 0.2% 偏移法。抗拉强度是最大拉力除以初始面积，延性试样此后可出现集中颈缩。",
+        "When no clear yield plateau exists a proof stress such as the 0.2% offset value can be specified. Ultimate strength divides peak load by original area. Local necking may follow in ductile specimens."
+      ],
+      "limit": [
+        "应标明屈服判据。断裂时工程应力可能低于抗拉强度。",
+        "Report the yield criterion. Engineering fracture stress can be below ultimate strength."
+      ],
+      "related": "praxis",
+      "refs": [
+        "stressstrain",
+        "mechanics"
+      ]
+    },
+    {
+      "term": [
+        "硬度",
+        "Hardness"
+      ],
+      "intuition": [
+        "压头在相同载荷下留下更小的压痕，通常说明局部更难压入。",
+        "A smaller indentation under equal force generally indicates greater local resistance to penetration."
+      ],
+      "mechanism": [
+        "维氏法使用金刚石正四棱锥，测量卸载后两条对角线并取平均。载荷和压痕面积决定硬度数值，表层状态会影响结果。",
+        "Vickers testing uses a diamond square pyramid. Average both diagonals after unloading. Load and indentation area determine the hardness number, which can reflect surface condition."
+      ],
+      "limit": [
+        "须报告标尺和载荷。硬度与强度的换算依材料和状态而定，不能据此直接给出韧性。",
+        "Report scale and load. Conversion to strength depends on material and condition. Hardness alone cannot establish toughness."
+      ],
+      "related": "contact",
+      "refs": [
+        "astm",
+        "vickers"
+      ]
+    },
+    {
+      "term": [
+        "韧性",
+        "Toughness"
+      ],
+      "intuition": [
+        "有的试样断裂前能吸收大量能量，即使它的硬度并不突出。",
+        "A specimen may absorb considerable energy before breaking without exceptional hardness."
+      ],
+      "mechanism": [
+        "单轴试验的应力–应变曲线下方面积表示单位原始体积吸收的功。缺口冲击试验以摆锤势能变化衡量吸收能，载荷速率与温度影响结果。",
+        "The area under an engineering stress–strain curve measures work per original volume. A notched impact test uses pendulum energy loss. Rate and temperature affect the result."
+      ],
+      "limit": [
+        "冲击吸收能用 J 表示，与裂纹扩展阻力对应的断裂韧度是不同量。",
+        "Absorbed impact energy in J differs from the fracture toughness used for crack resistance."
+      ],
+      "related": "praxis",
+      "refs": [
+        "heatlab",
+        "mechanics"
+      ]
+    },
+    {
+      "term": [
+        "疲劳",
+        "Fatigue"
+      ],
+      "intuition": [
+        "每次载荷都不足以一次拉断零件，许多次循环后却可能出现裂纹。",
+        "A load too small to break a part once can produce a crack after repeated cycles."
+      ],
+      "mechanism": [
+        "循环滑移能在表面形成微裂纹，缺口和腐蚀坑会提高局部应力。裂纹逐渐扩展，剩余截面最终可能快速断裂。",
+        "Cyclic slip can initiate surface cracks. Notches and pits increase local stress. As a crack grows the remaining section may eventually fracture rapidly."
+      ],
+      "limit": [
+        "寿命曲线需匹配应力比、表面、环境与试样尺度，外推存在离散性。",
+        "Life curves must match stress ratio, finish, environment and scale. Scatter limits extrapolation."
+      ],
+      "related": "atlas-12",
+      "refs": [
+        "fatigue",
+        "mechanics"
+      ]
+    },
+    {
+      "term": [
+        "蠕变",
+        "Creep"
+      ],
+      "intuition": [
+        "持续载荷不变，高温下零件仍可能逐渐伸长。",
+        "A hot component can keep extending under a sustained load."
+      ],
+      "mechanism": [
+        "蠕变是随时间积累的变形。位错攀移、扩散和晶界滑动可在不同温度与应力范围主导。变形速度可能先减小、近似稳定、最后因损伤而上升。",
+        "Creep accumulates with time. Climb, diffusion and boundary sliding can dominate in different temperature and stress ranges. Rate may fall, approach a steady interval, then rise as damage develops."
+      ],
+      "limit": [
+        "三阶段并非总能观察到。不能用室温短时拉伸替代长期高温试验。",
+        "All three stages need not appear. Short room-temperature tension cannot replace a long high-temperature test."
+      ],
+      "related": "atlas-2",
+      "refs": [
+        "mechanics",
+        "kinetic"
+      ]
+    },
+    {
+      "term": [
+        "断裂",
+        "Fracture"
+      ],
+      "intuition": [
+        "有尖锐裂纹的试件，即使平均应力不高，裂尖附近也可能严重变形。",
+        "A sharp crack can produce intense local deformation even at modest mean stress."
+      ],
+      "mechanism": [
+        "延性断裂常涉及微孔形核、长大和连接。脆性断裂可沿特定晶面快速扩展。裂纹尺寸、取向和约束决定局部驱动力。",
+        "Ductile fracture often involves void nucleation, growth and linking. Brittle cracks may advance rapidly on particular planes. Crack size, orientation and constraint govern local driving force."
+      ],
+      "limit": [
+        "线弹性断裂力学要求裂尖塑性区足够小。仅靠断口颜色无法判定机制。",
+        "Linear elastic fracture mechanics requires small-scale yielding. Fracture colour alone cannot identify a mechanism."
+      ],
+      "related": "atlas-12",
+      "refs": [
+        "mechanics"
+      ]
+    },
+    {
+      "term": [
+        "残余应力",
+        "Residual stress"
+      ],
+      "intuition": [
+        "即使夹具已经松开，切去一层金属仍可能让零件翘曲。",
+        "Removing a surface layer can warp a part even after the clamps are released."
+      ],
+      "mechanism": [
+        "不均匀塑性、热收缩或相变使不同区域的自由应变不相容。约束留下自平衡应力，切削或开槽会打破原有平衡。",
+        "Uneven plasticity, thermal contraction or transformation creates incompatible free strains. Constraint leaves self-equilibrating stresses. Cutting or slotting redistributes them."
+      ],
+      "limit": [
+        "自由零件的合力和合矩可为零，局部应力仍可很大。定量值需测量或经过验证的模型。",
+        "A free part may carry large local stresses with zero resultant force and moment. Values need measurement or a validated model."
+      ],
+      "related": "atlas-6",
+      "refs": [
+        "mechanics",
+        "expansion"
+      ]
+    }
+  ],
+  "atlas-8": [
+    {
+      "term": [
+        "碳钢",
+        "Carbon steels"
+      ],
+      "intuition": [
+        "即使都叫碳钢，薄板和弹簧也可以有很不同的变形能力。",
+        "Carbon steel sheet and spring stock can have very different forming limits."
+      ],
+      "mechanism": [
+        "铁基体中的碳能固溶、形成碳化物或在快冷时过饱和。缓冷亚共析钢提高含碳量通常增加珠光体比例，改变塑性与切削响应。",
+        "Carbon can dissolve in iron, form carbides or become supersaturated on rapid cooling. In slowly cooled hypoeutectoid steels, more carbon generally raises pearlite content and affects forming and cutting."
+      ],
+      "limit": [
+        "还需核对杂质、板厚和供货状态。二元教学配方不对应指定牌号。",
+        "Check impurities, thickness and delivery condition. A binary recipe has no assigned commercial grade."
+      ],
+      "related": "slow-cooling",
+      "refs": [
+        "physical",
+        "steel"
+      ]
+    },
+    {
+      "term": [
+        "合金钢",
+        "Alloy steels"
+      ],
+      "intuition": [
+        "碳量相近的两根轴，采用同一冷却方式也可能得到不同心部组织。",
+        "Two shafts with similar carbon may develop different core structures under the same cooling schedule."
+      ],
+      "mechanism": [
+        "铬、锰、钼等合金元素能改变相稳定性、碳化物形成与扩散型转变速度，进而影响淬透性、回火响应和焊接热影响区。",
+        "Chromium, manganese and molybdenum can alter phase stability, carbide formation and diffusional kinetics. These affect hardenability, tempering and weld heat-affected zones."
+      ],
+      "limit": [
+        "元素作用受含量与相互作用影响。不能把参考钢曲线平移到另一合金。",
+        "Effects depend on amounts and interactions. The reference steel curve cannot be shifted to represent another alloy."
+      ],
+      "related": "kinetics",
+      "refs": [
+        "heat",
+        "heatlab",
+        "paper"
+      ]
+    },
+    {
+      "term": [
+        "铸铁",
+        "Cast irons"
+      ],
+      "intuition": [
+        "机座中的石墨形状会改变受力时局部应力的集中程度。",
+        "Graphite shape affects stress concentration in a loaded machine base."
+      ],
+      "mechanism": [
+        "灰铸铁的片状石墨端部容易集中应力。球墨铸铁使石墨趋于球状，降低端部效应。基体是铁素体还是珠光体也会影响强度和加工性。",
+        "Flake ends concentrate stress in grey iron. More spherical graphite reduces the tip effect in ductile iron. A ferritic or pearlitic matrix also changes strength and machinability."
+      ],
+      "limit": [
+        "白口铸铁沿富碳化物路径形成。石墨形态不能从亚稳二元图直接读出。",
+        "White iron follows a carbide-rich route. Graphite shape cannot be read from a metastable binary diagram."
+      ],
+      "related": "ledeburite",
+      "refs": [
+        "cast",
+        "okamoto"
+      ]
+    },
+    {
+      "term": [
+        "不锈钢",
+        "Stainless steels"
+      ],
+      "intuition": [
+        "表面一层很薄的保护膜能显著减慢基体继续腐蚀。",
+        "A thin protective film can greatly slow further attack on the underlying metal."
+      ],
+      "mechanism": [
+        "铬有助于形成富铬钝化膜。奥氏体、铁素体和双相不锈钢的组织与加工响应不同。氯化物和局部缺氧可使点蚀或缝隙腐蚀风险上升。",
+        "Chromium promotes a chromium-rich passive film. Austenitic, ferritic and duplex steels respond differently to processing. Chlorides and oxygen-depleted crevices can increase localized attack."
+      ],
+      "limit": [
+        "耐蚀性须结合牌号、温度、表面和缝隙条件评价。海水中仍需检验。",
+        "Evaluate grade, temperature, finish and crevices. Seawater exposure still requires inspection."
+      ],
+      "related": "atlas-12",
+      "refs": [
+        "sea",
+        "selection"
+      ]
+    },
+    {
+      "term": [
+        "铝合金",
+        "Aluminium alloys"
+      ],
+      "intuition": [
+        "同一铝合金板在不同状态下，折弯时需要的力可能不同。",
+        "Sheet of one aluminium alloy can require different bending forces in different tempers."
+      ],
+      "mechanism": [
+        "铝基体密度较低。可热处理合金经固溶、淬火和时效可形成细小析出物以阻碍位错。另一些合金主要依靠固溶和冷作强化。",
+        "Aluminium has low density. Solution treatment, quenching and ageing of suitable alloys create fine obstacles to dislocations. Other alloys rely mainly on solid solution and cold work."
+      ],
+      "limit": [
+        "纯铝熔点与合金的固液共存区不同。台面纯铝不能代表时效强化牌号。",
+        "Pure aluminium melts differently from an alloy with a freezing range. The bench metal does not model a precipitation-hardened grade."
+      ],
+      "related": "aluminium-thermal",
+      "refs": [
+        "nonferrous",
+        "physical"
+      ]
+    },
+    {
+      "term": [
+        "铜合金",
+        "Copper alloys"
+      ],
+      "intuition": [
+        "导电线和轴承衬套都可含铜，但一个重视导电，另一个重视摩擦副表现。",
+        "Copper appears in both conductors and bushings, with different priorities for conductivity and sliding contact."
+      ],
+      "mechanism": [
+        "加入锌形成黄铜系列，铜锡合金属于一类青铜。溶质、第二相和冷作会改变强度，也可能增加电子散射、降低导电性。",
+        "Zinc gives the brass family and copper–tin alloys form a class of bronzes. Solutes, second phases and cold work alter strength and may increase electron scattering, reducing conductivity."
+      ],
+      "limit": [
+        "轴承选材还需看对偶面、润滑和温度。纯铜试样不能代替轴承青铜。",
+        "Bearing selection also depends on the counterface, lubricant and temperature. Pure copper cannot stand in for bearing bronze."
+      ],
+      "related": "copper-thermal",
+      "refs": [
+        "nonferrous",
+        "bearing"
+      ]
+    },
+    {
+      "term": [
+        "钛合金",
+        "Titanium alloys"
+      ],
+      "intuition": [
+        "同样承载要求下，低密度与高强度的组合能减少部分结构重量。",
+        "A combination of low density and high strength can reduce mass under certain load constraints."
+      ],
+      "mechanism": [
+        "钛的 α 相为密排六方，β 相为体心立方。合金元素和热处理改变两相比例及形貌，进而影响强度、塑性和耐热性。",
+        "Titanium has HCP α and BCC β phases. Alloying and treatment alter phase proportions and morphology, affecting strength, ductility and temperature capability."
+      ],
+      "limit": [
+        "此处 α、β 指钛合金中的相，不能套用铁碳相图。比强度也不能替代刚度校核。",
+        "Here α and β describe titanium, outside the Fe–C diagram. Specific strength cannot replace a stiffness check."
+      ],
+      "related": "hcp",
+      "refs": [
+        "nonferrous",
+        "selection"
+      ]
+    },
+    {
+      "term": [
+        "陶瓷",
+        "Ceramics"
+      ],
+      "intuition": [
+        "硬质陶瓷耐压痕，却可能从细小表面伤痕处开裂。",
+        "A hard ceramic can resist indentation yet crack from a small surface flaw."
+      ],
+      "mechanism": [
+        "强离子键或共价键使许多陶瓷具有较高刚度。室温滑移受限，裂尖难以通过大量塑性流动松弛，缺陷尺寸会显著影响抗拉强度。",
+        "Strong ionic or covalent bonds give many ceramics high stiffness. Limited room-temperature slip restricts crack-tip relaxation by plastic flow. Flaw size strongly affects tensile strength."
+      ],
+      "limit": [
+        "不同陶瓷有不同增韧机制。脆性强度还随试样尺寸和缺陷统计变化。",
+        "Toughening mechanisms vary. Brittle strength also depends on specimen size and flaw statistics."
+      ],
+      "related": "atlas-7",
+      "refs": [
+        "classes",
+        "mechanics"
+      ]
+    },
+    {
+      "term": [
+        "高分子",
+        "Polymers"
+      ],
+      "intuition": [
+        "塑料卡扣短时能夹紧，长时间保持同一开度时夹紧力可能下降。",
+        "A plastic clip may grip firmly at first and lose force during a long hold at fixed opening."
+      ],
+      "mechanism": [
+        "长分子链的运动需要时间。恒应变下应力松弛，恒应力下可能蠕变。温度相对玻璃化转变区的位置会改变链段活动能力。",
+        "Long molecular chains relax over time. Stress can fall at fixed strain, while creep occurs at fixed stress. Temperature relative to the glass transition changes segmental mobility."
+      ],
+      "limit": [
+        "须给出温度、时间尺度和含湿状态，不能只报一个弹性模量。",
+        "Specify temperature, time scale and moisture condition alongside any modulus."
+      ],
+      "related": "atlas-7",
+      "refs": [
+        "classes",
+        "mechanics"
+      ]
+    },
+    {
+      "term": [
+        "复合材料",
+        "Composites"
+      ],
+      "intuition": [
+        "沿纤维拉和横向拉，同一块板可能给出完全不同的刚度。",
+        "One panel can exhibit very different stiffness along and across its fibres."
+      ],
+      "mechanism": [
+        "连续纤维沿轴向承担载荷，基体通过界面传递剪力并保护纤维。铺层角度可改变承载方向，脱粘和分层会破坏传力。",
+        "Continuous fibres carry axial load. The matrix transfers shear at interfaces and protects the fibres. Lay-up controls load paths. Debonding and delamination interrupt them."
+      ],
+      "limit": [
+        "沿纤维等应变近似不能直接用于横向或有损伤的层合板。",
+        "The axial equal-strain approximation does not transfer directly to transverse or damaged laminates."
+      ],
+      "related": "atlas-12",
+      "refs": [
+        "mechanics",
+        "classes"
+      ]
+    }
+  ],
+  "atlas-9": [
+    {
+      "term": [
+        "铸造",
+        "Casting"
+      ],
+      "intuition": [
+        "熔体填满模腔后，最后凝固的位置仍可能留下空洞。",
+        "A filled mould can still develop a cavity at the last region to freeze."
+      ],
+      "mechanism": [
+        "浇注把液体送入模腔。凝固收缩时，冒口等液体储区需要通过尚未冻结的通道补充金属。通道过早封闭会增加缩孔风险。",
+        "Pouring delivers liquid into a mould. During shrinkage, a riser feeds metal through still-liquid paths. Early closure can increase shrinkage cavities."
+      ],
+      "limit": [
+        "气孔与缩孔成因不同。还需结合断面位置、形貌和材料体积变化辨别。",
+        "Gas and shrinkage pores differ. Check location, shape and volume changes to distinguish them."
+      ],
+      "related": "foundry",
+      "refs": [
+        "sand-casting",
+        "make",
+        "defects"
+      ]
+    },
+    {
+      "term": [
+        "锻造",
+        "Forging"
+      ],
+      "intuition": [
+        "锤击使坯料变薄时，材料向受约束较少的方向流动。",
+        "A compressed billet spreads where it meets least resistance."
+      ],
+      "mechanism": [
+        "工具施加局部或整体压力使坯料塑性流动。接触摩擦妨碍表面扩展，可能出现鼓形。温度和变形速度影响流动应力与再结晶。",
+        "Dies impose local or bulk compression. Friction restrains surface flow and can cause barrelling. Temperature and strain rate influence flow stress and recrystallization."
+      ],
+      "limit": [
+        "体积近似守恒要求致密材料、忽略氧化与飞边损失。",
+        "Approximate volume conservation assumes dense stock and negligible scale or flash loss."
+      ],
+      "related": "craft",
+      "refs": [
+        "make",
+        "physical"
+      ]
+    },
+    {
+      "term": [
+        "轧制",
+        "Rolling"
+      ],
+      "intuition": [
+        "轧辊把板料压薄，长度通常随之增加。",
+        "Rolls reduce sheet thickness and usually increase length."
+      ],
+      "mechanism": [
+        "转动的轧辊通过摩擦把材料带入辊缝。厚度减小后金属沿长度或宽度方向扩展。多道冷轧能逐步积累加工硬化。",
+        "Rotating rolls use friction to draw stock into a narrowing gap. Metal extends longitudinally or spreads sideways. Multiple cold passes can accumulate work hardening."
+      ],
+      "limit": [
+        "宽度恒定只是宽板近似。打滑、弹性压扁及温差会改变实际出口厚度。",
+        "Constant width is a wide-strip approximation. Slip, roll flattening and temperature gradients affect final thickness."
+      ],
+      "related": "craft",
+      "refs": [
+        "make",
+        "plastic"
+      ]
+    },
+    {
+      "term": [
+        "挤压",
+        "Extrusion"
+      ],
+      "intuition": [
+        "把坯料压过模孔，可以连续得到带复杂截面的长材。",
+        "Forcing stock through a die can produce long lengths of intricate section."
+      ],
+      "mechanism": [
+        "挤压以压应力为主，截面从入口缩至出口。较大挤压比意味着更大的塑性应变，摩擦和冗余变形增加所需功。",
+        "Extrusion mainly compresses stock as it passes to a smaller section. Higher area ratios imply greater plastic strain. Friction and redundant deformation add work."
+      ],
+      "limit": [
+        "面积比只描述平均变形，不能据此独立确定模具载荷或裂纹。",
+        "Area ratio describes mean deformation. Die load and cracking require additional evidence."
+      ],
+      "related": "plasticity",
+      "refs": [
+        "make",
+        "mechanics"
+      ]
+    },
+    {
+      "term": [
+        "拉拔",
+        "Wire and bar drawing"
+      ],
+      "intuition": [
+        "把粗线穿过较细的模孔，从出口牵引即可逐步减径。",
+        "Pull wire through a smaller die opening to reduce its diameter progressively."
+      ],
+      "mechanism": [
+        "出口拉力与模壁压力共同作用，使横截面减小、长度增加。多道次间可退火恢复塑性，降低后续断线风险。",
+        "Exit tension and die pressure reduce area and increase length. Interpass annealing can restore ductility and reduce breakage risk."
+      ],
+      "limit": [
+        "出口段必须承受牵引应力。单道减面率还受摩擦、加工硬化与模角限制。",
+        "The exiting segment must carry the pull. Friction, hardening and die angle limit reduction per pass."
+      ],
+      "related": "atlas-6",
+      "refs": [
+        "make",
+        "plastic"
+      ]
+    },
+    {
+      "term": [
+        "冲压",
+        "Sheet stamping"
+      ],
+      "intuition": [
+        "一张平板被冲成杯形时，边缘起皱和侧壁拉裂可能同时威胁成形。",
+        "Drawing a cup from sheet can cause both flange wrinkling and wall tearing."
+      ],
+      "mechanism": [
+        "凸模与凹模引导板料流动。拉深中压边力太小易起皱，过大则阻碍进料并加剧局部减薄。卸载后弹性恢复会引起回弹。",
+        "Punch and die guide sheet flow. Too little blank holding promotes wrinkles. Excess restraint limits feed and promotes local thinning. Elastic unloading produces springback."
+      ],
+      "limit": [
+        "这里讨论拉深和弯曲。冲裁还涉及刃口剪切与断裂。",
+        "This account concerns drawing and bending. Blanking also involves shearing and fracture at a cutting edge."
+      ],
+      "related": "plasticity",
+      "refs": [
+        "make",
+        "mechanics"
+      ]
+    },
+    {
+      "term": [
+        "焊接",
+        "Welding"
+      ],
+      "intuition": [
+        "离焊缝稍远、没有熔化的母材，也可能因受热而变硬或软化。",
+        "Base metal next to a weld can harden or soften without melting."
+      ],
+      "mechanism": [
+        "熔焊使接头局部熔化并再凝固。邻近热影响区经历不同峰温与冷速，组织随之改变。收缩受约束时会留下残余应力。",
+        "Fusion welding locally melts and resolidifies a joint. Nearby heat-affected regions experience different peak temperatures and cooling rates. Restrained shrinkage leaves residual stress."
+      ],
+      "limit": [
+        "单位长度热输入不能单独确定焊缝质量。固相焊接另有结合机制。",
+        "Energy per length alone cannot certify a weld. Solid-state joining has other bonding mechanisms."
+      ],
+      "related": "praxis",
+      "refs": [
+        "make",
+        "heat"
+      ]
+    },
+    {
+      "term": [
+        "粉末冶金",
+        "Powder metallurgy"
+      ],
+      "intuition": [
+        "压实的粉末已有外形，颗粒之间还需建立足够强的连接。",
+        "A pressed powder compact already has shape but still needs strong particle bonds."
+      ],
+      "mechanism": [
+        "压制提高接触数量，烧结时原子输运使颗粒间连接颈长大。部分输运路径能收缩孔隙，最终孔隙影响强度和含油能力。",
+        "Compaction adds contacts. During sintering, transport enlarges necks between particles. Some paths shrink pores. Remaining porosity affects strength and oil retention."
+      ],
+      "limit": [
+        "连接颈长大并不总伴随致密化。最终密度取决于粉末和烧结条件。",
+        "Neck growth need not cause densification. Final density depends on powder and sintering conditions."
+      ],
+      "related": "atlas-2",
+      "refs": [
+        "make",
+        "kinetic"
+      ]
+    },
+    {
+      "term": [
+        "增材制造",
+        "Additive manufacturing"
+      ],
+      "intuition": [
+        "逐层构建可留下传统刀具难以到达的内部通道。",
+        "Layerwise building can form channels that conventional cutters struggle to reach."
+      ],
+      "mechanism": [
+        "材料按截面逐层结合。金属熔融类工艺中，局部快速冷却和后续反复加热影响晶粒取向、残余应力与层间结合。",
+        "Material joins layer by layer according to section geometry. In metal fusion processes, rapid cooling and reheating affect grain orientation, residual stress and bonding."
+      ],
+      "limit": [
+        "粉床、挤出和光固化机制不同。成形方向、支撑清除与孔隙检验需分别考虑。",
+        "Powder beds, extrusion and photopolymerization differ. Assess build direction, support removal and pores separately."
+      ],
+      "related": "atlas-10",
+      "refs": [
+        "additive",
+        "kinetic"
+      ]
+    }
+  ],
+  "atlas-10": [
+    {
+      "term": [
+        "切削运动",
+        "Cutting motions"
+      ],
+      "intuition": [
+        "一件车削工件每转一圈，刀具前进一小段，刀尖轨迹呈螺旋状。",
+        "During turning the tool advances a short distance per workpiece revolution and traces a helix."
+      ],
+      "mechanism": [
+        "主运动提供切削速度，进给运动让刀刃接触新的材料。直径 D 用 mm、转速 n 用 r/min 时，圆周速度为 πDn/1000 m/min。",
+        "Primary motion gives cutting speed. Feed exposes fresh material. For diameter D in mm and n revolutions per minute, peripheral speed is πDn/1000 m/min."
+      ],
+      "limit": [
+        "端面车削时局部直径持续改变。每转进给与每分钟进给的单位不同。",
+        "Facing changes the local diameter. Feed per revolution differs from feed per minute."
+      ],
+      "related": "precision",
+      "refs": [
+        "make",
+        "machine"
+      ]
+    },
+    {
+      "term": [
+        "刀具几何",
+        "Tool geometry"
+      ],
+      "intuition": [
+        "刀尖太钝会增加挤压，太薄又容易崩刃。",
+        "A blunt edge increases ploughing while a thin wedge can chip more readily."
+      ],
+      "mechanism": [
+        "前角影响切屑流出和剪切变形，后角为刀具与已加工面留出间隙。刀尖圆弧改变接触长度、进给纹与径向力。",
+        "Rake affects chip flow and shear. Clearance separates the flank from the finished surface. Nose radius alters contact length, feed marks and radial force."
+      ],
+      "limit": [
+        "刀具角度须注明参考平面。刃口磨损后有效角度会变化。",
+        "Specify the reference plane. Wear changes effective edge geometry."
+      ],
+      "related": "geometry",
+      "refs": [
+        "make",
+        "machine"
+      ]
+    },
+    {
+      "term": [
+        "切削力与切削热",
+        "Cutting force and heat"
+      ],
+      "intuition": [
+        "热量会随切屑带走一部分，也会进入工件和刀具。",
+        "Chips remove part of the heat while the work and tool absorb some."
+      ],
+      "mechanism": [
+        "材料剪切和接触摩擦耗功。主切削力 F 用 N、速度 v 用 m/s，主运动功率约为 Fv W。升温会改变刀具磨损和工件热尺寸。",
+        "Shear and friction consume work. With cutting force F in N and speed v in m/s, primary power is about Fv W. Heating affects tool wear and workpiece dimensions."
+      ],
+      "limit": [
+        "功率不是温度。还需热分配、散热、接触时间和材料热性质。",
+        "Power cannot give temperature without heat partition, transfer, contact time and thermal properties."
+      ],
+      "related": "atlas-7",
+      "refs": [
+        "machine",
+        "make",
+        "expansion"
+      ]
+    },
+    {
+      "term": [
+        "车削",
+        "Turning"
+      ],
+      "intuition": [
+        "工件旋转，刀具沿轴向进给，可形成连续轴颈。",
+        "A rotating workpiece and axial tool feed generate a cylindrical journal."
+      ],
+      "mechanism": [
+        "外圆车削去除环形材料。在刚性同轴近似下，径向切深 a 使直径减少 2a。粗车留出余量，精车控制尺寸和表面。",
+        "External turning removes an annulus. For rigid coaxial cutting, radial depth a reduces diameter by 2a. Roughing leaves stock for finish sizing."
+      ],
+      "limit": [
+        "细长轴受力挠曲会形成尺寸沿轴向变化。注意机床采用直径值还是半径值。",
+        "Slender shafts can deflect and vary in size along the axis. Check whether settings use radius or diameter."
+      ],
+      "related": "fits",
+      "refs": [
+        "make",
+        "machine"
+      ]
+    },
+    {
+      "term": [
+        "铣削",
+        "Milling"
+      ],
+      "intuition": [
+        "多个刀齿轮流切入、切出，每一次接触都留下一个局部切削痕迹。",
+        "Successive teeth enter and leave the work, each producing a local cut."
+      ],
+      "mechanism": [
+        "旋转多刃刀具结合进给可生成平面、槽和轮廓。每齿进给 fᶻ 乘齿数和每分钟转数给出理想工作台进给速度。",
+        "A rotating multi-edge cutter and feed generate planes, slots and profiles. Multiply feed per tooth by tooth count and revolutions per minute for ideal table feed."
+      ],
+      "limit": [
+        "跳动使各齿载荷不均。间断切削还会激发振动，影响平面质量。",
+        "Run-out unbalances tooth loads. Interrupted cuts can excite vibration and affect flat surfaces."
+      ],
+      "related": "geometry",
+      "refs": [
+        "machine",
+        "make"
+      ]
+    },
+    {
+      "term": [
+        "钻削",
+        "Drilling"
+      ],
+      "intuition": [
+        "孔越深，切屑越难沿沟槽排出，刀尖散热也更困难。",
+        "Deep holes make chip evacuation and heat removal more difficult."
+      ],
+      "mechanism": [
+        "钻头旋转并沿轴向进给。外缘切削速度最高，靠近轴线的横刃挤压作用显著。钻头偏斜会同时影响孔位和轴线。",
+        "A drill rotates and feeds axially. Peripheral speed peaks at the outer edge while the central chisel edge mainly pushes material. Deflection affects location and axis alignment."
+      ],
+      "limit": [
+        "钻孔常需铰削或镗削等后续精加工。合格直径本身不能证明孔位合格。",
+        "Reaming or boring may follow drilling. A correct diameter does not establish correct position."
+      ],
+      "related": "measurement",
+      "refs": [
+        "machine",
+        "make",
+        "gps"
+      ]
+    },
+    {
+      "term": [
+        "磨削",
+        "Grinding"
+      ],
+      "intuition": [
+        "砂轮上许多磨粒同时参与微小切削，也会擦过和挤压表面。",
+        "Many abrasive grains make tiny cuts while others rub and plough the surface."
+      ],
+      "mechanism": [
+        "高速磨粒可加工已硬化表层。修整改变砂轮形状与有效刃口，冷却和排屑影响局部温升及磨削烧伤风险。",
+        "Fast abrasives can finish hardened surfaces. Dressing changes wheel form and active edges. Cooling and debris removal influence local heating and grinding burn."
+      ],
+      "limit": [
+        "粗糙度小仍可能存在回火软化、裂纹或拉应力。表层完整性另需检验。",
+        "Low roughness can coexist with temper softening, cracks or tension. Inspect surface integrity separately."
+      ],
+      "related": "atlas-6",
+      "refs": [
+        "machine",
+        "texture",
+        "temper"
+      ]
+    },
+    {
+      "term": [
+        "加工精度",
+        "Machining accuracy"
+      ],
+      "intuition": [
+        "同一批零件可能彼此非常接近，却整体偏离图纸目标。",
+        "A batch may cluster tightly while remaining far from the drawing target."
+      ],
+      "mechanism": [
+        "机床几何、定位误差、刀具磨损、受力变形和温漂都会传递到工件。把均值偏移与重复加工的离散程度分开，才便于决定补偿还是稳定过程。",
+        "Machine geometry, location, wear, deflection and thermal drift all transfer to the work. Separate mean offset from spread before choosing compensation or process stabilization."
+      ],
+      "limit": [
+        "观测离散还包含测量系统贡献。须核对重复性和校准记录。",
+        "Observed scatter includes the measuring system. Check repeatability and calibration records."
+      ],
+      "related": "precision",
+      "refs": [
+        "nist",
+        "selection"
+      ]
+    },
+    {
+      "term": [
+        "表面质量",
+        "Surface quality"
+      ],
+      "intuition": [
+        "指尖摸起来光滑的轴颈，仍可能有方向性的加工纹和受损表层。",
+        "A journal that feels smooth can still have directional marks and a damaged surface layer."
+      ],
+      "mechanism": [
+        "表面质量包含纹理、波纹、局部缺陷及表层组织与应力。刀尖圆弧和进给决定理想残留峰形，振动与积屑瘤会改写轮廓。",
+        "Surface quality includes texture, waviness, defects, near-surface structure and stress. Nose radius and feed shape ideal cusps. Vibration and built-up edge modify them."
+      ],
+      "limit": [
+        "单条轮廓或单一 Ra 不能说明承载、密封和润滑性能。",
+        "A single profile or Ra value cannot establish load support, sealing or lubrication performance."
+      ],
+      "related": "geometry",
+      "refs": [
+        "texture",
+        "machine"
+      ]
+    },
+    {
+      "term": [
+        "工艺路线设计",
+        "Process planning"
+      ],
+      "intuition": [
+        "如果热处理会引起变形，过早精加工可能让后续修正没有余量。",
+        "Finishing before a distorting heat treatment may leave no stock for correction."
+      ],
+      "mechanism": [
+        "先从功能表面确定基准与检验项目，再安排毛坯、粗加工、热处理和精加工。把关键尺寸的检验放在仍可返修的位置。",
+        "Identify datums and inspection needs from functional surfaces. Then schedule blanks, roughing, treatment and finishing. Inspect critical dimensions while correction remains possible."
+      ],
+      "limit": [
+        "先后次序受材料、余量、可加工性和设备约束。薄壁件可能需要多次消除应力。",
+        "Order depends on material, allowance, machinability and equipment. Thin walls may require repeated stress relief."
+      ],
+      "related": "atlas-12",
+      "refs": [
+        "selection",
+        "make"
+      ]
+    }
+  ],
+  "atlas-11": [
+    {
+      "term": [
+        "尺寸公差",
+        "Size tolerance"
+      ],
+      "intuition": [
+        "一个直径可以在两个极限之间变化，制造不必追求毫无偏差。",
+        "A diameter may vary between two limits. Manufacturing need not produce zero deviation."
+      ],
+      "mechanism": [
+        "公差是上极限尺寸减下极限尺寸，始终非负。上、下极限偏差分别是对应极限尺寸减公称尺寸，可能同号、异号或有一项为零。",
+        "Tolerance is upper size limit minus lower limit and is nonnegative. Each limit deviation subtracts nominal size from its limit. Deviations can have either sign or be zero."
+      ],
+      "limit": [
+        "本例针对圆柱或相对平行面间的线性尺寸。实际判定还需给出测量定义。",
+        "These examples concern cylinders or opposing parallel planes. Acceptance also requires the size measurement definition."
+      ],
+      "related": "fits",
+      "refs": [
+        "iso",
+        "gb"
+      ]
+    },
+    {
+      "term": [
+        "基本偏差",
+        "Fundamental deviation"
+      ],
+      "intuition": [
+        "把同样宽度的公差带整体平移，装配松紧就会改变。",
+        "Shift a tolerance interval without changing its width and the fit changes."
+      ],
+      "mechanism": [
+        "基本偏差确定公差带相对公称尺寸零线的位置，通常取靠近零线的一侧。孔用大写字母，轴用小写字母。",
+        "The fundamental deviation locates an interval relative to nominal zero, usually by the nearer limit. Capitals denote holes and lowercase letters denote shafts."
+      ],
+      "limit": [
+        "任意拖动得到的偏移只代表教学目标。不能据此自行指定标准字母。",
+        "A manually shifted interval is a teaching target. A standard letter requires verification."
+      ],
+      "related": "fits",
+      "refs": [
+        "iso",
+        "grades"
+      ]
+    },
+    {
+      "term": [
+        "标准公差等级",
+        "Standard tolerance grades"
+      ],
+      "intuition": [
+        "同写 IT7 的两个不同直径，允许的宽度未必一样。",
+        "Two different diameters marked IT7 may have different tolerance widths."
+      ],
+      "mechanism": [
+        "IT 等级与公称尺寸段共同确定标准公差。查表时先核对尺寸段的开闭端，再找等级和适用偏差。字母定位，数字表示等级。",
+        "IT grade and nominal size interval jointly determine width. Check the open and closed interval endpoints before selecting grade and deviations. The letter locates and the number grades the interval."
+      ],
+      "limit": [
+        "本应用配合页只覆盖大于 18 至 30 mm 且含 30 mm 的 IT6、IT7、IT8 例题，不能跨段套用。",
+        "The fits exercise covers IT6, IT7 and IT8 above 18 mm through 30 mm inclusive. Do not reuse its widths across intervals."
+      ],
+      "related": "fits",
+      "refs": [
+        "grades",
+        "gb"
+      ]
+    },
+    {
+      "term": [
+        "基孔制与基轴制",
+        "Basic hole and basic shaft"
+      ],
+      "intuition": [
+        "固定一种基准孔、改换搭配的轴，能减少孔加工工具种类。",
+        "Holding one basic hole and varying its mating shafts can reduce the number of hole tools."
+      ],
+      "mechanism": [
+        "基孔制以孔下偏差为零的 H 孔为基准。基轴制以轴上偏差为零的 h 轴为基准。用另一零件公差带的位置选择配合效果。",
+        "The basic hole system fixes the lower deviation of an H bore at zero. The basic shaft system fixes the upper deviation of an h shaft at zero. The other interval selects the fit."
+      ],
+      "limit": [
+        "H 或 h 只限定一侧偏差，仍要给出尺寸和等级。",
+        "H or h fixes one limit only. Specify size and grade as well."
+      ],
+      "related": "fits",
+      "refs": [
+        "iso",
+        "grades"
+      ]
+    },
+    {
+      "term": [
+        "间隙、过渡及过盈配合",
+        "Clearance, transition and interference"
+      ],
+      "intuition": [
+        "用最小孔配最大轴，再用最大孔配最小轴，就能看到两端情况。",
+        "Pair the smallest hole with the largest shaft and then reverse the extremes."
+      ],
+      "mechanism": [
+        "孔径减轴径为直径间隙。最小值非负为间隙配合，最大值非正为过盈配合，跨越零则为过渡配合。单对装配只给出其中一个值。",
+        "Bore minus shaft gives diametral clearance. A nonnegative minimum gives a clearance fit, a nonpositive maximum an interference fit. An interval straddling zero gives transition. One pair samples one value."
+      ],
+      "limit": [
+        "假设正公差宽度、理想同轴刚体和相同参考温度。间隙半值才是同心时的径向间隙。",
+        "Assume positive interval widths, coaxial rigid features and a common reference temperature. Radial clearance when centred is half the diameter difference."
+      ],
+      "related": "fits",
+      "refs": [
+        "iso"
+      ]
+    },
+    {
+      "term": [
+        "尺寸链",
+        "Dimensional chains"
+      ],
+      "intuition": [
+        "盖板和垫片各自合格，装配后的剩余间隙仍可能过小。",
+        "A cover and spacer can each pass inspection yet leave too little assembly clearance."
+      ],
+      "mechanism": [
+        "闭环尺寸是沿选定方向各组成环的代数和。增环变大使闭环变大，减环相反。用相反极端组合减环可得到最坏情况。",
+        "A closing dimension is a signed sum along a chosen direction. Increasing positive links enlarges it, while negative links reduce it. Reverse the negative-link extremes for worst-case limits."
+      ],
+      "limit": [
+        "适用于线性共线链。统计叠加需验证分布与相关性，不能直接替代最坏情况。",
+        "This assumes a linear collinear chain. Statistical stacking requires distribution and dependence checks before use."
+      ],
+      "related": "fits",
+      "refs": [
+        "iso",
+        "selection"
+      ]
+    },
+    {
+      "term": [
+        "几何公差",
+        "Geometrical tolerancing"
+      ],
+      "intuition": [
+        "一根弯曲的轴在许多截面都可能量得正确直径，却无法穿过长孔。",
+        "A bent shaft may have the correct diameter at many sections and still bind in a long bore."
+      ],
+      "mechanism": [
+        "形状、方向、位置与跳动公差分别约束不同几何特征。平面度要求提取表面落在两平行平面之间，垂直度等还要参照指定基准。",
+        "Form, orientation, location and run-out control different geometrical features. Flatness contains an extracted surface between parallel planes. Perpendicularity also refers to a specified datum."
+      ],
+      "limit": [
+        "有限采样可能漏过峰值，拟合基准和评价方法需与图纸规则一致。",
+        "Finite sampling can miss peaks. Datum construction and evaluation must match the drawing rules."
+      ],
+      "related": "geometry",
+      "refs": [
+        "gps"
+      ]
+    },
+    {
+      "term": [
+        "表面结构",
+        "Surface texture"
+      ],
+      "intuition": [
+        "两个轮廓的平均起伏相同，一个却可能有更深的孤立划痕。",
+        "Two profiles can have equal mean height deviation but differ in isolated deep scratches."
+      ],
+      "mechanism": [
+        "对已去除形状并按规定滤波的等距粗糙度轮廓，Ra 是高度绝对值的平均，Rq 是高度平方平均的平方根。后者给大偏差更高权重。",
+        "For an equally sampled roughness profile after form removal and specified filtering, Ra averages absolute deviations and Rq takes their root mean square. Rq weights large excursions more heavily."
+      ],
+      "limit": [
+        "要报告取样方向、滤波和评定长度。未处理的整条曲线不能直接当作标准粗糙度。",
+        "Report direction, filtering and evaluation length. A raw trace alone does not establish standardized roughness."
+      ],
+      "related": "geometry",
+      "refs": [
+        "texture"
+      ]
+    },
+    {
+      "term": [
+        "测量误差与不确定度",
+        "Measurement error and uncertainty"
+      ],
+      "intuition": [
+        "重复读数相同，只说明在当前分辨力下看不到变化，零点仍可能偏移。",
+        "Identical readings indicate no visible variation at this resolution. Zero offset may remain."
+      ],
+      "mechanism": [
+        "误差相对参考量值定义。不确定度描述可归于被测量的值的分散性。A 类用统计分析评定，B 类可用校准证书、分辨力或其他信息。",
+        "Error refers to a reference value. Uncertainty describes dispersion of values attributed to the measurand. Type A uses statistical analysis. Type B can use calibration, resolution or other evidence."
+      ],
+      "limit": [
+        "A、B 是评定方式。修正已知偏差后仍要计入修正值的不确定度。",
+        "A and B classify evaluation methods. Include uncertainty in corrections after applying them."
+      ],
+      "related": "measurement",
+      "refs": [
+        "nist"
+      ]
+    },
+    {
+      "term": [
+        "测量仪器与读数",
+        "Instruments and readings"
+      ],
+      "intuition": [
+        "先看主尺，再找游标哪一条线与主尺重合。",
+        "Read the main scale first and locate the aligned vernier line."
+      ],
+      "mechanism": [
+        "主尺 12 mm，0.05 mm 游标第 7 线重合，示值为 12.35 mm。千分尺将螺旋转角换为位移，百分表比较偏移，塞规和环规做极限检查，三坐标机用测点拟合特征。",
+        "At 12 mm on the main scale, line 7 of a 0.05 mm vernier gives 12.35 mm. Micrometers use screw travel, dial indicators compare displacement, plug and ring gauges check limits, and coordinate machines fit features to points."
+      ],
+      "limit": [
+        "先核对零位、接触力、温度与对准。三点定圆不能证明整个截面圆度合格。",
+        "Check zero, force, temperature and alignment. Three points defining a circle cannot verify roundness of an entire section."
+      ],
+      "related": "measurement",
+      "refs": [
+        "gauge",
+        "nist",
+        "gps"
+      ]
+    }
+  ],
+  "atlas-12": [
+    {
+      "term": [
+        "材料选择",
+        "Materials selection"
+      ],
+      "intuition": [
+        "给轴减重时，先问限制来自强度、弯曲刚度还是扭转角。",
+        "Before reducing shaft mass, identify whether strength, bending stiffness or twist governs."
+      ],
+      "mechanism": [
+        "先列载荷、温度、环境和制造约束，淘汰不能满足的材料，再对余下方案比较单位质量性能、可加工性和维护代价。",
+        "List loads, temperature, environment and production constraints. Remove infeasible candidates before comparing performance per mass, machinability and maintenance burden."
+      ],
+      "limit": [
+        "比强度适合部分强度受限问题。几何受限时还需单独复核刚度和接触。",
+        "Specific strength suits some strength-limited problems. Fixed geometry also demands stiffness and contact checks."
+      ],
+      "related": "atlas-8",
+      "refs": [
+        "selection",
+        "mechanics"
+      ]
+    },
+    {
+      "term": [
+        "工艺设计",
+        "Process design"
+      ],
+      "intuition": [
+        "同一零件可以从铸件、锻件或棒料开始，材料利用率和质量风险各异。",
+        "A casting, forging or bar can become the same part, with different yield and quality risks."
+      ],
+      "mechanism": [
+        "把功能要求分配到工序。成形建立大体几何和流线，热处理调整组织，切削实现尺寸。每个关键步骤都要安排可记录的输入和检验。",
+        "Allocate functions to operations. Forming develops shape and flow lines, treatment changes structure and cutting establishes size. Give each critical step recordable inputs and checks."
+      ],
+      "limit": [
+        "工序先后受设备和材料约束。未经现场校准的成本只可比较假设方案。",
+        "Equipment and material constrain sequencing. Uncalibrated costs compare hypothetical routes only."
+      ],
+      "related": "atlas-10",
+      "refs": [
+        "selection",
+        "make"
+      ]
+    },
+    {
+      "term": [
+        "零件制造",
+        "Part manufacturing"
+      ],
+      "intuition": [
+        "切下来的余料仍有来源。成品尺寸变化时还要能对上材料去向。",
+        "Offcuts retain an origin. A changed finished size should still reconcile with the input material."
+      ],
+      "mechanism": [
+        "为毛坯建立身份，记录每次加工前后的几何、质量和状态。切分后分别记录成品、余料和损耗，借此追查超差首次出现在哪一步。",
+        "Identify the blank and record geometry, mass and state before and after each operation. Track product, offcuts and losses separately to locate the first deviation."
+      ],
+      "limit": [
+        "氧化、渗入或加入材料时应显式记收支，不能强行把开放系统视为封闭系统。",
+        "Record additions, diffusion across surfaces and oxidation as boundary transfers for an open system."
+      ],
+      "related": "notebook",
+      "refs": [
+        "make",
+        "thermo"
+      ]
+    },
+    {
+      "term": [
+        "装配",
+        "Assembly"
+      ],
+      "intuition": [
+        "滑动轴承冷态能转，升温后可能因轴和孔膨胀不同而变紧。",
+        "A journal that turns when cold may tighten as shaft and bore expand differently."
+      ],
+      "mechanism": [
+        "分别计算自由膨胀后的孔径与轴径，再相减求工作间隙。装配偏心、座孔约束和表面峰值会进一步改变最小局部间隙。",
+        "Expand bore and shaft independently, then subtract to estimate running clearance. Eccentricity, housing constraint and asperities further alter local minimum clearance."
+      ],
+      "limit": [
+        "简单直径差不能给出过盈接触压力、油膜厚度或装配力。",
+        "Diameter difference cannot determine interference pressure, film thickness or assembly force."
+      ],
+      "related": "fits",
+      "refs": [
+        "iso",
+        "expansion",
+        "bearing"
+      ]
+    },
+    {
+      "term": [
+        "摩擦与磨损",
+        "Friction and wear"
+      ],
+      "intuition": [
+        "摩擦消耗功，磨损改变表面形状。两者都与润滑有关，却不能互相替代。",
+        "Friction dissipates work and wear changes surfaces. Lubrication influences both through different mechanisms."
+      ],
+      "mechanism": [
+        "粗糙峰接触可能引起黏着和磨粒切削。液体润滑膜可分担载荷，速度、黏度、供油和间隙共同影响润滑状态。",
+        "Asperity contact can cause adhesion and abrasive cutting. A liquid film can carry load. Speed, viscosity, supply and clearance influence lubrication together."
+      ],
+      "limit": [
+        "单个摩擦系数不能确定磨损率。需结合磨屑、温升和表面检查。",
+        "One friction coefficient cannot determine wear rate. Inspect debris, temperature and surfaces together."
+      ],
+      "related": "geometry",
+      "refs": [
+        "bearing",
+        "texture"
+      ]
+    },
+    {
+      "term": [
+        "腐蚀",
+        "Corrosion"
+      ],
+      "intuition": [
+        "金属表面不同部位可在导电液体中形成彼此耦合的反应。",
+        "Separated reactions on one metal surface can couple through a conducting liquid."
+      ],
+      "mechanism": [
+        "阳极区域金属失去电子，阴极区域消耗电子，例如中性含氧水中的氧还原。电子通路与离子通路共同维持电流。局部膜破坏可形成点蚀。",
+        "Metal loses electrons at anodic sites. Cathodic reactions consume them, for example oxygen reduction in aerated neutral water. Electronic and ionic paths close the circuit. Local film breakdown can initiate pits."
+      ],
+      "limit": [
+        "平均失重可能掩盖深坑。区分均匀减薄和局部穿透。",
+        "Average mass loss may conceal deep pits. Distinguish uniform thinning from local penetration."
+      ],
+      "related": "atlas-8",
+      "refs": [
+        "sea",
+        "selection"
+      ]
+    },
+    {
+      "term": [
+        "海洋环境",
+        "Marine environments"
+      ],
+      "intuition": [
+        "同一结构的飞溅区、浸没区和缝隙内，供氧和盐分都可能不同。",
+        "Splash zones, immersed surfaces and crevices can differ in oxygen supply and salt concentration."
+      ],
+      "mechanism": [
+        "干湿循环可浓缩盐分。沉积物下的氧差、电连接异种金属的面积比和水流冲刷都会改变局部腐蚀条件，损伤还可与交变载荷耦合。",
+        "Wet–dry cycles can concentrate salts. Oxygen differences beneath deposits, area ratios of coupled metals and flow all change attack. Damage can interact with cyclic loads."
+      ],
+      "limit": [
+        "必须给出暴露区域、水质和检验周期。此处不推算船用构件寿命或认证等级。",
+        "Specify exposure zone, water conditions and inspection interval. No marine service life or certification follows here."
+      ],
+      "related": "atlas-7",
+      "refs": [
+        "sea",
+        "fatigue"
+      ]
+    },
+    {
+      "term": [
+        "服役寿命",
+        "Service life"
+      ],
+      "intuition": [
+        "把运行小时数相同的两根轴放在一起，载荷峰值次数可能相差很大。",
+        "Two shafts with the same hours of operation may have very different peak-load counts."
+      ],
+      "mechanism": [
+        "先定义失效终点，再记录载荷谱、温度、介质和检验间隔。在线性疲劳累积近似中，各级循环数除以相应试验寿命，再把比值相加。",
+        "Define the failure endpoint and record load spectrum, temperature, medium and inspection intervals. Linear fatigue accumulation sums applied cycles divided by test life at each level."
+      ],
+      "limit": [
+        "线性累积忽略载荷顺序与相互作用。没有匹配试验数据时不能给出剩余小时数。",
+        "Linear accumulation omits sequence and interaction effects. Remaining hours require matching test data."
+      ],
+      "related": "atlas-7",
+      "refs": [
+        "fatigue",
+        "selection"
+      ]
+    },
+    {
+      "term": [
+        "失效分析",
+        "Failure analysis"
+      ],
+      "intuition": [
+        "断口旁的锈迹可能早于裂纹，也可能在断裂后才出现。",
+        "Rust beside a fracture may predate the crack or appear after failure."
+      ],
+      "mechanism": [
+        "保全原始断面、使用记录和未失效对照件。沿起裂位置检查几何、加工痕迹及组织，分别检验过载、疲劳和腐蚀等解释。",
+        "Preserve fracture surfaces, service records and intact controls. Check geometry, machining marks and structure at the origin. Test overload, fatigue and corrosion explanations separately."
+      ],
+      "limit": [
+        "一条线索可支持多个原因。写明还缺哪些证据，修改一项变量并复验。",
+        "One clue may support several causes. State missing evidence and repeat after changing one variable."
+      ],
+      "related": "notebook",
+      "refs": [
+        "selection",
+        "mechanics",
+        "fatigue"
+      ]
+    },
+    {
+      "term": [
+        "工程决策",
+        "Engineering decisions"
+      ],
+      "intuition": [
+        "最便宜的零件如果需要频繁返工，每件合格品可能反而更贵。",
+        "A cheap part that needs frequent rework can cost more per accepted unit."
+      ],
+      "mechanism": [
+        "先检查必须满足的约束，再把质量、时间、合格率和资源消耗并列。若一项改善必须以另一项变差为代价，就要公开权重并做敏感性分析。",
+        "Apply mandatory constraints first, then compare quality, time, yield and resource use. When improving one worsens another, state priorities and test sensitivity to them."
+      ],
+      "limit": [
+        "课堂相对成本与寿命指标没有现场标定，不能作为报价、安全结论或放行依据。",
+        "Relative teaching costs and life indicators are uncalibrated. They cannot support quotation, safety approval or release."
+      ],
+      "related": "precision",
+      "refs": [
+        "selection",
+        "nist"
+      ]
+    }
+  ]
+}

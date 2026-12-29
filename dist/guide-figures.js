@@ -4,11 +4,13 @@ import {geometryLab} from './geometry-lab.js';
 import {instruments} from './instruments.js';
 import {praxis} from './praxis-view.js';
 import { phaseFigure } from './phase-workbench.js';
-import { pureIronState } from './science.js';
+import { pureIronState, CONST } from './science.js';
 import { simulateCooling } from './thermal.js';
 import { button, control, element, number, percent, plot, select } from './guide-plot.js';
 import { structureFigure } from './guide-structures.js';
-import { isReference, fractionOf, holdCurves, cctReferenceCurves } from './kinetics.js';
+import { isReference, fractionOf, holdCurves, cctReferenceCurves, noTransformation, fractionAt } from './kinetics.js';
+import {chartProbe,refreshCharts} from './chart-probe.js';
+import {say} from './phase-dictionary.js';
 
 const feRecipe = item => ['iron', 'low', 'medium', 'high'].includes(item?.recipe?.id);
 const allowed = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
@@ -66,6 +68,8 @@ function curveFigure(host,item,onlyIron,sampleIndex) {
       plot(graph,{xRange:[start,Math.max(start+1,finish)],yRange:[low,high],xticks:finish===start?[start]:[start,finish],
         yticks:real?[low,(low+high)/2,high]:[300,770,912,1394,1538],xlabel:real?'时间 / 模拟步':'冷却先后 / 示意单位',ylabel:'温度 / °C',
         label:real?'当前物品保存的温度记录':'常压纯铁慢冷曲线',
+        probe:real?{scope:'localHeat',source:'Workshop · thermal.js',unit:'step'}:
+          {scope:'ironCurve',source:'Rees §1.2.1 · '+CONST.DATASET,url:CONST.SOURCES.pureIron,unit:'t*'},
         draw:({line,dot})=>line(points)+line([[a,low],[a,b]],'pg-cursor')+dot(a,b),
         pick:x=>update(real ? history.reduce((best,p,i)=>Math.abs(p.t-x)<Math.abs(history[best].t-x)?i:best,0) : +x.toFixed(2)),
       });
@@ -155,6 +159,7 @@ function solidFigure(host,item,kind) {
     const p=data.samples[cursor], max=Math.max(data.stats.duration,baseline?.stats.duration??0);
     plot(graph,{xRange:[0,max],yRange:[1000,1600],xticks:[0,max/2,max],yticks:[1000,1300,1538],
       xlabel:'归一化时间 / τ',ylabel:'温度 / °C',label:'凝固温度曲线与当前时刻',
+      probe:{scope:'solidCurve',source:'Pearlite727 · thermal.js',unit:'τ'},
       draw:({line,dot})=>(baseline?line(baseline.samples.map(s=>[s.t,s.T]),'pg-baseline'):'')+line(data.samples.map(s=>[s.t,s.T]))+line([[p.t,1000],[p.t,p.T]],'pg-cursor')+dot(p.t,p.T),
       pick:x=>{stop();show(Math.round(x/data.stats.duration*(data.samples.length-1)));},
     });
@@ -178,14 +183,22 @@ function solidFigure(host,item,kind) {
 // experiment seconds behind the transformed position.
 function kineticsFigure(host, item) {
   const live = isReference(item) && item.kinetics.phase !== 'austenitized' ? item.kinetics : null;
-  const colors = ['#315b50', '#7a5c3e', '#5b6d9a', '#8a4a4a', '#4a7a6a', '#6a5a8a'];
+  const curvesTTT=[...holdCurves,noTransformation];
+  const colors = ['#315b50', '#7a5c3e', '#5b6d9a', '#8a4a4a', '#4a7a6a', '#6a5a8a','#504c42'];
+  const holdEnd=Math.ceil(Math.max(...curvesTTT.map(c=>c.durationSeconds))/100)*100;
+  const coolEnd=Math.ceil(Math.max(...cctReferenceCurves.map(c=>c.points.at(-3)))/10)*10;
   const modeBar = element(host, 'div');
   let mode = 'isothermal';
   const body = element(host, 'div');
   const read = readout(host);
+  const method=element(host,'small');
+  method.dataset.localized='';
+  const updateMethod=()=>method.textContent=(mode==='isothermal'?'log₁₀(1 + t / s) · ':'')+say('interpolated');
+  host.ownerDocument.addEventListener('pearlite-language',updateMethod);
   select(modeBar, '曲线族', [['isothermal', '等温保持（实测 TTT）'], ['cct', '连续冷却（实测参考）']], 'isothermal', v => { mode = v; build(); });
   function build() {
     body.replaceChildren();
+    updateMethod();
     const doc = host.ownerDocument, ns = 'http://www.w3.org/2000/svg';
     const svg = doc.createElementNS(ns, 'svg');
     svg.setAttribute('viewBox', '0 0 438 228');
@@ -201,79 +214,83 @@ function kineticsFigure(host, item) {
     };
     let X, Y;
     const curves = [];
+    const marks=(times,values)=>{
+      node('path',{d:'M'+left+','+top+'V'+bottom+'H'+right,fill:'none',stroke:'#607567'});
+      for(const value of values){
+        const y=Y(value);
+        node('line',{x1:left-3,y1:y,x2:right,y2:y,stroke:'#c8d4ca','stroke-width':.6});
+        node('text',{x:left-6,y:y+4,'text-anchor':'end'},number(value,2));
+      }
+      for(const t of times){
+        const x=X(t);
+        node('line',{x1:x,y1:bottom,x2:x,y2:bottom+3,stroke:'#607567'});
+        node('text',{x,y:208,'text-anchor':'middle'},t);
+      }
+    };
     if (mode === 'isothermal') {
-      X = t => left + Math.log10(t + 1) / Math.log10(3601) * (right - left);
+      X = t => left + Math.log10(t + 1) / Math.log10(holdEnd+1) * (right - left);
       Y = f => bottom - f * (bottom - top);
-      for (const f of [0, .25, .5, .75, 1]) node('text', {x: left - 6, y: Y(f) + 4, 'text-anchor': 'end'}, number(f, 2));
-      for (const t of [0, 10, 100, 1000, 3600]) node('text', {x: X(t), y: 208, 'text-anchor': 'middle'}, t + (t === 3600 ? ' s' : ''));
+      marks([0,10,100,1000,holdEnd],[0,.25,.5,.75,1]);
       node('text', {x: 8, y: 15}, '转变分数');
       node('text', {x: 412, y: 225, 'text-anchor': 'end'}, '等温后实验时间（对数）');
-      holdCurves.forEach((c, i) => curves.push({color: colors[i], width: c.temperature === (live?.holdT ?? -1) ? 2.4 : 1.4,
-        points: rows(c.points, 2, 150).map(r => [X(r[0]), Y(r[1])]), label: c.temperature + ' °C'}));
+      curvesTTT.forEach((c, i) => curves.push({color: colors[i], width: c.temperature === (live?.holdT ?? -1) ? 2.4 : 1.4,
+        points: rows(c.points, 2).map(([s,f]) => [X(s),Y(f),s+' s · f = '+f]), label: c.temperature + ' °C'}));
     } else {
-      const maxT = 320;
-      X = t => left + t / maxT * (right - left);
-      Y = T => bottom - (T - 150) / 550 * (bottom - top);
-      for (const T of [200, 300, 400, 500]) node('text', {x: left - 6, y: Y(T) + 4, 'text-anchor': 'end'}, number(T, 0));
-      for (const t of [0, 100, 200, 300]) node('text', {x: X(t), y: 208, 'text-anchor': 'middle'}, number(t, 0));
+      X = t => left + t / coolEnd * (right - left);
+      Y = T => bottom - (T - 150) / 400 * (bottom - top);
+      marks([0,100,200,300,400,500,600],[200,300,400,500]);
       node('text', {x: 8, y: 15}, '温度 °C');
       node('text', {x: 412, y: 225, 'text-anchor': 'end'}, '实验时间 s');
       cctReferenceCurves.forEach((c, i) => {
-        const sampled = rows(c.points, 3, 160);
+        const sampled = rows(c.points, 3);
         curves.push({color: colors[i], width: 1.6,
-          points: sampled.map(p => [X(p[0]), Y(p[1])]), label: c.rate + ' °C/s · 实测 ' + c.label,
+          points: sampled.map(([s,T,f]) => [X(s),Y(T),s+' s · '+T+' °C · f = '+f]), label: c.rate + ' °C/s · #'+c.label,
           markers: sampled.filter(p => p[2] >= .5).slice(0, 1).map(p => [X(p[0]), Y(p[1])])});
       });
     }
-    for (const c of curves) {
+    for (const [i,c] of curves.entries()) {
       node('polyline', {points: c.points.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '),
-        fill: 'none', stroke: c.color, 'stroke-width': c.width});
+        fill: 'none', stroke: c.color, 'stroke-width': c.width,'stroke-dasharray':i%2?'5 2':'none'});
       for (const [mx, my] of c.markers ?? []) node('circle', {cx: mx, cy: my, r: 3, fill: c.color});
     }
     if (mode === 'cct') for (const c of curves) node('circle', {cx: c.points.at(-1)[0], cy: c.points.at(-1)[1], r: 2.5, fill: c.color});
     if (live && mode === 'isothermal')
       node('circle', {cx: X(live.seconds), cy: Y(fractionOf(item)), r: 5, fill: '#994c33', stroke: '#f7faf1', 'stroke-width': 1});
-    const legend = element(body, 'p', '', 'pg-readout');
-    legend.textContent = curves.map(c => c.label).join(' · ');
+    const legend = element(body, 'p', '', 'pg-readout chart-legend');
+    for(const [i,c] of curves.entries()){
+      const key=element(legend,'span',c.label);
+      key.style.setProperty('--swatch',c.color);
+      key.style.setProperty('--pattern',i%2?'dashed':'solid');
+    }
     svg.onclick = e => {
-      const rect = svg.getBoundingClientRect();
-      const px = 438 * (e.clientX - rect.left) / rect.width;
+      const px = new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()).x;
       if (px < left - 5 || px > right + 5) return;
       if (mode === 'isothermal') {
-        const t = Math.round(10 ** ((px - left) / (right - left) * Math.log10(3601)) - 1);
-        read.textContent = '实验 ' + number(t, 0) + ' s　' + holdCurves.map(c =>
-          c.temperature + ' °C ' + percent(curveValue(c, t))).join(' · ') + '（measured）';
+        const t = Math.max(0,10 ** ((px - left) / (right - left) * Math.log10(holdEnd+1)) - 1);
+        read.textContent = '实验 ' + number(t, 2) + ' s　' + curvesTTT.map(c =>
+          c.temperature + ' °C ' + (t>c.durationSeconds?'—':percent(fractionAt(c.temperature,t)))).join(' · ');
       } else {
-        const t = (px - left) / (right - left) * 320;
-        read.textContent = cctReferenceCurves.map(c => {
+        const t = Math.max(0,(px - left) / (right - left) * coolEnd);
+        read.textContent = number(t,2)+' s · '+cctReferenceCurves.map(c => {
+          if(t>c.points.at(-3))return c.rate+' °C/s —';
           const p = cctValue(c, t);
           return c.rate + ' °C/s　' + number(p[0], 0) + ' °C · ' + percent(p[1]);
-        }).join(' · ') + '（measured，总转变分数 f；本数据集全部记录点贝氏体 fB = f、马氏体 fM = 0）';
+        }).join(' · ') + ' · fB = f, fM = 0';
       }
     };
     body.append(svg);
-    read.textContent = live ? `现场试样：${live.holdT} °C · 实验 ${number(Math.min(live.seconds, 3600), 1)} s · 贝氏体 ${percent(fractionOf(item))}` :
+    chartProbe(svg,{series:curves.map(c=>({name:c.label,points:c.points})),scope:'steelCurve',
+      source:'Bloder et al. · v1.0 · CC BY 4.0',url:'https://doi.org/10.5281/zenodo.15487157'});
+    read.textContent = live ? `现场试样：${live.holdT} °C · 实验 ${number(live.seconds, 1)} s · 贝氏体 ${percent(fractionOf(item))}` :
       '点击曲线族查看同一实验秒各温点的实测转变分数。';
   }
-  function rows(points, stride, target) {
-    const n = points.length / stride, step = Math.max(1, Math.floor(n / target));
-    const result = [];
-    for (let i = 0; i < n; i += step) result.push(points.slice(i * stride, i * stride + stride));
-    result.push(points.slice((n - 1) * stride, (n - 1) * stride + stride));
-    return result;
+  function rows(points, stride) {
+    return Array.from({length:points.length/stride},(_,i)=>points.slice(i*stride,(i+1)*stride));
   }
   build();
+  return ()=>host.ownerDocument.removeEventListener('pearlite-language',updateMethod);
 }
 
-function curveValue(curve, seconds) {
-  const p = curve.points, n = p.length / 2;
-  if (seconds <= 0) return 0;
-  if (seconds >= p[2 * (n - 1)]) return p[2 * (n - 1) + 1];
-  let lo = 0, hi = n - 1;
-  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (p[2 * mid] <= seconds) lo = mid; else hi = mid; }
-  const t0 = p[2 * lo], f0 = p[2 * lo + 1], t1 = p[2 * hi], f1 = p[2 * hi + 1];
-  return f0 + (seconds - t0) * (f1 - f0) / (t1 - t0);
-}
 function cctValue(curve, seconds) {
   const points = curve.points;
   if (seconds <= points[0]) { const i = 0; return [points[1], points[2]]; }
@@ -293,10 +310,14 @@ export function mountFigure(host, kind, item, sampleIndex, coordinate, onProbe) 
   if (kind === 'geometry') return geometryLab(host);
   if (kind === 'fits') return fitsLab(host);
   if (kind === 'precision') return precision(host);
-  if (kind === 'kinetics') return kineticsFigure(host, item);
   if (kind==='phase') return phaseFigure(host,item,coordinate,onProbe);
-  if (kind==='curve'||kind==='pure') return curveFigure(host,item,kind==='pure',sampleIndex);
-  if (['solid','first-nucleus','growth','completion'].includes(kind)) return solidFigure(host,item,kind);
+  if (['kinetics','curve','pure','solid','first-nucleus','growth','completion'].includes(kind)) {
+    const release=kind==='kinetics'?kineticsFigure(host,item):
+      kind==='curve'||kind==='pure'?curveFigure(host,item,kind==='pure',sampleIndex):solidFigure(host,item,kind);
+    const refresh=()=>refreshCharts(host);
+    host.ownerDocument.addEventListener('pearlite-language',refresh);
+    return ()=>{release?.();host.ownerDocument.removeEventListener('pearlite-language',refresh)};
+  }
   if (kind==='lattice' && ['copper','aluminium'].includes(item?.recipe?.id)) return structureFigure(host,'fcc');
   return structureFigure(host,kind);
 }

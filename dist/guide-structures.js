@@ -84,25 +84,33 @@ function microstructure(host,kind) {
   select(host,pearlite?'选择观察相':'选择冷却阶段',options,mode,v=>{mode=v;draw();});
   const diagram=element(host,'div','','pg-micro');
   const caption=element(host,'figcaption');
+  element(host,'small','程序绘制的组织示意，层片间距与面积均未标定。');
   function draw() {
-    const bands=Array.from({length:19},(_,i)=>{
-      const x=i*22-46;
-      return '<path d="M'+x+' -20 Q'+(x+32)+' 38 '+(x+12)+' 80 T'+(x+32)+' 178"/>';
+    // One curved colony. Adjacent lamellae follow a common field, taper
+    // locally and sometimes terminate. No size or volume fraction is encoded.
+    const bands=Array.from({length:41},(_,i)=>{
+      const x=i*11-55+1.7*Math.sin(i*1.7);
+      const edge=(y,side)=>{
+        const center=x+.19*y+12*Math.sin(y/41+x/98)+1.7*Math.sin(y/12+i*.74);
+        return (center+side*(1.4+.48*Math.sin(y/25+i*3))).toFixed(2)+' '+y;
+      };
+      const ys=Array.from({length:i%9===4?16:31},(_,k)=>k*6-10);
+      return '<path d="M'+ys.map(y=>edge(y,1)).join('L')+'L'+ys.reverse().map(y=>edge(y,-1)).join('L')+'Z"/>';
     }).join('');
     let drawing;
     if(pearlite) {
       const base=mode==='cementite'?'#eeeae1':palette.ferrite;
       const accent=mode==='alpha'?'#ddd9d0':palette.cementite;
-      drawing='<rect width="350" height="155" fill="'+base+'"/><g fill="none" stroke="'+accent+'" stroke-width="4">'+bands+'</g>';
+      drawing='<rect width="350" height="155" fill="'+base+'"/><g fill="'+accent+'">'+bands+'</g>';
       caption.textContent=({all:'浅蓝灰为铁素体，褐线为渗碳体。两相交替形成一个层片团。',alpha:'浅蓝灰区域为贫碳的 α 铁素体。另一相淡出以显示分布。',cementite:'褐色层片为富碳的渗碳体。线条的宽度仅为识别形貌。'})[mode];
     } else {
-      const islands=Array.from({length:18},(_,i)=>{
-        const x=12+(i%6)*64+(Math.floor(i/6)%2)*18;
-        const y=17+Math.floor(i/6)*57;
-        return '<ellipse cx="'+x+'" cy="'+y+'" rx="24" ry="12" transform="rotate(-22 '+x+' '+y+')"/>';
+      const islands=Array.from({length:32},(_,i)=>{
+        const x=8+(i%8)*47+10*Math.cos(i*7),y=12+Math.floor(i/8)*43+7*Math.sin(i*4);
+        return '<path transform="translate('+x+' '+y+') rotate('+(-23+26*Math.sin(i*1.3))+') scale('+
+          (.88+.22*Math.cos(i))+' '+(.91+.3*Math.sin(i*1.7))+')" d="M-21 0 Q-15 -13 1 -9 T22 -2 Q19 10 6 10 T-21 0Z"/>';
       }).join('');
       drawing='<rect width="350" height="155" fill="'+palette.cementite+'"/><g fill="'+(mode==='cold'?palette.ferrite:palette.gamma)+'">'+islands+'</g>';
-      if(mode==='cold') drawing+='<clipPath id="pg-islands">'+islands+'</clipPath><g clip-path="url(#pg-islands)" fill="none" stroke="'+palette.cementite+'" stroke-width="2">'+bands+'</g>';
+      if(mode==='cold') drawing+='<clipPath id="pg-islands">'+islands+'</clipPath><g clip-path="url(#pg-islands)" fill="'+palette.cementite+'">'+bands+'</g>';
       caption.textContent=mode==='cold'?'原奥氏体区出现珠光体层片，其周围仍有渗碳体。图示追踪组织来源，未定量面积。':'青绿岛为奥氏体，褐色连续区域为渗碳体。这里呈现高温莱氏体的两相形貌示意。';
     }
     diagram.innerHTML='<svg viewBox="0 0 350 155" role="img" aria-label="'+options.find(p=>p[0]===mode)[1]+'">'+drawing+'</svg>';

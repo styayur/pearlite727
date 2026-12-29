@@ -3,6 +3,7 @@ import {resistance} from './materials.js';
 import {simulateCooling} from './thermal.js';
 import {slowCooled} from './science.js';
 import {holdCurves,cctReferenceCurves} from './kinetics.js';
+import {indent,casting} from './lab-formulas.js';
 
 // Numerical models have no DOM state. A run owns its specimen and its record.
 export function workshopTrial(operations,effort,material='medium'){
@@ -84,11 +85,7 @@ export const simulations={
     const value=trace.slice(1).reduce((sum,[x,y],i)=>sum+(x-trace[i][0])*(y+trace[i][1])/2,0);
     return {value,peak,ductility,trace};
   },
-  indent:({force,diagonal})=>({value:.1891*force/diagonal**2,force,diagonal}),
-  casting:({cavity,shrink,feed})=>{
-    const need=cavity/(1-shrink/100)-cavity;
-    return {value:Math.max(0,cavity-(cavity+feed)*(1-shrink/100)),need,cavity,feed};
-  },
+  indent,casting,
   forge:({effort,passes})=>{
     const state=workshopTrial(Array(passes).fill('compress'),effort);
     return {...state,value:6*state.scale[0]};

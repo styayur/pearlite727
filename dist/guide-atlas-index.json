@@ -1,0 +1,125 @@
+{
+  "group": "学术手册",
+  "chapters": [
+    [
+      "材料的本质",
+      "The nature of materials",
+      "铜和铁的原子为何排成不同的格子？从电子开始，数一数一个晶胞究竟分到几个原子。",
+      "Why do copper and iron have different lattices? Start with electrons and count the atoms belonging to a single unit cell.",
+      "转动晶胞模型，沿面对角线和体对角线找相切方向。换一个观察角度后，最近邻数是否变化？",
+      "Rotate a cell. Find the contact directions along face and body diagonals. Does the number of nearest neighbours depend on the viewing angle?",
+      "structures fcc hcp",
+      "原子结构 化学键 晶体 非晶体 晶胞 晶向 晶面 密勒指数 配位数 原子堆积因子 密排度 理论密度 BCC FCC HCP atomic structure bonding crystal amorphous lattice Miller indices coordination number APF packing factor theoretical density"
+    ],
+    [
+      "晶体缺陷与扩散",
+      "Crystal defects and diffusion",
+      "一条细铜线被反复折弯后越来越难弯。把这个变化与原子换位、位错移动区别开来。",
+      "A copper wire resists bending after repeated deformation. Which changes involve the motion of dislocations and which require atoms to exchange sites?",
+      "保持压头和力度不变，对比冷加工前后两件铜片的压痕，再看退火后的变化。压痕只表示相对响应。",
+      "Compare indentations before and after cold work and again after annealing with the same tool and effort. These marks show relative response.",
+      "solutions strengthening plasticity",
+      "空位 间隙原子 置换 固溶 刃型 螺型 位错 柏氏 伯氏矢量 晶界 扩散 菲克 定律 强化 晶粒 vacancy interstitial substitutional solid solution edge screw dislocation Burgers grain boundary Fick diffusion Arrhenius Hall–Petch Hall-Petch strengthening"
+    ],
+    [
+      "材料热力学",
+      "Materials thermodynamics",
+      "把一块钢长久保持在同一温度，哪种状态更稳定？同时检查可达到的最低自由能和必须守恒的碳量。",
+      "Which state is more stable during a long hold? Account for both the lowest accessible free energy and the carbon that must be conserved.",
+      "在相图上固定温度，沿两相区的水平线移动样点。两端成分不变，改变的是两相各自的质量。",
+      "Move horizontally through a two-phase field at fixed temperature. The end compositions stay fixed as the two masses change.",
+      "phase-diagram slow-cooling boundaries",
+      "内能 焓 熵 吉布斯自由能 化学势 相平衡 公切线 相律 杠杆定律 非平衡 质量 组分 守恒 internal energy enthalpy entropy Gibbs free energy chemical potential common tangent equilibrium phase rule lever rule mass balance"
+    ],
+    [
+      "凝固与相图",
+      "Solidification and phase diagrams",
+      "冷却曲线有时会短暂回升。追踪晶核、潜热和剩余液体的成分，解释为什么最先凝固处与最后凝固处不同。",
+      "Temperature can briefly rise on cooling. Follow nuclei, latent heat and liquid composition to explain why the first and last solid differ.",
+      "将纯铁熔清再缓冷，比较首次形核、回温和凝固终了。回到相图，把纯铁与共晶成分的路径并列。",
+      "Melt pure iron and cool slowly. Compare initial nucleation, recalescence and the end of freezing. Contrast the paths for iron and the eutectic on the phase map.",
+      "solidification phase-diagram ledeburite",
+      "形核 过冷度 晶体生长 枝晶 偏析 二元相图 稳定 亚稳 铁碳系 包晶 共晶 共析 钢 铸铁 磁性 nucleation undercooling growth dendrites segregation binary Fe–Fe₃C Fe–C stable metastable peritectic eutectic eutectoid cast iron"
+    ],
+    [
+      "固态相变",
+      "Solid-state transformations",
+      "相同成分的钢冷到室温，为什么一块有层片，另一块有板条？观察碳能否来得及重新分布。",
+      "One steel shows lamellae, another laths, even at the same composition and final temperature. Trace how far carbon can redistribute.",
+      "在参考钢页比较 450 °C 与 525 °C 两条实测等温曲线。先对齐实验秒，再看是否能达到相同的转变量。",
+      "Compare the measured 450 °C and 525 °C holds on the reference steel page. Align experimental seconds and check whether both reach the same transformed fraction.",
+      "kinetics pearlite quenching",
+      "奥氏体化 珠光体 贝氏体 马氏体 扩散型 无扩散型 动力学 残余奥氏体 austenitization pearlite bainite martensite diffusional diffusionless TTT CCT kinetics JMAK Avrami retained austenite"
+    ],
+    [
+      "金属热处理",
+      "Heat treatment of metals",
+      "齿面要耐磨，齿心要承受冲击。分别改变表面成分、受热深度和冷却速度，会留下怎样的梯度？",
+      "A tooth flank must resist wear while the core withstands impact. How do surface composition, heating depth and cooling rate change the gradient?",
+      "把两件相同的中碳钢从奥氏体区淬火，分别在 350 °C 与 650 °C 回火。对照同一压头的示意响应。",
+      "Quench two identical medium-carbon specimens from the austenite field. Temper at 350 °C and 650 °C and compare their illustrative responses to one indenter.",
+      "heating quenching tempering",
+      "退火 正火 淬火 回火 调质 表面热处理 渗碳 氮化 淬透性 淬硬性 热处理缺陷 anneal normalize quench temper carburizing nitriding case hardening hardenability hardness distortion"
+    ],
+    [
+      "材料力学性能",
+      "Mechanical properties",
+      "一根拉伸棒达到最大载荷后，标距内只有一小段继续明显变细。用什么面积计算这段的应力？",
+      "After peak load a small part of the gauge length narrows rapidly. Which area should be used to calculate stress there?",
+      "到材料实验改变载荷或截面，每次只改一项。先预测工程应力如何变化，再检查是否仍在线弹性范围内。",
+      "Change either load or area in the materials lab. Predict engineering stress first, then check the limits of linear elasticity.",
+      "praxis contact plasticity",
+      "应力 应变 弹性 塑性 屈服 抗拉强度 硬度 韧性 疲劳 蠕变 断裂 残余应力 胡克 热膨胀 stress strain elasticity plasticity yield UTS tensile strength hardness toughness fatigue creep fracture residual Hooke thermal expansion Vickers"
+    ],
+    [
+      "工程材料",
+      "Engineering materials",
+      "给同一轻量支架换材料时，能否同时保持挠度、尺寸和质量？先分清刚度、强度与密度。",
+      "Can a lighter bracket keep its deflection and dimensions under load? Separate stiffness, strength and density before substituting a material.",
+      "在物品栏给铝和铜设置相同外形，比较质量。再列出比较实际合金所缺的牌号、状态与环境资料。",
+      "Give aluminium and copper the same shape in inventory. Compare mass and list the grade, condition and environmental evidence needed to compare real alloys.",
+      "materials aluminium-thermal copper-thermal",
+      "碳钢 合金钢 铸铁 不锈钢 铝合金 铜合金 钛合金 陶瓷 高分子 复合材料 carbon alloy steels cast iron stainless aluminium aluminum copper titanium ceramics polymers composites"
+    ],
+    [
+      "材料成形",
+      "Materials processing",
+      "制作中空零件时，怎样让材料到达需要的位置？比较熔体充型、固态流动和逐层堆积。",
+      "How can material reach the walls of a hollow part? Compare mould filling, solid flow and layerwise addition.",
+      "在台面比较一件铸坯与一件轧件的尺寸和来源账本。找出哪个过程改变几何，哪个过程重建晶粒身份。",
+      "Compare dimensions and origin records of a casting and a rolled piece on the bench. Which operation reshapes the stock, and which creates new grain identities?",
+      "foundry craft plasticity",
+      "铸造 锻造 轧制 挤压 拉拔 冲压 焊接 粉末冶金 增材制造 casting forging rolling extrusion drawing stamping welding powder metallurgy additive manufacturing"
+    ],
+    [
+      "机械加工",
+      "Machining",
+      "车床进给不变时，转速加倍会怎样改变切削速度和用时？先确认进给按每转还是每分钟计。",
+      "If spindle speed doubles, how do cutting speed and time change? First distinguish feed per revolution from feed per minute.",
+      "在精密制造中比较两种加工工序。保留相同种子与量具，用超差数和每件合格品的相对工时解释选择。",
+      "Compare two processes in the precision workshop. Keep the seed and instrument constant and justify your choice with rejects and relative time per good part.",
+      "precision craft geometry",
+      "切削运动 刀具几何 切削力 切削热 车削 铣削 钻削 磨削 加工精度 表面质量 工艺路线 cutting motion tool geometry force heat turning milling drilling grinding accuracy surface quality process planning"
+    ],
+    [
+      "精密制造与互换性",
+      "Precision and interchangeability",
+      "一根轴能插入这一只孔，并不意味着同批零件可以任意配对。怎样用极限尺寸检查最紧的一对？",
+      "A shaft fits one bore. Will it fit every bore in the lot? Use size limits to find the tightest possible pair.",
+      "先计算最小间隙，再在配合页调到极限组合。切换量具，区分真实尺寸、示值及放行判断。",
+      "Calculate minimum clearance and dial in the limiting combination on the fits page. Change instruments to separate size, indication and the acceptance decision.",
+      "fits geometry measurement precision",
+      "尺寸公差 基本偏差 标准公差等级 基孔制 基轴制 间隙 过渡 过盈 配合 尺寸链 几何公差 表面结构 误差 不确定度 测量仪器 读数 limits deviation IT hole shaft basis clearance transition interference fit tolerance stack GD&T texture error uncertainty metrology gauge"
+    ],
+    [
+      "工程实践",
+      "Engineering practice",
+      "一只轴承异常升温，磨损是原因还是结果？保留载荷、间隙、润滑和环境记录，找出能区分假设的证据。",
+      "A bearing runs hot. Is wear a cause or a consequence? Preserve load, clearance, lubrication and environmental records to distinguish explanations.",
+      "在试样对照中固定起始状态，分两次只改一个工艺变量。记录相反证据和不能从现有记录判断的事项。",
+      "Save a common baseline in specimen comparisons and vary one process input at a time. Record contrary evidence and any unresolved questions.",
+      "notebook precision fits",
+      "材料选择 工艺设计 零件制造 装配 摩擦 磨损 腐蚀 海洋环境 服役寿命 失效分析 工程决策 materials selection process design part manufacturing assembly friction wear corrosion marine service life failure analysis engineering decision"
+    ]
+  ]
+}

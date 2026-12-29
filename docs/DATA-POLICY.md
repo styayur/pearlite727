@@ -1,5 +1,16 @@
 # 数据与模型规范
 
+## v0.14.0 · Praxis
+
+学术手册的[结构化引文](REFERENCES.md)按主题和计算项关联。记录论文、课程、标准的元数据与适用范围，不附受保护的整表、照片或教材原文。开放访问和再分发许可分别核对。无发表日期、页码或个人署名的记录保留空项。应用从 guide-atlas-references.json 与 engineering-references.js 组成同一索引。可在章节资料区下载 JSON 和 BibTeX。
+
+- [铁碳图与曲线](PHASE-PRAXIS.md)复用 fe-fe3c-teaching-v2。示意相界不得外推平衡冷却速率。三相反应滑块是反应进度假设。Fe₃C 端界分段命名，磁性标志不增加平衡相。组织纹理、晶粒与晶胞属不同尺度。程序图不能用来测量真实层间距或体积分数。
+- [工程模型](SCIENTIFIC-MODELS.md)区分输入、解析计算、示意过程及未知值。[四个案例](ENGINEERING-CASES.md)按工序重算，合格条件用于比较课堂方案。滑动轴承发生干涉时不给出虚构的正常滑动功率。疲劳、腐蚀、表面损伤等条目保留多个可能原因，要求复核物证。
+- [工件记录](SAVE-MIGRATION.md)区分量具示值、原件历史、模拟和用户自行填写的实测。温度为原台面集总状态。工件副本不改变系统质量。切分后保留祖先坐标并复算组分。独立设计的图纸、相对成本及寿命指标均非生产校准数据。
+- [MC-2-2 的 Zenodo 存档](https://doi.org/10.5281/zenodo.15487157)由 BerndSchuscha 提交，2025-05-22，Initial release，CC BY 4.0。存档创建者与 Bloder 等关联论文作者分别列出。沿用原曲线和原实验条件，不将钢种、温度或时间范围外的状态标作实测。
+
+失效分析另查 [Roylance 的疲劳讲义](https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/f678e01017186c53d45845ad93c07938_MIT3_11F99_fatigue.pdf)、[ASM 淬火失效章节摘要](https://doi.org/10.31399/asm.hb.v4F.a0007018)和 [OpenLearn 砂型铸造设计说明](https://www.open.edu/openlearn/science-maths-technology/engineering-technology/manupedia/sand-casting)。这些来源支持机制说明，教学阈值、试样预设与流程权重由本项目设定。
+
 ## v0.13.0 · Paideia
 
 本节核对日期为 2026-12-29。新图均由本地代码绘制，教学解释由项目撰写。引用资料用于核对概念与少量事实，不分发外部教材插图、标准表格或第三方软件。授权范围仍按 LICENSING.md 与 licensing.json。原 MC-2-2 曲线继续按 CC BY 4.0 署名。

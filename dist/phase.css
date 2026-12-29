@@ -1,0 +1,119 @@
+/* The SVG is laid out in CSS pixels. The popup is out of flow and inert. */
+.pg-phase .pd-plot, .pg-guide .chart-figure {position:relative;display:flow-root;min-width:0}
+.pg-phase .pd-plot svg {display:block;overflow:visible;max-height:none}
+.pg-phase .pd-plot text {font-size:13px;font-variant-numeric:tabular-nums;fill:#334f42}
+.pg-phase .pd-plot .pd-label {font-size:15px;stroke:#fcfbf7;stroke-width:4px;paint-order:stroke}
+.pd-plot .pd-grid {stroke:#dae1d9}
+.pd-plot .pd-edge {stroke:#2d5d4a;stroke-width:1.9}
+.pd-plot .pd-isotherm {stroke:#3c6757;stroke-width:1.4}
+.pd-plot .pd-landmark {fill:#245e49;stroke:#fcfbf7;stroke-width:1}
+.pd-plot .pd-landmark text {font:600 12px Georgia,serif;stroke-width:3;paint-order:stroke}
+.pd-plot .pd-pointer {fill:none;stroke:#8f3b18;stroke-width:2.1}
+.pd-plot .pd-compare path {stroke:#354e80;stroke-width:3;stroke-dasharray:5 3}
+.pd-plot .pd-pinned path {stroke:#99421f;stroke-width:3.2}
+.pd-plot .pd-active path {stroke:#873211;stroke-width:3.5}
+.pd-plot polygon.pd-pinned {fill:#ece0cd}
+.pd-plot polygon.pd-related {fill:#c7dfd2;fill-opacity:.75}
+.pd-plot polygon.pd-active {fill:#c6dece;fill-opacity:.95}
+.pd-plot .pd-landmark:is(.pd-pinned,.pd-active,.pd-related) {
+  fill:#fffaf2;stroke:#873211;stroke-width:2.3;
+}
+.pd-plot .pd-landmark:is(.pd-pinned,.pd-active,.pd-related) text {stroke:#fcfbf7}
+.pd-plot .pd-landmark:is(.pd-pinned,.pd-active,.pd-related) circle {r:3.9px}
+.pg-phase .pd-plot .pg-dot {fill:#9e4829;stroke:#fffdf8;stroke-width:1.6}
+.pg-phase .pd-plot .pg-cursor {stroke:#975739;stroke-width:1.4;stroke-dasharray:3 4}
+.pd-plot.pd-clean :is(.pd-marker,.pd-pointer,.pd-landmark text){display:none}
+.pg-phase .pd-bar .pd-toggle[aria-pressed=true]{border-color:#245e49;background:#245e49;color:white}
+.pg-phase .pd-instruction {color:var(--pg-muted);font-size:.88rem;line-height:1.55;margin:2px 0 10px}
+.pg-phase .pd-plot .pd-hover, .pg-guide .chart-tip, .lab .chart-tip {
+  position:absolute;z-index:4;left:0;top:0;pointer-events:none;
+  width:max-content;height:auto;overflow:visible;max-width:min(21rem,94%);
+  color:#26332e;background:#fcfbf7;border:1px solid #839989;border-inline-start:3px solid #245e49;
+  box-shadow:0 2px 6px rgb(38 51 46 / .09);
+  padding:8px 12px;font-size:.885rem;line-height:1.55;
+  font-variant-numeric:tabular-nums;white-space:pre-line;text-wrap:pretty;
+}
+.pg-phase .pd-hover :is(strong,span,small),.chart-figure .chart-tip > * {display:block}
+.pg-phase .pd-hover strong,.chart-figure .chart-tip strong {font-weight:650;color:var(--pg-accent,#245e49)}
+.pg-phase .pd-hover small {font-size:.84rem;color:#52635b;padding:3px 0 0}
+.pd-knowledge {background:var(--pg-paper,#fcfbf7);padding:14px clamp(10px,2vw,22px);border-block:1px solid var(--pg-line);font-size:.93rem;margin:4px 0 16px;line-height:1.7;white-space:pre-line}
+.pd-knowledge header,.pd-neighbours,.pd-endpoints,.pd-reading {display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.pg-phase .pd-knowledge header h2 {flex:1 1 220px;font-size:1.05rem;color:var(--pg-ink);font-weight:650}
+.pg-phase .pd-knowledge .pd-neighbours {font-size:.9rem;padding:6px 0}
+.pd-knowledge .pd-crossing {font-weight:600;color:#86401f;margin:6px 0}
+.pd-statement {display:flex;flex-wrap:wrap;gap:3px 10px;margin-block:3px}
+.pd-statement > strong {min-width:6.2em;color:var(--pg-muted);font-weight:500}
+.pd-statement > span {flex:1 1 240px}
+.pg-phase .pd-knowledge details {margin:5px 0 0;border-top:1px solid var(--pg-line);font-size:.93rem}
+.pg-phase .pd-knowledge details summary {color:var(--pg-accent);font-weight:550}
+.pd-experiments {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin:10px 0}
+.pd-experiments > * {min-width:0}
+.pd-experiments label {display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.pd-experiments input {min-width:0;width:7.8em;min-height:32px;text-align:right}
+.pd-experiments select {max-width:100%;width:100%;text-overflow:ellipsis}
+.pd-experiments .pd-steps > div {margin:3px 0;display:flex;align-items:baseline;gap:10px}
+.pg-phase .pd-experiments .pd-steps button {min-width:7.5em}
+.pg-phase .pd-knowledge .pd-endpoints button {font-size:.83rem;border:none;text-decoration:underline;text-underline-offset:3px;color:var(--pg-accent);background:transparent;padding-inline:0}
+.pd-compared {font-size:.91rem;color:#354e80}
+.pd-compared .pd-trial {margin-top:8px}
+.pg-phase .pd-reading {border-top:1px solid var(--pg-line);padding-top:10px}
+.pg-phase .pd-equation {padding:7px 0;font-size:1.05rem}
+.pd-equation > span {display:block}
+.pg-phase .pd-model canvas {border:1px solid var(--pg-line)}
+.pg-phase .pd-model {font-size:.92rem}
+.pg-phase .pd-model small,.pg-phase figure figcaption,.pg-phase .pd-detail,.pg-phase .pd-slow {font-size:.9rem}
+.pg-phase .pd-detail {font-variant-numeric:tabular-nums}
+.pg-phase .pd-sliders .pg-slider {font-size:.9rem}
+.pg-phase .pd-index select {max-width:100%}
+.pg-phase .pd-bar>*{max-width:100%}
+.pg-phase .pd-path {font-size:.9rem}
+@media (min-width:1024px) and (min-height:760px) {
+ .pg-phase:has(.pd-knowledge:not([hidden])) {scroll-padding-block-start:calc(min(41vh,460px) + 5rem)}
+ .pg-phase figure:has(.pd-knowledge:not([hidden])) .pd-plot {
+   position:sticky;top:0;z-index:2;background:var(--pg-paper);border-bottom:1px solid var(--pg-line)
+ }
+}
+@media (max-width:560px){
+ .pg-phase .pd-plot text{font-size:12px}
+ .pg-phase .pd-plot .pd-label{font-size:13px}
+ .pg-phase .pd-plot .pd-hover {font-size:.86rem;padding:5px 8px;line-height:1.45;max-width:min(18rem,88%)}
+ .pg-phase .pd-sliders {gap:6px}
+ .pg-phase .pd-sliders .pg-slider input[type=number]{width:5em}
+ .pg-phase .pd-knowledge .pd-steps button {min-width:6.9em}
+ .pg-phase .pd-index {gap:6px}
+ .pg-phase .pd-bar {display:grid;grid-template-columns:44px 44px minmax(0,1fr) 48px;align-items:stretch;gap:4px}
+ .pg-phase .pd-bar:has(>:nth-child(7)) {grid-template-columns:44px 44px repeat(2,minmax(0,1fr)) 48px}
+ .pg-phase .pd-bar>:first-child {grid-column:1 / 3}
+ .pg-phase .pd-bar>select {grid-column:3 / -1;width:100%}
+ .pg-phase figure .pd-bar>button,.pg-phase figure .pd-bar>select {
+   min-width:0;min-height:44px;padding-inline:3px;margin-left:0;overflow-wrap:anywhere
+ }
+}
+@media (forced-colors:active){
+ .pd-plot polygon {fill:Canvas}
+ .pd-plot :is(path,circle,line){stroke:CanvasText}
+ .pd-plot :is(.pd-active,.pd-pinned,.pd-related) :is(path,circle){stroke:Highlight;stroke-width:4}
+ .pg-phase .pd-plot .pd-hover,.pg-guide .chart-tip {border:2px solid CanvasText}
+}
+@media print{
+ .pg-phase .pd-plot .pd-hover,.pg-guide .chart-tip,.pg-phase .pd-instruction {display:none}
+ .pg-phase .pd-plot {break-inside:avoid;position:relative!important}
+}
+.lab .chart-figure{position:relative}
+.pg-article .chart-figure:not(.pg-plot)>svg.chart-pick{width:min(100%,640px);display:block;margin:6px auto;height:auto}
+.pg-article .chart-figure:not(.pg-plot)>svg.chart-pick text {font-size:12px;fill:var(--pg-ink,#233d35)}
+.pg-article .chart-legend {display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center}
+.chart-legend span {display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chart-legend span::before {content:"";width:1.7em;border-block-start:2px var(--pattern) var(--swatch)}
+.chart-figure .chart-pick{cursor:crosshair}
+.chart-figure .chart-locked{cursor:default}
+.chart-figure .chart-marker{
+  pointer-events:none;position:absolute;z-index:2;left:-6px;top:-6px;width:12px;height:12px;
+  box-sizing:border-box;border-radius:50%;border:2px solid #883619;background:#fcfbf7;box-shadow:0 0 0 1px #fcfbf7
+}
+.chart-figure .chart-announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.chart-figure .chart-data a {display:inline}
+.pg-article .chart-figure .chart-data,.lab .chart-figure .chart-data {margin:3px 0 8px;font-size:.88rem}
+.chart-figure .chart-data summary{padding:3px 0;color:var(--pg-accent,#245e49)}
+.chart-figure .chart-data pre{font-variant-numeric:tabular-nums;max-height:14em;overflow:auto;white-space:pre-wrap}
+.chart-figure .chart-tip small{font-size:.82rem;color:#52635b}

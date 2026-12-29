@@ -1,5 +1,9 @@
+import {atlasIndex} from './guide-atlas-index.js';
 // Title, introduction, then one translation per source paragraph. Derived entries share their parent body.
 export const handbook = {
+  ...Object.fromEntries(atlasIndex.map(t=>[t.id,t.en])),
+  engineering:['Manufacturing and service','Choose a part, follow it from blank to assembly and change one operation. How do dimensions and service conditions affect the outcome?','Keep alternative runs and compare them in the workpiece record. These lessons cannot certify machinery or marine safety.'],
+  dossier:['Workpiece records and reports','Trace a specimen through its origins, operations and material states. Keep alternative runs and record evidence for and against each hypothesis.','Detached specimens add no mass to the bench. Only confirmed compatible operations reach the original. Identify measurement conditions and errors before exporting.'],
   discover: ["Start with one degree","Open the phase map, select Eutectoid and step down 1 °C. Count the phases. Where is pearlite?","Back at the bench, select steel with the arrow keys and press E for heat treatment. Hover and press i or long press for help. Esc goes back one level."],
   praxis: ["Materials laboratory","Inspect the baseline, make a prediction and vary one condition. Repeat from the same initial state.","Trials leave the bench untouched. Press E on the bench to compare your own specimens."],
   measurement: ["Instruments and readings","Set zero before loading. Repeat contact and compare the spread of readings.","The reference is ideal and errors are synthetic and repeatable. Industrial inspection also requires calibration, temperature, force and part geometry."],

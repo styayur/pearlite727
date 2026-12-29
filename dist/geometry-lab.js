@@ -1,77 +1,52 @@
 import {mountLab,choice,slider,slot,status,drawing,circle,line,fmt,tr,row,action,link} from './lab-kit.js';
+import {chartProbe} from './chart-probe.js';
+import {say} from './phase-dictionary.js';
 
-export const features={
- straight:["直线度","一条提取线须落在两条平行直线之间。对称弯曲的最小带水平。"],
- flat:["平面度","整面夹在两个平行平面内。沿两个方向取样，比较中心和四角。"],
- round:["圆度","同一截面用两同心圆包容。这里的三叶轮廓中心由对称性给出。"],
- cylinder:["圆柱度","多个截面共用一对同轴圆柱。三叶形叠加半径沿轴向的变化。"],
- parallel:["平行度","沿基准 A 方向的两条平行线包容被测线。保留相对于基准的斜率。"],
- perpendicular:["垂直度","该线的公差带与基准 A 垂直。测量沿法向的全宽。"],
- position:["位置度","直轴无倾斜。以基准坐标给出的理论轴为中心，所需圆柱带直径是径向偏移的两倍。"],
- runout:["圆跳动","围绕基准轴旋转一周，固定高度测头的最大与最小指示差。此处仅含偏心。"],
- rough:["轮廓粗糙度","等距采样整周期，假设已去形状与波纹。Ra 取相对中线的绝对高度均值，Rq 取均方根。"]
-};
-export function profileStats(values){
-  if(!Array.isArray(values)||values.length<2||!values.every(Number.isFinite))throw RangeError('profile');
-  const average=f=>values.reduce((s,v)=>s+f(v),0)/values.length;
-  const mid=average(x=>x);
-  return {Ra:average(x=>Math.abs(x-mid)),Rq:Math.sqrt(average(x=>(x-mid)**2))};
-}
-const oriented=['parallel','perpendicular','position','runout'];
-const samples=(n,fn)=>Array.from({length:n},(_,i)=>fn(i/(n-1)));
-const span=values=>Math.max(...values)-Math.min(...values);
-export function evaluateFeature({kind,a,b,tolerance,datum}){
-  if(!Object.hasOwn(features,kind)||![a,b,tolerance].every(x=>Number.isFinite(x)&&x>=0&&x<=100))throw RangeError('geometry');
-  const needsDatum=oriented.includes(kind);
-  const bow=u=>(2*u-1)**2;
-  let traces,stats,required;
-  if(kind==='position'){
-    traces=[[a,b]];required=2*Math.hypot(a,b);
-  }else if(kind==='rough'){
-    const values=Array.from({length:240},(_,i)=>a*Math.sin(Math.PI*i/15)+b*Math.cos(Math.PI*i/6));
-    stats=profileStats(values);traces=[values];required=stats.Ra;
-  }else if(kind==='flat'){
-    traces=samples(9,v=>samples(41,u=>a*(bow(u)+bow(v)-1)));
-  }else if(['round','cylinder','runout'].includes(kind)){
-    traces=samples(kind==='cylinder'?5:2,v=>samples(121,u=>{
-      const angle=u*2*Math.PI;
-      // Probe intersection with a circle of radius 10 mm, axis offset a.
-      if(kind==='runout')return a*Math.cos(angle)+Math.sqrt(1e8-(a*Math.sin(angle))**2)-10000;
-      return a*Math.cos(3*angle)+(kind==='cylinder'?(v-.5)*b:0);
-    }));
-    if(kind!=='cylinder')traces.length=1;
-  }else{
-    traces=[samples(81,u=>needsDatum?(u-.5)*a+b*Math.cos(4*Math.PI*u):a*(bow(u)-.5))];
-  }
-  required??=span(traces.flat());
-  if(required<1e-10)required=0;
-  return {traces,stats,needsDatum,required,pass:needsDatum&&!datum?null:required<=tolerance+1e-9};
-}
+import {features,oriented,evaluateFeature} from './geometry-model.js';
+export {features,profileStats,evaluateFeature} from './geometry-model.js';
 
 function renderFeature(g,p,r){
   const ideal='#73877e',boundary='#1e7159',actual='#a04824';
   const angular=['round','cylinder','runout'].includes(p.kind);
   const max=Math.max(1,p.tolerance/2,...r.traces.flat().map(Math.abs));
   const scale=p.magnify==='real'?.01:(angular?35:72)/max;
-  const connect=points=>points.forEach((v,i)=>{if(i)line(g,...points[i-1],...v,actual)});
+  const data=[],guides=[];
+  const connect=(points,trace,j)=>{
+    points.forEach((v,i)=>{if(i)line(g,...points[i-1],...v,actual)});
+    const name=tr(features[p.kind][0])+(r.traces.length>1?' · '+say('trace')+' '+(j+1):'');
+    data.push({name,points:points.map(([x,y],i)=>[x,y,
+      (angular?fmt(360*i/(trace.length-1))+'°':'#'+(i+1))+' · '+fmt(trace[i],4)+' µm'])});
+  };
+  function guide(points,text,key='gaugeLine'){
+    guides.push({name:say(key),points:points.map(point=>[...point,text]),interpolate:()=>text});
+  }
+  function ring(cx,cy,radius,text,key){
+    guide(Array.from({length:49},(_,i)=>[cx+radius*Math.cos(i*Math.PI/24),cy+radius*Math.sin(i*Math.PI/24)]),text,key);
+  }
   const active=!r.needsDatum||p.datum;
   if(p.kind==='position'){
     if(active){
       line(g,120,130,420,130,ideal);line(g,270,7,270,245,ideal);
       circle(g,270,130,p.tolerance*scale/2,boundary);
+      ring(270,130,p.tolerance*scale/2,'Ø '+p.tolerance+' µm');
       line(g,270,130,270+p.a*scale,130-p.b*scale,actual);
     }
     circle(g,270+p.a*scale,130-p.b*scale,4,actual,true);
+    data.push({name:tr(features[p.kind][0]),points:[[270+p.a*scale,130-p.b*scale,'Δx = '+p.a+' µm · Δy = '+p.b+' µm']]});
   }else if(angular){
     const R=p.magnify==='real'?100:81;
     if(active){
       circle(g,270,126,R,ideal);
-      for(const side of [-1,1])circle(g,270,126,R+side*p.tolerance*scale/2,boundary);
+      ring(270,126,R,'0 µm','ideal');
+      for(const side of [-1,1]){
+        circle(g,270,126,R+side*p.tolerance*scale/2,boundary);
+        ring(270,126,R+side*p.tolerance*scale/2,side*p.tolerance/2+' µm');
+      }
     }
-    for(const trace of r.traces)connect(trace.map((v,i)=>{
+    for(const [j,trace] of r.traces.entries())connect(trace.map((v,i)=>{
       const angle=2*Math.PI*i/(trace.length-1);
       return [270+(R+scale*v)*Math.cos(angle),126+(R+scale*v)*Math.sin(angle)];
-    }));
+    }),trace,j);
     if(p.kind==='runout'&&p.datum)line(g,270,126,270+R+p.a*scale,126,actual);
   }else{
     const flat=p.kind==='flat',rough=p.kind==='rough',perp=p.kind==='perpendicular';
@@ -80,17 +55,21 @@ function renderFeature(g,p,r){
       [52+u*(flat?330:430)+(flat?v*80:0),130-scale*z+(flat?(v-.5)*66:0)];
     for(const v of flat?[0,1]:[0]){
       line(g,...xy(0,v,0),...xy(1,v,0),ideal);
+      guide([xy(0,v,0),xy(1,v,0)],'0 µm','ideal');
       if(!rough&&active)for(const side of [-1,1]){
         const z=mid+side*p.tolerance/2;
         line(g,...xy(0,v,z),...xy(1,v,z),boundary);
+        guide([xy(0,v,z),xy(1,v,z)],fmt(z,4)+' µm');
         if(flat)line(g,...xy(v,0,z),...xy(v,1,z),boundary);
       }
     }
     if(p.datum&&r.needsDatum){
       line(g,25,232,506,232);g.fillStyle=boundary;g.fillText('A',12,235);
     }
-    r.traces.forEach((trace,j)=>connect(trace.map((z,i)=>xy(i/(trace.length-1),j/8,z))));
+    r.traces.forEach((trace,j)=>connect(trace.map((z,i)=>xy(i/(trace.length-1),j/8,z)),trace,j));
   }
+  chartProbe(g.canvas,{series:[...data,...guides],scope:p.kind==='rough'?'heights':'shapes',
+    source:'Pearlite727 · geometry-model.js'});
 }
 
 export function geometryLab(host){

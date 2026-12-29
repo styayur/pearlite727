@@ -290,6 +290,7 @@ export function createMenus(ctx) {
     if(isReference(p)&&!p.parent)rows.push(['等温贝氏体处理','kinetics',()=>kineticsMenu(id),binding(id)]);
     else if(p.thermal&&!p.fixture)rows.push(['热处理','process',()=>thermalMenu(id)]);
     if(eligible(p))rows.push(['试样对照','notebook',()=>ctx.compare(p.id)]);
+    if(eligible(p))rows.push(['工件履历与实验报告','dossier',()=>guide('dossier',p)]);
     if(!isReference(p)&&optionsFor(p).length)rows.push(['加工工艺','craft',()=>craft(p)]);
     if((p.thermal||isReference(p))&&!p.fixture)rows.push(['进入材料内部','metallogenesis',()=>ctx.observeMicro(id)]);
     rows.push([scene().section===id?'合上剖面':'剖视','section',()=>act('section',{id})],['查看','inspect',()=>inspect(p)]);
@@ -355,6 +356,8 @@ export function createMenus(ctx) {
         ['导入现场 JSON','import',()=>pickFile('import',s=>done(()=>{world.restore(decodeScene(s));ctx.rebuild()},'已载入现场'))],
         ['导入配方','recipe',()=>pickFile('recipe',s=>makeShape(null,decodeRecipe(s)))]],'save')],
       ['全台视角','inspect',()=>done(()=>bench.focus(null))],['教程','guide',()=>guide('index',null)],['重新摆台','restart',()=>list('重新摆台',[['恢复初始三件材料','restart',()=>done(()=>{world.restore(freshScene());ctx.rebuild();bench.focus(null)},'已重新摆台，可撤销')]],'restart')]];
+    if(world.future.length)rows.push(['重做','undo',guarded(()=>done(()=>{world.redo();ctx.rebuild()},'已重做'))]);
+    rows.push(['工件履历与实验报告','dossier',()=>guide('dossier',null)]);
     if(world.recycled)rows.push(['撤销最近回收','recycle',()=>act('undoRecycle')]);
     if(scene().held)rows.unshift(['放手','drop',()=>act('drop',{id:scene().held}),binding(scene().held)]);
     pop.show(choices(rows),sub?'台面':'',binding());

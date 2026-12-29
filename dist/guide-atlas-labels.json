@@ -1,0 +1,117 @@
+{
+  "copyMath": ["复制公式","Copy formula"],
+  "level": [
+    "阅读深度",
+    "Reading depth"
+  ],
+  "levels": [
+    [
+      "L1 直观",
+      "L1 Intuition"
+    ],
+    [
+      "L2 机理",
+      "L2 Mechanisms"
+    ],
+    [
+      "L3 推导与边界",
+      "L3 Analysis"
+    ],
+    [
+      "L4 文献",
+      "L4 Sources"
+    ]
+  ],
+  "linked": [
+    "相关章节",
+    "Related chapter"
+  ],
+  "scope": [
+    "适用边界",
+    "Limits"
+  ],
+  "source": [
+    "本篇参考文献",
+    "Chapter references"
+  ],
+  "all": [
+    "全书文献",
+    "All references"
+  ],
+  "copy": [
+    "复制引用",
+    "Copy citation"
+  ],
+  "copied": [
+    "已复制",
+    "Copied"
+  ],
+  "manual": [
+    "请选中复制",
+    "Select to copy"
+  ],
+  "external": [
+    "外部原文需联网。文献元数据按原文著录。",
+    "External sources require a connection. Bibliographic metadata retain their original wording."
+  ],
+  "math": [
+    "推导与试算",
+    "Derivations and experiments"
+  ],
+  "data": [
+    "数据范围",
+    "Data scope"
+  ],
+  "caveat": [
+    "限制",
+    "Limitations"
+  ],
+  "license": [
+    "授权",
+    "License"
+  ],
+  "access": [
+    "查阅",
+    "Accessed"
+  ],
+  "back": [
+    "回到正文",
+    "Return to text"
+  ],
+  "export": [
+    "导出本篇 BibTeX",
+    "Export chapter BibTeX"
+  ],
+  "full": [
+    "导出全书 BibTeX",
+    "Export all BibTeX"
+  ],
+  "download": [
+    "导出文献 JSON",
+    "Export references as JSON"
+  ],
+  "show": [
+    "展开机理与边界",
+    "Mechanism and scope"
+  ],
+  "try": [
+    "改变一个输入",
+    "Vary one input"
+  ],
+  "example": [
+    "例题",
+    "Worked example"
+  ],
+  "warning": [
+    "易错处",
+    "Pitfall"
+  ],
+  "figure": [
+    "教学函数图，未采用实测数据",
+    "Teaching function, no measured data"
+  ],
+  "reset": [
+    "恢复算例",
+    "Reset example"
+  ]
+}

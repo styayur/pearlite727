@@ -1,4 +1,5 @@
 import {eligible,validEvents,pinLimit} from './ledger.js';
+import {checkBook} from './dossier.js';
 import { recipe, materialVersion, migrateLegacyThermal, validateThermal } from './materials.js';
 import { legacyMaterialVersion } from './material-recipes.js';
 import { validPlastic } from './plasticity.js';
@@ -79,6 +80,10 @@ export function decodeScene(source) {
       p.position=[p.motion.position[0],p.motion.position[2]];
     }
     check(p.parent===null||id(p.parent));check(p.origin===null||id(p.origin));
+    if(p.lineage!==undefined) {
+      check(Array.isArray(p.lineage)&&p.lineage.length>0&&p.lineage.at(-1)===p.origin);
+      check(p.lineage.every((v,i)=>id(v)&&Number(v.slice(1))<Number((p.lineage[i+1]??p.id).slice(1))));
+    }
     check(Array.isArray(p.parts)&&validEvents(p));
     check(Array.isArray(p.marks)&&p.marks.length<=96);
     if(p.workMode!==undefined) check(['hammer','punch'].includes(p.kind)&&['contact','press','bend'].includes(p.workMode));
@@ -143,9 +148,21 @@ export function decodeScene(source) {
     // Reuse the regular loader with a single detached root and no nested journal.
     s.milestones=s.milestones.map(root=>{
       check(plain(root)&&Array.isArray(root.parts)&&eligible(root));
-      const single={...s,items:[root],milestones:undefined,held:null,section:null,recipes:[]};
+      const single={...s,items:[root],milestones:undefined,casebook:undefined,held:null,section:null,recipes:[]};
       return decodeScene(encodeScene(single)).items[0];
     });
+  }
+  if(s.casebook!==undefined) {
+    check(data.version===sceneVersion);
+    checkBook(s.casebook);
+    for(const run of s.casebook.runs)if(run.source){
+      const single={...s,items:[run.source],milestones:undefined,casebook:undefined,held:null,section:null,recipes:[]};
+      const restored=decodeScene(encodeScene(single)).items[0];
+      // Journal snapshots are new in Praxis. Reject unknown recipe fields
+      // instead of silently dropping a conflicting material property.
+      check(Object.keys(run.source.recipe).every(k=>Object.hasOwn(restored.recipe,k)));
+      run.source=restored;
+    }
   }
   if(s.comparison!==undefined)check(Array.isArray(s.comparison)&&s.comparison.length===2&&
     s.comparison.every(x=>typeof x==='string'&&/^(p[1-9]\d{0,8}|m[0-7])$/.test(x)));

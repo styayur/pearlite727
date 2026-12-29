@@ -2,6 +2,7 @@ import {select} from './guide-plot.js';
 import {simulations} from './praxis.js';
 import {experiments} from './guide-experiments.js';
 import {cctReferenceCurves} from './kinetics.js';
+import {chartProbe} from './chart-probe.js';
 import {action,choice,slider,drawing,circle,line,plotLines,say,row,slot,status,link,fmt,tr,mountLab} from './lab-kit.js';
 
 export function defaults(id){
@@ -63,11 +64,11 @@ function draw(parent,{id,result:r,params:p}){
     if(id==='cct')for(const c of cctReferenceCurves){
       const points=[];
       for(let i=0;i<c.points.length;i+=3)points.push([c.points[i],c.points[i+1]]);
-      series.push({points,color:c.rate===Number(p.condition)?dark:'#95aa98'});
+      series.push({points,name:'CCT · '+c.rate+' °C/s',color:c.rate===Number(p.condition)?dark:'#657d70'});
     }
     const hits=r.rows.filter(x=>x.seconds!==null);
-    series.push({points:hits.map(x=>[x.seconds,x.temperature]),scatter:true,color:amber});
-    if(hits.length)plotLines(g,series,'s','°C · '+r.percent+'%');
+    series.unshift({name:id.toUpperCase()+' · f = '+r.percent+'%',points:hits.map(x=>[x.seconds,x.temperature]),scatter:true,color:amber});
+    if(hits.length||id==='cct')plotLines(g,series,'s','°C · '+r.percent+'%','steelCurve');
     else g.fillText(format(null),15,80);
   }else if(id==='steel'){
     let x=20;
@@ -85,7 +86,7 @@ function draw(parent,{id,result:r,params:p}){
     g.fillStyle=dark;g.fillText(r.scale.map(n=>fmt(n)).join(' × '),145,186);
   }else if(r.trace){
     const [x,y]=({heat:[tr("示意步"),'°C'],freeze:['τ','% solid'],tensile:['ε','MPa']})[id];
-    plotLines(g,[{points:r.trace}],x,y);
+    plotLines(g,[{points:r.trace}],x,y,({heat:'thermalCurve',freeze:'solidCurve',tensile:'stressCurve'})[id]);
   }else if(id==='indent'){
     const a=95*p.diagonal;
     for(const sign of [-1,1]){
@@ -93,6 +94,9 @@ function draw(parent,{id,result:r,params:p}){
       line(g,270+a,100,270,100+sign*a);
     }
     line(g,270-a,100,270+a,100,amber);g.fillText('d = '+p.diagonal+' mm',40,105);
+    const read='d = '+p.diagonal+' mm · F = '+p.force+' N · '+fmt(r.value,2)+' HV';
+    chartProbe(g.canvas,{scope:'vickers',source:'Pearlite727 · praxis.js',
+      series:[{name:'HV ≈ 0.1891 F/d²',points:[[270-a,100,read],[270+a,100,read]],interpolate:()=>read}]});
   }else if(id==='turning'){
     circle(g,260,99,87,amber,true);circle(g,260,99,87*(1-p.depth/10),dark,true);
     g.fillStyle='#fff';g.fillText('Ø '+fmt(20-2*p.depth),236,102);

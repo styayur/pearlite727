@@ -1,0 +1,742 @@
+[
+  {
+    "id": "rees",
+    "title": "Modelling of Microstructure in Novel High Strength Steel Welds",
+    "authors": [
+      "Gethin Rees"
+    ],
+    "year": 1992,
+    "publisher": "University of Cambridge",
+    "edition": "PhD thesis",
+    "doi": null,
+    "url": "https://www.phase-trans.msm.cam.ac.uk/2007/Rees/Pt1.pdf#page=19",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "1.2.1 Pure Iron and its Allotropes",
+    "page": "PDF 19",
+    "supportedClaims": [
+      "Pure iron has a Curie transition near 770 °C distinct from change of crystal structure"
+    ],
+    "dataScope": "Discussion of pure iron at atmospheric pressure",
+    "limitations": "This marker is not extended to arbitrary steels."
+  },
+  {
+    "id": "asm-quench",
+    "title": "Steel Heat Treatment Failures due to Quenching",
+    "authors": [],
+    "year": 2024,
+    "publisher": "ASM International",
+    "edition": "ASM Handbook 4F",
+    "doi": "10.31399/asm.hb.v4F.a0007018",
+    "url": "https://doi.org/10.31399/asm.hb.v4F.a0007018",
+    "accessed": "2026-12-29",
+    "license": "Metadata and link only",
+    "chapter": "Quenchants and Quenching Technology",
+    "page": "575–592",
+    "supportedClaims": [
+      "Residual stress, distortion and cracking during quenching"
+    ],
+    "dataScope": "Publisher abstract",
+    "limitations": "No individual author listed in the publisher citation. No proprietary process parameters used."
+  },
+  {
+    "id": "sand-casting",
+    "title": "Sand casting",
+    "authors": [
+      "The Open University"
+    ],
+    "year": 2017,
+    "publisher": "OpenLearn",
+    "edition": null,
+    "doi": null,
+    "url": "https://www.open.edu/openlearn/science-maths-technology/engineering-technology/manupedia/sand-casting",
+    "accessed": "2026-12-29",
+    "license": "Link only. No diagrams or tables redistributed.",
+    "chapter": "Design",
+    "page": null,
+    "supportedClaims": [
+      "Local hot spots, feeding and shrinkage cavities"
+    ],
+    "dataScope": "Sand casting",
+    "limitations": "Qualitative teaching links only, not an alloy-specific shrinkage model."
+  },
+  {
+    "id": "chem",
+    "title": "Chemistry 2e",
+    "authors": [
+      "Paul Flowers",
+      "Klaus Theopold",
+      "Richard Langley",
+      "William R. Robinson"
+    ],
+    "year": 2019,
+    "publisher": "OpenStax",
+    "edition": "2",
+    "doi": null,
+    "url": "https://openstax.org/books/chemistry-2e/pages/10-6-lattice-structures-in-crystalline-solids",
+    "accessed": "2026-12-29",
+    "license": "CC BY-NC-SA 4.0. Factual reference only. No instructional text or figures copied.",
+    "chapter": "2, 6, 7 and 10.5–10.6",
+    "page": null,
+    "supportedClaims": [
+      "Electronic structure and bonding",
+      "Unit-cell sharing, coordination and density"
+    ],
+    "dataScope": "Introductory chemistry and ideal crystals",
+    "limitations": "The hard-sphere picture omits electronic and thermal effects."
+  },
+  {
+    "id": "physical",
+    "title": "Physical Metallurgy",
+    "authors": [
+      "Chris Schuh"
+    ],
+    "year": 2009,
+    "publisher": "MIT OpenCourseWare",
+    "edition": "3.40J, Fall 2009",
+    "doi": null,
+    "url": "https://ocw.mit.edu/courses/3-40j-physical-metallurgy-fall-2009/pages/lecture-notes/",
+    "accessed": "2026-12-29",
+    "license": "Link only. Check MIT OCW terms and separate credits for each handout.",
+    "chapter": "2–5, 10–12, 16, 18–19, 21–23",
+    "page": null,
+    "supportedClaims": [
+      "BCC, FCC, HCP and Miller notation",
+      "Dislocations and hardening",
+      "Annealing, JMAK, steel microstructure"
+    ],
+    "dataScope": "Instructor and course review collection",
+    "limitations": "Review slides have individual contributors. No figures or alloy constants used."
+  },
+  {
+    "id": "thermo",
+    "title": "Fundamentals of Materials Science",
+    "authors": [
+      "Darrell Irvine",
+      "Nicola Marzari"
+    ],
+    "year": 2005,
+    "publisher": "MIT OpenCourseWare",
+    "edition": "3.012, Fall 2005",
+    "doi": null,
+    "url": "https://ocw.mit.edu/courses/3-012-fundamentals-of-materials-science-fall-2005/pages/lecture-notes/",
+    "accessed": "2026-12-29",
+    "license": "Link only. Check MIT OCW terms and separate credits for each handout.",
+    "chapter": "Thermodynamics L3–10 and L15–19",
+    "page": null,
+    "supportedClaims": [
+      "Gibbs energy and chemical potentials",
+      "Counting degrees of freedom and constructing binary equilibria"
+    ],
+    "dataScope": "Bulk phases, solution thermodynamics",
+    "limitations": "Free energies require a common reference and temperature. Surface energy may matter at small scales."
+  },
+  {
+    "id": "kinetic",
+    "title": "Thermodynamics and Kinetics of Materials",
+    "authors": [
+      "Samuel Allen",
+      "Thomas Eagar"
+    ],
+    "year": 2006,
+    "publisher": "MIT OpenCourseWare",
+    "edition": "3.205, Fall 2006",
+    "doi": null,
+    "url": "https://ocw.mit.edu/courses/3-205-thermodynamics-and-kinetics-of-materials-fall-2006/pages/lecture-notes/",
+    "accessed": "2026-12-29",
+    "license": "Link only. Check MIT OCW terms and separate credits for each handout.",
+    "chapter": "Kinetics L2–4 and L7–9",
+    "page": null,
+    "supportedClaims": [
+      "Fickian diffusion and temperature dependence",
+      "Nucleation, growth, dendrites and microsegregation"
+    ],
+    "dataScope": "Continuum and atomistic models",
+    "limitations": "The posted notes cover the kinetics segment only. No kinetic parameters transferred."
+  },
+  {
+    "id": "mechanics",
+    "title": "Mechanics of Materials",
+    "authors": [
+      "David Roylance"
+    ],
+    "year": 1999,
+    "publisher": "MIT OpenCourseWare",
+    "edition": "3.11, Fall 1999",
+    "doi": null,
+    "url": "https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/pages/modules/",
+    "accessed": "2026-12-29",
+    "license": "Link only. Check MIT OCW terms and separate credits for each handout.",
+    "chapter": "Elastic response, composites, yield and fracture",
+    "page": null,
+    "supportedClaims": [
+      "Elasticity, stress and strain",
+      "Plastic flow, creep and fracture mechanics"
+    ],
+    "dataScope": "Teaching modules for stress analysis",
+    "limitations": "Year is the course term. Individual manuscripts bear separate dates."
+  },
+  {
+    "id": "constants",
+    "title": "2022 CODATA adjustment",
+    "authors": [
+      "CODATA Task Group on Fundamental Constants"
+    ],
+    "year": null,
+    "publisher": "NIST",
+    "edition": "2022 adjustment",
+    "doi": null,
+    "url": "https://physics.nist.gov/cuu/pdf/all.pdf",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Avogadro constant and molar gas constant",
+    "page": null,
+    "supportedClaims": [
+      "Avogadro constant and SI gas constant"
+    ],
+    "dataScope": "SI constants",
+    "limitations": "Gas constant rounded for classroom arithmetic."
+  },
+  {
+    "id": "plastic",
+    "title": "Mechanisms of Plasticity",
+    "authors": [
+      "Quincy Lin"
+    ],
+    "year": null,
+    "publisher": "University of Cambridge, DoITPoMS",
+    "edition": null,
+    "doi": null,
+    "url": "https://www.doitpoms.ac.uk/tlplib/work_harden/printall.php",
+    "accessed": "2026-12-29",
+    "license": "CC BY-NC-SA 4.0. Factual reference only. No instructional text or figures copied.",
+    "chapter": "Work hardening and solid-solution strengthening",
+    "page": null,
+    "supportedClaims": [
+      "Solutes and other dislocations resist glide"
+    ],
+    "dataScope": "Teaching package. Academic consultant Rob Thompson",
+    "limitations": "No fitted strength values adopted."
+  },
+  {
+    "id": "classes",
+    "title": "11.1.3: Classes of Materials",
+    "authors": [
+      "DoITPoMS"
+    ],
+    "year": 2022,
+    "publisher": "Engineering LibreTexts",
+    "edition": "Revision of 28 July 2022",
+    "doi": null,
+    "url": "https://eng.libretexts.org/Workbench/Materials_Science_for_Electrical_Engineering/11%3A_Advanced_Mechanical_Properties/11.01%3A_Examination_of_a_Manufactured_Article/11.1.03%3A_Classes_of_Materials",
+    "accessed": "2026-12-29",
+    "license": "CC BY-NC-SA. Link only.",
+    "chapter": "Examination of a Manufactured Article",
+    "page": null,
+    "supportedClaims": [
+      "Distinguishing metals, polymers, ceramics and composites"
+    ],
+    "dataScope": "Identification by inspection and cross-section",
+    "limitations": "Appearance is insufficient for grade identification."
+  },
+  {
+    "id": "hall",
+    "title": "The Hall–Petch effect as a manifestation of the general size effect",
+    "authors": [
+      "Y. Li",
+      "A. J. Bushby",
+      "D. J. Dunstan"
+    ],
+    "year": 2016,
+    "publisher": "The Royal Society",
+    "edition": "Proceedings A 472 (2190)",
+    "doi": "10.1098/rspa.2015.0890",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4950193/",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Discussion of grain-size fits",
+    "page": "20150890",
+    "supportedClaims": [
+      "Inverse square-root fits are empirical and other fits are possible"
+    ],
+    "dataScope": "Review and critical reanalysis",
+    "limitations": "No new mechanism or universal exponent inferred."
+  },
+  {
+    "id": "okamoto",
+    "title": "The C-Fe (Carbon-Iron) System",
+    "authors": [
+      "H. Okamoto"
+    ],
+    "year": 1992,
+    "publisher": "ASM International",
+    "edition": "Journal of Phase Equilibria 13 (5)",
+    "doi": "10.1007/BF02665767",
+    "url": "https://doi.org/10.1007/BF02665767",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Table 1, Figs. 1 and 7, discussion of cementite melting",
+    "page": "543–565, esp. 550",
+    "supportedClaims": [
+      "Stable graphite and metastable cementite equilibria",
+      "Alternative estimates at the compound end"
+    ],
+    "dataScope": "Critical assessment, including atomic percent",
+    "limitations": "Teaching axes use mass percent. The high-carbon liquidus is approximate."
+  },
+  {
+    "id": "diagram",
+    "title": "MAT E 2150 — Phase Equilibria 5",
+    "authors": [
+      "Iowa State University"
+    ],
+    "year": null,
+    "publisher": "Iowa State University",
+    "edition": null,
+    "doi": null,
+    "url": "https://faculty.sites.iastate.edu/tec/files/inline-files/L19%20-%20Phase%20Equilibria%205.pdf#page=29",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Iron–iron carbide teaching diagram",
+    "page": "29",
+    "supportedClaims": [
+      "Classroom wt% C convention for the metastable diagram"
+    ],
+    "dataScope": "Lecture material credited to its hosting institution",
+    "limitations": "Rounded coordinates follow the local teaching dataset. No third-party diagram reproduced."
+  },
+  {
+    "id": "steel",
+    "title": "Interpretation of steel microstructure",
+    "authors": [
+      "H. K. D. H. Bhadeshia"
+    ],
+    "year": null,
+    "publisher": "University of Cambridge",
+    "edition": null,
+    "doi": null,
+    "url": "https://www.phase-trans.msm.cam.ac.uk/2008/Steel_Microstructure/SM.html",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Phase diagram, atomic mechanisms, TTT and transformation products",
+    "page": null,
+    "supportedClaims": [
+      "Ferrite, cementite, pearlite, bainite and martensite",
+      "Displacive and reconstructive transformations"
+    ],
+    "dataScope": "Interpretation of steel microstructures",
+    "limitations": "Micrographs and measured length scales remain at source. The path year is not a publication date."
+  },
+  {
+    "id": "heat",
+    "title": "Austenitizing in Steels",
+    "authors": [
+      "John G. Speer",
+      "Robert J. Gaster"
+    ],
+    "year": 2013,
+    "publisher": "ASM International",
+    "edition": "ASM Handbook 4A",
+    "doi": "10.31399/asm.hb.v04a.a0005786",
+    "url": "https://wpfiles.mines.edu/wp-content/uploads/aspprc/ResearchMaterials/Publications/566-Speer.pdf",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Steel Heat Treating Fundamentals and Processes, Figs. 1–2",
+    "page": "309–316",
+    "supportedClaims": [
+      "Austenitization depends on composition, time, initial structure and heating rate"
+    ],
+    "dataScope": "Steel heat treatment",
+    "limitations": "Critical temperatures on heating need not equal equilibrium temperatures."
+  },
+  {
+    "id": "surface",
+    "title": "Introduction to Surface Hardening of Steels",
+    "authors": [
+      "Michael J. Schneider",
+      "Madhu S. Chatterjee"
+    ],
+    "year": 2013,
+    "publisher": "ASM International",
+    "edition": "ASM Handbook 4A",
+    "doi": "10.31399/asm.hb.v04a.a0005771",
+    "url": "https://doi.org/10.31399/asm.hb.v04a.a0005771",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Steel Heat Treating Fundamentals and Processes",
+    "page": "389–398",
+    "supportedClaims": [
+      "Diffusion treatments and selective hardening are distinct operations"
+    ],
+    "dataScope": "Publisher abstract",
+    "limitations": "No treatment schedules or case-depth predictions."
+  },
+  {
+    "id": "data",
+    "title": "BerndSchuscha/bainite-transformation-kinetics: Initial release",
+    "authors": [
+      "BerndSchuscha"
+    ],
+    "year": 2025,
+    "publisher": "Zenodo",
+    "edition": "v1.0",
+    "doi": "10.5281/zenodo.15487157",
+    "url": "https://zenodo.org/records/15487157",
+    "accessed": "2026-12-29",
+    "license": "CC BY 4.0. Existing resampling and attribution are recorded in DATA-POLICY.md.",
+    "chapter": "MC-2-2, TTT and CCT",
+    "page": null,
+    "supportedClaims": [
+      "Measured transformation histories at specified conditions"
+    ],
+    "dataScope": "Archived experimental data and code. Creator as listed in Zenodo metadata, 22 May 2025",
+    "limitations": "Existing resampled curves carry experimental time. No interpolation across treatments or grades."
+  },
+  {
+    "id": "paper",
+    "title": "Modeling the bainite transformation kinetics during isothermal holding and continuous cooling for different carbon concentrations",
+    "authors": [
+      "Bernhard Bloder",
+      "Bernd Schuscha",
+      "Dominik Brandl",
+      "Thomas Antretter",
+      "Peter Raninger"
+    ],
+    "year": 2026,
+    "publisher": "Elsevier",
+    "edition": "Materialia 45",
+    "doi": "10.1016/j.mtla.2025.102637",
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S2589152925003059",
+    "accessed": "2026-12-29",
+    "license": "Publisher lists Creative Commons access. Citation only.",
+    "chapter": "Abstract and data availability",
+    "page": "102637",
+    "supportedClaims": [
+      "Bainite kinetics depend on composition and thermal path",
+      "Linked Zenodo record"
+    ],
+    "dataScope": "Research article, March 2026 issue",
+    "limitations": "The DOI contains 2025. The volume is dated 2026. The paper model is not implemented."
+  },
+  {
+    "id": "cast",
+    "title": "Classification and Basic Metallurgy of Cast Iron",
+    "authors": [
+      "Doru M. Stefanescu"
+    ],
+    "year": 1990,
+    "publisher": "ASM International",
+    "edition": "ASM Handbook 1",
+    "doi": "10.31399/asm.hb.v01.a0009206",
+    "url": "https://doi.org/10.31399/asm.hb.v01.a0009206",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Properties and Selection: Irons, Steels, and High-Performance Alloys",
+    "page": "3–11",
+    "supportedClaims": [
+      "Alloying affects graphitization and the matrix"
+    ],
+    "dataScope": "Publisher abstract",
+    "limitations": "No graphite shape or property prediction."
+  },
+  {
+    "id": "nonferrous",
+    "title": "Effects of Composition, Processing, and Structure on Properties of Nonferrous Alloys",
+    "authors": [
+      "Ronald N. Caron",
+      "James T. Staley"
+    ],
+    "year": 1997,
+    "publisher": "ASM International",
+    "edition": "ASM Handbook 20",
+    "doi": "10.31399/asm.hb.v20.a0002462",
+    "url": "https://doi.org/10.31399/asm.hb.v20.a0002462",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Materials Selection and Design",
+    "page": "383–415",
+    "supportedClaims": [
+      "Processing route and composition must be specified for aluminium, copper and titanium alloys"
+    ],
+    "dataScope": "Publisher abstract",
+    "limitations": "General context only. No grade-specific values transcribed."
+  },
+  {
+    "id": "selection",
+    "title": "Materials Selection and Design",
+    "authors": [
+      "George E. Dieter"
+    ],
+    "year": 1997,
+    "publisher": "ASM International",
+    "edition": "ASM Handbook 20",
+    "doi": "10.31399/asm.hb.v20.9781627081948",
+    "url": "https://doi.org/10.31399/asm.hb.v20.9781627081948",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Design and selection, failure analysis and process compatibility",
+    "page": null,
+    "supportedClaims": [
+      "Selection considers process feasibility, environment, tests, cost and failure"
+    ],
+    "dataScope": "Publisher synopsis. Dieter is the volume editor",
+    "limitations": "No ranking table or design allowable adopted."
+  },
+  {
+    "id": "sea",
+    "title": "Corrosion in Seawater",
+    "authors": [
+      "Stephen C. Dexter"
+    ],
+    "year": 2006,
+    "publisher": "ASM International",
+    "edition": "ASM Handbook 13C",
+    "doi": "10.31399/asm.hb.v13c.a0004105",
+    "url": "https://doi.org/10.31399/asm.hb.v13c.a0004105",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Corrosion: Environments and Industries",
+    "page": "27–41",
+    "supportedClaims": [
+      "Water chemistry and flow influence marine corrosion"
+    ],
+    "dataScope": "Publisher abstract",
+    "limitations": "No corrosion rate inferred for a specific site."
+  },
+  {
+    "id": "make",
+    "title": "Manufacturing",
+    "authors": [
+      "The Open University"
+    ],
+    "year": 2019,
+    "publisher": "OpenLearn",
+    "edition": "Updated 17 July 2019",
+    "doi": null,
+    "url": "https://www.open.edu/openlearn/science-maths-technology/design-innovation/manufacturing/content-section-0",
+    "accessed": "2026-12-29",
+    "license": "OpenLearn displays CC BY-NC with third-party exclusions. Link only.",
+    "chapter": "2 Casting, 3 Forming, 4 Cutting, 5 Joining",
+    "page": null,
+    "supportedClaims": [
+      "Process constraints in casting, forming and powder processing",
+      "Cutting mechanics, welding and assembly"
+    ],
+    "dataScope": "Open course, process families",
+    "limitations": "Actual operations require machine, tooling and safety data."
+  },
+  {
+    "id": "additive",
+    "title": "Additive manufacturing",
+    "authors": [
+      "The Open University"
+    ],
+    "year": 2019,
+    "publisher": "OpenLearn",
+    "edition": "Updated 20 August 2019",
+    "doi": null,
+    "url": "https://www.open.edu/openlearn/science-maths-technology/additive-manufacturing/content-section-0",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Process descriptions and glossary",
+    "page": null,
+    "supportedClaims": [
+      "Building a part by adding material in layers"
+    ],
+    "dataScope": "Overview of additive processes",
+    "limitations": "No build parameters or acceptance rules adopted."
+  },
+  {
+    "id": "machine",
+    "title": "Machining",
+    "authors": [
+      "ASM Handbook Committee"
+    ],
+    "year": 1989,
+    "publisher": "ASM International",
+    "edition": "ASM Handbook 16",
+    "doi": "10.31399/asm.hb.v16.9781627081887",
+    "url": "https://doi.org/10.31399/asm.hb.v16.9781627081887",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Metal removal, forces and milling",
+    "page": "13–18, 303–329",
+    "supportedClaims": [
+      "Cutting forces, power and milling operations"
+    ],
+    "dataScope": "Chapter abstracts, including P. H. Cohen on forces and power",
+    "limitations": "Process descriptions only. No speed or feed recommendations."
+  },
+  {
+    "id": "iso",
+    "title": "Geometrical product specifications (GPS) — ISO code system for tolerances on linear sizes — Part 1: Basis of tolerances, deviations and fits",
+    "authors": [
+      "ISO/TC 213"
+    ],
+    "year": 2010,
+    "publisher": "ISO",
+    "edition": "ISO 286-1:2010, 2nd edition",
+    "doi": null,
+    "url": "https://www.iso.org/standard/45975.html",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Public scope",
+    "page": null,
+    "supportedClaims": [
+      "Linear size, basic hole and basic shaft concepts"
+    ],
+    "dataScope": "Cylinders and two opposite parallel surfaces",
+    "limitations": "No orientation or location constraint implied. No standard text or table reproduced."
+  },
+  {
+    "id": "grades",
+    "title": "Geometrical product specifications (GPS) — ISO code system for tolerances on linear sizes — Part 2: Tables of standard tolerance classes and limit deviations for holes and shafts",
+    "authors": [
+      "ISO/TC 213"
+    ],
+    "year": 2010,
+    "publisher": "ISO",
+    "edition": "ISO 286-2:2010, 2nd edition",
+    "doi": null,
+    "url": "https://www.iso.org/standard/54915.html",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Public scope",
+    "page": null,
+    "supportedClaims": [
+      "Size-dependent classes and limit deviations for holes and shafts"
+    ],
+    "dataScope": "Common tolerance classes",
+    "limitations": "Consult the applicable standard for actual deviations. No tables copied."
+  },
+  {
+    "id": "gb",
+    "title": "Geometrical product specifications (GPS)—ISO code system for tolerances on linear sizes—Part 1: Basis of tolerances, deviations and fits",
+    "authors": [
+      "SAMR",
+      "SAC"
+    ],
+    "year": 2020,
+    "publisher": "SAMR and SAC",
+    "edition": "GB/T 1800.1-2020",
+    "doi": null,
+    "url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=B2EA3A6454B903DCF466A0CE16F2ED26",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Public English title and catalogue entry",
+    "page": null,
+    "supportedClaims": [
+      "National standard identifier, published 28 April 2020, effective 1 November 2020"
+    ],
+    "dataScope": "Catalogue metadata only",
+    "limitations": "Use the edition specified on the drawing. No national table or equivalence assumed."
+  },
+  {
+    "id": "gps",
+    "title": "Geometrical product specifications (GPS) — Geometrical tolerancing — Tolerances of form, orientation, location and run-out",
+    "authors": [
+      "ISO/TC 213"
+    ],
+    "year": 2017,
+    "publisher": "ISO",
+    "edition": "ISO 1101:2017, 4th edition",
+    "doi": null,
+    "url": "https://www.iso.org/standard/66777.html",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Public scope",
+    "page": null,
+    "supportedClaims": [
+      "Form, orientation, location and run-out are distinct controls"
+    ],
+    "dataScope": "Geometrical specification",
+    "limitations": "No standard drawings or conformance procedures reproduced."
+  },
+  {
+    "id": "astm",
+    "title": "Standard Test Methods for Vickers Hardness and Knoop Hardness of Metallic Materials",
+    "authors": [
+      "ASTM Committee E28"
+    ],
+    "year": 2026,
+    "publisher": "ASTM International",
+    "edition": "ASTM E92-26",
+    "doi": "10.1520/E0092-26",
+    "url": "https://store.astm.org/standards/e92",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Public scope and significance, 1 and 4",
+    "page": null,
+    "supportedClaims": [
+      "Hardness comparisons are empirical and can depend on force and indentation scale"
+    ],
+    "dataScope": "Metallic materials",
+    "limitations": "Consult the specified test method and load. No universal strength conversion."
+  },
+  {
+    "id": "nist",
+    "title": "Guidelines for Evaluating and Expressing the Uncertainty of NIST Measurement Results",
+    "authors": [
+      "Barry N. Taylor",
+      "Chris E. Kuyatt"
+    ],
+    "year": 1994,
+    "publisher": "NIST",
+    "edition": "Technical Note 1297, 1994 edition",
+    "doi": "10.6028/NIST.tn.1297",
+    "url": "https://www.nist.gov/pml/nist-technical-note-1297",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "3–6 and Appendix A",
+    "page": null,
+    "supportedClaims": [
+      "Type A and B evaluations",
+      "Propagation of standard uncertainty and coverage factors"
+    ],
+    "dataScope": "First-order propagation",
+    "limitations": "Independent inputs for the root-sum-of-squares example. Include covariance otherwise."
+  },
+  {
+    "id": "texture",
+    "title": "Surface Texture",
+    "authors": [
+      "J. F. Song",
+      "T. V. Vorburger"
+    ],
+    "year": null,
+    "publisher": "NIST",
+    "edition": null,
+    "doi": null,
+    "url": "https://www.nist.gov/sites/default/files/documents/calibrations/asm-hb18.pdf",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Surface profiles, statistical descriptors and measurement",
+    "page": null,
+    "supportedClaims": [
+      "Profile roughness differs from waviness and depends on measurement conditions"
+    ],
+    "dataScope": "NIST-hosted chapter copy",
+    "limitations": "Chapter copy used for terminology. No calibration or filter settings imported."
+  },
+  {
+    "id": "gauge",
+    "title": "Quick Guide to Precision Measuring Instruments — Calipers",
+    "authors": [
+      "Mitutoyo"
+    ],
+    "year": null,
+    "publisher": "Mitutoyo",
+    "edition": null,
+    "doi": null,
+    "url": "https://www.mitutoyo.com/webfoo/wp-content/uploads/D_section.pdf#page=34",
+    "accessed": "2026-12-29",
+    "license": "Citation only. No permission to redistribute source content assumed.",
+    "chapter": "Vernier caliper, reading the scales",
+    "page": "PDF 34",
+    "supportedClaims": [
+      "Read the main scale and the coincident vernier line"
+    ],
+    "dataScope": "Instrument guide",
+    "limitations": "The scale interval is instrument specific. No catalogue drawings used."
+  }
+]

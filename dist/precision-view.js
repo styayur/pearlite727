@@ -1,6 +1,7 @@
 import {manufacture,measure,assemble,histogram,inspection,processes} from './precision.js';
 import {mountLab,choice,action,row,slider,slot,status,drawing,line,fmt,tr,link} from './lab-kit.js';
 import {element} from './guide-plot.js';
+import {chartProbe} from './chart-probe.js';
 
 const routes={turn:"车削",finish:"精车",grind:"磨削"};
 const devices={caliper:"卡尺",micrometer:"内外径千分尺",comparator:"比较仪"};
@@ -12,15 +13,22 @@ function distribution(host,batch){
   g.fillStyle='#294638';
   g.fillText(hi,5,34);g.fillText('µm',490,190);
   line(g,26,154,520,154);
+  const series=[];
   groups.forEach((counts,k)=>{
+    const points=[];
     g.fillStyle=k?'#9a4f26':'#346f5c';
     g.fillText(k?tr("轴"):tr("孔"),k?335:175,18);
     counts.forEach((count,i)=>{
       const height=120*count/hi;
       g.fillRect(29+35*i+k*15,154-height,14,height);
+      const lo=(i-1)*5-30;
+      const range=i===0?'< −30':i===13?'≥ 30':'['+lo+', '+(lo+5)+')';
+      points.push([36+35*i+k*15,154-height/2,range+' µm · n = '+count]);
     });
+    series.push({name:k?tr("轴"):tr("孔"),points,scatter:true});
   });
   for(let i=1;i<=13;i+=2)g.fillText((i-1)*5-30,21+35*i,173);
+  chartProbe(g.canvas,{series,scope:'bins',source:'Pearlite727 · precision.js · #'+batch.p.seed});
 }
 function compare(batch){
   const {p}=batch;

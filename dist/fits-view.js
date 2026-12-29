@@ -1,11 +1,14 @@
 import {fit,chain} from './metrology.js';
 import {mountLab,choice,slider,slot,status,drawing,circle,line,fmt,tr,row,link} from './lab-kit.js';
+import {chartProbe} from './chart-probe.js';
+import {say} from './phase-dictionary.js';
 export const fits={clearance:"间隙配合",transition:"过渡配合",interference:"过盈配合"};
 const grades=[6,7,8].map(g=>[g,'IT'+g]);
 const green='#316451',brown='#9c4f29';
 
 function zones(g,p,r){
   const y=v=>114-v*1.18;
+  const series=[];
   g.fillStyle=green;g.fillText('µm',4,22);
   line(g,16,y(0),298,y(0),'#59645e');g.fillText('0',0,118);
   for(const [x,part,actual,name,color] of [[46,r.hole,p.holeActual,'D',green],[182,r.shaft,p.shaftActual,'d',brown]]){
@@ -15,6 +18,11 @@ function zones(g,p,r){
     g.fillText(part.lo,x,y(part.lo)+17);
     line(g,x-8,y(actual),x+99,y(actual),'#191f20');
     circle(g,x-8,y(actual),3.5,'#171e1a',true);
+    const keys=name==='D'?['ES','EI']:['es','ei'];
+    for(const [title,v] of [[keys[0],part.hi],[keys[1],part.lo],[say('actual'),actual]]){
+      const read=title+' = '+v+' µm · '+fmt(p.basic+v/1000)+' mm';
+      series.push({name:name+' · T = '+part.width+' µm',points:[[x-8,y(v),read],[x+99,y(v),read]],interpolate:()=>read});
+    }
   }
   const radius=68*p.basic/25;
   circle(g,418,112,radius+p.shaftActual*.28,brown,true);
@@ -22,6 +30,9 @@ function zones(g,p,r){
   circle(g,418,112,radius+p.holeActual*.28,green);
   g.lineWidth=1.6;
   g.fillStyle=green;g.fillText('D − d = '+r.gap+' µm',352,234);
+  const read='D − d = '+r.gap+' µm';
+  series.push({name:say('gap'),points:[[418-radius,112,read],[418+radius,112,read]],interpolate:()=>read});
+  chartProbe(g.canvas,{series,scope:'hFit',source:'Pearlite727 · metrology.js · IT6/7/8'});
 }
 
 function stack(g,p,limits){
@@ -37,6 +48,8 @@ function stack(g,p,limits){
   g.fillRect(x+k*values[1],y+3,k*p.spacer,9);
   g.fillRect(x+k*values[2],y+3,k*p.bearing,9);
   g.fillText('X = A − B − C     '+fmt(limits.min)+' … '+fmt(limits.max)+' mm',98,115);
+  const series=values.map((v,i)=>({name:['A','A − B','X = A − B − C'][i],points:[[x+k*v,y,v+' mm']]}));
+  chartProbe(g.canvas,{series,scope:'chain',source:'Pearlite727 · metrology.js'});
 }
 export function fitsLab(host){
   const p={basic:20,basis:'H',holeGrade:'7',shaftGrade:'6',offset:-5,holeActual:10,shaftActual:-8,spacer:8,bearing:7};

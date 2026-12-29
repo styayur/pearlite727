@@ -9,6 +9,11 @@ from playwright.sync_api import expect, sync_playwright
 from ui021_browser import Site, long_press
 
 
+class GuideServer(ThreadingHTTPServer):
+    # A module graph opens concurrent connections, including speculative ones.
+    request_queue_size = 128
+
+
 def open_copper_menu(page):
     for _ in range(4):
         page.keyboard.press("ArrowRight")
@@ -28,6 +33,10 @@ def check(page, base, touch):
     expect(title).to_be_visible()
     page.get_by_role("button", name="返回现场").click()
     page.wait_for_load_state("networkidle")
+    # Module loading and the asynchronous physics initialisation can outlive
+    # a network-idle event. Assert readiness before sending the first key.
+    expect(page.locator("#bench")).to_have_attribute("data-ready", "true", timeout=40000)
+    assert not errors, errors
     open_copper_menu(page)
     heat = page.get_by_role("button", name="热处理", exact=True)
     if touch:
@@ -92,7 +101,7 @@ def check(page, base, touch):
 
 if __name__ == "__main__":
     dist = Path(__file__).resolve().parents[1] / "dist"
-    with ThreadingHTTPServer(("127.0.0.1", 0), partial(Site, directory=dist)) as server:
+    with GuideServer(("127.0.0.1", 0), partial(Site, directory=dist)) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as pw:

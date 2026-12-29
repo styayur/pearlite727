@@ -1,5 +1,7 @@
 import {divisions,scale,circleThrough,gauge,summarize,seeded} from './metrology.js';
 import {mountLab,choice,action,row,slider,slot,status,drawing,circle,line,fmt,tr,link} from './lab-kit.js';
+import {chartProbe} from './chart-probe.js';
+import {say} from './phase-dictionary.js';
 
 export const names={caliper:"游标卡尺",micrometer:"外径千分尺",
  dial:"百分表",plug:"塞规",ring:"环规",cmm:"三坐标 · 定高截圆"};
@@ -33,61 +35,83 @@ export function contactReading(tool,offset,trial,zeroed){
 
 function markings(g,tool,read,contacts,loaded){
   const dark='#315a4b',copper='#9b4820';
+  const series=[];
+  function points(key){
+    const points=[];
+    series.push({name:say(key),points,scatter:true});
+    return points;
+  }
   g.fillStyle=dark;g.textAlign='center';
   if(tool==='dial'){
+    const dial=points('dial');
     circle(g,270,103,90,dark);
     for(let j=-50;j<50;j++){
       const a=Math.PI*j/50;
       const xy=r=>[270+Math.sin(a)*r,103-Math.cos(a)*r];
       line(g,...xy(j%5?83:76),...xy(88));
+      dial.push([...xy(82),j+' × 0.01 = '+fmt(j*.01)+' mm']);
       if(j%10===0)g.fillText(j,...xy(63));
     }
     line(g,270,103,270+Math.sin(read.reading*2*Math.PI)*82,103-Math.cos(read.reading*2*Math.PI)*82,copper);
     circle(g,270,103,4,copper,true);
     g.fillText('0.01 mm/div',94,100);
   }else if(tool==='caliper'){
+    const main=points('main'),fine=points('vernier');
     line(g,25,83,515,83);
     for(let i=-2;i<=21;i++){
       if(read.main+i<0)continue;
       const x=68+20*i;
       line(g,x,83,x,54);
       g.fillText(fmt(read.main+i),x,44);
+      main.push([x,70,fmt(read.main+i)+' mm']);
     }
     const start=68+read.tick;
     line(g,start,91,start+380,91,copper);
     for(let j=0;j<=20;j++){
       const x=start+j*19;
       line(g,x,91,x,j%5?114:126,copper);
+      fine.push([x,105,j+' × 0.05 = '+fmt(j*.05)+' mm']);
       if(j%5===0)g.fillText(j,x,146);
     }
     g.fillText('20 × 0.95 mm',266,181);
   }else if(tool==='micrometer'){
+    const main=points('spindle'),fine=points('thimble');
     const x=266+read.tick*40/50;
     line(g,40,100,456,100);
     for(let i=0;i<6;i++){
       const value=read.main-i*.5,u=266-i*40;
       if(value<0)break;
       line(g,u,100,u,value%1?129:72);
+      main.unshift([u,value%1?115:85,fmt(value)+' mm']);
       g.fillText(fmt(value),u,value%1?151:62);
     }
     line(g,x,8,x,192,copper);
     for(let i=-4;i<=4;i++){
       const y=100+i*20;
       line(g,x,y,x+40,y,copper);
-      g.fillText((read.tick-i+50)%50,x+65,y+5);
+      const n=(read.tick-i+50)%50;
+      g.fillText(n,x+65,y+5);
+      fine.unshift([x+23,y,n+' × 0.01 = '+fmt(n*.01)+' mm']);
     }
     g.fillText('0.5 / 50',458,174);
   }else if(tool==='cmm'){
+    const data=points('sampleNo');
+    if(!contacts)data.push([125,185,'X = 0 · Y = 0 · Z = 5 mm']);
     line(g,125,185,125,9);line(g,125,185,487,185);
     g.fillText('Y',106,23);g.fillText('X',496,182);
     if(loaded)circle(g,221,89,80,'#91a49d');
-    for(const [x,y] of read.points?.slice(0,contacts)??[])circle(g,125+x*8,185-y*8,5,copper,true);
+    for(const [x,y] of read.points?.slice(0,contacts)??[]){
+      circle(g,125+x*8,185-y*8,5,copper,true);
+      data.push([125+x*8,185-y*8,'X = '+x+' · Y = '+y+' · Z = 5 mm']);
+    }
     if(contacts===3)circle(g,125+read.fit.x*8,185-read.fit.y*8,read.fit.diameter*4,dark);
     g.fillText('Z = 5 mm',419,37);
   }
+  chartProbe(g.canvas,{series,scope:tool==='cmm'?'cmm':'contact',source:'Pearlite727 · metrology.js'});
 }
 function gaugeSketch(g,plug,actual,stage,check){
   const size=80+(actual-20)*75;
+  const series=[];
   for(const [i,pass] of [check.go,check.noGo].entries()){
     const x=140+i*260;
     const limit=(plug?i:1-i)*.04+19.98;
@@ -95,7 +119,11 @@ function gaugeSketch(g,plug,actual,stage,check){
     circle(g,x,96,plug?size:r,'#346655');
     if(stage>i)circle(g,x+(pass?0:28),96,plug?r:size,'#a5502b',true);
     g.fillStyle='#263f36';g.fillText((i?'NO-GO ':'GO ')+fmt(limit),x-50,197);
+    const name=i?'NO-GO':'GO';
+    const value=fmt(limit)+' mm'+(stage>i?' · '+tr(pass?"通过":"不通过"):'');
+    series.push({name,points:[[x-r,96,value],[x+r,96,value]],interpolate:()=>value});
   }
+  chartProbe(g.canvas,{series,scope:'gauge',source:'Pearlite727 · metrology.js'});
 }
 
 export function instruments(host){

@@ -57,22 +57,33 @@ export function fieldNote(state) {
       "两相共存可降低自由能。沿等温线向某端移动，该端相增多，越过端点后另一相消失。");
 }
 
-// CSS-pixel nearest point/segment test, valid in the zoomed view too.
-export function nearest(p,[x,y]) {
-  let best,limit=7;
+// Distances are CSS pixels. Keep the whole hit list so a junction can be
+// disambiguated even at low zoom. Tolerance never scales with device pixels.
+export function candidates(p,[x,y],limit=7) {
+  const hits=[];
   for(const item of [...landmarks,...lines]){
-    if(item.start&&best&&!best.item.start&&limit<4)return best;
     const [a,b]=item.start??item.at,[c,d]=item.end??item.at;
     const u=p.x(a),v=p.y(b),dx=p.x(c)-u,dy=p.y(d)-v;
     const r=Math.min(1,Math.max(0,((x-u)*dx+(y-v)*dy)/(dx*dx+dy*dy||1)));
     const dist=Math.hypot(u+dx*r-x,v+dy*r-y);
-    if(dist<limit){
-      best={item,at:[a+(c-a)*r,b+(d-b)*r]};
-      if(dist<1e-8)return best;
-      limit=dist;
-    }
+    if(dist>limit)continue;
+    // Preserve endpoints exactly, especially 0 and 6.67 where the topology
+    // changes at the limit and extrapolation must not be used.
+    const at=r===0?[a,b]:r===1?[c,d]:[a+(c-a)*r,b+(d-b)*r];
+    hits.push({item,at,dist});
   }
-  return best;
+  const score=h=>h.dist+(h.item.notes&&h.dist<4?-4:0);
+  return hits.sort((a,b)=>score(a)-score(b));
+}
+
+export function nearest(p,at,previous,limit=7){
+  const hits=candidates(p,at,limit), first=hits[0];
+  if(!first)return;
+  const last=hits.find(h=>h.item===previous);
+  // A small Schmitt band between neighbours, except on direct point hits
+  // or when going from a landmark to the interior of a segment.
+  if(last?.item.start&&first.item.start&&first.dist>.75&&last.dist<first.dist+1.5)return last;
+  return first;
 }
 
 // Fraction of the maximum possible reaction at the chosen overall carbon.

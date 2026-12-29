@@ -1,0 +1,552 @@
+{
+  "packing": {
+    "title": [
+      "数原子与计算密排度",
+      "Counting atoms and packing fraction"
+    ],
+    "assume": [
+      "设边长 a 的立方晶胞由相同半径 r 的硬球组成。N 是分摊到一个常规晶胞的原子数。",
+      "Take a cubic cell of edge a with hard spheres of radius r. N counts atoms assigned to one conventional cell."
+    ],
+    "derive": [
+      "八角各占 1/8。BCC 再加一个体心，N = 2，沿体对角线 4r = √3a。FCC 再加六个半面心，N = 4，沿面对角线 4r = √2a。球体积之和除以 a³ 得密排度。",
+      "Eight corners give one atom. BCC adds a centre for N = 2 with 4r = √3a along the body diagonal. FCC adds six half faces for N = 4 with 4r = √2a along a face diagonal. Divide summed sphere volume by a³."
+    ],
+    "worked": [
+      "BCC 得 π√3/8 ≈ 0.6802。切至 4 个原子，FCC 得 π/(3√2) ≈ 0.7405。",
+      "BCC gives π√3/8 ≈ 0.6802. Select four atoms for FCC to obtain π/(3√2) ≈ 0.7405."
+    ],
+    "pitfall": [
+      "角点由相邻晶胞共享，不能算作八个完整原子。两种结构间没有连续过渡线。",
+      "Corners are shared. Counting eight complete corner atoms overcounts the cell. The two structures are discrete cases."
+    ]
+  },
+  "density": {
+    "title": [
+      "从晶胞求理论密度",
+      "Density from a unit cell"
+    ],
+    "assume": [
+      "取理想 BCC 单质，N = 2，算例摩尔质量 M = 55.845 g/mol。阿伏伽德罗常数 Nₐ = 6.02214076 × 10²³ mol⁻¹。",
+      "Use an ideal BCC element with N = 2 and example molar mass M = 55.845 g/mol. The Avogadro constant is 6.02214076 × 10²³ mol⁻¹."
+    ],
+    "derive": [
+      "一个原子的平均质量是 M/Nₐ。乘 N 得每胞质量，再除以晶胞体积。晶格常数 a 以 nm 输入，先乘 10⁻⁷ 变成 cm 再立方。",
+      "M/Nₐ gives mean mass per atom. Multiply by N for cell mass and divide by cell volume. Convert the lattice parameter a from nm to cm using 10⁻⁷ before cubing."
+    ],
+    "worked": [
+      "给定 a = 0.2866 nm，代入得 ρ ≈ 7.878 g/cm³。",
+      "For a = 0.2866 nm, the resulting density is about 7.878 g/cm³."
+    ],
+    "pitfall": [
+      "没有计入孔隙、空位或热膨胀。体积换算需把长度换算因子也立方。",
+      "Porosity, vacancies and thermal expansion are omitted. Cube the length conversion factor as well."
+    ]
+  },
+  "flux": {
+    "title": [
+      "菲克第一定律",
+      "Fick’s first law"
+    ],
+    "assume": [
+      "一维等温、无对流，浓度 c 用 mol/m³。假设扩散系数 D = 10⁻¹⁰ m²/s，厚度 Δx = 1 mm。",
+      "Assume one-dimensional isothermal transport without convection, c in mol/m³, D = 10⁻¹⁰ m²/s and thickness Δx = 1 mm."
+    ],
+    "derive": [
+      "局部线性输运假设通量 J 与浓度梯度成正比，方向相反。浓度为直线分布时，梯度就是右端减左端的浓度差 Δc 除以厚度。",
+      "A linear constitutive law takes flux J proportional and opposite to the concentration gradient. For a linear profile that gradient equals the right-minus-left difference Δc divided by thickness."
+    ],
+    "worked": [
+      "Δc = −50 mol/m³，故 J = +5 × 10⁻⁶ mol/(m²·s)，流向右端。",
+      "For Δc = −50 mol/m³, J = +5 × 10⁻⁶ mol/(m²·s), toward the right."
+    ],
+    "pitfall": [
+      "负号取决于梯度约定。浓度曲线弯曲时，端点差只给平均梯度。",
+      "The sign depends on the gradient convention. Endpoints give only a mean gradient for a curved profile."
+    ]
+  },
+  "fick": {
+    "title": [
+      "菲克第二定律",
+      "Fick’s second law"
+    ],
+    "assume": [
+      "考虑截面积固定且无源的一维薄层，c 用 mol/m³，t 用 s，x 用 m，D 恒为 10⁻¹⁰ m²/s。",
+      "Consider a constant-area layer without sources in one dimension. Use c in mol/m³, t in s, x in m and constant D = 10⁻¹⁰ m²/s."
+    ],
+    "derive": [
+      "积累率等于流入减流出。除以薄层体积再取厚度趋零，得 ∂c/∂t = −∂J/∂x。代入 J = −D∂c/∂x 并提出常量 D。",
+      "Accumulation equals inflow minus outflow. Divide by slab volume and let thickness vanish to get ∂c/∂t = −∂J/∂x. Substitute J = −D∂c/∂x and factor out constant D."
+    ],
+    "worked": [
+      "局部曲率为 10⁸ mol/m⁵，浓度增加率为 0.01 mol/(m³·s)。",
+      "A local curvature of 10⁸ mol/m⁵ gives a concentration rise of 0.01 mol/(m³·s)."
+    ],
+    "pitfall": [
+      "若 D 随位置变化，必须保留乘积的空间导数。局部速率不能确定完整浓度场。",
+      "Variable D stays inside the spatial derivative. One local rate cannot specify the concentration field."
+    ]
+  },
+  "arrhenius": {
+    "title": [
+      "扩散的温度关系",
+      "Temperature dependence of diffusivity"
+    ],
+    "assume": [
+      "一个主导热激活机制下，设指前因子 D₀ = 10⁻⁵ m²/s、摩尔活化能 Q = 80 kJ/mol、气体常数 R ≈ 8.31446 J/(mol·K)。",
+      "For a single dominant activated mechanism set prefactor D₀ = 10⁻⁵ m²/s, molar activation energy Q = 80 kJ/mol and R ≈ 8.31446 J/(mol·K)."
+    ],
+    "derive": [
+      "越过能垒的热激活概率含指数项。将跳距、尝试频率等合并到 D₀，取对数后 ln D 对 1/T 的斜率为 −Q/R，实验上可据此拟合。",
+      "Thermally activated jumps supply the exponential factor. Absorb jump distance and attempt frequency into D₀. Plotting ln D versus 1/T then gives slope −Q/R for fitting."
+    ],
+    "worked": [
+      "T = 1000 K 时，Q = 80000 J/mol，得 D ≈ 6.63 × 10⁻¹⁰ m²/s。",
+      "At T = 1000 K, Q = 80000 J/mol gives D ≈ 6.63 × 10⁻¹⁰ m²/s."
+    ],
+    "pitfall": [
+      "不得用摄氏度代入。相变或机制变化时参数也可能改变，算例并非实测。",
+      "Use absolute temperature. Phase or mechanism changes can alter the parameters. This is a synthetic example."
+    ]
+  },
+  "hall": {
+    "title": [
+      "Hall–Petch 经验关系",
+      "Empirical Hall–Petch relation"
+    ],
+    "assume": [
+      "同一材料和状态，在限定晶粒尺度段假设截距 σ₀ = 100 MPa，斜率 k = 300 MPa·√µm，平均晶粒直径 d 用 µm。",
+      "Within one material, condition and grain-size interval, assume intercept σ₀ = 100 MPa and slope k = 300 MPa·√µm with mean diameter d in µm."
+    ],
+    "derive": [
+      "把一系列屈服强度 σ_y 对 1/√d 作图并拟合直线。晶界阻碍滑移为理解强化提供线索，但拟合本身不能证明唯一的指数或机制。",
+      "Fit measured yield stress against 1/√d. Boundary resistance to slip motivates strengthening, but a fit does not establish a unique exponent or mechanism."
+    ],
+    "worked": [
+      "d = 25 µm 时，100 + 300/5 = 160 MPa。",
+      "At d = 25 µm, 100 + 300/5 = 160 MPa."
+    ],
+    "pitfall": [
+      "系数为假设，不能把 µm 直接改成 m 或把拟合外推到纳米晶。",
+      "Coefficients are hypothetical. Convert k when changing units and avoid extrapolation to nanocrystals."
+    ]
+  },
+  "phase": {
+    "title": [
+      "定压相律",
+      "Phase rule at fixed pressure"
+    ],
+    "assume": [
+      "C 个独立组元、P 个体相处于平衡，固定压力，忽略界面和外场。F 为独立强度变量数。",
+      "For C independent components and P bulk phases at equilibrium, hold pressure fixed and neglect interfaces and external fields. F counts intensive degrees of freedom."
+    ],
+    "derive": [
+      "每相有 C − 1 个独立组成，加上温度共 P(C − 1) + 1 个变量。各组元在 P 相间有 C(P − 1) 个独立化学势相等条件。相减即得相律。",
+      "Each phase has C − 1 independent compositions. Including temperature gives P(C − 1) + 1 variables. Equality of chemical potentials imposes C(P − 1) independent constraints. Subtract to obtain the rule."
+    ],
+    "worked": [
+      "二元 C = 2，三相 P = 3，共析点 F = 0。改成两相，F = 1。",
+      "With C = 2 and P = 3 the eutectoid has F = 0. Two phases leave F = 1."
+    ],
+    "pitfall": [
+      "F 为零并不固定各相质量。反应进度未被计数。",
+      "Zero variance does not fix phase masses. Reaction progress is outside this count."
+    ]
+  },
+  "balance": {
+    "title": [
+      "质量与组分守恒",
+      "Mass and component balance"
+    ],
+    "assume": [
+      "封闭二元合金总质量 m = 200 g，C₀ 为碳的质量百分数。无氧化、切屑损失或外部渗入。",
+      "A closed binary alloy has mass m = 200 g and carbon mass percentage C₀. Exclude oxidation, lost chips and external additions."
+    ],
+    "derive": [
+      "质量百分数定义为 100 倍组元质量除以总质量。移项得碳质量。切分后 m = Σmᵢ 且 mC₀ = ΣmᵢCᵢ，因此新混合物按质量加权。",
+      "Mass percent is 100 times component mass divided by total mass. Rearrange for carbon mass. After partitioning, m = Σmᵢ and mC₀ = ΣmᵢCᵢ, giving mass-weighted mixing."
+    ],
+    "worked": [
+      "0.45 wt% C 对应 0.90 g 碳。均匀切成 80 g 和 120 g，两件分别含 0.36 g 和 0.54 g 碳。",
+      "At 0.45 wt% C there is 0.90 g carbon. Homogeneous portions of 80 g and 120 g carry 0.36 g and 0.54 g."
+    ],
+    "pitfall": [
+      "只有等质量混合时才能对两个浓度直接取算术平均。",
+      "A simple arithmetic mean of two concentrations assumes equal masses."
+    ]
+  },
+  "lever": {
+    "title": [
+      "杠杆定律与珠光体",
+      "Lever rule and pearlite"
+    ],
+    "assume": [
+      "取 A₁ 刚上方的 α + γ 极限系线，Cα = 0.022，Cγ = 0.76，均用 wt% C。w 表示质量分数。",
+      "Use the limiting α + γ tie line just above A₁. Cα = 0.022 and Cγ = 0.76 in wt% C. Here w denotes mass fraction."
+    ],
+    "derive": [
+      "总量给出 wα + wγ = 1。碳平衡给出 C₀ = wαCα + wγCγ。消去 wα 后，分子是样点到 α 端的距离。",
+      "Total mass gives wα + wγ = 1. Carbon balance gives C₀ = wαCα + wγCγ. Eliminate wα to obtain the distance from the α end in the numerator."
+    ],
+    "worked": [
+      "C₀ = 0.45 时，wγ = 0.428/0.738 ≈ 0.580。理想缓冷刚过共析线，这部分可转化为约 58.0% 的珠光体。",
+      "At C₀ = 0.45, wγ = 0.428/0.738 ≈ 0.580. Just below A₁ on ideal slow cooling this can yield about 58.0% pearlite."
+    ],
+    "pitfall": [
+      "不要把结果看成渗碳体比例。三相线上不能用单条杠杆式求三个相量。",
+      "This is not the cementite fraction. One lever equation cannot determine three amounts on an invariant line."
+    ]
+  },
+  "nucleus": {
+    "title": [
+      "经典形核临界半径",
+      "Classical critical radius"
+    ],
+    "assume": [
+      "球形均匀晶核，界面能 γ = 0.2 J/m²，固体相对液体的单位体积自由能变化 Δgᵥ 小于零。忽略应变能。",
+      "Take a homogeneous spherical nucleus with γ = 0.2 J/m² and a negative bulk free-energy change Δgᵥ per volume. Neglect elastic strain."
+    ],
+    "derive": [
+      "半径 r 的形成代价为 ΔG = 4πr²γ + 4πr³Δgᵥ/3。令导数 4πr(2γ + rΔgᵥ) = 0，非零极大值处即临界半径。代回得势垒 16πγ³/(3Δgᵥ²)。",
+      "Formation costs ΔG = 4πr²γ + 4πr³Δgᵥ/3. Set 4πr(2γ + rΔgᵥ) = 0. The nonzero maximum gives the critical radius. Substitution gives a barrier of 16πγ³/(3Δgᵥ²)."
+    ],
+    "worked": [
+      "驱动力大小 100 MJ/m³ 时，0.4/10⁸ m = 4 nm。",
+      "A driving magnitude of 100 MJ/m³ gives 0.4/10⁸ m = 4 nm."
+    ],
+    "pitfall": [
+      "界面为连续各向同性近似。临界半径不能当作最终晶粒直径。",
+      "The model assumes a continuous isotropic interface. Critical radius does not give a final grain diameter."
+    ]
+  },
+  "jmak": {
+    "title": [
+      "等温转变的 JMAK 模型",
+      "Isothermal JMAK kinetics"
+    ],
+    "assume": [
+      "恒温、单一过程、最终可完全转变。示例速率参数 k = 0.01 s⁻²，指数 n = 2，时间 t 用 s。",
+      "Assume one isothermal process capable of full transformation. Example rate parameter k = 0.01 s⁻², exponent n = 2 and t in seconds."
+    ],
+    "derive": [
+      "先不扣除重叠，设扩展转变量 Y = ktⁿ。若随机碰撞使实际增量 dX = (1 − X)dY，从 X = 0 积分得 −ln(1 − X) = Y，再解出 X。",
+      "Take extended fraction Y = ktⁿ before correcting overlaps. For random impingement assume dX = (1 − X)dY. Integrating from zero gives −ln(1 − X) = Y. Solve for X."
+    ],
+    "worked": [
+      "10 s 时 Y = 1，X ≈ 0.6321。半转变时间为 √(ln 2/0.01) ≈ 8.33 s。",
+      "At 10 s, Y = 1 and X ≈ 0.6321. Half-time is √(ln 2/0.01) ≈ 8.33 s."
+    ],
+    "pitfall": [
+      "这是假设算例。MC-2-2 的平台与留出误差不支持直接套用，实测记录仅供比较。",
+      "This synthetic case cannot reproduce the MC-2-2 plateaus reliably in held-out trials. Measured records are for comparison."
+    ]
+  },
+  "diffusion": {
+    "title": [
+      "扩散距离与保温时间",
+      "Diffusion distance and hold time"
+    ],
+    "assume": [
+      "无限均匀介质一维随机游走，D = 10⁻¹² m²/s，初态位置集中在原点。ℓ 为方均根位移。",
+      "Assume a one-dimensional walk in a uniform unbounded medium with D = 10⁻¹² m²/s and all walkers starting at the origin. ℓ is root-mean-square displacement."
+    ],
+    "derive": [
+      "独立无偏跳跃的位移方差相加，n 次跳跃后为 nλ²。设每次用时 τ，D = λ²/(2τ)，代入 n = t/τ，再对方差开方。",
+      "Independent unbiased jumps add variances, giving nλ² after n jumps. With step time τ and D = λ²/(2τ), substitute n = t/τ and take the square root."
+    ],
+    "worked": [
+      "1800 s 时为 60 µm。要将距离加倍，时间需增加到 7200 s。",
+      "At 1800 s the result is 60 µm. Doubling distance requires 7200 s."
+    ],
+    "pitfall": [
+      "渗层深度还取决于表面浓度和判据。该量不能直接充当渗层厚度。",
+      "Case depth also depends on surface concentration and threshold. RMS displacement cannot replace it."
+    ]
+  },
+  "stress": {
+    "title": [
+      "拉力与工程应力",
+      "Force and engineering stress"
+    ],
+    "assume": [
+      "直杆受轴向拉力 F，初始截面积 A₀ = 20 mm²。σ 表示工程应力。",
+      "A straight bar takes axial tension F on original area A₀ = 20 mm². σ is engineering stress."
+    ],
+    "derive": [
+      "截面内力与外力平衡。按初始面积对力取平均，单位 N/mm² 恰为 MPa。",
+      "The sectional resultant balances the applied force. Divide by original area to obtain the nominal average. One N/mm² equals one MPa."
+    ],
+    "worked": [
+      "2000 N 除以 20 mm² 得 100 MPa。",
+      "2000 N divided by 20 mm² gives 100 MPa."
+    ],
+    "pitfall": [
+      "面积换算按长度平方进行，不能用单个长度因子换算。",
+      "Square the length conversion factor when converting area."
+    ]
+  },
+  "strain": {
+    "title": [
+      "标距与工程应变",
+      "Gauge length and engineering strain"
+    ],
+    "assume": [
+      "初始标距 L₀ = 50 mm，拉伸后标距 L 仍用 mm。ε 无量纲。",
+      "Initial gauge length L₀ = 50 mm. Measure current length L in mm. ε is dimensionless."
+    ],
+    "derive": [
+      "从当前标距减去起始标距得到伸长量。除以初始标距，可对比不同原始长度上的相对伸长。",
+      "Subtract the initial length from the current one. Normalize by initial gauge length to compare relative extension over different lengths."
+    ],
+    "worked": [
+      "伸长到 50.5 mm 时 ε = 0.5/50 = 0.01 = 1%。",
+      "At 50.5 mm, ε = 0.5/50 = 0.01 = 1%."
+    ],
+    "pitfall": [
+      "横梁位移可能包含夹具与试验机变形，不能直接当作标距伸长。",
+      "Crosshead travel can include grip and frame compliance. Use gauge extension."
+    ]
+  },
+  "hooke": {
+    "title": [
+      "单轴胡克定律",
+      "Uniaxial Hooke’s law"
+    ],
+    "assume": [
+      "小应变、线弹性单轴状态，假设杨氏模量 E = 200 GPa，忽略初始应力。",
+      "Assume small uniaxial linear elastic strain, Young’s modulus E = 200 GPa and zero initial stress."
+    ],
+    "derive": [
+      "零应变附近将应力函数取一阶近似，斜率 dσ/dε 定义为弹性模量。将微应变读数乘 10⁻⁶ 后与以 MPa 计的 E 相乘。",
+      "Linearize stress near zero strain. The slope dσ/dε defines the modulus. Multiply microstrain by 10⁻⁶ and use E in MPa."
+    ],
+    "worked": [
+      "500 µε 乘 200000 MPa 再乘 10⁻⁶，得到 100 MPa。",
+      "500 µε times 200000 MPa times 10⁻⁶ gives 100 MPa."
+    ],
+    "pitfall": [
+      "超过比例极限时应改用对应本构关系。弹性和线性并非同义。",
+      "Beyond the proportional limit use an appropriate constitutive law. Elastic response can be nonlinear."
+    ]
+  },
+  "true": {
+    "title": [
+      "工程应力与真实应力",
+      "Engineering and true stress"
+    ],
+    "assume": [
+      "均匀拉伸、体积近似不变。固定名义应力 σ = 300 MPa，仅对照给定工程应变 ε 下的应力度量。",
+      "Assume uniform tension and approximately constant volume. Fix nominal stress at 300 MPa and compare measures at prescribed engineering strain ε."
+    ],
+    "derive": [
+      "A₀L₀ = AL，所以 A₀/A = L/L₀ = 1 + ε。把 F/A 写成 (F/A₀)(A₀/A)。真实应变则由逐次相对伸长 dL/L 积分得 ln(1 + ε)。",
+      "From A₀L₀ = AL, A₀/A = L/L₀ = 1 + ε. Rewrite F/A as (F/A₀)(A₀/A). Integrating incremental strain dL/L gives ln(1 + ε)."
+    ],
+    "worked": [
+      "ε = 0.10，真实应力 330 MPa，真实应变约 0.09531。",
+      "At ε = 0.10, true stress is 330 MPa and true strain about 0.09531."
+    ],
+    "pitfall": [
+      "颈缩后标距不再均匀，须测局部面积。算例没有给出材料硬化曲线。",
+      "After necking measure local area. This conversion supplies no hardening law."
+    ]
+  },
+  "expand": {
+    "title": [
+      "热膨胀与完全约束",
+      "Thermal expansion and full restraint"
+    ],
+    "assume": [
+      "均匀温变 ΔT，初始长度 L₀ = 100 mm，线膨胀系数 α = 12 × 10⁻⁶ K⁻¹，假设温区内恒定。",
+      "Take uniform ΔT, initial length L₀ = 100 mm and constant linear expansion coefficient α = 12 × 10⁻⁶ K⁻¹ over the interval."
+    ],
+    "derive": [
+      "从 α = (1/L)dL/dT 出发，微小变化用 L₀ 代替 L 再积分。若完全轴向约束，热应变与弹性应变之和为零，故 σ = −EαΔT。",
+      "Start from α = (1/L)dL/dT. For small changes replace L by L₀ and integrate. Full axial restraint requires elastic and thermal strains to cancel, giving σ = −EαΔT."
+    ],
+    "worked": [
+      "升高 50 K 自由伸长 0.060 mm。若 E = 200 GPa 且保持弹性，完全约束时应力为 −120 MPa。",
+      "A 50 K rise gives 0.060 mm free expansion. With E = 200 GPa and elastic restraint, stress is −120 MPa."
+    ],
+    "pitfall": [
+      "膨胀间隙、屈服和屈曲都会改变约束应力。",
+      "Gaps, yielding and buckling can alter restraint stress."
+    ]
+  },
+  "hardness": {
+    "title": [
+      "维氏压痕几何",
+      "Vickers impression geometry"
+    ],
+    "assume": [
+      "设对面夹角 136° 的理想金刚石棱锥，试验力 F = 98.07 N，d 为卸载后两条对角线的平均值，单位 mm。",
+      "Use an ideal diamond pyramid of 136° between opposite faces, force F = 98.07 N and mean residual diagonal d in mm."
+    ],
+    "derive": [
+      "四个三角形的斜面面积之和为 d²/(2 sin 68°)。用 kgf 表示的力除以该面积，代入 1 kgf = 9.80665 N 后系数约为 0.1891。",
+      "The four triangular faces sum to d²/(2 sin 68°). Divide force in kgf by this area. With 1 kgf = 9.80665 N the coefficient is about 0.1891."
+    ],
+    "worked": [
+      "d = 0.300 mm 时，硬度数值约 206。",
+      "For d = 0.300 mm the hardness number is about 206."
+    ],
+    "pitfall": [
+      "HV 是约定标尺。用牛顿代入千克力版本的公式会引入约 9.81 倍误差。",
+      "HV is a conventional scale. Substituting newtons in the kgf expression introduces a factor of about 9.81."
+    ]
+  },
+  "mixture": {
+    "title": [
+      "连续纤维纵向刚度",
+      "Longitudinal stiffness of a fibre composite"
+    ],
+    "assume": [
+      "理想平行连续纤维与基体完全粘结，受轴向小载荷。设模量 70 和 4 GPa，纤维体积分数为 Vᶠ。",
+      "Assume parallel continuous fibres bonded perfectly to a matrix under small axial load. Their moduli are 70 and 4 GPa and fibre volume fraction is Vᶠ."
+    ],
+    "derive": [
+      "同应变时两相应力分别是各自模量乘应变。对截面合力求和再除总面积，利用均匀平行纤维的面积比等于体积比，约去应变。",
+      "Under equal strain each stress is modulus times shared strain. Sum axial forces, divide by total area, use area fractions equal to volume fractions and cancel strain."
+    ],
+    "worked": [
+      "各占一半体积，等效纵向模量为 0.5 × 70 + 0.5 × 4 = 37 GPa。",
+      "Equal volumes give an axial modulus of 0.5 × 70 + 0.5 × 4 = 37 GPa."
+    ],
+    "pitfall": [
+      "不能把质量分数代入，也不能据此预测横向强度或分层。",
+      "Do not substitute mass fraction or infer transverse strength or delamination."
+    ]
+  },
+  "rolling": {
+    "title": [
+      "平轧的体积账本",
+      "Volume balance in flat rolling"
+    ],
+    "assume": [
+      "假设致密板料宽度不变，无氧化与切边，初始长度 L₀ = 100 mm，厚度 h₀ = 10 mm。",
+      "Take dense strip of constant width without scale or trimming. Initial length L₀ = 100 mm and thickness h₀ = 10 mm."
+    ],
+    "derive": [
+      "入口与出口体积相同，两边都写作宽度乘长度乘厚度。消去宽度，再除以出口厚度 h₁ 即得出口长度 L₁。",
+      "Write equal entry and exit volumes as width times length times thickness. Cancel width and divide by exit thickness h₁ to find final length L₁."
+    ],
+    "worked": [
+      "压到 8 mm 后，L₁ = 1000/8 = 125 mm。",
+      "After reduction to 8 mm, L₁ = 1000/8 = 125 mm."
+    ],
+    "pitfall": [
+      "若有宽展，必须代入实际出口宽度重算。该式不确定轧制力。",
+      "Include actual exit width when the strip spreads. Volume alone cannot determine rolling force."
+    ]
+  },
+  "cut": {
+    "title": [
+      "车削线速度",
+      "Turning speed"
+    ],
+    "assume": [
+      "等直径外圆 D = 30 mm，转速 n 用 r/min。切削速度 v 用 m/min。",
+      "Turn a constant diameter D = 30 mm at n revolutions per minute. Cutting speed v is in m/min."
+    ],
+    "derive": [
+      "每转切削路径的圆周分量为 πD mm。乘每分钟转数，再把毫米换成米。",
+      "The circumferential component per revolution is πD mm. Multiply by revolutions per minute and convert millimetres to metres."
+    ],
+    "worked": [
+      "1000 r/min 时 v ≈ 94.25 m/min。若每转进给 0.1 mm，轴向进给为 100 mm/min。",
+      "At 1000 r/min, v ≈ 94.25 m/min. Feed of 0.1 mm per revolution gives 100 mm/min axially."
+    ],
+    "pitfall": [
+      "线速度不能直接充当进给速度。算例不推荐实际转速。",
+      "Surface speed differs from feed rate. This example makes no operating-speed recommendation."
+    ]
+  },
+  "chain": {
+    "title": [
+      "尺寸链的最坏组合",
+      "Worst-case stack"
+    ],
+    "assume": [
+      "两段共线尺寸 A 与 B，间隙 g = A − B。固定 A 上限 20.10 mm，B 在 9.95 至 10.05 mm 之间。",
+      "Two collinear dimensions give gap g = A − B. Set upper A to 20.10 mm and B between 9.95 and 10.05 mm."
+    ],
+    "derive": [
+      "增环 A 越小、减环 B 越大，间隙越小。反向组合给最大间隙。因此间隙公差等于两个公差宽度之和。",
+      "Gap falls when positive link A shrinks or negative link B grows. Reverse the extremes for maximum gap. Gap tolerance equals the sum of link widths."
+    ],
+    "worked": [
+      "A 下限 19.90 mm，最小间隙 9.85 mm，最大 10.15 mm，宽度 0.30 mm。",
+      "At lower A = 19.90 mm the gap spans 9.85 to 10.15 mm, width 0.30 mm."
+    ],
+    "pitfall": [
+      "最坏组合不需要概率独立，但若两段受共同几何约束，极值可能无法同时出现。",
+      "Worst-case arithmetic does not require independence. Shared geometry can prevent simultaneous extremes."
+    ]
+  },
+  "fit": {
+    "title": [
+      "极限尺寸与配合",
+      "Limits and fits"
+    ],
+    "assume": [
+      "取自定义孔 25.000 至 25.020 mm，轴的上极限为 dₘₐₓ，轴公差宽度 0.010 mm。均为假设尺寸。",
+      "Use a custom bore of 25.000 to 25.020 mm and shaft upper limit dₘₐₓ with width 0.010 mm. These limits are hypothetical."
+    ],
+    "derive": [
+      "公称尺寸加对应偏差得极限尺寸。最小直径间隙由最小孔减最大轴，最大值由最大孔减最小轴。把 mm 差乘 1000 转为 µm。",
+      "Add the deviation to nominal size to get each limit. Subtract the largest shaft from the smallest hole for minimum clearance and use the opposite pair for maximum. Multiply mm by 1000 to obtain µm."
+    ],
+    "worked": [
+      "轴上限 24.990 mm 时最小间隙 10 µm，最大间隙 40 µm。",
+      "An upper shaft of 24.990 mm gives minimum clearance 10 µm and maximum clearance 40 µm."
+    ],
+    "pitfall": [
+      "负间隙指尺寸过盈。标准公差带还要核对标准版本、尺寸段、字母和等级。",
+      "Negative clearance denotes dimensional interference. Standard intervals require the edition, size range, letter and grade."
+    ]
+  },
+  "uncertainty": {
+    "title": [
+      "合成标准不确定度",
+      "Combined standard uncertainty"
+    ],
+    "assume": [
+      "测量模型 y = x₁ + x₂，两个输入互不相关、灵敏系数均为 1。标准不确定度 u₁ = 3 µm，u₂ 也用 µm。",
+      "Use y = x₁ + x₂ with uncorrelated inputs and unit sensitivities. Standard uncertainty u₁ = 3 µm and u₂ also uses µm."
+    ],
+    "derive": [
+      "和的方差为两个方差加两倍协方差。此处协方差为零，以标准不确定度平方代替对应方差，再开方得到 u_c。",
+      "The variance of a sum equals two variances plus twice the covariance. Here covariance vanishes. Insert squared standard uncertainties and take the square root."
+    ],
+    "worked": [
+      "u₂ = 4 µm 时，√(9 + 16) = 5 µm。若选覆盖因子 k = 2，扩展不确定度 U = 10 µm。",
+      "At u₂ = 4 µm, √(9 + 16) = 5 µm. Choosing coverage factor k = 2 gives expanded uncertainty U = 10 µm."
+    ],
+    "pitfall": [
+      "覆盖概率还依赖分布和自由度。读数分度值本身不能直接当作标准不确定度。",
+      "Coverage probability depends on distribution and degrees of freedom. Resolution alone is not a standard uncertainty."
+    ]
+  },
+  "miner": {
+    "title": [
+      "两级循环损伤",
+      "Two-level cyclic damage"
+    ],
+    "assume": [
+      "假设两级应力的单级试验寿命 N₁ = 100000、N₂ = 20000 次。已施加循环数分别为 n₁ 和 n₂ = 5000。",
+      "Assume single-level test lives N₁ = 100000 and N₂ = 20000 cycles. Applied counts are n₁ and n₂ = 5000."
+    ],
+    "derive": [
+      "Miner 线性法假设每一级内每次循环消耗固定比例 1/Nᵢ。先在各级累加再相加，得到无量纲损伤指标 D。",
+      "Miner’s rule assumes each cycle at one level consumes a fixed fraction 1/Nᵢ. Sum within levels and then across levels to obtain dimensionless damage D."
+    ],
+    "worked": [
+      "n₁ = 20000 时，D = 0.20 + 0.25 = 0.45。",
+      "At n₁ = 20000, D = 0.20 + 0.25 = 0.45."
+    ],
+    "pitfall": [
+      "D = 1 只是模型参照点。载荷顺序、环境与寿命离散都可能改变结果，禁止据此推算安全服役期。",
+      "D = 1 is a model reference. Sequence, environment and life scatter matter. Never infer a safe service interval from this exercise."
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 
-[data-language] { min-height:38px; max-width:100%; font:14px system-ui; border:1px solid #abb9ae; background:#f8faf6; color:#315b50; border-radius:6px; padding:4px }
+[data-language] { min-height:38px; max-width:100%; font:14px system-ui; border:1px solid #788c80; background:#f8faf6; color:#315b50; border-radius:6px; padding:4px }
 #bench-language { position:fixed; top:max(10px,env(safe-area-inset-top)); right:12px; background:#f8faf699; z-index:2; }
 body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidden]),#menu:not([hidden])) #bench-language { display:none }
 [data-lang] :is(.pg-head,.inventory header,.inventory nav,.micro-toolbar) { flex-wrap:wrap; gap:6px }
@@ -41,7 +41,7 @@ body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidde
 .history-track figcaption{font-size:12px}
 
 #learning {position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:12px;display:flex;align-items:start;gap:4px;max-width:calc(100vw - 145px)}
-#learning :is(select,button) {background:#f8faf6dc;border:1px solid #a0b1a6;color:#254d42;border-radius:6px;padding:6px 9px;font-size:14px;min-height:40px;max-width:100%}
+#learning :is(select,button) {background:#f8faf6dc;border:1px solid #788c80;color:#254d42;border-radius:6px;padding:6px 9px;font-size:14px;min-height:40px;max-width:100%}
 #learning #first-step {position:fixed;bottom:17%;left:50%;transform:translateX(-50%);width:max-content;max-width:min(86vw,580px);font-size:13px;text-align:center;white-space:pre-line}
 body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidden]),#menu:not([hidden])) #learning {display:none}
 @media(max-width:480px){
@@ -51,3 +51,79 @@ body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidde
  #learning :is(button,select) {font-size:12px;min-height:44px;padding:4px}
 }
 @media(prefers-reduced-motion:reduce){#hint {animation:none}}
+
+/* Shared controls. In forced colours the OS paints the select and scrollbar. */
+:root {
+  --ink:#26332e; --accent:#245e49; --muted:#52635b; --line:#d9ded7; --paper:#fcfbf7;
+  --control-edge:#788c80;
+}
+:where(input,button,select,textarea,output,svg text) {font-variant-numeric:tabular-nums}
+:where(input,button,select,textarea,a,summary,[tabindex]):focus-visible {
+  outline: 2px solid var(--accent); outline-offset:3px;
+}
+:where(input,select,textarea)[aria-invalid=true] {outline:2px solid #9a3b25}
+:where(input,textarea):user-invalid {outline:2px solid #9a3b25}
+:where(button,select,input):disabled {cursor:default;color:#59665d}
+:where(#learning,.inventory,.micro-panel,#menu,.lab,.pg-guide) :is(select,button,input:not([type=range]),textarea),
+#bench-language {border-radius:4px}
+input[type=number] {appearance:textfield;-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button {appearance:none;margin:0}
+summary {list-style:none;cursor:pointer}
+summary::-webkit-details-marker {display:none}
+summary::marker {content:""}
+summary::before {
+  content:"";display:inline-block;width:.48em;height:.48em;vertical-align:.12em;
+  border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);margin:0 .85em 0 .2em;
+}
+details[open]>summary::before {transform:rotate(45deg);vertical-align:.22em}
+#model-info,#resume-guide {
+  position:fixed;z-index:2;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));
+  width:44px;height:44px;border:1px solid #788c80;border-radius:50%;color:var(--accent);background:var(--paper);
+  font:italic 600 22px/1 Georgia,serif;
+}
+#resume-guide {left:max(16px,env(safe-area-inset-left));right:auto;display:grid;place-items:center;border-radius:4px}
+#model-info:hover,#resume-guide:hover {background:#e3efe8}
+body:has(#reader:not([hidden]),#inventory:not([hidden]),#menu:not([hidden]),#micro-reader:not([hidden]),dialog[open]) :is(#resume-guide,#model-info){display:none}
+/* Pages adds its own source disclosure to the body at deployment. Give it a
+   permanent gutter when a reader or another full-screen surface is open. */
+body:has(>a[href="./source-info.html"]) :is(.pg-shell,.micro-panel,.inventory) {padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+[data-lang] [data-language] {width:7.5rem;min-height:36px;font-size:14px}
+[data-lang=bi] [data-language] {width:10rem}
+#learning #first-step {bottom:max(20%,100px); line-height:1.55}
+#hint {bottom:max(11%,68px)}
+@media (forced-colors:none) {
+  * {scrollbar-width:thin;scrollbar-color:#788c80 transparent}
+  @supports selector(::-webkit-scrollbar) {
+    * {scrollbar-width:auto;scrollbar-color:auto}
+    ::-webkit-scrollbar {width:8px;height:8px}
+    ::-webkit-scrollbar-button {display:none;width:0;height:0}
+    ::-webkit-scrollbar-track {background:transparent}
+    ::-webkit-scrollbar-thumb {background:#788c80;border:2px solid transparent;border-radius:4px;background-clip:padding-box}
+    ::-webkit-scrollbar-thumb:hover {background-color:#466c58}
+  }
+  body select:not([multiple]):not([size]) {
+    appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='M2 2.5 7 7.5 12 2.5' fill='none' stroke='%23245e49' stroke-width='1.6'/%3E%3C/svg%3E")!important;
+    background-repeat:no-repeat!important;background-position:right 9px center!important;padding-right:30px!important;
+  }
+  input[type=range] {appearance:none;background:transparent;accent-color:var(--accent);cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track {height:4px;background:#788c80;border-radius:2px}
+  input[type=range]::-moz-range-track {height:4px;background:#788c80;border-radius:2px}
+  input[type=range]::-webkit-slider-thumb {appearance:none;width:16px;height:16px;border:2px solid #fff;background:var(--accent);outline:1px solid var(--accent);border-radius:50%;margin-top:-6px}
+  input[type=range]::-moz-range-thumb {width:13px;height:13px;border:2px solid #fff;background:var(--accent);outline:1px solid var(--accent);border-radius:50%}
+}
+@media(forced-colors:active) {
+  :focus-visible {outline:2px solid Highlight!important}
+  body select,input[type=number] {appearance:auto}
+  [aria-current] {outline:2px solid Highlight;outline-offset:-2px}
+}
+@media(max-width:480px) {
+  [data-lang] #bench-language {width:98px}
+  [data-lang] .pg-head [data-language] {width:100%;font-size:13px}
+  [data-lang] .pg-head button {font-size:13px}
+  [data-lang] #learning {max-width:calc(100vw - 130px)}
+}
+@media(pointer:coarse) {[data-lang] [data-language] {min-height:44px}}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:0s!important}
+}

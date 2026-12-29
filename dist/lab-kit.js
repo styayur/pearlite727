@@ -1,5 +1,7 @@
 import {label} from './i18n.js';
 import {element,button,control,select} from './guide-plot.js';
+import {chartProbe} from './chart-probe.js';
+import {say as prefix} from './phase-dictionary.js';
 
 export const tr=s=>label(s,true);
 export const fmt=(x,n=3)=>Number(x.toFixed(n)).toString();
@@ -48,7 +50,7 @@ export function circle(g,x,y,r,color,fill=false){
   g.beginPath();g.arc(x,y,r,0,Math.PI*2);
   if(fill){g.fillStyle=color;g.fill()}else {g.strokeStyle=color;g.stroke()}
 }
-export function plotLines(g,series,xlabel,ylabel) {
+export function plotLines(g,series,xlabel,ylabel,scope) {
   const points=series.flatMap(s=>s.points);
   const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
   const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
@@ -56,8 +58,9 @@ export function plotLines(g,series,xlabel,ylabel) {
   g.fillStyle='#233d35';
   line(g,66,25,66,158);line(g,66,158,512,158);
   g.fillText(ylabel,66,17);g.fillText(xlabel,240,187);
-  for(const n of [minX,maxX])g.fillText(fmt(n,2),x(n)-18,178);
-  for(const n of [minY,maxY])g.fillText(fmt(n,2),5,y(n)+4);
+  for(const n of new Set([minX,maxX]))g.fillText(fmt(n,2),x(n)-18,178);
+  for(const n of new Set([minY,maxY]))g.fillText(fmt(n,2),5,y(n)+4);
+  const probes=[];
   for(const s of series){
     const color=s.color??'#286d5b';
     for(let j=0;j<s.points.length;j++){
@@ -65,7 +68,25 @@ export function plotLines(g,series,xlabel,ylabel) {
       if(j&&!s.scatter)line(g,x(s.points[j-1][0]),y(s.points[j-1][1]),x(u),y(v),color);
       if(s.points.length<20||s.scatter)circle(g,x(u),y(v),3,color,true);
     }
+    const read=([u,v])=>{
+      const a=fmt(u,5),b=fmt(v,3);
+      if(scope==='stressCurve')return 'ε = '+a+' · σ = '+b+' MPa';
+      if(scope==='solidCurve')return 'τ = '+a+' · fₛ = '+b+'%';
+      if(scope==='steelCurve')return a+' s · '+b+' °C';
+      return xlabel+' '+a+' · '+b+' '+ylabel;
+    };
+    const sample=pt=>[x(pt[0]),y(pt[1]),read(pt)];
+    if(scope==='stressCurve'){
+      for(const [i,key] of ['elastic','hardening','necking'].entries()){
+        const [a,b]=s.points.slice(i,i+2);
+        probes.push({name:prefix(key),points:[sample(a),sample(b)],
+          interpolate:(_,w)=>read(a.map((v,j)=>v+(b[j]-v)*w))});
+      }
+    }else probes.push({points:s.points.map(sample),name:s.name??g.canvas.getAttribute('aria-label'),scatter:s.scatter});
   }
+  if(scope)chartProbe(g.canvas,{series:probes,scope,
+    source:scope==='steelCurve'?'Bloder et al. · v1.0 · CC BY 4.0':'Pearlite727 · praxis.js',
+    url:scope==='steelCurve'?'https://doi.org/10.5281/zenodo.15487157':null});
 }
 
 // Keep state in the caller. Rebuild only on a structural or language change.
