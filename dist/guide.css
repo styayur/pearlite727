@@ -125,3 +125,43 @@
   border-bottom:1px solid #b1c2b4; background:transparent; appearance:textfield; cursor:text;
 }
 .pd-sliders input[type=number]::-webkit-inner-spin-button { appearance:none; }
+
+.pg-article figure>input[type=search] {width:100%;margin-block:14px;border:1px solid #839a8a;padding:7px}
+.lexicon details {margin:0;border-top:1px solid var(--pg-line)}
+.lexicon summary {padding-block:10px;color:#274c40}
+.lexicon details a {display:inline-block;padding:10px 16px}
+.lexicon details[open] {padding-bottom:6px}
+.pg-nav>a {display:block;margin:8px 0;font-size:.88rem}
+
+.pg-guide [hidden] {display:none!important}
+.pd-index select {flex:1 1 135px;width:40%;min-width:0}
+.pd-hover {height:3.4em;overflow:auto;font-size:.8rem;color:#325b4c}
+.pd-model {display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:.86rem;margin:12px 0}
+.pd-model canvas {width:clamp(140px,32%,260px);max-width:100%}
+.pd-model>div {flex:1 1 240px}
+.pd-model span {display:inline-block;margin-right:8px}
+.pd-lever input {vertical-align:middle;margin:0 10px}
+.pd-lever {font-size:.86rem}
+.pg-controls input[type=range], .pd-lever input {min-height:34px;max-width:95%}
+
+.pg-trial {font-variant-numeric:tabular-nums}
+.pg-trial canvas {display:block;margin:8px auto;max-width:100%;width:min(100%,580px);height:auto}
+.pg-trial :is(.pg-select,select,button,input) {min-width:0;max-width:100%}
+.pg-trial .pg-select {display:grid;gap:3px;margin:0}
+.pg-trial :is(button,select) {min-height:42px;white-space:normal}
+.pg-trial button:disabled {cursor:default;color:#647268;background:#e2e6de}
+.pg-trial .pg-controls {align-items:end}
+.pg-trial .pg-controls .pg-select {flex:auto}
+.pg-trial .pg-controls a {font-size:.88rem;padding:7px}
+.lab-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));column-gap:18px;row-gap:5px;align-items:end}
+.pg-trial .pg-slider {font-size:.85rem;align-items:center;gap:3px}
+.pg-trial .pg-slider output {text-align:end;color:#8a4729}
+.lab-result {white-space:pre-line;color:#1f503f;border-left:3px solid #648671;padding:6px 10px;margin:12px 0;font-size:.91rem}
+.pg-trial .pg-controls button:first-child:not(:disabled), #run {background:#295b4b;color:#fff}
+.lab-note {font-size:.82rem;color:#52655c}
+.pg-trial .pg-slider input {min-height:36px}
+@media(pointer:coarse) {.pg-trial :is(button,select,.pg-slider input) {min-height:44px}}
+
+.pg-trial pre {font-size:.83rem;white-space:pre-wrap;max-height:220px;overflow:auto}
+.lab-note {white-space:pre-line}
+.pg-trial input[type=number] {padding:6px}

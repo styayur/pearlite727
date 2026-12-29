@@ -22,6 +22,29 @@ def fetch(url, expected):
     raise ValueError(f'Production mismatch {url}')
 
 
+def pages_payload(archive, commit):
+    """Require the exact Pages disclosure inserted by pfgav/actions/pages@7ee9c3e.
+
+    Every other archive byte must still match. Also bind the generated receipt
+    to this index, this repository and this release commit.
+    """
+    files = {path: archive.read(path) for path in archive.namelist()}
+    index = files['index.html']
+    if index.count(b'</body>') != 1:
+        raise ValueError('Expected a single closing body tag')
+    link = ('<a href="./source-info.html" aria-label="Source and licenses · 源码与许可" '
+            'title="Source and licenses · 源码与许可" style="position:fixed;right:8px;'
+            'bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;display:grid;place-items:center;'
+            'width:24px;height:24px;border-radius:50%;background:#253142dc;color:white;'
+            'text-decoration:none;font:italic bold 16px Georgia,serif">i</a>').encode()
+    files['index.html'] = index.replace(b'</body>', link + b'</body>')
+    files['source-info.json'] = json.dumps(dict(
+        repository='styayur/pearlite727', commit=commit,
+        source=f'https://github.com/styayur/pearlite727/tree/{commit}',
+        indexSha256=sha256(files['index.html']).hexdigest())).encode()
+    return files
+
+
 def verify(directory, commit, live):
     if not re.fullmatch('[0-9a-f]{40}', commit):
         raise ValueError('Full commit ID required')
@@ -45,10 +68,11 @@ def verify(directory, commit, live):
             raise ValueError(metadata)
         if live:
             site = 'https://styayur.github.io/pearlite727/'
+            payload = pages_payload(archive, commit)
             with ThreadPoolExecutor(6) as pool:
-                jobs = [pool.submit(fetch, site + f + '?rev=' + commit, archive.read(f))
-                        for f in archive.namelist()]
-                jobs.append(pool.submit(fetch, site, archive.read('index.html')))
+                jobs = [pool.submit(fetch, site + f + '?rev=' + commit, data)
+                        for f, data in payload.items()]
+                jobs.append(pool.submit(fetch, site, payload['index.html']))
                 jobs.append(pool.submit(fetch, site+'version.json', archive.read('version.json')))
                 for job in jobs:
                     print(*job.result(), flush=True)

@@ -2,9 +2,21 @@
 
 珠熹727 是一个自由材料与工具沙盒。把一块钢装成锤头，拿起来敲铜片，再沿着压痕剖开观察。同一件材料可以继续受热、冷却、拆装、切分和保存。台面从三件材料开始，取材与工具始终开放。
 
-**珠熹727 v0.12.0 · Materials in Motion**　[在线试玩](https://styayur.github.io/pearlite727/) · [下载与发行说明](https://github.com/styayur/pearlite727/releases/tag/v0.12.0)
+**珠熹727 v0.13.0 · Paideia**　[在线试玩](https://styayur.github.io/pearlite727/) · [下载与发行说明](https://github.com/styayur/pearlite727/releases/tag/v0.13.0)
 
 **English.** A free materials and tools sandbox. Make a hammer or a flat-ended punch, use it on another piece, explore its interior and return to the same work after saving. Runs locally in a browser with an offline illustrated handbook in Chinese, English or parallel text.
+
+## v0.13.0 · Paideia
+
+左上角选择**探索**，从一度温差进入双语词典和铁碳相图。选择**实验模式**，可以先预测，再操作十四项材料实验，对照结果和回放快照。选择**沙盒**，继续使用完整台面、库存、加工、剖视与试样记录。三种模式可随时切换，工件和存档格式保持不变。
+
+**计量实验**提供游标卡尺、外径千分尺、百分表、塞规、环规和三坐标截圆。调节孔轴公差带，观察装配与尺寸链。按同一随机种子比较加工、分选、装配成功率和工时。几何实验覆盖八种公差和轮廓 Ra、Rq。
+
+Choose **Discovery** to explore a one-degree change, **Laboratory** for repeatable trials and dimensional inspection, or **Sandbox** for the full workshop. Use the language control for Chinese, English or parallel text. The teaching models do not certify production parts.
+
+[探索与词典](https://styayur.github.io/pearlite727/#guide/discover) · [材料实验](https://styayur.github.io/pearlite727/#guide/praxis) · [量具](https://styayur.github.io/pearlite727/#guide/measurement) · [公差配合](https://styayur.github.io/pearlite727/#guide/fits) · [几何](https://styayur.github.io/pearlite727/#guide/geometry) · [精密制造](https://styayur.github.io/pearlite727/#guide/precision)
+
+[操作与知识覆盖矩阵](docs/PAIDEIA.md) · [科学依据与范围](docs/DATA-POLICY.md) · [验收方法](docs/VALIDATION.md)
 
 ## v0.12.0 · Materials in Motion
 
@@ -89,7 +101,7 @@ npm test
 npm run build
 ```
 
-也可直接运行 `python -m http.server 8000 --directory dist`。构建结果位于 `release/v0.12.0/`。网页包内的 `version.json` 记录发行提交、材料版本与场景模型版本。相图的双语及触屏回归使用 Python Playwright，启动本地服务后执行 `python tests/phase_browser.py http://127.0.0.1:8000/`，需要 Chrome、Firefox 和 WebKit。下载源码包时保留根目录中的 `.git_archival.txt`，构建脚本从中读取归档对应的提交。
+也可直接运行 `python -m http.server 8000 --directory dist`。构建结果位于 `release/v0.13.0/`。网页包内的 `version.json` 记录发行提交、材料版本与场景模型版本。相图的双语及触屏回归使用 Python Playwright，启动本地服务后执行 `python tests/phase_browser.py http://127.0.0.1:8000/`，需要 Chrome、Firefox 和 WebKit。下载源码包时保留根目录中的 `.git_archival.txt`，构建脚本从中读取归档对应的提交。
 
 维护者从 main 手动运行 Pages 工作流，输入已核验的完整提交 SHA。工作流测试该提交、生成网页 ZIP，并将同一 ZIP 解压到独立目录发布。在线试玩与离线包使用同一套静态资源。
 

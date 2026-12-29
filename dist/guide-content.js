@@ -1,5 +1,17 @@
 // Offline reading text. Link sources for their specific claims; illustrations are drawn locally.
 export const references = {
+  limits: ["ISO 286-1:2010 · Limits, deviations and fits","https://www.iso.org/standard/45975.html"],
+  grades: ["ISO 286-2:2010 · Standard tolerance classes","https://www.iso.org/standard/54915.html"],
+  example: ["De Anza College · Engineering Graphics, Table 16.4","https://www.deanza.edu/dmt/documents/books/egd_lamit/EGD_Chapter_16.pdf#page=55"],
+  nist: ["NIST · Measurement uncertainty","https://physics.nist.gov/cuu/Uncertainty/basic.html"],
+  nistB: ["NIST · Type B evaluation","https://pml.nist.gov/cuu/Uncertainty/typeb.html"],
+  tool: ["Mitutoyo · Quick Guide to Precision Measuring Instruments","https://www.mitutoyo.com/webfoo/wp-content/uploads/US-1005_Mitutoyo_Catalog.pdf#page=178"],
+  shape: ["Keyence · Form tolerance","https://www.keyence.com/ss/products/measure-sys/gd-and-t/type/form-tolerance.jsp"],
+  roughness: ["NIST · Surface texture","https://www.nist.gov/system/files/documents/calibrations/asm-hb18.pdf"],
+  recovery: ["MIT OCW · Recovery and recrystallization","https://ocw.mit.edu/courses/3-40j-physical-metallurgy-fall-2009/resources/mit3_40jf09_lec1011/"],
+  weld: ["TWI · Arc energy and heat input","https://www.twi-global.com/technical-knowledge/faqs/faq-what-is-the-difference-between-heat-input-and-arc-energy"],
+  castingProcess: ["Open University · Casting processes","https://www.open.edu/openlearn/science-maths-technology/design-innovation/manufacturing/content-section-2.4"],
+  tension: ["Michigan Tech · Tensile test","https://www.mtu.edu/materials/k12/experiments/tensile/"],
   okamoto: ['H. Okamoto · The C-Fe (Carbon-Iron) System (1992), Table 1, Figs. 1 & 7, p. 550', 'https://doi.org/10.1007/BF02665767'],
   diagram: ['Iowa State · 铁碳平衡图，教学坐标（wt%C、°C）', 'https://faculty.sites.iastate.edu/tec/files/inline-files/L19%20-%20Phase%20Equilibria%205.pdf#page=29'],
   heat: ['Speer 与 Gaster · 钢的奥氏体化、温度与动力学', 'https://wpfiles.mines.edu/wp-content/uploads/aspprc/ResearchMaterials/Publications/566-Speer.pdf'],
@@ -22,6 +34,18 @@ function chapter(id, title, group, intro, paragraphs, related, sources = [], fig
 }
 
 export const topics = [
+  chapter('discover','从一度温差开始','学习路径','打开相图，选共析转变，再点低 1 °C。找一找有几种相，珠光体又在哪里？',
+    ['想亲手做？返回台面，用左右键选择钢块，按 E 打开热处理。指向一个选项按 i 看说明，触屏可长按。Esc 逐层返回。'],["phase-diagram","praxis","handling"],["steel","strength"],'discover'),
+  chapter('praxis','材料实验','学习路径','先看基线，预测会发生什么，再改变一个条件。用同一试样的起点重复实验。',
+    ['试算独立于台面。要追踪一件真实的沙盒试样，返回台面后按 E 打开试样对照。'],["discover","phase-diagram","measurement","notebook"],["strength","recovery","kinetics","kinetics-paper","weld","castingProcess","tension"],'praxis'),
+  chapter('measurement','量具与读数','学习路径','先校零，再装入工件。重复接触，检查读数的离散程度。',
+    ['本实验使用理想基准和可重复的合成误差。生产检验还要考虑校准、温度、接触力和工件几何。'],["fits","geometry","precision","discover"],["tool","nist","nistB"],'measurement'),
+  chapter('fits','尺寸公差与配合','学习路径','把孔和轴的尺寸放在同一条零线上，试着让每一对都能滑入。',
+    ['极限尺寸按最坏情况组合。轴与孔同轴、正圆且刚性。图中径向差异已放大。'],["measurement","geometry","precision","discover"],["limits","grades","example"],'fits'),
+  chapter('geometry','几何公差与粗糙度','学习路径','把实测形状与理想轮廓对齐，观察最先越界的位置。',
+    ['按指定的合成几何与有限采样演示公差带。真实验收需要明确基准、滤波、提取和评价方法。'],["fits","measurement","precision","discover"],["shape","roughness"],'geometry'),
+  chapter('precision','精密制造沙盒','学习路径','选加工和检验方案。相同种子下，再做一批，比较每对成功装配的成本。',
+    ['散差、工时和费用都是可检查的教学假设。更换工艺后，对比错收和错拒造成的损失。'],["fits","measurement","geometry","discover"],["limits","nist"],'precision'),
   chapter('foundry','坩埚、分流与脱模','动手','在 B 的工具页取坩埚和模具，把同一批材料分配成可以继续加工的铸件。',[
     '对空容器用 E → 装入材料，选择能放进空腔的独立固体，或已完全熔清的物料。用批次热处理加热，等加热结束并确认完全液态后拿起坩埚。E → 浇注到…选择开口朝上、已经落稳的模具，拿持弹簧会抬升、移动并倾转容器。碰到阻挡会脱手并停止。',
     '液面随重力改变方向，填充量读取实际批次质量。Esc 可随时停止，已进入模具的质量保留。扶正供料容器后可换另一模具，余料仍可使用。满容量时停止，倾倒到空处时物料仍保留在容器中。流速和受约束液面属于教学示意，自由飞溅及铸造缺陷尚未建模。',

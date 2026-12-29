@@ -1,3 +1,4 @@
+import {nearest} from './phase-map.js';
 import { CONST, coexistence, equilibrium, PHASES, reactions, reactionEnds } from './science.js';
 
 export const fullView = Object.freeze([CONST.MIN_C, CONST.MAX_C, CONST.MIN_T, CONST.MAX_T]);
@@ -119,7 +120,7 @@ function diagram(view,p,width,height) {
     <g clip-path="url(#pd-clip)" class="pd-marker"></g>`;
 }
 
-export function mountChart(host, label, pick, changed) {
+export function mountChart(host, label, pick, changed, preview) {
   const svg=host.ownerDocument.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('role','img');
   svg.setAttribute('aria-label',label);
@@ -177,6 +178,7 @@ export function mountChart(host, label, pick, changed) {
     return b ? {center:[(a[0]+b[0])/2,(a[1]+b[1])/2],span:Math.hypot(a[0]-b[0],a[1]-b[1])}
       : {center:a,span:0};
   }
+  svg.onpointerleave=()=>preview?.(null);
   svg.onpointerdown=e=>{
     const pt=local(e);
     if (e.button!==0 || !p?.inside(pt) || pointers.size>=2) return;
@@ -185,7 +187,12 @@ export function mountChart(host, label, pick, changed) {
     drag={...gesture(),moved:pointers.size>1};
   };
   svg.onpointermove=e=>{
-    if (!pointers.has(e.pointerId)) return;
+    if (!pointers.has(e.pointerId)) {
+      if(!p || pointers.size || e.pointerType==='touch')return;
+      const at=local(e);
+      preview?.(p.inside(at)?nearest(p,at)??{at:p.point(at)}:null);
+      return;
+    }
     pointers.set(e.pointerId,local(e));
     const {center,span}=gesture();
     const [x,y]=drag.center;
@@ -201,7 +208,9 @@ export function mountChart(host, label, pick, changed) {
       const at=local(e);
       if (p.inside(at)) {
         const [c,t]=p.point(at);
-        pick(+c.toFixed(3),Math.round(t));
+        const hit=nearest(p,at);
+        if(hit)pick(...hit.at,hit.item);
+        else pick(+c.toFixed(3),Math.round(t));
       }
     }
   };

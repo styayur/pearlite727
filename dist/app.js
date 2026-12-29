@@ -1,3 +1,4 @@
+import {installLearning} from './learning.js';
 import {installLanguage,languageControl,localize} from './i18n.js';
 import { Workshop, byId, tick } from './workshop.js';
 import { createBench } from './bench-view.js';
@@ -289,6 +290,7 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Escape') {e.preventDefault();interrupt();if(inventory.isOpen()){closeInventory();return}if(pop.open){pop.back();if(!pop.open)close()}return}
   if(e.target.closest?.('input,textarea,select,[contenteditable=true]') && !['i','b'].includes(e.key.toLowerCase()))return;
   if(e.target.closest?.('input[type=text],input[type=search],textarea,[contenteditable=true]'))return;
+  if(e.target.closest?.('#learning') && ['Enter',' '].includes(e.key))return;
   const k=e.key.toLowerCase();
   if(k==='b' && !e.repeat) {e.preventDefault();if(inventory.isOpen())closeInventory();else openInventory();return}
   if(inventory.isOpen()) {
@@ -331,6 +333,7 @@ window.addEventListener('pageshow',()=>{last=performance.now()});
 const deepLink=()=>{if(location.hash.startsWith('#guide/'))guide(location.hash.slice(7))};
 window.addEventListener('hashchange',deepLink);
 let last=performance.now(), elapsed=0, physicsTime=0, wasActive=false;
+installLearning((key,source)=>guide(key,null,undefined,source));
 redraw();canvas.dataset.ready='true';deepLink();
 function frame(now) {
   const dt=Math.min(.08,Math.max(0,(now-last)/1000));
