@@ -40,12 +40,14 @@ body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidde
 .history-track figure img{width:100%;height:auto;display:block}
 .history-track figcaption{font-size:12px}
 
-#learning {position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:12px;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100vw - 145px)}
+#learning {position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:12px;display:flex;align-items:start;gap:4px;max-width:calc(100vw - 145px)}
 #learning :is(select,button) {background:#f8faf6dc;border:1px solid #a0b1a6;color:#254d42;border-radius:6px;padding:6px 9px;font-size:14px;min-height:40px;max-width:100%}
-#learning #first-step {position:absolute;top:calc(100% + 6px);left:0;width:max-content;max-width:min(78vw,300px);font-size:13px;text-align:start;white-space:pre-line}
+#learning #first-step {position:fixed;bottom:17%;left:50%;transform:translateX(-50%);width:max-content;max-width:min(86vw,580px);font-size:13px;text-align:center;white-space:pre-line}
 body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidden]),#menu:not([hidden])) #learning {display:none}
 @media(max-width:480px){
  #learning {max-width:calc(100vw - 113px)}
+ #learning select {min-width:0;flex:1 1 auto}
+ #learning #learn-go {flex:none;max-width:45%;line-height:1.2;max-height:64px}
  #learning :is(button,select) {font-size:12px;min-height:44px;padding:4px}
 }
 @media(prefers-reduced-motion:reduce){#hint {animation:none}}

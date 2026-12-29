@@ -27,6 +27,8 @@ export function installLearning(open) {
     select.replaceChildren(...Object.entries(modes).map(([key,name])=>new Option(label(name,true),key)));
     select.value=mode;
     launch.textContent=label(({discovery:"从这里开始",laboratory:"选实验",sandbox:"手册"})[mode],true);
+    if(matchMedia('(max-width:480px)').matches)launch.textContent=label(
+      ({discovery:"开始",laboratory:"选实验",sandbox:"手册"})[mode],true);
     tip.hidden=!!seen||mode!=='discovery';
     tip.textContent=label("初次见面？试着把钢冷却一度，看看里面多了什么。");
   }

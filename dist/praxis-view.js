@@ -180,4 +180,7 @@ export function praxis(host){
       });
     }
     const links=row(host);
-    for(const [key,title] of [['measurement',"量具与读数"],['precision',"精密制
+    for(const [key,title] of [['measurement',"量具与读数"],['precision',"精密制造沙盒"],['discover',"双语词典"]])link(links,key,title);
+  }
+  return mountLab(host,render,stop);
+}
