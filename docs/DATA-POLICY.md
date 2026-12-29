@@ -1,5 +1,35 @@
 # 数据与模型规范
 
+## v0.13.0 · Paideia
+
+本节核对日期为 2026-12-29。新图均由本地代码绘制，教学解释由项目撰写。引用资料用于核对概念与少量事实，不分发外部教材插图、标准表格或第三方软件。授权范围仍按 LICENSING.md 与 licensing.json。原 MC-2-2 曲线继续按 CC BY 4.0 署名。
+
+### 相图与反应进度
+
+沿用下文 [Fe–Fe₃C 数据集](#fe-diagram) 的 fe-fe3c-teaching-v2。科学审计交叉对照 [Okamoto 1992](https://doi.org/10.1007/BF02665767)、[NIST 教学图](https://www.nist.gov/system/files/documents/mml/msed/thermodynamics_kinetics/Diffusion-data-need-for-Heat-Treating-Industries-1.pdf#page=4) 和 [AUST 工程材料实验讲义](https://www.aust.edu/lab_manuals/MPE/IPE/1_2/IPE%201212_Engineering%20Materials%20Sessional_Lab%20Manual.pdf#page=28)。温度与成分为约定教学锚点，线性内插的小数位只为复算。0.76、2.14、6.67 与其他图的 0.77、2.11、6.70 不能拼接。平衡温度与实测加热、冷却临界温度分开使用。
+
+令三相的碳质量百分比分别为 a < b < d，合金成分为 c。中间相能占的最大质量分数 m = min((c−a)/(b−a), (d−c)/(d−b))。反应进度 f 在 0 和 1 之间，包晶取中间相比例 x = mf，共晶和共析取 x = m(1−f)。右相质量分数为 (c−a−x(b−a))/(d−a)，余量属于左相。恰在两外端只能有对应单相。平衡查询没有指定 f 时仍返回未定。滑块是转变量假设，时间播放、形核位置、包覆层、共生前沿、珠光体图案均为示意，不能读出显微尺度或暴露时间。
+
+### 材料实验的物理输入
+
+- 晶胞按周期边界数位置，空位是给定计数。固溶只区分位置与分母。[MIT 物理冶金](https://ocw.mit.edu/courses/3-40j-physical-metallurgy-fall-2009/pages/lecture-notes/)和[恢复与再结晶讲义](https://ocw.mit.edu/courses/3-40j-physical-metallurgy-fall-2009/resources/mit3_40jf09_lec1011/)用于核对物理过程。热处理沿用台面归一化示意路径，未校准阻力与实际强度之间的关系。[剑桥钢的显微组织](https://www.phase-trans.msm.cam.ac.uk/2008/Steel_Microstructure/SM.html)用于交叉检查。
+- TTT 与 CCT 以 [Bloder 等公开数据 v1.0](https://zenodo.org/records/15487157) 及[论文](https://doi.org/10.1016/j.mtla.2025.102637)为依据。由现有重采样点求首次从低于阈值到达到阈值的线性内插。仅限 MC-2-2 在 960 °C 奥氏体化 1800 s 的实验条件。等温记录从保持开始计时，连续冷却从约 519 °C 的记录开始计时。没有用它们拼接完整起止曲线。实测插值依然受重采样误差影响。
+- [拉伸试验教学](https://www.mtu.edu/materials/k12/experiments/tensile/)和 [MIT 力学定义](https://web.mit.edu/course/3/3.11/www/pset03/Definitions.pdf)用于核对工程应力、应变与韧性。拉伸折线预设应变 0.002 处应力为峰值的 65%，在断裂应变的 72% 处达峰值，断裂处为峰值的 75%。用梯形积分，MPa 等价于 MJ/m³。维氏压痕按 [KIT 实验讲义](https://www.iam.kit.edu/wk/downloads/metallo/Lab_Course_Notes_en.pdf#page=15)和理想压头几何推算，系数 2 sin(68°)/9.80665 ≈ 0.1891。试验力用 N，平均对角线用 mm。未指定完整试验规范。
+- [开放大学制造课程](https://www.open.edu/openlearn/science-maths-technology/design-innovation/manufacturing/content-section-2.4)与 [TWI 焊接能量说明](https://www.twi-global.com/technical-knowledge/faqs/faq-what-is-the-difference-between-heat-input-and-arc-energy)用于工艺概念。铸造用体积平衡 max(0, V−(V+补液)(1−收缩率))。车削用切去环形截面积乘每分钟轴向进给。电弧焊用恒定电功率除以焊速，未乘热效率。
+
+### 计量依据和范围
+
+- [ISO 286-1:2010](https://www.iso.org/standard/45975.html) 和 [ISO 286-2:2010](https://www.iso.org/standard/54915.html) 均为第二版，目录列有 Cor 1:2013，2026 年复审确认。术语和基准制按目录的范围使用。仅采用 18 < D ≤ 30 mm 的 IT6、IT7、IT8 三个教学宽度 13、21、33 µm，由 [De Anza College 教材表 16.4](https://www.deanza.edu/dmt/documents/books/egd_lamit/EGD_Chapter_16.pdf#page=55) 和 [SKF 维护手册附录 C](https://web.mit.edu/2.70/Reading%20Materials/SKF-bearing-maintenance-handbook.pdf#page=389) 交叉核对。没有复制完整公差表，没有给自定偏差套用字母代号，未援引 GB/T 表。H 的 EI 为零，h 的 es 为零。最小间隙 Dmin−dmax，最大间隙 Dmax−dmin，带符号值跨零为过渡。正负区间边界恰好为零时分别按间隙和过盈判断。对应轴向尺寸链是另一个理想算例。
+- [Mitutoyo 量具指南](https://www.mitutoyo.com/webfoo/wp-content/uploads/US-1005_Mitutoyo_Catalog.pdf#page=178)、[极限量规讲义](https://mrcet.com/downloads/digital_notes/ME/III%20year/MSE%20%20Digital%20Notes.pdf#page=36)与 [NIST 坐标测量说明](https://www.nist.gov/news-events/news/2016/11/big-g-redux-solving-mystery-perplexing-result)。仪器分度为教学选择，显示按最近一格取整，正负半格均向正方向。量规采用包含极限的理想判定。CMM 在 Z = 5 mm 的圆上按 120° 取三点，已作测头半径补偿，按等距方程解圆心与直径。
+- [NIST 不确定度定义](https://physics.nist.gov/cuu/Uncertainty/basic.html)和 [B 类评定](https://pml.nist.gov/cuu/Uncertainty/typeb.html)。独立重复测量均值采用 uA = s/√n。假定另有一个独立均匀分布的 ±半分度读数项，uB = 分度/√12，合成用平方和开方。单次不估 uA。量化可能已经影响离散程度，实际预算要避免重复计入。模拟接触误差为两独立均匀数之和减一再乘 1.5 个分度。共同零偏为两格，独立于接触误差，未计入上述合成量。
+- [几何形状公差](https://www.keyence.com/ss/products/measure-sys/gd-and-t/type/form-tolerance.jsp)、[几何公差框格](https://www.keyence.com/ss/products/measure-sys/gd-and-t/basic/tolerance-entry-frame.jsp)和 [NIST 表面纹理](https://www.nist.gov/system/files/documents/calibrations/asm-hb18.pdf)。直线、平面用对称弓形，圆与圆柱用三叶形和等距截面。理想基准确定方向，位置度为平直无倾斜轴的直径公差，跳动为半径 10 mm 的偏心圆。只评价给定合成形状和有限样点，不提供任意点云的最小区域优化。Ra、Rq 从已去形状与波纹的整周期等间隔轮廓求得，不做仪器滤波或标准符合性声明。图中同尺度指逻辑坐标，屏幕不具物理标尺校准。
+
+### 制造沙盒
+
+样本是 20 mm 的刚性孔轴。孔偏差 [0,21] µm，轴偏差 [−18,−5] µm，目标实际间隙 [5,39] µm。种子控制相互分开的加工、检验和无放回抽配序列。线性同余序列与 Box–Muller 变换只用于可重做的教学抽样。孔轴以区间中点为均值，轴可另加偏移。加工标准差和每件工时分别设为 12/18、5/32、2/70（标准差用 µm，工时用 s）。测量标准差、分度与工时分别为 (10,50,3)、(2,10,9)、(1,1,22)，单位依次为 µm、µm、s。装配每次占用 6 s。均为假设，不构成设备报价或工艺能力承诺。
+
+放行按量化示值，配对验收按真实间隙。真实合格率按全部工件，装配成功率按已配对数量，单位工时为全部加工、检验与装配工时除以成功对数。分母为零时不显示比率或单位工时。直方图每格 5 µm，左右端分别合并小于 −30 和大于等于 30 µm 的观测值。真实生产还要考虑相关漂移、几何、表面、温度和测量决策规则。
+
 ## v0.12.0 · Materials in Motion
 
 试样对照复用材料来源、相图、组织采样、塑变和时间记录。实测 MC-2-2、Ovako 047A 参考行、illustrative 现场阻力与平衡质量分数分开呈现。示意步与实测秒分列。归一化焓 H=m[T+100(1−f)] 只核对同一模型的转移，不代表能量单位。无确定固相比例时不报告 H。快照与 JSON 中的实验摘要均不进入活动材料质量。

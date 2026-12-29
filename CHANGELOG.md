@@ -1,5 +1,15 @@
 # 版本记录
 
+## v0.13.0 · Paideia
+
+左上角选择**探索**，从一度温差进入双语词典和铁碳相图。选择**实验模式**，可以先预测，再操作十四项材料实验，对照结果和回放快照。选择**沙盒**，继续使用完整台面、库存、加工、剖视与试样记录。三种模式可随时切换，工件和存档格式保持不变。
+
+**计量实验**提供游标卡尺、外径千分尺、百分表、塞规、环规和三坐标截圆。调节孔轴公差带，观察装配与尺寸链。按同一随机种子比较加工、分选、装配成功率和工时。几何实验覆盖八种公差和轮廓 Ra、Rq。
+
+Choose **Discovery** to explore a one-degree change, **Laboratory** for repeatable trials and dimensional inspection, or **Sandbox** for the full workshop. Use the language control for Chinese, English or parallel text. The teaching models do not certify production parts.
+
+相图加上地标与边界预览、假定反应进度、杠杆目标和四条材料路径。实测 MC-2-2 只在原记录内插值。修正了生产校验器与 Pages 许可入口之间的差异。应用与历史文件的授权范围未变。
+
 ## v0.12.0 · Materials in Motion
 
 用 E → 试样对照打开双试样工作台，选择实物或已装料容器。记录关键状态，返回现场继续热处理、加工，再选择 ◆ 快照比较。热曲线、材料中面、来源质量、平衡相和组织进度均来自现场。导出实验 JSON、CSV 或 PNG。用保存与载入 → 导入现场 JSON 复现实验。记录不增加台面质量。旧存档可继续使用。

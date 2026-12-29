@@ -1,5 +1,11 @@
 // Title, introduction, then one translation per source paragraph. Derived entries share their parent body.
 export const handbook = {
+  discover: ["Start with one degree","Open the phase map, select Eutectoid and step down 1 °C. Count the phases. Where is pearlite?","Back at the bench, select steel with the arrow keys and press E for heat treatment. Hover and press i or long press for help. Esc goes back one level."],
+  praxis: ["Materials laboratory","Inspect the baseline, make a prediction and vary one condition. Repeat from the same initial state.","Trials leave the bench untouched. Press E on the bench to compare your own specimens."],
+  measurement: ["Instruments and readings","Set zero before loading. Repeat contact and compare the spread of readings.","The reference is ideal and errors are synthetic and repeatable. Industrial inspection also requires calibration, temperature, force and part geometry."],
+  fits: ["Limits and fits","Place both size zones on one zero line. Can every shaft slip into every hole?","Limits use worst-case combinations. Parts are coaxial, round and rigid. Radial differences are magnified."],
+  geometry: ["Geometry and roughness","Compare the sampled feature with its ideal profile and look for the first point outside the zone.","The zones apply to specified synthetic features and finite samples. Real acceptance requires datum, filtering, extraction and evaluation rules."],
+  precision: ["Precision workshop","Choose a process and an inspection plan. Reuse the seed to compare costs per successful assembly.","Scatter, time and cost are explicit teaching assumptions. Compare the effect of false acceptance and rejection."],
   "notebook": [
     "Specimen comparisons and records",
     "Press E on the bench or on a separate specimen and choose Compare specimens. Progress pauses while the comparison is open and resumes on exit.",

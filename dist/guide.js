@@ -1,3 +1,9 @@
+import {experiments} from './guide-experiments.js';
+import {names as instruments} from './instruments.js';
+import {fits} from './fits-view.js';
+import {features} from './geometry-lab.js';
+import {lines} from './phase-map.js';
+import {glossary,termMatches,discover} from './knowledge.js';
 import { topics, anchorFor, references } from './guide-content.js';
 import { constituents, presets } from './materials.js';
 import { mountFigure } from './guide-figures.js';
@@ -32,10 +38,22 @@ function chapterLink(doc, id) {
   return link;
 }
 
+// Index the same labels and explanations users encounter inside the figures.
+const experimentIndex={
+  praxis:["焊接",...Object.values(experiments).flatMap(([title,metric,,,controls,why])=>
+    [title,metric,why,...Object.values(controls).map(p=>p[0])])],
+  measurement:Object.values(instruments),
+  geometry:Object.values(features).flat(),
+  fits:[...Object.values(fits),"基孔制","基轴制","尺寸链",'IT6 IT7 IT8'],
+  precision:["合格率","误差分布","装配成功率"],
+  'phase-diagram':['A1 A3 A4 Acm',...lines.flatMap(l=>[l.id,l.note])]
+};
 export function searchTopics(query) {
   const words = query.trim().normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
   return topics.filter(topic => {
-    const text = [topic.id, topic.title, topic.intro, ...topic.paragraphs, ...handbook[topic.id], ...topic.paragraphs.map(english)].join(' ').normalize('NFKC').toLowerCase();
+    if(topic.id==='discover' && glossary.some(t=>termMatches(t,words)))return true;
+    const labels=experimentIndex[topic.id]??[];
+    const text = [...labels,...labels.map(english),topic.id, topic.title, topic.intro, ...topic.paragraphs, ...handbook[topic.id], ...topic.paragraphs.map(english)].join(' ').normalize('NFKC').toLowerCase();
     return words.every(word => text.includes(word));
   });
 }
@@ -138,7 +156,23 @@ export function openGuide(host, { anchor, item = null, scene, sampleIndex, coord
     if (intro) article.append(node(doc, 'p', topic.intro));
     const figure = topic.figure && node(doc, 'figure');
     if (figure) article.append(figure);
-    for (const p of topic.paragraphs) article.append(node(doc, 'p', p));
+    const learning=doc.documentElement.dataset.learning??'discovery';
+    if(learning==='laboratory'&&topic.group==="学习路径"){
+      const paths=node(doc,'div','','pg-links lab-navigation');
+      for(const id of ['praxis','phase-diagram','measurement','fits','geometry','precision']){
+        if(id!==active)paths.append(chapterLink(doc,id));
+      }
+      article.insertBefore(paths,figure??null);
+    }
+    let reading=article;
+    for(const [i,p] of topic.paragraphs.entries()){
+      if(i===1&&learning==='discovery'){
+        reading=node(doc,'details');
+        reading.append(node(doc,'summary',"展开原理与边界"));
+        article.append(reading);
+      }
+      reading.append(node(doc,'p',p));
+    }
     if (topic.sources.length) {
       const details = node(doc, 'details');
       details.append(node(doc, 'summary', '出处与适用范围'));
@@ -157,7 +191,8 @@ export function openGuide(host, { anchor, item = null, scene, sampleIndex, coord
     more.append(node(doc, 'h2', active === 'index' ? '从这里读起' : '接着读'));
     for (const id of topic.related) more.append(chapterLink(doc, id));
     article.append(more);
-    if (figure) releaseFigure = mountFigure(figure, topic.figure, item, sampleIndex, coordinate, onProbe);
+    if(topic.figure==='discover')discover(figure);
+    else if (figure) releaseFigure = mountFigure(figure, topic.figure, item, sampleIndex, coordinate, onProbe);
     directory(false);
     drawList();
     article.scrollTop = 0;
@@ -199,7 +234,7 @@ export function openGuide(host, { anchor, item = null, scene, sampleIndex, coord
   function navigationKeys(e) {
     if (!root.contains(e.target) && e.target!==doc.body) return;
     if(e.key==='Tab' && host.id==='reader') {
-      const controls=[...root.querySelectorAll('button,a[href],input,select,summary')].filter(n=>!n.disabled && n.getClientRects().length);
+      const controls=[...root.querySelectorAll('button,a[href],input,select,summary,[tabindex="0"]')].filter(n=>!n.disabled && n.getClientRects().length);
       const first=controls[0],last=controls.at(-1);
       if(e.shiftKey && doc.activeElement===first || !e.shiftKey && doc.activeElement===last) {
         e.preventDefault();(e.shiftKey?last:first)?.focus();

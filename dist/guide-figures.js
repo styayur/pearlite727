@@ -1,3 +1,8 @@
+import {precision} from './precision-view.js';
+import {fitsLab} from './fits-view.js';
+import {geometryLab} from './geometry-lab.js';
+import {instruments} from './instruments.js';
+import {praxis} from './praxis-view.js';
 import { phaseFigure } from './phase-workbench.js';
 import { pureIronState } from './science.js';
 import { simulateCooling } from './thermal.js';
@@ -283,6 +288,11 @@ function cctValue(curve, seconds) {
 }
 
 export function mountFigure(host, kind, item, sampleIndex, coordinate, onProbe) {
+  if (kind === 'praxis') return praxis(host);
+  if (kind === 'measurement') return instruments(host);
+  if (kind === 'geometry') return geometryLab(host);
+  if (kind === 'fits') return fitsLab(host);
+  if (kind === 'precision') return precision(host);
   if (kind === 'kinetics') return kineticsFigure(host, item);
   if (kind==='phase') return phaseFigure(host,item,coordinate,onProbe);
   if (kind==='curve'||kind==='pure') return curveFigure(host,item,kind==='pure',sampleIndex);

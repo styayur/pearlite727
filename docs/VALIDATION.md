@@ -1,5 +1,55 @@
 # 验收记录
 
+## v0.13.0 · Paideia
+
+2026-12-29，从 origin/main 的 6b24d019da47b227e4198dba4b1bd0e14c540c0f 施工。基线 167 项测试，加入 16 项后本地 Node 24.24.0 执行 183 项通过，未跳过。工作台记录、存档协议、相图坐标集、MC-2-2 曲线未迁移。独立审查分为 P0/P1、P2、P3 三组只读复算，未将自动审查当作人工签字。
+
+| 阶段 | 新增核对 | 审查后修复 |
+| --- | --- | --- |
+| P0 | 双语索引、无效模式回退、浏览器键盘与触屏 | 恢复返回后的快捷键，切模式不再抢焦点，持久化偏好与场景分开 |
+| P1 | 12 个相区、17 条线段、16 个地标、守恒与两侧极限 | 地标优先拾取，单独处理先共析铁素体。独立扫描 151500 组反应，碳质量误差最大约 1.8×10⁻¹⁵ |
+| P2 | 14 项实验、上下界、工作台工艺、阈值缺测 | 修正回放游标、双语重复、待执行状态与图形裁剪。独立遍历 28626 组参数，并复算 144 个阈值 |
+| P3 | 1458 组孔轴极限、通止规、三点圆、八种几何公差、Ra 与 Rq、批次统计 | 校正微分筒比例、半格和零偏，区分无配对与失败，防止止端提前给结果 |
+
+独立批次复算覆盖 270 批、64297 对。种子 727 默认精车和千分尺的复核基准是 200 件中实际合格 182 件，检验放行 160 件，错收 1 件、错拒 23 件。抽配 61 对均满足间隙要求，38 件放行件没有配对，总设备工时 8566 s。此结果只适用于指定模型和参数。
+
+### 重跑
+
+在仓库根目录依次执行以下命令。浏览器脚本用 Python Playwright 和已安装的 Chrome、Firefox、WebKit。axe-core 4.10.3 仅装在本地测试目录，不随站点发布。
+
+```sh
+node --test tests/*.test.mjs
+python scripts/build.py
+python -m http.server 8727 --bind 127.0.0.1 --directory dist
+```
+
+另开一个终端，设 URL 为 http://127.0.0.1:8727/ ，执行以下检查。
+
+```sh
+python tests/paideia_browser.py URL artifacts/paideia
+python tests/languages.py URL artifacts/languages
+python tests/phase_browser.py URL
+python tests/guide_browser.py
+python tests/motion_browser.py URL artifacts/motion 13
+python tests/paideia_audit.py URL path/to/axe.min.js
+```
+
+### 桌面与触屏仿真
+
+Chrome 159.0.8154.113、Firefox 162.0.1、WebKit 27.2 分别执行 1200×800 和 360×800 的完整 Paideia 交互，无页面异常或横向溢出。另用 320×780 中英对照、1200×780 英文运行 16 个页面组合的 axe-core WCAG 2.0/2.1 A、AA 自动规则。首轮相图预览不可键盘滚动，修复后零报告项。还测试词典输入 HTML 字符串不会创建元素。自动规则不能替代读屏软件、实体触屏或校准仪器。
+
+下表为一次本地复跑。首屏到 ready 用导航起点计时，输入为连续发出 20 次 input 事件的单次均值，单位 ms，包含同步 JS 和 DOM 操作，不代表帧间隔或完整绘制时间。首屏未加载实验模块。
+
+| 浏览器与布局 | ready | 相图 | 材料 | 读数 | 几何 | 配合 | 制造 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| chrome-desktop | 1387 | 0.53 | 0.03 | 0.03 | 0.44 | 0.91 | 0.06 |
+| chrome-mobile | 674 | 0.34 | 0.03 | 0.01 | 0.32 | 0.53 | 0.03 |
+| firefox-desktop | 743 | 1.1 | 0.05 | 0 | 2 | 2.65 | 0.05 |
+| firefox-mobile | 532 | 1.75 | 0.1 | 0.05 | 2.2 | 3.15 | 0 |
+| webkit-desktop | 578 | 1.05 | 0.05 | 0.05 | 0.55 | 1.05 | 0.35 |
+| webkit-mobile | 659 | 0.9 | 0.05 | 0.05 | 0.8 | 2.85 | 0.05 |
+
+
 ## v0.12.0 · Materials in Motion
 
 tests/notebook.test.mjs 覆盖试样快照、超过 48 条的操作档案、旧存档默认值、损坏记录、混合批次、实测分轨及导入后逐步复算。tests/motion_browser.py URL 目录 12 用公共控件验证热过程、相图、加工、标记前后状态、导出三种文件、重新导入及移除快照。浏览器触屏为仿真。另运行 node --test tests/*.test.mjs、tests/languages.py、tests/phase_browser.py、tests/bench_consolidation.py --soak 与 tests/bench_app.py --churn。

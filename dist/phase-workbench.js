@@ -1,3 +1,4 @@
+import {mapLesson} from './phase-lesson.js';
 import {historyTrack} from './history-track.js';
 import {mode,pair,setLanguage} from './i18n.js';
 import { CONST, PHASES, coolingPath, equilibrium, reactionEnds, reactions, slowCooled } from './science.js';
@@ -149,9 +150,10 @@ export function phaseFigure(host,item,coordinate,onProbe) {
   });
   const lang=button(bar,'',()=>setLanguage(mode==='en'?'zh':'en'));
   const graph=element(host,'div','','pg-plot pd-plot');
+  let locked;
   const chart=mountChart(graph,'Fe–Fe₃C',selectPoint,view=>{
     preset.value=Object.keys(views).find(k=>views[k]===view)??'custom';
-  });
+  },hit=>lesson.preview(hit));
   preset.onchange=()=>chart.draw(views[preset.value]);
   const controls=element(host,'div','','pd-actions');
   const buttons=reactions.map(r=>button(controls,'',()=>selectPoint(r.carbon,r.temperature)));
@@ -163,7 +165,9 @@ export function phaseFigure(host,item,coordinate,onProbe) {
   const temp=axisControl(sliders,'T','°C',CONST.MIN_T,CONST.MAX_T,1,v=>selectPoint(c,v));
   sliders.addEventListener('focusin',stop);
   const result=element(host,'p','','pg-readout');
+  result.setAttribute('role','status');
   const detail=element(host,'div','','pd-detail');
+  const lesson=mapLesson(host,graph,selectPoint);
   const probe=specimen && fieldProbe(host,specimen,coordinate,tr,onProbe);
   const track=specimen && historyTrack(host,()=>specimen,frame=>{
     probe.setItem(frame);selectPoint(frame.recipe.carbon,frame.thermal.temperature);
@@ -200,6 +204,7 @@ export function phaseFigure(host,item,coordinate,onProbe) {
     playLabel();
   }
   function playLabel() {
+    result.setAttribute('aria-live',frame?'off':'polite');
     play.textContent=frame ? tr('暂停','Pause') : tr('连续冷却','Cool');
     play.setAttribute('aria-pressed',String(!!frame));
   }
@@ -208,6 +213,7 @@ export function phaseFigure(host,item,coordinate,onProbe) {
   }
   function toggle() {
     if (frame) return stop();
+    locked=null;
     if (t===CONST.MIN_T) t=CONST.MAX_T;
     last=win.performance.now();holdUntil=0;
     frame=win.requestAnimationFrame(advance);
@@ -225,7 +231,8 @@ export function phaseFigure(host,item,coordinate,onProbe) {
     if (t<=CONST.MIN_T) stop();
     else frame=win.requestAnimationFrame(advance);
   }
-  function selectPoint(nextC,nextT) {
+  function selectPoint(nextC,nextT,item) {
+    locked=item;
     stop(); c=nextC; t=nextT;chart.reveal(c,t);update();
   }
   let previousRegion;
@@ -253,6 +260,7 @@ export function phaseFigure(host,item,coordinate,onProbe) {
       reactionEnds(reaction).map(p=>PHASES[p.id].symbol+' '+p.carbon).join(' / ')+' wt% C';
     if (state.regionId==='cementite-melting') text=tr('Fe₃C 亚稳同成分熔化估值','Estimated congruent melting of metastable Fe₃C');
     detail.textContent=text;
+    lesson.update(c,t,state,locked);
     probe?.(state,c);
     if (pathC!==c || journey.lang!==host.lang) {
       path=coolingPath(c);pathC=c;
@@ -282,5 +290,5 @@ export function phaseFigure(host,item,coordinate,onProbe) {
   const refresh=()=>{localize();update()};
   doc.addEventListener('pearlite-language',refresh);
   refresh();
-  return ()=>{track?.dispose();stop();doc.removeEventListener('pearlite-language',refresh);doc.removeEventListener('visibilitychange',hidden);chart.dispose()};
+  return ()=>{lesson.dispose();track?.dispose();stop();doc.removeEventListener('pearlite-language',refresh);doc.removeEventListener('visibilitychange',hidden);chart.dispose()};
 }
