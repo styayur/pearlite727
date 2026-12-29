@@ -1010,7 +1010,7 @@ export const terms = {
   "MIT · 位错运动、晶界和强化机制": "MIT · Dislocations, boundaries and strengthening",
   "英国皇家化学学会 · 铜的熔点与密度": "Royal Society of Chemistry · Copper properties",
   "英国皇家化学学会 · 铝的熔点与密度": "Royal Society of Chemistry · Aluminium properties",
-  "Bloder 等 · 贝氏体等温与连续冷却动力学数据集 v1.0（Zenodo · CC BY 4.0）": "Bloder et al. · Isothermal and continuous cooling bainite data v1.0 (Zenodo, CC BY 4.0)",
+  "Bloder 等 · 贝氏体等温与连续冷却动力学数据集 v1.0（BerndSchuscha 归档 · Zenodo · CC BY 4.0）": "Bloder et al. · Isothermal and continuous cooling bainite data v1.0 (archived by BerndSchuscha, Zenodo, CC BY 4.0)",
   "Bloder 等 · Modeling the bainite transformation kinetics（Materialia · DOI 10.1016/j.mtla.2025.102637）": "Bloder et al. · Modeling the bainite transformation kinetics (Materialia, DOI 10.1016/j.mtla.2025.102637)",
   "探索": "Discovery",
   "沙盒": "Sandbox",

@@ -85,7 +85,7 @@ export function plotLines(g,series,xlabel,ylabel,scope) {
     }else probes.push({points:s.points.map(sample),name:s.name??g.canvas.getAttribute('aria-label'),scatter:s.scatter});
   }
   if(scope)chartProbe(g.canvas,{series:probes,scope,
-    source:scope==='steelCurve'?'Bloder et al. · v1.0 · CC BY 4.0':'Pearlite727 · praxis.js',
+    source:scope==='steelCurve'?'Bloder et al. · BerndSchuscha / Zenodo v1.0 · CC BY 4.0':'Pearlite727 · praxis.js',
     url:scope==='steelCurve'?'https://doi.org/10.5281/zenodo.15487157':null});
 }
 

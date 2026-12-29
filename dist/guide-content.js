@@ -26,7 +26,7 @@ export const references = {
   strength: ['MIT · 位错运动、晶界和强化机制', 'https://ocw.mit.edu/courses/3-40j-physical-metallurgy-fall-2009/pages/lecture-notes/'],
   copper: ['英国皇家化学学会 · 铜的熔点与密度', 'https://periodic-table.rsc.org/element/29/copper'],
   aluminium: ['英国皇家化学学会 · 铝的熔点与密度', 'https://periodic-table.rsc.org/element/13/aluminium'],
-  kinetics: ['Bloder 等 · 贝氏体等温与连续冷却动力学数据集 v1.0（Zenodo · CC BY 4.0）', 'https://zenodo.org/records/15487157'],
+  kinetics: ['Bloder 等 · 贝氏体等温与连续冷却动力学数据集 v1.0（BerndSchuscha 归档 · Zenodo · CC BY 4.0）', 'https://zenodo.org/records/15487157'],
   'kinetics-paper': ['Bloder 等 · Modeling the bainite transformation kinetics（Materialia · DOI 10.1016/j.mtla.2025.102637）', 'https://doi.org/10.1016/j.mtla.2025.102637'],
 };
 

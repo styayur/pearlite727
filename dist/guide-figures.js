@@ -280,7 +280,7 @@ function kineticsFigure(host, item) {
     };
     body.append(svg);
     chartProbe(svg,{series:curves.map(c=>({name:c.label,points:c.points})),scope:'steelCurve',
-      source:'Bloder et al. · v1.0 · CC BY 4.0',url:'https://doi.org/10.5281/zenodo.15487157'});
+      source:'Bloder et al. · BerndSchuscha / Zenodo v1.0 · CC BY 4.0',url:'https://doi.org/10.5281/zenodo.15487157'});
     read.textContent = live ? `现场试样：${live.holdT} °C · 实验 ${number(live.seconds, 1)} s · 贝氏体 ${percent(fractionOf(item))}` :
       '点击曲线族查看同一实验秒各温点的实测转变分数。';
   }

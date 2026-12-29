@@ -46,7 +46,7 @@
 
 [Speer 与 Gaster，2013，图 1–2](https://doi.org/10.31399/asm.hb.v04a.a0005786) 用于区分平衡相界和实际加热、冷却转变。[Bhadeshia 的钢显微组织讲义](https://www.phase-trans.msm.cam.ac.uk/2008/Steel_Microstructure/SM.html) 解释珠光体协同生长。[Rees，第 1.2.1 节](https://www.phase-trans.msm.cam.ac.uk/2007/Rees/Pt1.pdf) 用于核对纯铁磁性与晶型转变。纯铁约 770 °C 的磁性转变标记仅在零碳处显示。
 
-[Bloder 等，MC-2-2 数据，v1.0](https://doi.org/10.5281/zenodo.15487157) 按 CC BY 4.0 使用。这里复用项目既有重采样数据，调整曲线视域、显示刻度与交互读数。图和组织示意均由程序绘制。
+[BerndSchuscha 归档的 MC-2-2 数据 v1.0](https://doi.org/10.5281/zenodo.15487157) 按 CC BY 4.0 使用，关联论文为 [Bloder 等的研究](https://doi.org/10.1016/j.mtla.2025.102637)。这里复用项目既有重采样数据，调整曲线视域、显示刻度与交互读数。图和组织示意均由程序绘制。
 
 ## 复核
 
