@@ -1,3 +1,5 @@
+import {chartProbe} from './chart-probe.js';
+import {say} from './phase-dictionary.js';
 // The SVG uses its own coordinate system so pointer picking also works in scaled narrow layouts.
 export const number = (n, digits = 1) => Number.isFinite(n) ? String(+n.toFixed(digits)) : '未定';
 export const percent = n => Number.isFinite(n) ? number(100 * n) + '%' : '未定';
@@ -31,13 +33,22 @@ export function button(parent, label, fn) {
   b.onclick = fn;
   return b;
 }
-export function plot(parent, { xRange, yRange, xticks, yticks, xlabel, ylabel, label, draw, pick }) {
+export function plot(parent, { xRange, yRange, xticks, yticks, xlabel, ylabel, label, draw, pick, probe }) {
   const [xmin, xmax] = xRange, [ymin, ymax] = yRange;
   const left = 42, right = 410, top = 24, bottom = 191;
   const x = n => left + (n - xmin) / (xmax - xmin || 1) * (right - left);
   const y = n => bottom - (n - ymin) / (ymax - ymin || 1) * (bottom - top);
-  const line = (coords, cls = 'pg-line') => '<polyline class="' + cls + '" points="' +
-    coords.map(([a,b]) => x(a).toFixed(2) + ',' + y(b).toFixed(2)).join(' ') + '"/>';
+  const series=[];
+  function line(coords,cls='pg-line'){
+    if(probe&&['pg-line','pg-baseline'].includes(cls)){
+      const read=(a,b)=>number(a,3)+' '+probe.unit+' · '+number(b,2)+' °C';
+      series.push({get name(){return say(cls==='pg-baseline'?'baseline':'trial')},
+        points:coords.map(([a,b])=>[x(a),y(b),read(a,b)]),
+        interpolate:probe.scope==='ironCurve'?(i,w)=>read(...coords[i].map((v,j)=>v+w*(coords[i+1][j]-v))):null});
+    }
+    return '<polyline class="' + cls + '" points="' +
+      coords.map(([a,b]) => x(a).toFixed(2) + ',' + y(b).toFixed(2)).join(' ') + '"/>';
+  }
   const dot = (a,b,r=4) => '<circle class="pg-dot" cx="' + x(a) + '" cy="' + y(b) + '" r="' + r + '"/>';
   const labelAt = (a,b,text) => '<text x="' + x(a) + '" y="' + y(b) + '" text-anchor="middle">' + text + '</text>';
   // Only module-owned axis and diagram labels enter SVG markup. Item text is rendered with textContent.
@@ -48,6 +59,7 @@ export function plot(parent, { xRange, yRange, xticks, yticks, xlabel, ylabel, l
     line([[xmin,ymax],[xmin,ymin],[xmax,ymin]],'pg-axis') + draw({x,y,line,dot,labelAt}) + '</svg>';
   const svg = parent.firstElementChild;
   svg.setAttribute('aria-label', label);
+  if(probe)chartProbe(svg,{series,...probe});
   svg.onclick = e => {
     const m = svg.getScreenCTM();
     if (!m || !pick) return;

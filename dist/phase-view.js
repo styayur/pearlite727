@@ -1,4 +1,5 @@
-import {nearest} from './phase-map.js';
+import {nearest,candidates,fields,lines,landmarks} from './phase-map.js';
+import {knowledge,catalog,fieldAt} from './phase-knowledge.js';
 import { CONST, coexistence, equilibrium, PHASES, reactions, reactionEnds } from './science.js';
 
 export const fullView = Object.freeze([CONST.MIN_C, CONST.MAX_C, CONST.MIN_T, CONST.MAX_T]);
@@ -97,16 +98,25 @@ function diagram(view,p,width,height) {
     axes.push(text(left-6,y(t)+4,+t.toFixed(2),'end'));
   }
   axes.push(text(left-5,12,'°C','end'),text(right,height-3,'wt% C','end'));
-  for (const {edges:[u,v]} of coexistence) {
-    const points=[u.start,u.end,v.end,v.start].map(([c,t])=>x(c)+','+y(t)).join(' ');
-    body.push(`<polygon points="${points}" fill="${u.phase==='liquid'||v.phase==='liquid'?'#f2e6d7':'#e1ede6'}"/>`);
+  for(const field of fields){
+    const {geometry,id}=knowledge(field);
+    const points=geometry.map(([c,t])=>x(c)+','+y(t)).join(' ');
+    const fill=!field.id.includes('+')?'transparent':field.id.includes('liquid')?'#f3e6d6':'#e2eee6';
+    body.push(`<polygon data-pd="${id}" points="${points}" fill="${fill}"/>`);
   }
-  for (const {start:[c,t],end:[e,f],id} of edges)
-    body.push(`<g data-edge="${id}"><title>${id}</title>`+line(x(c),y(t),x(e),y(f),id==='CD'?'pd-edge pd-estimate':'pd-edge')+'</g>');
-  for (const r of reactions) {
-    const ends=reactionEnds(r), py=y(r.temperature);
-    body.push(line(x(ends[0].carbon),py,x(ends.at(-1).carbon),py,'pd-isotherm'),
-      `<circle cx="${x(r.carbon)}" cy="${py}" r="3" fill="#306c5a"/>`);
+  for (const edge of lines){
+    const {start:[c,t],end:[e,f],id}=edge;
+    const style=t===f?'pd-isotherm':id==='CD'?'pd-edge pd-estimate':'pd-edge';
+    body.push(`<g data-edge="${id}" data-pd="${knowledge(edge).id}">`+line(x(c),y(t),x(e),y(f),style)+'</g>');
+  }
+  for(const point of landmarks){
+    const {id,symbol}=knowledge(point),[c,t]=point.at;
+    const isCentre=reactions.some(r=>r.carbon===c&&r.temperature===t);
+    const marker=point.id==='Curie'?'<path d="M0 -4 L4 0 L0 4 L-4 0Z"/>':
+      '<circle r="'+(isCentre?3.7:2.15)+'"/>';
+    body.push(`<g data-pd="${id}" class="pd-landmark" transform="translate(${x(c)},${y(t)})">${marker}`+
+      (isCentre&&p.w>390||point.id==='Curie'&&p.w>360&&Math.abs(y(CONST.T_EUTECTOID)-y(t))>19
+        ?'<text x="7" y="-5">'+symbol+'</text>':'')+'</g>');
   }
   body.push(fieldLabels(p,view));
   if (b===CONST.MAX_C && l<CONST.T_CEMENTITE_MELT) {
@@ -117,7 +127,8 @@ function diagram(view,p,width,height) {
   return `<defs><clipPath id="pd-clip"><rect x="${left-2}" y="${top-2}" width="${w+4}" height="${d+4}"/></clipPath></defs>
     <rect x="${left}" y="${top}" width="${w}" height="${d}" fill="#fffcf6" stroke="#96aa9c"/>
     <g clip-path="url(#pd-clip)">${body.join('')}</g>${axes.join('')}
-    <g clip-path="url(#pd-clip)" class="pd-marker"></g>`;
+    <g clip-path="url(#pd-clip)" class="pd-marker"></g>
+    <circle class="pd-pointer" r="5" visibility="hidden"/>`;
 }
 
 export function mountChart(host, label, pick, changed, preview) {
@@ -125,30 +136,68 @@ export function mountChart(host, label, pick, changed, preview) {
   svg.setAttribute('role','img');
   svg.setAttribute('aria-label',label);
   host.append(svg);
-  let view=fullView, p, marker, selection, drag;
+  let view=fullView, p, marker, selection, drag, cursor, hover, pinned, comparison, quiet=false, keyboard;
+  let objects=new Map();
+  const highlighted=new Map();
+  svg.setAttribute('tabindex','0');
   const pointers=new Map();
+  function emphasize(cls,item){
+    for(const n of highlighted.get(cls)??[])n.classList.remove(cls);
+    const info=knowledge(item);
+    const next=[objects.get(info?.id??item?.id)].filter(Boolean);
+    if(info&&cls==='pd-active'){
+      const neighbours=info.kind==='region'?[]:info.adjacent.map(id=>objects.get('field/'+id));
+      if(item.start)for(const pt of landmarks){
+        if([item.start,item.end].some(a=>a[0]===pt.at[0]&&a[1]===pt.at[1]))
+          neighbours.push(objects.get(knowledge(pt).id));
+      }
+      related(neighbours);
+    }else if(cls==='pd-active')related([]);
+    highlighted.set(cls,next);
+    for(const n of next)n.classList.add(cls);
+  }
+  function related(nodes){
+    for(const n of highlighted.get('related')??[])n.classList.remove('pd-related');
+    highlighted.set('related',nodes.filter(Boolean));
+    for(const n of highlighted.get('related'))n.classList.add('pd-related');
+  }
+  function show(hit){
+    if(quiet)hit=null;
+    if(hit?.item!==hover?.item)emphasize('pd-active',hit?.item);
+    hover=hit;
+    if(cursor){
+      cursor.setAttribute('visibility',hit?'visible':'hidden');
+      if(hit){
+        cursor.setAttribute('cx',p.x(hit.at[0]));
+        cursor.setAttribute('cy',p.y(hit.at[1]));
+      }
+    }
+    preview?.(hit);
+  }
+  const clear=()=>{keyboard=null;if(hover)show(null)};
   function mark(c,t,state,specimen) {
     selection=[c,t,state,specimen];
     if (!p) return;
     const {x,y,top,bottom}=p, px=x(c), py=y(t);
-    let html=`<path class="pg-cursor" d="M${px},${top}V${bottom}"/>`;
+    let html=`<path data-pd="track" class="pg-cursor" d="M${px},${top}V${bottom}"/>`;
     if(specimen) {
       const col=x(specimen.recipe.carbon);
       if(col>=p.left && col<=p.right) {
         const ys=specimen.thermal.history.map(r=>clamp(top,y(r.T),bottom));
-        html+='<line stroke="#8f6946" stroke-width="3" opacity=".55" x1="'+col+'" x2="'+col+'" y1="'+Math.min(...ys)+'" y2="'+Math.max(...ys)+'"/>';
+        html+='<line data-pd="history" stroke="#8f6946" stroke-width="3" opacity=".55" x1="'+col+'" x2="'+col+'" y1="'+Math.min(...ys)+'" y2="'+Math.max(...ys)+'"/>';
         for(const py of ys)html+='<circle r="1.8" fill="#7a522e" cx="'+col+'" cy="'+py+'"/>';
       }
     }
     if (state.tieLine) {
       const a=x(state.tieLine.left), b=x(state.tieLine.right);
-      html+=`<path class="pd-tie" d="M${a},${py}H${b}"/>`+
+      html+=`<path data-pd="tie" class="pd-tie" d="M${a},${py}H${b}"/>`+
         [a,b].map(v=>`<circle cx="${v}" cy="${py}" r="3.5" fill="#954920"/>`).join('');
     }
-    html+=`<circle class="pg-dot" cx="${px}" cy="${py}" r="5"/>`;
+    html+=`<circle data-pd="sample" class="pg-dot" cx="${px}" cy="${py}" r="5"/>`;
     marker.innerHTML=html;
   }
   function draw(next) {
+    clear();
     view=next;
     const {width,height}=svg.getBoundingClientRect();
     if (width<100 || height<100) return;
@@ -157,7 +206,12 @@ export function mountChart(host, label, pick, changed, preview) {
     svg.dataset.view=view.join(',');
     svg.innerHTML=diagram(view,p,width,height);
     marker=svg.querySelector('.pd-marker');
+    cursor=svg.querySelector('.pd-pointer');
+    objects=new Map([...svg.querySelectorAll('[data-pd]')].map(n=>[n.dataset.pd,n]));
+    highlighted.clear();
     if (selection) mark(...selection);
+    emphasize('pd-pinned',pinned);
+    emphasize('pd-compare',comparison);
     changed(view);
   }
   const local=e=>{
@@ -178,7 +232,47 @@ export function mountChart(host, label, pick, changed, preview) {
     return b ? {center:[(a[0]+b[0])/2,(a[1]+b[1])/2],span:Math.hypot(a[0]-b[0],a[1]-b[1])}
       : {center:a,span:0};
   }
-  svg.onpointerleave=()=>preview?.(null);
+  function find(at,touch=false){
+    const tolerance=touch?10:7;
+    const primary=nearest(p,at,hover?.item,tolerance);
+    if(primary)return {...primary,xy:at};
+    const [c,t]=p.point(at);
+    const pos=[clamp(0,c,CONST.MAX_C),clamp(CONST.MIN_T,t,CONST.MAX_T)];
+    const hit={item:fieldAt(...pos),at:pos,xy:at};
+    if(!selection)return hit;
+    const [C,T,state,specimen]=selection;
+    const dx=Math.abs(p.x(C)-at[0]),dy=Math.abs(p.y(T)-at[1]);
+    const tie=state.tieLine;
+    if(dx<6&&dy<6)return {...hit,overlay:'sample',at:[C,T]};
+    if(tie&&c>=tie.left&&c<=tie.right&&dy<4)return {...hit,overlay:'tie',at:[c,T],tie};
+    if(specimen&&Math.abs(p.x(specimen.recipe.carbon)-at[0])<4){
+      const ys=specimen.thermal.history.map(h=>p.y(h.T));
+      if(at[1]>=Math.min(...ys)-2&&at[1]<=Math.max(...ys)+2)return {...hit,overlay:'history'};
+    }
+    return dx<3?{...hit,overlay:'track',at:[C,t]}:hit;
+  }
+  svg.onpointerleave=clear;
+  svg.onblur=clear;
+  svg.onkeydown=e=>{
+    if(quiet||!p)return;
+    if(e.key==='Escape'&&hover){
+      clear();e.preventDefault();e.stopPropagation();return;
+    }
+    if((e.key==='Enter'||e.key===' ')&&hover){
+      e.preventDefault();
+      const {at,item,xy}=hover;
+      clear();pick(...at,item,candidates(p,xy));return;
+    }
+    const dir=({ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1,Home:0,End:0})[e.key];
+    if(!Number.isFinite(dir))return;
+    e.preventDefault();e.stopPropagation();
+    const i=e.key==='Home'?0:e.key==='End'?catalog.length-1:
+      ((keyboard??(dir>0?-1:0))+dir+catalog.length)%catalog.length;
+    const item=catalog[i],[c,t]=item.at;
+    if(c<view[0]||c>view[1]||t<view[2]||t>view[3])draw(fullView);
+    keyboard=i;
+    show({item,at:item.at,xy:[p.x(c),p.y(t)],keyboard:true});
+  };
   svg.onpointerdown=e=>{
     const pt=local(e);
     if (e.button!==0 || !p?.inside(pt) || pointers.size>=2) return;
@@ -190,7 +284,7 @@ export function mountChart(host, label, pick, changed, preview) {
     if (!pointers.has(e.pointerId)) {
       if(!p || pointers.size || e.pointerType==='touch')return;
       const at=local(e);
-      preview?.(p.inside(at)?nearest(p,at)??{at:p.point(at)}:null);
+      show(p.inside(at)?find(at):null);
       return;
     }
     pointers.set(e.pointerId,local(e));
@@ -207,17 +301,32 @@ export function mountChart(host, label, pick, changed, preview) {
     else if (e.type==='pointerup' && !drag.moved) {
       const at=local(e);
       if (p.inside(at)) {
-        const [c,t]=p.point(at);
-        const hit=nearest(p,at);
-        if(hit)pick(...hit.at,hit.item);
-        else pick(+c.toFixed(3),Math.round(t));
+        const touch=e.pointerType==='touch';
+        const hit=find(at,touch);
+        const [c,t]=hit.at;
+        clear();
+        if(hit.item?.start||hit.item?.notes)pick(c,t,hit.item,candidates(p,at,touch?10:7));
+        else {
+          const sample=hit.overlay==='sample'||hit.overlay==='tie'?[c,t]:[+c.toFixed(3),Math.round(t)];
+          pick(...sample,fieldAt(...sample),[],hit.overlay);
+        }
       }
     }
   };
   const observer=new ResizeObserver(()=>draw(view));
   observer.observe(svg);
   draw(view);
-  return {mark,draw,zoom(factor){
+  return {mark,draw,clear,quiet(value){
+    quiet=value;clear();host.classList.toggle('pd-clean',quiet);
+  },emphasize(item,other){
+    if(item!==pinned){pinned=item;emphasize('pd-pinned',item)}
+    if(other!==comparison){comparison=other;emphasize('pd-compare',other)}
+  },focus(c,t){
+    const span=Math.max(.06,Math.min(2,c*1.6));
+    const a=clamp(0,c-span/2,CONST.MAX_C-span);
+    const b=clamp(CONST.MIN_T,t-115,CONST.MAX_T-230);
+    draw([a,a+span,b,b+230]);
+  },zoom(factor){
     const center=[(view[0]+view[1])/2,(view[2]+view[3])/2];
     draw(transform(view,center,center,factor));
   },reveal(c,t) {

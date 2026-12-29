@@ -1,7 +1,10 @@
-import {CONST,PHASES,equilibrium,reactions,slowCooled} from './science.js';
+import {CONST,PHASES,reactions,slowCooled} from './science.js';
 import {fields,landmarks,lines,fieldNote,reactionFrame} from './phase-map.js';
 import {element,button,number} from './guide-plot.js';
-import {mode,label as tr} from './i18n.js';
+import {mode,label as tr,pair} from './i18n.js';
+import {knowledge} from './phase-knowledge.js';
+import {say} from './phase-dictionary.js';
+import {seeded} from './metrology.js';
 
 const palette={alpha:'#d1dfcf',gamma:'#678c7b',liquid:'#e8b47f',delta:'#a18869',cementite:'#374246'};
 const name=id=>PHASES[id].symbol;
@@ -25,50 +28,88 @@ function fieldNoteText(state) {
   return state.phases.map(p=>p.symbol).join(' + ')+' · '+tr(fieldNote(state));
 }
 
-// Illustrative grain sections, deliberately separated from the mass readout.
+// Fixed Voronoi cells for the separate, uncalibrated lesson sketch. The
+// drawing seed is unrelated to the workshop material field and phase solver.
+let grains;
+function sections(){
+  const random=seeded(727);
+  const points=Array.from({length:48},(_,i)=>({
+    x:(i%12+.12+.76*random())*25,y:(Math.floor(i/12)+.12+.76*random())*23,
+    angle:Math.PI*random(),weight:random(),pitch:3.1+2.1*random()
+  }));
+  for(const g of points){
+    let polygon=[[-10,-10],[310,-10],[310,102],[-10,102]];
+    for(const other of points){
+      if(g===other)continue;
+      const dx=other.x-g.x,dy=other.y-g.y;
+      const side=([x,y])=>(x-(g.x+other.x)/2)*dx+(y-(g.y+other.y)/2)*dy;
+      const clipped=[];
+      for(const [i,p] of polygon.entries()){
+        const q=polygon[(i+1)%polygon.length],a=side(p),b=side(q);
+        if(a<=0)clipped.push(p);
+        if((a<=0)!==(b<=0))clipped.push(p.map((v,k)=>v+(q[k]-v)*a/(a-b)));
+      }
+      polygon=clipped;
+    }
+    g.path=new Path2D();
+    polygon.forEach(([x,y])=>g.path.lineTo(x-g.x,y-g.y));
+    g.path.closePath();
+    g.lamellae=new Path2D();
+    for(let x=-36;x<=36;x+=g.pitch){
+      g.lamellae.moveTo(x,-36);
+      g.lamellae.bezierCurveTo(x-7,-9,x+7,11,x+2,36);
+    }
+  }
+  return points;
+}
+
 function section(canvas,phases,pearlite,reaction) {
   const ctx=canvas.getContext('2d');
+  ctx.setTransform(2,0,0,2,0,0);
+  grains??=sections();
   const [a,b,c]=phases;
   ctx.fillStyle=palette[a.id];ctx.fillRect(0,0,300,92);
-  if(reaction==='peritectic'){
-    // A product rim separates the remaining primary solid and liquid.
-    ctx.fillStyle=c.fraction>1e-12?palette.liquid:palette.gamma;
-    ctx.fillRect(0,0,300,92);
-    for(let i=0;i<4;i++){
-      for(const [id,share] of [['gamma',a.fraction+b.fraction],['delta',a.fraction]]){
-        ctx.fillStyle=palette[id];
-        ctx.beginPath();ctx.arc(38+i*75,46,40*Math.sqrt(share),0,Math.PI*2);ctx.fill();
-      }
-    }
-    return;
-  }
+  if(a.id==='liquid'&&!b)return;
+  if(reaction==='peritectic'){ctx.fillStyle=palette.liquid;ctx.fillRect(0,0,300,92)}
   if(reaction==='eutectic'){
     // A coupled solid front advances into the remaining melt.
     ctx.fillStyle=palette.liquid;ctx.fillRect(0,0,300,92);
     const solid=a.fraction+c.fraction;
     if(solid>0){
-      const height=92*solid;
-      ctx.fillStyle=palette.gamma;ctx.fillRect(0,92-height,300,height);
-      ctx.fillStyle=palette.cementite;
-      for(let i=0;i<300;i+=15)ctx.fillRect(i,92-height,15*c.fraction/solid,height);
+      ctx.save();ctx.beginPath();ctx.moveTo(0,92);
+      for(let x=0;x<=300;x+=2)ctx.lineTo(x,(1-solid)*(92+solid*(22*Math.sin(x/13)+7*Math.cos(x/5))));
+      ctx.lineTo(300,92);ctx.clip();
+      ctx.fillStyle=palette.gamma;ctx.fillRect(0,0,300,92);
+      ctx.strokeStyle=palette.cementite;
+      if(c.fraction>0&&a.fraction>0){
+        for(let x=-12;x<320;x+=10+2*Math.sin(x*.07)){
+          ctx.lineWidth=(10+2*Math.sin(x*.07))*c.fraction/solid;
+          ctx.beginPath();ctx.moveTo(x,92);ctx.bezierCurveTo(x+6,70,x-3,28,x-7,0);ctx.stroke();
+        }
+      }else if(c.fraction>0){ctx.fillStyle=palette.cementite;ctx.fillRect(0,0,300,92)}
+      ctx.restore();
     }
     return;
   }
-  for(let i=0;i<60;i++){
-    const x=(i%12)*26-6,y=Math.floor(i/12)*22-6,s=(i*37%61)/61;
+  for(const {x,y,weight:s,path,angle,lamellae} of grains){
+    ctx.save();ctx.translate(x,y);
+    if(reaction==='peritectic'){
+      // A growing product rim separates primary δ from the residual liquid.
+      for(const [id,share] of [['gamma',a.fraction+b.fraction],['delta',a.fraction]]){
+        if(share<=0)continue;
+        ctx.save();ctx.scale(Math.sqrt(share),Math.sqrt(share));
+        ctx.fillStyle=palette[id];ctx.fill(path);ctx.restore();
+      }
+      ctx.restore();continue;
+    }
     const p=s<a.fraction?a:s<a.fraction+(b?.fraction??0)?b:c??b??a;
     ctx.fillStyle=palette[p.id];
-    ctx.strokeStyle='#fffcf680';ctx.lineWidth=1;
-    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+26,y);ctx.lineTo(x+30,y+11);
-    ctx.lineTo(x+26,y+22);ctx.lineTo(x,y+22);ctx.lineTo(x+4,y+11);ctx.closePath();
-    ctx.fill();ctx.stroke();
+    ctx.fill(path);ctx.strokeStyle='#fffcf6a0';ctx.lineWidth=.85;
+    if(p.id!=='liquid')ctx.stroke(path);
     if(s<pearlite && p.id==='alpha'){
-      ctx.save();ctx.clip();ctx.strokeStyle=palette.cementite;
-      for(let q=-20;q<50;q+=5){
-        ctx.beginPath();ctx.moveTo(x+q,y);ctx.lineTo(x+q+(i%2?-8:8),y+22);ctx.stroke();
-      }
-      ctx.restore();
+      ctx.clip(path);ctx.rotate(angle);ctx.strokeStyle=palette.cementite;ctx.stroke(lamellae);
     }
+    ctx.restore();
   }
 }
 
@@ -77,12 +118,9 @@ export function mapLesson(host,graph,choose) {
   graph.before(bar);
   const options=element(bar,'select');
   const scene=element(bar,'select');
-  const preview=element(host,'div','','pd-hover');
-  preview.tabIndex=0;
-  graph.after(preview);
   const panel=element(host,'div','','pd-model');
   const canvas=element(panel,'canvas');
-  canvas.width=300;canvas.height=92;canvas.setAttribute('aria-hidden','true');
+  canvas.width=600;canvas.height=184;canvas.setAttribute('aria-hidden','true');
   const body=element(panel,'div'),message=element(body,'div');
   const legend=element(body,'div'),note=element(body,'small');
   const animation=element(host,'div','','pg-controls');
@@ -104,11 +142,14 @@ export function mapLesson(host,graph,choose) {
     const title=tr("点、线与相区");
     options.setAttribute('aria-label',title);
     options.replaceChildren(new Option(title,''));
-    data.forEach((v,i)=>options.add(new Option(caption(v)+' · '+v.at.map(n=>number(n,4)).join(' / '),i)));
+    data.forEach((v,i)=>{
+      const info=knowledge(v);
+      options.add(new Option(info.symbol+' · '+pair(...info.name,true)+' · '+v.at.map(n=>number(n,4)).join(' / '),i));
+    });
     const header=tr("选材料");
     scene.setAttribute('aria-label',header);
     scene.replaceChildren(new Option(header,''),...cases.map(([t],i)=>new Option(tr(t),i)));
-    note.textContent=tr("示意剖面 · 颜色面积不代表相比例。");
+    note.textContent=say('sketches');
     progress.setAttribute('aria-label',tr("反应进度"));
     play.textContent=tr("演示反应");
   }
@@ -158,13 +199,8 @@ export function mapLesson(host,graph,choose) {
       ' · C₀ = '+number(a.carbon+(b.carbon-a.carbon)*guessPct/100,4)+' wt% C';
   }
   guess.oninput=balance;
-  function hover(hit){
-    if(!hit){preview.textContent=tr("悬停预览，点选锁定。碳量为每百克合金中碳的克数。");return}
-    const [c,t]=hit.at;
-    preview.textContent=number(c,3)+' wt% · '+number(t)+' °C · '+describe(hit.item,equilibrium(c,t));
-  }
-  return {preview:hover,dispose:stop,update(c,t,state,locked){
-    if(language!==mode){localize();hover(null)}
+  return {dispose:stop,update(c,t,state,locked){
+    if(language!==mode)localize();
     stop();
     const r=reactions.find(r=>state.regionId===r.id+'-invariant');
     if(current?.r!==r||current?.c!==c)progress.value=50;

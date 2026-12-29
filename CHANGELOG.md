@@ -1,5 +1,14 @@
 # 版本记录
 
+## v0.14.0 · Praxis
+
+- 手册增加十二篇分层教材，支持目录检索、书签、公式试算、文献定位、复制和 BibTeX。统一了纸张、字体、图注、折叠与表单控件。
+- 铁碳相图共用科学坐标，增加悬停提示、交点选择、锁定、比较与跨线试验。其他实验提供曲线读取和数据边界说明。
+- 工件履历关联切分谱系、现场快照与实验。兼容工序经确认后可整组回写、撤销与重做。旧档可继续读取。
+- 船用传动轴、齿轮、滑动轴承、铸铁机座可更改工艺、测量和服役条件。实验报告支持五种文件格式及浏览器打印。
+
+Praxis adds a bilingual academic handbook, linked diagram explanations, four engineering studies and replayable workpiece records. Teaching calculations have explicit domains and do not certify parts.
+
 ## v0.13.0 · Paideia
 
 左上角选择**探索**，从一度温差进入双语词典和铁碳相图。选择**实验模式**，可以先预测，再操作十四项材料实验，对照结果和回放快照。选择**沙盒**，继续使用完整台面、库存、加工、剖视与试样记录。三种模式可随时切换，工件和存档格式保持不变。

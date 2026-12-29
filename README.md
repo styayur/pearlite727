@@ -1,119 +1,27 @@
-# 珠熹727 · PearLite727
+# 珠熹727 · Pearlite727
 
-珠熹727 是一个自由材料与工具沙盒。把一块钢装成锤头，拿起来敲铜片，再沿着压痕剖开观察。同一件材料可以继续受热、冷却、拆装、切分和保存。台面从三件材料开始，取材与工具始终开放。
+**v0.14.0 · Praxis**　[打开台面](https://styayur.github.io/pearlite727/) · [English](https://styayur.github.io/pearlite727/?lang=en) · [下载离线包](https://github.com/styayur/pearlite727/releases/tag/v0.14.0)
 
-**珠熹727 v0.13.0 · Paideia**　[在线试玩](https://styayur.github.io/pearlite727/) · [下载与发行说明](https://github.com/styayur/pearlite727/releases/tag/v0.13.0)
+从一块钢开始。观察一次冷却，改变加工顺序，测量零件，再用两份实验记录解释装配结果。中文、英文或双语对照，无需账户。示意组织和教学工况不能用于工程认证。
 
-**English.** A free materials and tools sandbox. Make a hammer or a flat-ended punch, use it on another piece, explore its interior and return to the same work after saving. Runs locally in a browser with an offline illustrated handbook in Chinese, English or parallel text.
+界面示例　[在 GS 线上查看相变](docs/images/praxis-phase-diagram.png) · [比较磨削后的齿轮表层与心部](docs/images/praxis-engineering.png)
 
-## v0.13.0 · Paideia
+| 想做什么 | 从这里开始 |
+| --- | --- |
+| 看一度温差改变了什么 | [探索与词典](https://styayur.github.io/pearlite727/#guide/discover) · [铁碳相图](https://styayur.github.io/pearlite727/#guide/phase-diagram) |
+| 阅读机理、推导和参考资料 | [学术手册第一篇](https://styayur.github.io/pearlite727/#guide/atlas-1) · [十二篇索引](docs/ACADEMIC-HANDBOOK.md) |
+| 比较处理路线，学习计量 | [材料实验](https://styayur.github.io/pearlite727/#guide/praxis) · [量具](https://styayur.github.io/pearlite727/#guide/measurement) · [配合](https://styayur.github.io/pearlite727/#guide/fits) · [几何](https://styayur.github.io/pearlite727/#guide/geometry) |
+| 制造、检验、追查失效 | [传动轴、齿轮、滑动轴承和机座](https://styayur.github.io/pearlite727/#guide/engineering) · [工件履历与报告](https://styayur.github.io/pearlite727/#guide/dossier) |
+| 自由加工和装配 | 选「沙盒」，按 B 取材，指向物品按 E 操作，按 i 阅读说明。触屏可长按。见[操作手册](docs/PRAXIS.md)。 |
 
-左上角选择**探索**，从一度温差进入双语词典和铁碳相图。选择**实验模式**，可以先预测，再操作十四项材料实验，对照结果和回放快照。选择**沙盒**，继续使用完整台面、库存、加工、剖视与试样记录。三种模式可随时切换，工件和存档格式保持不变。
+**English.** Explore phases, test materials and design a manufacturing route. Copy a specimen into the [engineering lab](https://styayur.github.io/pearlite727/?lang=en#guide/engineering) or use an independent blank. Compare results, examine competing failure hypotheses and export a report. Save the bench separately to keep your work.
 
-**计量实验**提供游标卡尺、外径千分尺、百分表、塞规、环规和三坐标截圆。调节孔轴公差带，观察装配与尺寸链。按同一随机种子比较加工、分选、装配成功率和工时。几何实验覆盖八种公差和轮廓 Ra、Rq。
+## 本地运行
 
-Choose **Discovery** to explore a one-degree change, **Laboratory** for repeatable trials and dimensional inspection, or **Sandbox** for the full workshop. Use the language control for Chinese, English or parallel text. The teaching models do not certify production parts.
+解压网页包，在含 index.html 的目录运行以下命令，再打开 [本地台面](http://127.0.0.1:8000/)。所有交互资源均在包内。外部文献需要联网。源码版在命令末尾加 --directory dist。
 
-[探索与词典](https://styayur.github.io/pearlite727/#guide/discover) · [材料实验](https://styayur.github.io/pearlite727/#guide/praxis) · [量具](https://styayur.github.io/pearlite727/#guide/measurement) · [公差配合](https://styayur.github.io/pearlite727/#guide/fits) · [几何](https://styayur.github.io/pearlite727/#guide/geometry) · [精密制造](https://styayur.github.io/pearlite727/#guide/precision)
+    python -m http.server 8000 --bind 127.0.0.1
 
-[操作与知识覆盖矩阵](docs/PAIDEIA.md) · [科学依据与范围](docs/DATA-POLICY.md) · [验收方法](docs/VALIDATION.md)
+开发使用 Python 3 与 Node.js 22.12 或更新版本。运行 node --test tests/*.test.mjs 和 python scripts/build.py。输出位于 release/v0.14.0/。发布与验证见[贡献说明](CONTRIBUTING.md)。
 
-## v0.12.0 · Materials in Motion
-
-用 E → 试样对照打开双试样工作台，选择实物或已装料容器。记录关键状态，返回现场继续热处理、加工，再选择 ◆ 快照比较。热曲线、材料中面、来源质量、平衡相和组织进度均来自现场。导出实验 JSON、CSV 或 PNG。用保存与载入 → 导入现场 JSON 复现实验。记录不增加台面质量。旧存档可继续使用。
-
-Open Compare specimens from the E menu. Save a snapshot, work the specimen, then compare the original and current states. Export a chart, a history table or a restorable experiment.
-
-## v0.11.0 · Craftsmanship
-
-对独立实物按 E → 加工工艺，可选局部锻造、平轧、拉伸、压缩、矫直、保留余料的切削以及适用的退火、正火、奥氏体化与淬火、回火路径。查看菜单列出尺寸和冷作状态。台面空处按 E → 自由实验，可加入五组可修改试样。菜单、说明和手册支持三种语言。所有加工量和组织响应均为 illustrative。
-
-## v0.10.0 · Morphogenesis
-
-对中碳钢按 E → 热处理 → 加热至 850 °C，再缓冷。进入材料内部，拖动现场热历史、回放或展开前后对比，切换晶界、相界和单晶粒筛选。在铁碳相图拖动历史步可同步检查相区及剖面，试算不会改写工件。选择剖面位置后点“在三维视图定位”再返回。前沿行程使用示意步，实测动力学独立展示。
-
-## v0.9.1 · Consolidation
-
-右上角切换简体中文、English 或中英对照。可用 [?lang=bi#guide/phase-diagram](https://styayur.github.io/pearlite727/?lang=bi#guide/phase-diagram) 直达双语相图。菜单、物品栏、材料内部与 46 章手册共用语言选择，手册支持双语搜索。恢复 v0.6–0.7 现场读取，合并同一帧内连续取材和回收的重复绘制。
-
-## 铁碳相图
-
-[打开工作台](https://styayur.github.io/pearlite727/#guide/phase-diagram) · [Open the phase diagram in English](https://styayur.github.io/pearlite727/?lang=en#guide/phase-diagram) · [资料与近似范围](docs/DATA-POLICY.md#fe-diagram)
-
-试着点 **共析转变 → 低 1 °C**。0.76 wt%C 的钢理想缓冷后可以全是珠光体，而样点平衡相有铁素体和渗碳体两种。横向系线给出两端含碳量，质量百分比按杠杆定律计算。点转折温度或播放连续冷却，查看同一成分沿途穿过的相区。播放速度没有物理时间含义。
-
-点图、移动滑块或直接输入碳含量与温度。滚轮围绕指针缩放，拖动平移，触屏用双指捏合。局部视图可放大钢、铁素体、包晶及共晶区域。**全图** 保留样点。虚线是高碳液相线的教学估算。
-
-指向铁碳材料或含铁碳批次的容器，按 **E → 查看 → 铁碳相图**。也可在材料内部点选晶粒再进入相图。展开只读剖面，对照现场局部相、组织和相图上的平衡相。修改样点不会改变物品。
-
-## 做一把锤子
-
-1. 指向台面左侧的中碳钢块，按 **E → 成形与装配 → 装配锤柄**，选低碳钢方棒作柄。
-2. 指向组合锤，按 **E → 拿起**，点铜片的**上表面**。换个落点再敲，拖动台面转个角度观察压痕。点空处放下工具。
-3. 指向铜片，按 **E → 剖视**。指向剖面可查看对应区域的相或组织。**查看 → 放大观察** 可以靠近，空处的 **全台视角** 可回到整张台面。
-4. 从 **热处理** 加热或冷却这片铜，打开 **查看 → 热过程曲线** 回看本件材料的经历。选 **成形与装配 → 切开** 会得到两件有来源记录的材料。
-5. 在空处按 **E → 保存与载入**，可保存到浏览器或交换现场 JSON。配方单独导出后，可据此取出新材料。源码版的[浏览器存档与副本恢复](docs/STORAGE.md)使用 IndexedDB，请定期导出 JSON。
-
-| 操作 | 桌面 | 触屏 |
-| --- | --- | --- |
-| 锁定物品、打开动作 | 指向按 E，单击物品直接拿起 | 点物品拿起，长按打开操作 |
-| 阅读对应小节 | 指向选项按 i；空处按 i 打开目录 | 长按菜单选项；空处菜单也有教程 |
-| 返回 | Esc 逐层返回 | 点返回或返回现场；点台面收起菜单 |
-| 拿持时调整物品 | 移动指针，Q 水平转、R 翻转，滚轮升降，空格放手 | 拖动物品，在物品菜单调整姿态或放手 |
-| 空手转动与缩放 | 拖动、滚轮 | 单指拖动、双指缩放 |
-| 取材、取物、撤销、保存 | 空处按 E | 长按台面空处 |
-
-左右方向键切换选择，Tab 移动菜单焦点。时间与力度菜单可暂停热过程、调节热过程速度及敲击力度。打开物品栏、阅读手册和切到后台会暂停整个台面。
-
-敲击或直压时，工具接触表面才会留下压痕。接触前按 Esc 可以收手；接触后按 Esc 可以截短收势，加工结果可用台面菜单撤销。手册会跟随当前菜单中的锤头或柄。
-
-## 探索台面
-
-按 **B** 打开物品栏。点选材料、形状或工具即可拿持；触屏可在台面空处长按进入物品栏。个人收藏可以存入原件、复制，或回收台面和收藏里的物品。组合锤连同两件部件一起回收。台面菜单和个人收藏都可撤销本次现场的最近一次回收。
-
-在工具页取 **坩埚、方锭模、长条模、平板模或接收托盘**。对坩埚用 **E → 装入材料 → 批次热处理**，熔清后拿起并选择 **浇注到…**，容器会对准模腔并倾转。Esc 可中止，保存刷新后重新选择目标即可继续分配余料。模具中材料完全凝固且降至 100°C 以下后可 **脱模**。每个铸件保留自己的凝固身份、来源及质量，可继续加工、切分、观察和重熔。冷却强度和纯铁形核条件按需设置。[铸造手册](https://styayur.github.io/pearlite727/#guide/foundry)
-
-指向材料按 **E → 进入材料内部**，沿材料与晶粒、局部组织、相、晶胞逐步观察。拖动旋转，滚轮或双指缩放，点击选取晶粒，改变剖面方向和深度可查看同一材料空间。珠光体中的铁素体和渗碳体可分别选取。取纯铁加热至完全熔清后缓冷，可在内部观察晶核出现、长大与相遇，并按需暂停或查看曲线。四种强化机制中，加工硬化读取这件物品实际积累的冷作状态。[金相生成手册](https://styayur.github.io/pearlite727/#guide/metallogenesis)
-
-在工具页取 **平面压具**，点击固态材料的表面，可连续压扁并看到横向扩展。工具的 **E → 加工方式** 提供局部接触、压扁和支承弯折。取 **弯折支承** 后，对棒材选择 **成形与装配 → 放到弯折支承**，将工具切到支承弯折，点击两支点之间。翻转工件可加工其他表面。工具和工件都保留各自的永久变形与冷作历史，变形件可继续拿持、剖视、切分、回收恢复和保存。操作与模型范围见[塑变手册](https://styayur.github.io/pearlite727/#guide/plasticity)。
-
-空处 E 的取材表单选择“另取实验参考钢 MC-2-2”取出参考件，E 的“等温贝氏体处理”设定温点与回放倍率。参考钢不接受自由二元热处理、敲击、塑变与切分，保持实测数据的身份；这些操作会得到说明而非换轨。分数与曲线标注 measured（第三方），模型校准门槛未达成的过程见[数据规范](docs/DATA-POLICY.md)。
-
-v0.2.0 起 的现场和配方可以直接读取。v0.2.x 平面坐标迁移为三维台面姿态，速度初始化为零。后续版本保留已保存的三维姿态、速度和塑变映射。旧档缺少的微观记录标为既往组织未知，以原种子初始化可重复的示意场。旧回火材料有连续、可识别的淬火后热历史时，按记录重算示意处理量，历史不足时保留旧版基线。完整物品关系与原有压痕一起恢复。旧存档不含实验参考钢；参考件的动力学状态按真实实验秒保存与继续。
-
-铜或铝完全熔清后，选择 **浇入模具**，或在物品栏的工具页选择熔清批次和模具。方锭、长条和平板模具按材料体积决定填充高度；冷却后的同一批材料可继续加工。打开剖面后从 **改变剖视方向** 切换四个方向，观察同一材料空间。
-
-## 运行与构建
-
-下载发行页上的 **web.zip**，解压后，在含有 `index.html` 的目录运行：
-
-```sh
-python -m http.server 8000 --bind 127.0.0.1
-```
-
-打开 [本地台面](http://127.0.0.1:8000/)。资源、教程与插图随包提供。网页使用 ES 模块，需要本地 HTTP 或静态服务器。将同一目录放在静态站点的子路径即可运行，手册章节链接使用 `#guide/`。
-
-开发源码使用 Python 3、Node.js 22 或更新版本。从仓库根目录执行：
-
-```sh
-npm start
-npm test
-npm run build
-```
-
-也可直接运行 `python -m http.server 8000 --directory dist`。构建结果位于 `release/v0.13.0/`。网页包内的 `version.json` 记录发行提交、材料版本与场景模型版本。相图的双语及触屏回归使用 Python Playwright，启动本地服务后执行 `python tests/phase_browser.py http://127.0.0.1:8000/`，需要 Chrome、Firefox 和 WebKit。下载源码包时保留根目录中的 `.git_archival.txt`，构建脚本从中读取归档对应的提交。
-
-维护者从 main 手动运行 Pages 工作流，输入已核验的完整提交 SHA。工作流测试该提交、生成网页 ZIP，并将同一 ZIP 解压到独立目录发布。在线试玩与离线包使用同一套静态资源。
-
-## 材料、工具与模型
-
-- **实验参考钢**使用 MC-2-2 实测数据（Bloder 等，Zenodo v1.0，CC BY 4.0）。等温贝氏体分数读自第三方实测曲线，仅在单条曲线内按实验秒插值；支持温点为实测的 425–530 °C 六个温点与 540 °C 未转变对照。两轮拟合模型的留出验证均未达校准门槛，运行时不做模型插值或外推；可复现的研究脚本与结果见 `tools/kinetics-research/`。密度 7.8 g/cm³ 为文档化教学近似。
-- **六种预设**包括纯铁、低／中／高碳钢教学配方，以及初始退火态纯铜、纯铝。铁碳配方支持 0–6.67 wt%C。材料资料保留成分基准和状态，缺乏定量依据的响应标明为教学示意。
-- **锤与平端压头**使用实际部件尺寸及质量参与接触计算。落点、作用面积、力度、温度与材料状态共同决定表面变化。压痕周边的材料形成隆起。快选形状保持体积，塑性加工另记经历。
-- **内部与热历史**包括 Fe–Fe₃C 亚稳平衡示意、钢缓冷组织、纯铁凝固形核与潜热曲线。0.40–0.50 wt%C 的教学配方有从单相奥氏体淬火、再回火的路径。铜和铝采用各自熔点。热过程以归一化步或 τ 展示。完整三维流动、裂纹扩展、工程硬度预测均超出本版模型范围。
-- **观察尺度**从台面转到剖面、三维组织、相与晶胞。剖面及内部读取同一确定性材料场，变形和连续切分保留祖先坐标，独立复制与重熔建立可区分的身份。晶粒、层片、板条及回火碳化物均标记为教学形貌，真实粒径和相体积分数未知。
-- **容器与物料**使用开放的五部分复合碰撞体和独立批次账本。完全液态的同成分批次按质量和归一化焓合并，不同成分混料受限。参考密度、耐火陶瓷及 1600°C 上限的口径见数据规范。自由 CFD、热膨胀、氧化烧损及铸造缺陷预测尚未实现。
-
-贡献前请阅读[产品与架构](docs/ROADMAP.md)、[数据与模型规范](docs/DATA-POLICY.md)和[验收记录](docs/VALIDATION.md)。应用按 [AGPL-3.0-only](LICENSE) 发行。[教材、数据与依赖边界](LICENSING.md)。来源中的实验图、整表和论文版权归原权利人。
-
-如发现安全漏洞，请按[安全报告指引](SECURITY.md)私下提交，避免公开个人存档。
+[版本记录](CHANGELOG.md) · [数据与来源](docs/DATA-POLICY.md) · [存档兼容](docs/SAVE-MIGRATION.md) · [验证](docs/VALIDATION.md) · [应用 AGPL-3.0-only](LICENSE) · [教材、数据与依赖许可](LICENSING.md)

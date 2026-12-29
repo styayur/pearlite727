@@ -1,0 +1,662 @@
+{
+  "entries": {
+    "workpiece": [
+      "工件与快照",
+      "Workpiece or snapshot"
+    ],
+    "origin": [
+      "谱系与材料空间",
+      "Lineage and material field"
+    ],
+    "mass": [
+      "质量与外形",
+      "Mass and dimensions"
+    ],
+    "composition": [
+      "配方与组分质量",
+      "Recipe and component mass"
+    ],
+    "temperature": [
+      "温度与组织",
+      "Temperature and structure"
+    ],
+    "equilibrium": [
+      "同温度的平衡相质量分数",
+      "Equilibrium mass fractions at this temperature"
+    ],
+    "work": [
+      "加工与晶粒",
+      "Processing and grains"
+    ],
+    "field": [
+      "温度按整件集总记录，局部温度场未知。晶粒身份为程序示意，真实粒度未知。",
+      "Temperature is lumped. Spatial gradients and true grain size are unknown. Grain identities are illustrative."
+    ],
+    "history": [
+      "工艺时间线",
+      "Operation history"
+    ],
+    "pin": [
+      "保留当前快照",
+      "Keep snapshot"
+    ],
+    "removePin": [
+      "移除此快照",
+      "Remove snapshot"
+    ],
+    "clone": [
+      "复制到制造实验",
+      "Copy into manufacturing"
+    ],
+    "blank": [
+      "从新毛坯设计",
+      "Design from a new blank"
+    ],
+    "note": [
+      "副本保留原配方、组织和冷作状态。图纸尺寸及试样试验独立指定。回写只执行列出的台面工序。",
+      "The copy carries recipe, structure and cold work. Drawing and coupon dimensions are separate. Only listed bench operations can be applied."
+    ],
+    "unknown": [
+      "未知",
+      "Unknown"
+    ],
+    "unsupported": [
+      "当前工件不能复制为钢件试样。请选择独立、已冷却且空闲的钢材，或从新毛坯开始。",
+      "This item cannot serve as steel stock. Select a separate, cool, idle steel piece or start from a new blank."
+    ],
+    "unmeasured": [
+      "表面、尺寸偏差、力学性能、缺陷与服役状态若未检验则未知。关联实验按方案列于下方。",
+      "Surface, deviations, mechanical properties, flaws and service state remain unknown unless inspected. Linked trials appear below."
+    ],
+    "desk": [
+      "从台面打开手册可选择实物并将记录随现场保存。此独立页面的记录仅在本页有效。",
+      "Open the handbook from the bench for workpieces and scene saves. Standalone records last for this page only."
+    ],
+    "undo": [
+      "撤销",
+      "Undo"
+    ],
+    "redo": [
+      "重做",
+      "Redo"
+    ],
+    "save": [
+      "保存笔记",
+      "Save notes"
+    ],
+    "saved": [
+      "已保存到本次现场。请通过现场存档保留记录。",
+      "Saved in this scene. Save the scene to retain records."
+    ],
+    "savedLocal": [
+      "已记录在本页内存。",
+      "Stored for this page."
+    ],
+    "compare": [
+      "方案对照",
+      "Compare runs"
+    ],
+    "empty": [
+      "还没有保存的方案。在制造与服役中保留一组结果，再改变参数重做。",
+      "No runs saved. Keep a result in Manufacturing and service, then change a parameter and repeat."
+    ],
+    "pick": [
+      "查看与编辑方案",
+      "Review and edit run"
+    ],
+    "apply": [
+      "确认将以下工序用于原件并记录方案？台面使用固定热处理路径，奥氏体化与淬火为 900 → 20 °C，回火目标为 500 °C。图纸几何、测量值和服役预测不写回。",
+      "Apply these operations to the original and record this run? Bench cycles use fixed paths, with hardening at 900 → 20 °C and tempering at 500 °C. Drawing geometry, readings and service projections stay separate."
+    ],
+    "commit": [
+      "已回写兼容工序",
+      "Compatible operations applied"
+    ],
+    "trial": [
+      "独立试验",
+      "Detached trial"
+    ],
+    "fork": [
+      "以此方案重新试验",
+      "Branch from this run"
+    ],
+    "remove": [
+      "移除方案",
+      "Remove run"
+    ],
+    "confirm": [
+      "要移除此方案及笔记吗？可在本次现场撤销。",
+      "Remove this run and its notes? You can undo this in the current scene."
+    ],
+    "writeup": [
+      "实验记录",
+      "Experiment notes"
+    ],
+    "name": [
+      "实验名称",
+      "Experiment name"
+    ],
+    "purpose": [
+      "研究目的",
+      "Research question"
+    ],
+    "controls": [
+      "控制变量",
+      "Controlled variables"
+    ],
+    "prediction": [
+      "预测",
+      "Prediction"
+    ],
+    "observations": [
+      "个人观察",
+      "User observations"
+    ],
+    "measured": [
+      "用户提供的实测记录（注明仪器、单位与条件，未经平台核验）",
+      "User-supplied measurements (include instrument, units and conditions, unverified)"
+    ],
+    "error": [
+      "误差与不确定度",
+      "Error and uncertainty"
+    ],
+    "discussion": [
+      "讨论与反证",
+      "Discussion and counterevidence"
+    ],
+    "conclusion": [
+      "结论",
+      "Conclusion"
+    ],
+    "hypotheses": [
+      "失效假设与复验",
+      "Failure hypotheses and retests"
+    ],
+    "all": [
+      "查看十二种机制",
+      "Review all twelve mechanisms"
+    ],
+    "caution": [
+      "这些是待核验的解释。仅凭示意结果不能排除其他原因。",
+      "Treat these as hypotheses. Illustrative results cannot rule out other causes."
+    ],
+    "symptom": [
+      "现象",
+      "Observation"
+    ],
+    "cause": [
+      "可能原因",
+      "Possible causes"
+    ],
+    "evidence": [
+      "待查证据",
+      "Evidence to seek"
+    ],
+    "theory": [
+      "机理",
+      "Mechanism"
+    ],
+    "remedy": [
+      "改进与复验",
+      "Change and retest"
+    ],
+    "references": [
+      "参考资料",
+      "References"
+    ],
+    "model": [
+      "教学模型",
+      "Teaching model"
+    ],
+    "time": [
+      "记录时间",
+      "Recorded at"
+    ],
+    "identity": [
+      "工件身份",
+      "Workpiece identity"
+    ],
+    "seed": [
+      "随机种子",
+      "Random seed"
+    ],
+    "title": [
+      "实验报告",
+      "Experiment report"
+    ],
+    "inputs": [
+      "用户输入与场景预设",
+      "User inputs and scenario defaults"
+    ],
+    "initial": [
+      "初始状态",
+      "Initial state"
+    ],
+    "steps": [
+      "工艺与步骤",
+      "Operations and steps"
+    ],
+    "results": [
+      "模拟结果",
+      "Simulated results"
+    ],
+    "facts": [
+      "模拟观察",
+      "Simulation observations"
+    ],
+    "limits": [
+      "适用条件与局限",
+      "Scope and limitations"
+    ],
+    "formulas": [
+      "计算依据",
+      "Calculations"
+    ],
+    "params": [
+      "参数",
+      "Parameter"
+    ],
+    "value": [
+      "数值",
+      "Value"
+    ],
+    "unit": [
+      "单位",
+      "Unit"
+    ],
+    "group": [
+      "类别",
+      "Category"
+    ],
+    "metric": [
+      "指标",
+      "Metric"
+    ],
+    "pass": [
+      "满足教学目标",
+      "Teaching targets met"
+    ],
+    "fail": [
+      "未满足教学目标",
+      "Targets missed"
+    ],
+    "downloads": [
+      "导出所选报告",
+      "Export selected report"
+    ],
+    "print": [
+      "打印或另存 PDF",
+      "Print or save PDF"
+    ],
+    "safety": [
+      "教学模拟，不用于工程认证。实测栏由用户填写，模拟值与输入值分列。",
+      "For learning only. No engineering certification. User measurements, inputs and simulated values are listed separately."
+    ],
+    "balance": [
+      "计算量",
+      "Calculated"
+    ],
+    "recorded": [
+      "记录值",
+      "Recorded"
+    ],
+    "estimate": [
+      "教学示意",
+      "Illustrative"
+    ],
+    "records": [
+      "关联记录",
+      "Linked runs"
+    ],
+    "timeline": [
+      "热历史（保留步）",
+      "Thermal history (retained steps)"
+    ],
+    "previous": [
+      "与快照比较",
+      "Compare with snapshot"
+    ],
+    "none": [
+      "不比较",
+      "No comparison"
+    ],
+    "run": [
+      "方案",
+      "Run"
+    ],
+    "phase": [
+      "阶段",
+      "Stage"
+    ],
+    "source": [
+      "数据来源",
+      "Source"
+    ],
+    "nochange": [
+      "未执行，现场未变",
+      "Not applied. Scene unchanged."
+    ],
+    "reveal": [
+      "保存后可随时复验、对照或导出。记录最多保留十二组。",
+      "Save up to twelve runs for replay, comparison and export."
+    ],
+    "invalid": [
+      "当前记录无法按其模型复算。",
+      "This record cannot be replayed with its model."
+    ]
+  },
+  "failures": {
+    "plasticity": [
+      [
+        "塑性变形",
+        "Plastic deformation"
+      ],
+      [
+        "卸载后留下弯曲或压痕",
+        "Permanent set after unloading"
+      ],
+      [
+        "过载或局部材料偏软",
+        "Overload or local softening"
+      ],
+      [
+        "复测卸载尺寸，核对硬度分布",
+        "Check residual dimensions and hardness profile"
+      ],
+      [
+        "局部应力超过屈服条件时滑移不可逆",
+        "Slip can become irreversible at local yield"
+      ],
+      [
+        "减小扭矩，固定几何重测",
+        "Reduce torque at fixed geometry"
+      ]
+    ],
+    "brittle": [
+      [
+        "脆性断裂",
+        "Brittle fracture"
+      ],
+      [
+        "突然断裂，宏观塑变小",
+        "Sudden separation with little bulk strain"
+      ],
+      [
+        "低韧性组织或尖锐缺口",
+        "Low toughness or a sharp notch"
+      ],
+      [
+        "核对断口解理特征、冲击功和温度",
+        "Check cleavage facets, impact work and temperature"
+      ],
+      [
+        "裂纹驱动力可在整体屈服前达到临界值",
+        "Crack driving force can reach its limit before general yield"
+      ],
+      [
+        "比较回火与未回火试样",
+        "Compare tempered and as-quenched specimens"
+      ]
+    ],
+    "fatigue": [
+      [
+        "疲劳破坏",
+        "Fatigue"
+      ],
+      [
+        "循环后断裂，可能有逐步扩展区",
+        "Failure after repeated loading with a possible growth zone"
+      ],
+      [
+        "载荷波动、点蚀或表面缺口",
+        "Variable load, pits or a surface notch"
+      ],
+      [
+        "寻找起裂源，核对循环谱及断口条纹",
+        "Locate origin and compare striations with load history"
+      ],
+      [
+        "局部交变塑性使裂纹逐次扩展",
+        "Local cyclic plasticity can advance a crack"
+      ],
+      [
+        "降低载荷幅并改变循环数复算损伤",
+        "Reduce amplitude and vary the cycle count"
+      ]
+    ],
+    "concentration": [
+      [
+        "应力集中",
+        "Stress concentration"
+      ],
+      [
+        "轴肩或槽口先出现裂纹",
+        "Crack starts at a shoulder or groove"
+      ],
+      [
+        "过渡半径太小或存在刀痕",
+        "Small fillet or machining marks"
+      ],
+      [
+        "量取半径，核对起裂位置和名义应力",
+        "Check radius, origin and nominal stress"
+      ],
+      [
+        "弹性几何放大使局部峰值高于名义值",
+        "Elastic concentration raises the peak above nominal stress"
+      ],
+      [
+        "减小假设的 Kₜ，比较局部剪应力",
+        "Reduce assumed Kₜ and compare peak shear"
+      ]
+    ],
+    "corrosion": [
+      [
+        "腐蚀",
+        "Corrosion"
+      ],
+      [
+        "点蚀、锈迹或截面减薄",
+        "Pits, oxide or section loss"
+      ],
+      [
+        "盐水侵入、涂层破损或电偶",
+        "Salt ingress, coating loss or galvanic contact"
+      ],
+      [
+        "检查氯化物、异种接触面和坑底",
+        "Inspect chlorides, dissimilar contacts and pit bases"
+      ],
+      [
+        "电解质中的局部阳极发生溶解",
+        "Local anodes dissolve in an electrolyte"
+      ],
+      [
+        "切换密封条件，对照点蚀风险",
+        "Compare exposure with sealing"
+      ]
+    ],
+    "wear": [
+      [
+        "磨损",
+        "Wear"
+      ],
+      [
+        "擦伤、磨屑或间隙逐渐扩大",
+        "Scoring, debris or increasing clearance"
+      ],
+      [
+        "油膜不足、磨粒或硬化层过薄",
+        "Thin lubricant film, debris or insufficient case"
+      ],
+      [
+        "对照磨痕方向、油样和硬度梯度",
+        "Compare scoring direction, oil sample and hardness gradient"
+      ],
+      [
+        "微凸体接触产生黏着或犁削",
+        "Asperity contact can cause adhesion or ploughing"
+      ],
+      [
+        "只改润滑状态，比较摩擦功率或齿面风险",
+        "Vary lubrication alone and compare friction power or flank risk"
+      ]
+    ],
+    "crack": [
+      [
+        "热处理裂纹",
+        "Heat-treatment cracking"
+      ],
+      [
+        "急冷后出现表面裂纹",
+        "Surface crack after rapid cooling"
+      ],
+      [
+        "截面突变、温差或旧裂纹",
+        "Section change, thermal gradients or an earlier flaw"
+      ],
+      [
+        "比较热处理前后的探伤记录和裂纹路径",
+        "Compare pre- and post-treatment indications and crack path"
+      ],
+      [
+        "温差与相变应变可叠加形成拉应力",
+        "Thermal and transformation strains can combine into tensile stress"
+      ],
+      [
+        "比较温和冷却与急冷，复核组织",
+        "Compare mild and severe cooling and check structure"
+      ]
+    ],
+    "distortion": [
+      [
+        "淬火变形",
+        "Quench distortion"
+      ],
+      [
+        "轴线弯曲或平面翘曲",
+        "Axis bow or plane warpage"
+      ],
+      [
+        "不均匀冷却或残余应力释放",
+        "Uneven cooling or stress relief"
+      ],
+      [
+        "同一基准复测热处理前后形状",
+        "Compare shape on the same datum before and after heating"
+      ],
+      [
+        "相变体积变化与热收缩不同步",
+        "Transformation strain and contraction can occur at different times"
+      ],
+      [
+        "将精加工移到热处理后，重新测量",
+        "Finish after treatment and inspect again"
+      ]
+    ],
+    "tolerance": [
+      [
+        "加工超差",
+        "Machining deviation"
+      ],
+      [
+        "读数落在公差带外",
+        "Reading outside the specified zone"
+      ],
+      [
+        "刀具偏置、热漂移或量具零偏",
+        "Tool offset, thermal drift or gauge bias"
+      ],
+      [
+        "校零复测，并检查测量不确定度",
+        "Repeat after zeroing and check measurement uncertainty"
+      ],
+      [
+        "示值误差和零件偏差会共同影响判定",
+        "Reading error and part deviation both influence acceptance"
+      ],
+      [
+        "分别减小刀偏与零偏再检验",
+        "Reduce tool and zero bias separately"
+      ]
+    ],
+    "interference": [
+      [
+        "装配干涉",
+        "Assembly interference"
+      ],
+      [
+        "滑动副无法自由装入",
+        "A sliding pair cannot be inserted freely"
+      ],
+      [
+        "孔偏小、轴偏大或不同轴",
+        "Small bore, oversize shaft or misalignment"
+      ],
+      [
+        "复测直径、同轴度和装配温度",
+        "Check diameters, coaxiality and assembly temperature"
+      ],
+      [
+        "理想直径差为负时存在过盈，压配需另行分析",
+        "Negative diametral clearance means interference. Press fits require separate analysis"
+      ],
+      [
+        "调整轴偏差，复算孔径减轴径",
+        "Change shaft offset and recompute bore minus shaft"
+      ]
+    ],
+    "clearance": [
+      [
+        "间隙失效",
+        "Clearance loss or excess"
+      ],
+      [
+        "升温后卡滞或运行振动",
+        "Hot seizure or vibration"
+      ],
+      [
+        "差异膨胀、初始间隙不当或磨损",
+        "Differential expansion, initial clearance or wear"
+      ],
+      [
+        "比较冷态和热态直径及润滑记录",
+        "Compare cold and hot dimensions and lubricant records"
+      ],
+      [
+        "两零件的膨胀量之差改变工作间隙",
+        "Unequal expansion changes operating clearance"
+      ],
+      [
+        "只升高轴温，追踪工作间隙",
+        "Raise shaft temperature alone and track clearance"
+      ]
+    ],
+    "casting": [
+      [
+        "铸造缺陷",
+        "Casting defects"
+      ],
+      [
+        "厚壁处孔洞或局部成分差异",
+        "Cavities in thick sections or local segregation"
+      ],
+      [
+        "补缩不足、气体卷入或溶质分配",
+        "Poor feeding, entrained gas or solute partitioning"
+      ],
+      [
+        "用剖面、孔壁形貌和成分扫描区分",
+        "Compare sections, pore morphology and composition profiles"
+      ],
+      [
+        "最后凝固处难以补液，固液界面还会重新分配溶质",
+        "Last-to-freeze zones can lose feed. Solute partitions at the interface"
+      ],
+      [
+        "改变补液量后复核缩孔，再独立改变梯度",
+        "Vary feed first and then change the gradient independently"
+      ]
+    ]
+  }
+}

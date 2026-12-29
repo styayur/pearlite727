@@ -1,3 +1,4 @@
+import {atlasIndex} from './guide-atlas-index.js';
 // Offline reading text. Link sources for their specific claims; illustrations are drawn locally.
 export const references = {
   limits: ["ISO 286-1:2010 · Limits, deviations and fits","https://www.iso.org/standard/45975.html"],
@@ -25,7 +26,7 @@ export const references = {
   strength: ['MIT · 位错运动、晶界和强化机制', 'https://ocw.mit.edu/courses/3-40j-physical-metallurgy-fall-2009/pages/lecture-notes/'],
   copper: ['英国皇家化学学会 · 铜的熔点与密度', 'https://periodic-table.rsc.org/element/29/copper'],
   aluminium: ['英国皇家化学学会 · 铝的熔点与密度', 'https://periodic-table.rsc.org/element/13/aluminium'],
-  kinetics: ['Bloder 等 · 贝氏体等温与连续冷却动力学数据集 v1.0（Zenodo · CC BY 4.0）', 'https://zenodo.org/records/15487157'],
+  kinetics: ['Bloder 等 · 贝氏体等温与连续冷却动力学数据集 v1.0（BerndSchuscha 归档 · Zenodo · CC BY 4.0）', 'https://zenodo.org/records/15487157'],
   'kinetics-paper': ['Bloder 等 · Modeling the bainite transformation kinetics（Materialia · DOI 10.1016/j.mtla.2025.102637）', 'https://doi.org/10.1016/j.mtla.2025.102637'],
 };
 
@@ -38,6 +39,10 @@ export const topics = [
     ['想亲手做？返回台面，用左右键选择钢块，按 E 打开热处理。指向一个选项按 i 看说明，触屏可长按。Esc 逐层返回。'],["phase-diagram","praxis","handling"],["steel","strength"],'discover'),
   chapter('praxis','材料实验','学习路径','先看基线，预测会发生什么，再改变一个条件。用同一试样的起点重复实验。',
     ['试算独立于台面。要追踪一件真实的沙盒试样，返回台面后按 E 打开试样对照。'],["discover","phase-diagram","measurement","notebook"],["strength","recovery","kinetics","kinetics-paper","weld","castingProcess","tension"],'praxis'),
+  chapter('engineering','制造与服役','学习路径','选一件零件，从毛坯到装配，改变一道工序，再看尺寸与工况如何决定结果。',
+    ['保留方案后可在工件履历中并列比较。模型仅供教学，不可用于船舶或机械安全认证。'],['dossier','atlas-12','fits','precision'],['limits','nist'],'engineering'),
+  chapter('dossier','工件履历与实验报告','学习路径','选取台面工件，沿来源、工序和材料状态复核结果。保留多个方案，记录支持与反对假设的证据。',
+    ['试样副本不增加台面质量。只有经确认的兼容工序才会提交到原件。导出报告前，请注明测量条件与误差。'],['engineering','notebook','craft','saving','atlas-11'],['nist'],'dossier'),
   chapter('measurement','量具与读数','学习路径','先校零，再装入工件。重复接触，检查读数的离散程度。',
     ['本实验使用理想基准和可重复的合成误差。生产检验还要考虑校准、温度、接触力和工件几何。'],["fits","geometry","precision","discover"],["tool","nist","nistB"],'measurement'),
   chapter('fits','尺寸公差与配合','学习路径','把孔和轴的尺寸放在同一条零线上，试着让每一对都能滑入。',
@@ -268,3 +273,6 @@ for (const [id, title, parent, figure, intro] of [
   const base = topics.find(t => t.id === parent);
   topics.push({ ...base, id, title, figure, intro, related: [parent, ...base.related] });
 }
+topics.splice(topics.findIndex(t=>t.group==='动手'),0,...atlasIndex);
+topics.find(t=>t.id==='engineering').keywords='传动轴 齿轮 滑动轴承 铸铁机座 失效 船用 shaft gear bearing cast iron base failure';
+topics.find(t=>t.id==='dossier').keywords='工艺路线 复制 回放 试样 失效 诊断 CSV JSON HTML PDF SVG report inspection failure replay';

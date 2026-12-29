@@ -38,6 +38,12 @@ function plot(canvas,samples) {
     }
   });
   ctx.fillStyle='#3b5149';ctx.textAlign='right';ctx.fillText(label('示意步',true),w-28,26);
+  // Keep handbook inspection code off the sandbox startup path.
+  import('./chart-probe.js').then(({chartProbe})=>{
+    if(canvas.isConnected)chartProbe(canvas,{scope:'localHeat',source:'Workshop · thermal.js',
+      series:samples.map((s,i)=>({name:slot(i)+' · '+s.id,points:s.history.map((p,k)=>
+        [X(k),Y(p.T),'#'+k+' · t = '+p.t+' · '+Number(p.T.toFixed(3))+' °C'])}))});
+  });
 }
 function paintProfile(canvas,item,profile,scale) {
   const ctx=canvas.getContext('2d'),scratch=document.createElement('canvas');

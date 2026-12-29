@@ -4,16 +4,19 @@
   "applicationFiles": [
     "dist/*.js",
     "dist/*.css",
-    "dist/index.html"
+    "dist/index.html",
+    "dist/dossier-text.json"
   ],
   "retainedMIT": [
     "dist/guide*",
+    "dist/icon.svg",
     "dist/kinetics-data.js",
     "dist/data.js",
     "docs/**",
     "tests/**",
     "tools/**",
-    "scripts/**"
+    "scripts/**",
+    "dist/engineering-references.js"
   ],
   "excludedFromDefaults": [
     "dist/vendor/**"

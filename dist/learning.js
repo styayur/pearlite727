@@ -19,7 +19,24 @@ export function installLearning(open) {
   launch.id='learn-go';
   tip.id='first-step';
   nav.append(select,launch,tip);
-  document.body.append(nav);
+  const resume=document.createElement('button');
+  resume.id='resume-guide';
+  resume.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 3H19V21L12 16 5 21Z"/><path d="M9 8H15"/></svg>';
+  resume.setAttribute('aria-label','继续阅读');
+  resume.title='继续阅读';
+  resume.onclick=()=>visit('resume',resume);
+  resume.hidden=true;
+  try {resume.hidden=!localStorage.getItem('pearlite727.reading.v1')}catch{}
+  document.addEventListener('pearlite-bookmark',()=>resume.hidden=false);
+  document.body.append(nav,resume);
+  if(!document.querySelector('a[href="./source-info.html"]')){
+    const info=document.createElement('button');
+    info.id='model-info';
+    info.textContent='i';
+    info.setAttribute('aria-label','模型与来源');
+    info.onclick=()=>visit('boundaries',info);
+    document.body.append(info);
+  }
   function refresh() {
     document.documentElement.dataset.learning=mode;
     nav.setAttribute('aria-label',label("学习路径"));

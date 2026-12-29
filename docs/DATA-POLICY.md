@@ -1,5 +1,16 @@
 # 数据与模型规范
 
+## v0.14.0 · Praxis
+
+学术手册的[结构化引文](REFERENCES.md)按主题和计算项关联。记录论文、课程、标准的元数据与适用范围，不附受保护的整表、照片或教材原文。开放访问和再分发许可分别核对。无发表日期、页码或个人署名的记录保留空项。应用从 guide-atlas-references.json 与 engineering-references.js 组成同一索引。可在章节资料区下载 JSON 和 BibTeX。
+
+- [铁碳图与曲线](PHASE-PRAXIS.md)复用 fe-fe3c-teaching-v2。示意相界不得外推平衡冷却速率。三相反应滑块是反应进度假设。Fe₃C 端界分段命名，磁性标志不增加平衡相。组织纹理、晶粒与晶胞属不同尺度。程序图不能用来测量真实层间距或体积分数。
+- [工程模型](SCIENTIFIC-MODELS.md)区分输入、解析计算、示意过程及未知值。[四个案例](ENGINEERING-CASES.md)按工序重算，合格条件用于比较课堂方案。滑动轴承发生干涉时不给出虚构的正常滑动功率。疲劳、腐蚀、表面损伤等条目保留多个可能原因，要求复核物证。
+- [工件记录](SAVE-MIGRATION.md)区分量具示值、原件历史、模拟和用户自行填写的实测。温度为原台面集总状态。工件副本不改变系统质量。切分后保留祖先坐标并复算组分。独立设计的图纸、相对成本及寿命指标均非生产校准数据。
+- [MC-2-2 的 Zenodo 存档](https://doi.org/10.5281/zenodo.15487157)由 BerndSchuscha 提交，2025-05-22，Initial release，CC BY 4.0。存档创建者与 Bloder 等关联论文作者分别列出。沿用原曲线和原实验条件，不将钢种、温度或时间范围外的状态标作实测。
+
+失效分析另查 [Roylance 的疲劳讲义](https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/f678e01017186c53d45845ad93c07938_MIT3_11F99_fatigue.pdf)、[ASM 淬火失效章节摘要](https://doi.org/10.31399/asm.hb.v4F.a0007018)和 [OpenLearn 砂型铸造设计说明](https://www.open.edu/openlearn/science-maths-technology/engineering-technology/manupedia/sand-casting)。这些来源支持机制说明，教学阈值、试样预设与流程权重由本项目设定。
+
 ## v0.13.0 · Paideia
 
 本节核对日期为 2026-12-29。新图均由本地代码绘制，教学解释由项目撰写。引用资料用于核对概念与少量事实，不分发外部教材插图、标准表格或第三方软件。授权范围仍按 LICENSING.md 与 licensing.json。原 MC-2-2 曲线继续按 CC BY 4.0 署名。
@@ -13,7 +24,7 @@
 ### 材料实验的物理输入
 
 - 晶胞按周期边界数位置，空位是给定计数。固溶只区分位置与分母。[MIT 物理冶金](https://ocw.mit.edu/courses/3-40j-physical-metallurgy-fall-2009/pages/lecture-notes/)和[恢复与再结晶讲义](https://ocw.mit.edu/courses/3-40j-physical-metallurgy-fall-2009/resources/mit3_40jf09_lec1011/)用于核对物理过程。热处理沿用台面归一化示意路径，未校准阻力与实际强度之间的关系。[剑桥钢的显微组织](https://www.phase-trans.msm.cam.ac.uk/2008/Steel_Microstructure/SM.html)用于交叉检查。
-- TTT 与 CCT 以 [Bloder 等公开数据 v1.0](https://zenodo.org/records/15487157) 及[论文](https://doi.org/10.1016/j.mtla.2025.102637)为依据。由现有重采样点求首次从低于阈值到达到阈值的线性内插。仅限 MC-2-2 在 960 °C 奥氏体化 1800 s 的实验条件。等温记录从保持开始计时，连续冷却从约 519 °C 的记录开始计时。没有用它们拼接完整起止曲线。实测插值依然受重采样误差影响。
+- TTT 与 CCT 以 [BerndSchuscha 归档数据 v1.0](https://zenodo.org/records/15487157) 及[Bloder 等的论文](https://doi.org/10.1016/j.mtla.2025.102637)为依据。由现有重采样点求首次从低于阈值到达到阈值的线性内插。仅限 MC-2-2 在 960 °C 奥氏体化 1800 s 的实验条件。等温记录从保持开始计时，连续冷却从约 519 °C 的记录开始计时。没有用它们拼接完整起止曲线。实测插值依然受重采样误差影响。
 - [拉伸试验教学](https://www.mtu.edu/materials/k12/experiments/tensile/)和 [MIT 力学定义](https://web.mit.edu/course/3/3.11/www/pset03/Definitions.pdf)用于核对工程应力、应变与韧性。拉伸折线预设应变 0.002 处应力为峰值的 65%，在断裂应变的 72% 处达峰值，断裂处为峰值的 75%。用梯形积分，MPa 等价于 MJ/m³。维氏压痕按 [KIT 实验讲义](https://www.iam.kit.edu/wk/downloads/metallo/Lab_Course_Notes_en.pdf#page=15)和理想压头几何推算，系数 2 sin(68°)/9.80665 ≈ 0.1891。试验力用 N，平均对角线用 mm。未指定完整试验规范。
 - [开放大学制造课程](https://www.open.edu/openlearn/science-maths-technology/design-innovation/manufacturing/content-section-2.4)与 [TWI 焊接能量说明](https://www.twi-global.com/technical-knowledge/faqs/faq-what-is-the-difference-between-heat-input-and-arc-energy)用于工艺概念。铸造用体积平衡 max(0, V−(V+补液)(1−收缩率))。车削用切去环形截面积乘每分钟轴向进给。电弧焊用恒定电功率除以焊速，未乘热效率。
 
@@ -64,7 +75,7 @@ processing.js 仅定义课堂相对力度、温度路径和工艺边界。形变
 | 参考密度 | illustrative | 7.8 g/cm³ 教学近似，数据集未给密度，质量显示不作为实测值 |
 | 三维贝氏体形貌 | illustrative，metallogenesis-1 | 场身份沿用 kinetics 初始化；分数按量化步驱动重建，形貌不代表实测 |
 
-数据来源为 Bloder、Schuscha、Brandl、Antretter、Raninger 的 bainite-transformation-kinetics v1.0（Zenodo DOI 10.5281/zenodo.15487157，CC BY 4.0，核对日期 2026-12-05），论文 DOI 10.1016/j.mtla.2025.102637。运行时仅携带曲线数值、身份与出处（`dist/kinetics-data.js` 由 `tools/build-kinetics-data.mjs` 从 `tests/fixtures/kinetics-mc22.json` 生成，时间 2 位小数、分数 5 位小数）；原始膨胀信号、论文模型输出与离线拟合工具不入运行时。离线验证完整记录见源码仓库 artifacts/v080/validation-report.md（摘要见 VALIDATION.md）。
+采用 BerndSchuscha 归档的 bainite-transformation-kinetics v1.0（Zenodo DOI 10.5281/zenodo.15487157，CC BY 4.0，核对日期 2026-12-05），Bloder、Schuscha、Brandl、Antretter、Raninger 的论文 DOI 10.1016/j.mtla.2025.102637。运行时仅携带曲线数值、身份与出处（`dist/kinetics-data.js` 由 `tools/build-kinetics-data.mjs` 从 `tests/fixtures/kinetics-mc22.json` 生成，时间 2 位小数、分数 5 位小数）；原始膨胀信号、论文模型输出与离线拟合工具不入运行时。离线验证完整记录见源码仓库 artifacts/v080/validation-report.md（摘要见 VALIDATION.md）。
 
 模型判定：JMAK 温度插值（Model A）与全局 sigmoid（Model S）经逐曲线留出（LOCO）验证，425–475 °C 的 MAE 为 0.027–0.054，500 °C 0.163、525 °C 0.165、530 °C 0.073，劣于最近邻温度基线；500→525 °C 之间存在贝氏体上限陡坎（0.521→0.120）且无中间测量，属数据密度限制而非模型族选择问题。论文完整模型不可得（全文被出版方拦截，数据仓库无模型代码）。**calibrated-model 正式门槛未达成，运行时不提供任何动力学模型插值或外推**，分数身份固定为 measured（第三方）。
 

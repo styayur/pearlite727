@@ -1,4 +1,5 @@
 import {appendEvent as record,checkpoint} from './ledger.js';
+import {archive,changeRecord} from './dossier.js';
 import {processItem,studies} from './processing.js';
 import { recipe, density, initialThermal, startThermal, stepThermal, resistance, applyColdWork } from './materials.js';
 import { contact, stockMass } from './contact.js';
@@ -7,7 +8,7 @@ import { deformPoint, cutPlastic, validPlastic } from './plasticity.js';
 import { geometryBounds } from './shape-geometry.js';
 import { initializeMicro, copyMicro } from './metallogenesis.js';
 import { containerSpec } from './containers.js';
-import { newContainer, batchOf, loadMaterial, transfer, demold, stepContainer } from './material-flow.js';
+import { newContainer, batchOf, loadMaterial, transfer, demold, stepContainer, elementMasses } from './material-flow.js';
 import { isReference, createReferenceItem, referenceInfo, startHold, pauseHold, resumeHold, stopHold, stepKinetics } from './kinetics.js';
 
 export const modelVersion = 'workshop-7';
@@ -213,7 +214,16 @@ function cut(scene,item,fraction) {
     delete child.support;
     parts.push(child);
   }
-  for (const child of parts) record(child,'切开',item.id+' → '+parts.map(p=>p.id).join(' + '));
+  const mass=stockMass(item);
+  const before=elementMasses(item.recipe,mass);
+  const total=parts.reduce((sum,child)=>sum+stockMass(child),0);
+  if(Math.abs(total-mass)>1e-8*mass || before && ['iron','carbon'].some(key=>
+    Math.abs(parts.reduce((sum,child)=>sum+elementMasses(child.recipe,stockMass(child))[key],0)-before[key])>1e-8*mass))
+    throw Error('分件质量或成分不守恒');
+  for (const child of parts) {
+    child.lineage=[...(item.lineage??[]),item.id];
+    record(child,'切开',item.id+' → '+parts.map(p=>p.id).join(' + '));
+  }
   return parts[0].id;
 }
 function duplicate(scene,item,p) {
@@ -222,6 +232,7 @@ function duplicate(scene,item,p) {
     const fields=structuredClone(source);
     delete fields.id;
     const result=add(scene,{...fields,parts:[],stored:false,parent,origin:source.id});
+    if(source.thermal)result.lineage=[...(source.lineage??[]),source.id];
     if(source.thermal || source.reference) copyMicro(source,result);
     if(source.container) for(const batch of result.container.batches) {
       const original=structuredClone(batch);
@@ -302,6 +313,31 @@ function supply(scene,p) {
 }
 
 export function applyCommand(scene,action,p={}) {
+  if(action==='archive')return archive(scene,p);
+  if(action==='annotate'||action==='removeRecord')return changeRecord(scene,p,action==='removeRecord');
+  if(action==='applyRoute') {
+    const {source,operations}=p;
+    const item=freeItem(scene,source?.id);
+    if(JSON.stringify(item)!==JSON.stringify(source) || p.params?.material!=='source' ||
+      !Array.isArray(operations)||!operations.length||operations.length>20)
+      throw Error('原件已变化或没有兼容工序，请重新复制试样');
+    const mass=stockMass(item);
+    const serial=archive(scene,p,operations);
+    for(const {op,effort} of operations) {
+      if(!['forge','anneal','normalize','harden','temper'].includes(op))throw Error('该工艺超出当前材料或状态范围');
+      applyCommand(scene,'craft',{id:item.id,op,effort});
+      // Resolve this one specimen in isolation. Never advance other processes
+      // or the scene clock, even when the original bench is paused.
+      let remaining=20000;
+      while(item.thermal.process){
+        if(--remaining<0)throw Error('热过程超过可回放范围');
+        stepThermal(item);
+      }
+    }
+    if(stockMass(item)!==mass)throw Error('分件质量或成分不守恒');
+    record(item,'实验回写','#'+serial+' · '+operations.map(o=>o.op).join(' → '));
+    return item.id;
+  }
   if(action==='checkpoint')return checkpoint(scene,p.id);
   if(action==='unpin') {
     if(!Number.isInteger(p.index)||!scene.milestones?.[p.index])throw Error('关键状态已变化');
@@ -492,7 +528,12 @@ export function tick(scene,items=scene.items) {
 }
 
 export class Workshop {
-  constructor(scene=freshScene()) {this.scene=scene;this.previous=null;this.recycled=null}
+  constructor(scene=freshScene()) {this.scene=scene;this.recycled=null;this.past=[];this.future=[]}
+  get previous(){return this.past.at(-1)?.scene??null}
+  remember(stack){
+    stack.push({scene:this.scene,recycled:this.recycled});
+    if(stack.length>8) stack.shift();
+  }
   run(action,p) {
     const next=structuredClone(this.scene);
     if(action==='undoRecycle') {
@@ -503,19 +544,25 @@ export class Workshop {
         if(inventoryUsage(next).stored+batch.length>collectionLimit) throw Error('请先腾出足够的收藏空间');
       } else needRoom(next);
       next.items.push(...structuredClone(batch));
-      this.previous=this.scene;this.scene=next;this.recycled=null;
+      this.remember(this.past);this.future.length=0;this.scene=next;this.recycled=null;
       return root.id;
     }
     const id=applyCommand(next,action,p);
+    if (!['section','time','effort','take','drop'].includes(action)) this.remember(this.past);
     if(action==='recycle') this.recycled=this.scene.items.filter(item=>item.id===id || item.parent===id);
-    if (!['section','time','effort','take','drop'].includes(action)) this.previous=this.scene;
+    this.future.length=0;
     this.scene=next;
     return id;
   }
-  restore(scene) {this.previous=this.scene;this.scene=scene;this.recycled=null}
+  restore(scene) {this.remember(this.past);this.future.length=0;this.scene=scene;this.recycled=null}
   undo() {
     if (!this.previous) throw Error('还没有可撤销的加工或场景操作');
-    this.scene=this.previous;this.previous=null;
-    if(this.recycled?.some(p=>byId(this.scene,p.id) || Number(p.id.slice(1))>=this.scene.next)) this.recycled=null;
+    this.remember(this.future);
+    Object.assign(this,this.past.pop());
+  }
+  redo() {
+    if(!this.future.length)throw Error('还没有可重做的操作');
+    this.remember(this.past);
+    Object.assign(this,this.future.pop());
   }
 }

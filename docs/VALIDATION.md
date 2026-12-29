@@ -1,5 +1,45 @@
 # 验收记录
 
+## v0.14.0 · Praxis
+
+本次从 main 的 d014e14af83d778bf10ad89d30256860ffd2407d 开始。原版 183 项 Node 测试全部通过。集成后 211 项通过，失败、取消和跳过各 0 项。使用 Windows 11、Node 24.24.0、Python Playwright。应用无新增外部运行时服务。
+
+| 检查 | 方法和边界 |
+| --- | --- |
+| 相图与图表 | 逐一访问 12 区、17 界、16 地标，检查 GS 拾取、S 点多对象、锁定与悬停隔离、缩放后命中、对照及跨界读数。另有 27 个图表场景。三相反应单相端点不能任意推进反应 |
+| 学术与模型 | 检查 108 个主题的中英文、25 组参考解、公式复制与 44 条引文。另做相分数与成分守恒扫描，151353 个样本的最大绝对残差分别为 2.23×10⁻¹⁶ 以内和 1.78×10⁻¹⁵ wt% C 以内。独立交叉复算另见发行证据 |
+| 工件与案例 | 用旧版生成含切分和快照的现场，验证新版解码、回写、再编码。检查 13 类异常记录。传动轴过载、磨去齿轮硬化层、轴热膨胀闭合间隙、机座补缩不足分别触发失败，改正后重新验收 |
+| 导出 | 在新浏览器上下文内下载并读取 Markdown、CSV、JSON、HTML、SVG，验证单位、模型、来源、中英文、希腊字母与文本转义。Chrome 另打印为 PDF。检查拒绝确认、撤回、重做和分支 |
+| 界面 | 同一状态在 1920×1080、1536×864、1366×768、1280×720、1024×768、768×1024、390×844、360×800 对照。Chromium 标签页 100%、125%、150%、200% 缩放和单独 DPR 1、1.25、1.5、2。设备限制详见[无障碍](ACCESSIBILITY.md) |
+
+### 复验步骤
+
+先按 README 运行 Node 全套测试并构建，再将解压后的网页目录挂在子路径。以下 URL 请替换为该目录的 HTTP 地址。Chrome、Edge 使用 Windows 本机浏览器引擎，Firefox 和 WebKit 使用 Playwright 版。可用环境变量 PRAXIS_EDGE_PATH 指定 Edge 可执行文件。无 Edge 时可逐个指定浏览器参数，记录未执行的平台。浏览器测试依赖不随应用分发。
+
+```sh
+python tests/prx_phase_browser.py URL artifacts/phase-praxis
+python tests/atlas_browser.py URL artifacts/atlas
+python tests/engineering_browser.py URL artifacts/engineering
+python tests/praxis_browser.py URL artifacts/dossier
+python tests/paideia_browser.py URL artifacts/regression
+python tests/languages.py URL artifacts/languages
+python tests/phase_browser.py URL
+python tests/motion_browser.py URL artifacts/motion 14
+python tests/guide_browser.py
+python tests/browser-save.py
+python tests/paideia_audit.py URL path/to/axe.min.js
+python tests/praxis_access.py URL path/to/axe.min.js artifacts/access
+python tests/praxis_visual.py URL artifacts/visual
+python tests/praxis_zoom.py URL artifacts/visual
+python tests/praxis_perf.py OLD_URL URL artifacts/performance
+python tests/bench_phase.py URL
+python tests/bench_app.py URL --churn
+```
+
+在同一机器上分别运行前后版。测量启动、首次打开、章节切换、缩放、指针事件至下个帧回调、报告生成和回收后的 JS 堆。帧回调不能测量实际显示器延迟。相图基准用连续 300 帧，台面基准用 5 组各 600 帧，另检查 64 次复合工具取用回收。保留原始分布，后台负载、系统电源策略和浏览器渲染路径会影响尾部延迟。
+
+交叉复核分别关注科学、现场一致性、界面和分发。已修正三相端点解读、公差带半宽标法、归档路线与台面操作不匹配、移动目录返回位置、公式键盘焦点及离线说明中的相对链接。审查在项目内进行，未获得外部实验室、工程认证机构或辅助技术用户的签字。最终发行还需按[贡献说明](https://github.com/styayur/pearlite727/blob/main/CONTRIBUTING.md)复建下载的源码并逐文件校验 Pages。
+
 ## v0.13.0 · Paideia
 
 2026-12-29，从 origin/main 的 6b24d019da47b227e4198dba4b1bd0e14c540c0f 施工。基线 167 项测试，加入 16 项后本地 Node 24.24.0 执行 183 项通过，未跳过。工作台记录、存档协议、相图坐标集、MC-2-2 曲线未迁移。独立审查分为 P0/P1、P2、P3 三组只读复算，未将自动审查当作人工签字。

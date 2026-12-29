@@ -160,7 +160,8 @@ async function guide(key='index',p=null,sampleIndex,source,coordinate) {
   }
   try {
     const {openGuide}=await import('./guide.js');
-    disposeGuide=openGuide(reader,{anchor:key,item:p,scene:world.scene,sampleIndex,coordinate,onProbe:point=>micro?.locate(point),onClose:leave});
+    disposeGuide=openGuide(reader,{anchor:key,item:p,scene:world.scene,world,
+      onCommit:()=>{rebuild();redraw();micro?.update(true)},sampleIndex,coordinate,onProbe:point=>micro?.locate(point),onClose:leave});
   } catch(e) {leave();note(e.message)}
 }
 const inventory=createInventory({world,act,close,guide,notice:note,onClose:restoreInventoryOpener});
@@ -290,7 +291,7 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Escape') {e.preventDefault();interrupt();if(inventory.isOpen()){closeInventory();return}if(pop.open){pop.back();if(!pop.open)close()}return}
   if(e.target.closest?.('input,textarea,select,[contenteditable=true]') && !['i','b'].includes(e.key.toLowerCase()))return;
   if(e.target.closest?.('input[type=text],input[type=search],textarea,[contenteditable=true]'))return;
-  if(e.target.closest?.('#learning') && ['Enter',' '].includes(e.key))return;
+  if(e.target.closest?.('#learning,#resume-guide,#model-info') && ['Enter',' '].includes(e.key))return;
   const k=e.key.toLowerCase();
   if(k==='b' && !e.repeat) {e.preventDefault();if(inventory.isOpen())closeInventory();else openInventory();return}
   if(inventory.isOpen()) {
