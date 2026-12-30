@@ -18,7 +18,16 @@
     ],
     "related": "latent-heat",
     "refs": [
-      "thermo"
+      "thermo",
+      "webbook-fe"
+    ],
+    "study": [
+      "设定压加热时只做膨胀功。给一摩尔固体升温，所需热量是定压热容 Cₚ 对温度的积分。若 10 K 小区间内 Cₚ 约为 25 J/(mol·K)，则 ΔH 约为 250 J/mol。熔化时改用潜热，不能再用这条直线延伸。",
+      "For a solid doing only expansion work, integrate the constant-pressure heat capacity Cₚ over temperature to obtain the enthalpy change per mole. Taking Cₚ ≈ 25 J/(mol·K) over a 10 K interval gives about 250 J/mol. At melting, include latent heat separately."
+    ],
+    "inquiry": [
+      "热容是焓曲线的斜率。可逆等压加热还有 ΔS = ∫ Cₚ dT/T。假设上述热容恒定，从 300 K 加到 310 K 得 25 ln(310/300) ≈ 0.820 J/(mol·K)。扩大区间前，先查表看热容是否近似不变。",
+      "Heat capacity is the slope of enthalpy. Reversible heating at constant pressure gives ΔS = ∫ Cₚ dT/T. With that constant capacity, heating from 300 to 310 K gives 25 ln(310/300) ≈ 0.820 J/(mol·K). Check for variation before extending the interval."
     ]
   },
   {
@@ -42,6 +51,14 @@
     "refs": [
       "thermo",
       "kinetic"
+    ],
+    "study": [
+      "比较等温等压下两种结构的摩尔自由能。若转变每摩尔吸热 6.0 kJ，熵增 5.0 J/K，则 ΔG 在 1000 K 为 +1.0 kJ/mol，在 1400 K 为 −1.0 kJ/mol。先把两项的能量单位统一。",
+      "Compare two structures at the same temperature and pressure. For a hypothetical transition with ΔH = 6.0 kJ/mol and ΔS = 5.0 J/(mol·K), ΔG is +1.0 kJ/mol at 1000 K and −1.0 at 1400 K. Convert both terms to one energy unit."
+    ],
+    "inquiry": [
+      "这里假定 ΔH、ΔS 不随温度变，两条 G 曲线在 1200 K 相交。真实材料中 dG = −S dT + V dp（组成固定），所以同压下斜率之差为 −ΔS，热容之差又会使斜率差改变。",
+      "With constant ΔH and ΔS the two curves meet at 1200 K. At fixed composition dG = −S dT + V dp. The difference of their slopes at fixed pressure is −ΔS and changes if the phases have different heat capacities."
     ]
   },
   {
@@ -64,6 +81,14 @@
     "related": "atlas-2",
     "refs": [
       "thermo"
+    ],
+    "study": [
+      "在 A、B 二元溶液中令 x 为 B 的摩尔分数，g 为每摩尔混合物的自由能。加入一小份 B 时总量和 x 都会改变。g 的斜率给 μB − μA，单独的 μB 还要看曲线高度。",
+      "In a binary solution let x be the mole fraction of B and g the Gibbs energy per mole of mixture. Adding B changes both amount and composition. The slope of g gives μB − μA. Finding μB alone also requires the height of the curve."
+    ],
+    "inquiry": [
+      "把 G 写成 n g(x)，x = nB/n，n = nA + nB。固定 nA 对 nB 求导，得到 μB = g + (1−x)g′。同理 μA = g − xg′。代回 (1−x)μA + xμB，导数项恰好相消。",
+      "Differentiate G = n g(x), x = nB/n and n = nA + nB, with respect to nB at fixed nA. This gives μB = g + (1−x)g′. Similarly μA = g − xg′. Substitute into (1−x)μA + xμB and the derivative terms cancel."
     ]
   },
   {
@@ -87,6 +112,14 @@
     "refs": [
       "thermo",
       "steel"
+    ],
+    "study": [
+      "混合量以同温同压下混合后的体系减去各纯组元分开时的总量为准。先取理想随机溶液。随机混排增加排布数，等摩尔时混合熵最大，为 R ln 2，R 是气体常数。若混合焓为零，1000 K 混合一摩尔物质的自由能改变量约为 −5.76 kJ。",
+      "A mixing change compares the mixture to its separate pure components at the same temperature and pressure. Begin with an ideal random solution. Mixing increases the number of configurations. The entropy of mixing peaks at equimolar composition at R ln 2, with R the gas constant. Zero mixing enthalpy then gives about −5.76 kJ per mole of mixture at 1000 K."
+    ],
+    "inquiry": [
+      "把 N 个格点分给 NA、NB 个原子，有 N!/(NA! NB!) 种排法。对大数取 ln n! ≈ n ln n − n，得摩尔混合熵 −R[(1−x)ln(1−x)+x ln x]。正规溶液仍采用这项熵，另加混合焓 Ωx(1−x)，Ω 是每摩尔相互作用参数。",
+      "Distribute NA and NB atoms among N sites in N!/(NA! NB!) ways. Using ln n! ≈ n ln n − n gives the molar mixing entropy −R[(1−x)ln(1−x)+x ln x]. A regular solution keeps this entropy and adds a mixing enthalpy Ωx(1−x), where Ω is an interaction energy per mole."
     ]
   },
   {
@@ -109,6 +142,14 @@
     "related": "phase-diagram",
     "refs": [
       "thermo"
+    ],
+    "study": [
+      "取两种候选成分 x₁、x₂ 和第二相摩尔比例 f，整体成分为 (1−f)x₁ + fx₂。总摩尔自由能也按这个比例加权。固定整体成分，比较不同端点连线在该处的高度，找最低的一条。",
+      "Let x₁ and x₂ be candidate compositions and f the mole fraction of phase two. Overall composition is (1−f)x₁ + fx₂. The molar energy has the same weights. Compare chords at the prescribed composition to find the lowest one."
+    ],
+    "inquiry": [
+      "在内部可微解处，分别移动端点并用质量约束消去 f，可得 g′₁ = g′₂ = (g₂−g₁)/(x₂−x₁)。这是必要条件。还要扫描是否有第三条曲线落到直线下面，并检查纯端点等边界解。",
+      "For differentiable interior solutions vary each endpoint while eliminating f by the composition constraint. Then g′₁ = g′₂ = (g₂−g₁)/(x₂−x₁). Also check for a third curve below the tangent and for boundary solutions such as pure end members."
     ]
   },
   {
@@ -132,6 +173,14 @@
     "refs": [
       "thermo",
       "diagram"
+    ],
+    "study": [
+      "定压下画一个二元两相区。选定温度后，两端成分固定，整体成分仍能沿系线移动。这种移动仅改变相量。由两相增加到三相时，温度也被固定。",
+      "Draw a two-phase field at fixed pressure. Setting the temperature determines its endpoints, yet bulk composition may move along the tie line by changing amounts. Introducing a third equilibrium phase also fixes the temperature."
+    ],
+    "inquiry": [
+      "每相有 C−1 个独立成分，加一个公共温度，减去 C(P−1) 个化学势相等条件，剩 P(C−1)+1−C(P−1)。若压力也可调，再加一。这里的 C 是独立组元数，不能把可由铁与碳组成的碳化物再算作第三个组元。",
+      "Count C−1 independent compositions per phase plus one common temperature. Subtract C(P−1) chemical-potential equalities to get P(C−1)+1−C(P−1). Add one if pressure varies. Iron and carbon already span the carbide composition, so the carbide adds no independent component."
     ]
   },
   {
@@ -154,7 +203,16 @@
     "related": "slow-cooling",
     "refs": [
       "thermo",
-      "steel"
+      "steel",
+      "diagram"
+    ],
+    "study": [
+      "用一千克成分 0.45 wt% C 的钢，在共析温度略上方取极限系线。左端 0.022、右端 0.76。分到右端奥氏体的质量约 0.580 kg。把两份碳量再相加，应回到 4.50 g。",
+      "Consider 1 kg of 0.45 wt% C steel just above the eutectoid temperature. For limiting endpoints 0.022 and 0.76, about 0.580 kg is austenite on the right. Recombining carbon from both portions should yield 4.50 g."
+    ],
+    "inquiry": [
+      "端点不变时，右相分数对总成分的灵敏度为 1/(C右−C左)。在这条线上，含碳量相差 0.01 个质量百分点，计算分数相差约 0.0136。端点靠拢时误差会被放大。",
+      "With fixed endpoints the sensitivity of the right fraction to bulk composition is 1/(Cright−Cleft). Here a change of 0.01 mass percentage point shifts the fraction by about 0.0136. Errors grow as the endpoints approach each other."
     ]
   },
   {
@@ -179,6 +237,14 @@
       "thermo",
       "kinetic",
       "heat"
+    ],
+    "study": [
+      "平底碗中的球向中心滚。若碗旁还有更深的坑，球需要先越过一道坎才能进去。对应到溶液，稳定态给出全局最低能量，亚稳态能抵抗小扰动，不稳定态连小的成分起伏也可能放大。",
+      "A ball in a shallow bowl must first climb a rim to reach a deeper hollow. In a solution the stable state has the lowest accessible energy. A metastable state resists small perturbations. In an unstable solution small composition fluctuations can grow."
+    ],
+    "inquiry": [
+      "将等量溶液分成 x±δ 两份，平均自由能改变量约为 g″δ²/2。正规溶液 g″ = RT/[x(1−x)] − 2Ω。曲率为负时长波起伏可降低能量，曲率为零给出失稳边界。界面代价仍可抑制短波，曲率本身不提供速率。",
+      "Split equal portions into x±δ. The change in mean energy is about g″δ²/2. For the regular solution g″ = RT/[x(1−x)] − 2Ω. Negative curvature favours long-wave fluctuations. Zero curvature marks the spinodal. Interfacial cost can suppress short waves, and curvature alone gives no rate."
     ]
   }
 ]

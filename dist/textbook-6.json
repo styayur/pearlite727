@@ -1,0 +1,115 @@
+{
+  "id": "atlas-6",
+  "revision": 1,
+  "refs": [
+    "jominy",
+    "heat-cycle",
+    "asm-quench"
+  ],
+  "evidence": [
+    "先看端淬资料中距离增加时不同钢种硬度的保留程度，再读淬火缺陷资料中温度和相变引起的变形。两个试样在一个端距上的硬度相同，也可能有不同的整条曲线和开裂风险。",
+    "Compare hardness retention with end distance for different steels in the end-quench source. Then read the quench-defect account of thermal and transformation strains. Equal hardness at one distance can hide different full curves and cracking risks."
+  ],
+  "investigate": [
+    "选两条端淬曲线，用同一硬度阈值记录首次交点的距离范围。对照试样初始状态，给出从试棒外推到齿轮齿根前仍缺少的三项信息。",
+    "Choose two end-quench traces and bound the first crossing of a common hardness threshold. Review initial states. Name three missing inputs before transferring a bar result to a gear root."
+  ],
+  "questions": [
+    {
+      "kind": "concept",
+      "route": "quenching",
+      "prompt": [
+        "同样的表面硬度能证明两支轴淬透性相同吗？",
+        "Does equal surface hardness demonstrate identical hardenability?"
+      ],
+      "first": [
+        "先分清深度和最高硬度。",
+        "Separate depth from peak hardness."
+      ],
+      "next": [
+        "设想远离冷端的曲线。",
+        "Consider the curve away from the chilled end."
+      ],
+      "solution": [
+        "不能。表面可能都已充分淬硬，而心部冷却较慢会放大转变动力学差异。可比较匹配条件下的端淬曲线。",
+        "No. Both surfaces may be fully hardened while slower core cooling reveals kinetic differences. Compare matched end-quench curves."
+      ],
+      "error": [
+        "不要把淬硬性与淬透性互换。",
+        "Peak hardness and depth capacity differ."
+      ]
+    },
+    {
+      "kind": "graph",
+      "route": "atlas-6/model-diffusion",
+      "prompt": [
+        "在图上读 1800 和 7200 s 的长度。若把横轴改成 √t，图形怎样变化？",
+        "Read distances at 1800 and 7200 s. What changes if the axis becomes √t?"
+      ],
+      "first": [
+        "时间相差四倍。",
+        "Times differ fourfold."
+      ],
+      "next": [
+        "检验 ℓ/√t 是否恒定。",
+        "Test whether ℓ/√t stays fixed."
+      ],
+      "solution": [
+        "分别为 60.0 和 120 µm。常 D 下对 √t 为过原点直线，斜率约 1.41 µm/√s。",
+        "The values are 60.0 and 120 µm. At constant D, plotting against √t gives a line through zero of slope about 1.41 µm/√s."
+      ],
+      "error": [
+        "不能把长度图当作硬度剖面。",
+        "A distance plot gives no hardness profile."
+      ]
+    },
+    {
+      "kind": "lab",
+      "route": "diffusion",
+      "prompt": [
+        "用固定表面浓度比较 t 与 4t 的剖面，检验同一浓度位置是否走到两倍深度。",
+        "At fixed surface concentration compare profiles at t and 4t. Does one concentration advance twice as far?"
+      ],
+      "first": [
+        "固定 D 与均匀初始浓度，避开背面。",
+        "Fix D and uniform initial concentration. Stay clear of the rear face."
+      ],
+      "next": [
+        "选表面和初始浓度的中点，插值求位置。",
+        "Interpolate the midpoint concentration between surface and initial levels."
+      ],
+      "solution": [
+        "半无限条件下预测比值 2.00。报告两个位置及网格宽度，细化后若仍偏离，检查背面边界或表面供给。",
+        "The semi-infinite prediction is 2.00. Report positions and grid width. If refinement leaves discrepancies, check the far boundary and surface supply."
+      ],
+      "error": [
+        "要比较同一浓度水平。",
+        "Use the same concentration level."
+      ]
+    },
+    {
+      "kind": "decision",
+      "route": "tempering",
+      "prompt": [
+        "调质轴出现弯曲，硬度却合格。怎样安排复核？",
+        "A quenched and tempered shaft bows despite acceptable hardness. What checks would you arrange?"
+      ],
+      "first": [
+        "索取热前尺寸和装夹记录。",
+        "Obtain initial dimensions and fixturing records."
+      ],
+      "next": [
+        "区分热变形、相变和原有应力释放。",
+        "Separate thermal strain, transformation and prior stress release."
+      ],
+      "solution": [
+        "暂缓装配，复核测量基准和温度。对照直线度、截面组织、表心硬度和裂纹检查。用同批对照件逐一复查装夹与冷却差异，再按适用文件评审处置。",
+        "Hold assembly and check measurement datum and temperature. Compare straightness, sectional structure, hardness traverse and crack inspection. Use same-lot controls to isolate fixture and cooling effects. Review disposition against governing documents."
+      ],
+      "error": [
+        "硬度合格无法排除裂纹。",
+        "Acceptable hardness does not exclude cracking."
+      ]
+    }
+  ]
+}

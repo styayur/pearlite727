@@ -360,9 +360,17 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
         const lookup=article.querySelector('.lexicon')?.previousElementSibling;
         if(lookup && saved.term){lookup.value=saved.term;lookup.dispatchEvent(new Event('input'))}
         if(Array.isArray(saved.details))article.querySelectorAll('details').forEach((d,i)=>d.open=saved.details.includes(i));
-        article.scrollTop=Number(saved.top)||0;
+        const offset=Number(saved.top)||0;
+        article.scrollTop=offset;
         if(saved.focus>=0 && doc.activeElement===title)
           article.querySelectorAll(actions)[saved.focus]?.focus({preventScroll:true});
+        // WebKit can commit a delayed scroll to zero when the previous chapter
+        // was replaced, even after the correct saved offset had taken effect.
+        // Recheck once after layout, only while focus is still on this title.
+        if(offset>0 && doc.activeElement===title)pendingFrame=win.requestAnimationFrame(()=>{
+          if(!disposed && title.isConnected && doc.activeElement===title && article.scrollTop===0)
+            article.scrollTop=offset;
+        });
       } else if(target) {
         const section=target==='math'?article.querySelector('.at-math'):
           target==='practice'?article.querySelector('.tb-practice'):

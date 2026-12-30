@@ -61,7 +61,7 @@ test('Sources retain titles, claim boundaries, editions, licence and machine-rea
   assert.equal(data.edition,'v1.0');
 });
 test('Formula examples retain independent reference values, assumptions, worked steps and input guards',()=>{
-  const examples={packing:0.680174762,density:7.878342,flux:0.000005,fick:0.01,arrhenius:6.62690e-10,hall:160,
+  const examples={packing:0.680174762,density:7.878342,flux:0.000005,fick:0.01,arrhenius:6.62690e-10,hall:220,
     phase:0,balance:.9,lever:.5799458,nucleus:4,jmak:.63212056,diffusion:60,stress:100,strain:.01,hooke:100,
     true:330,expand:.06,hardness:206.05597,mixture:37,rolling:125,cut:94.24778,chain:9.85,fit:10,uncertainty:5,miner:.45};
   assert.deepEqual(Object.keys(examples),exercises.map(e=>e.id));

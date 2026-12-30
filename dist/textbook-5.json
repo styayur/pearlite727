@@ -1,0 +1,115 @@
+{
+  "id": "atlas-5",
+  "revision": 1,
+  "refs": [
+    "data",
+    "paper",
+    "steel"
+  ],
+  "evidence": [
+    "读 MC-2-2 的同一批处理数据，在 600 s 处对相邻存档点作线性插值，450 °C 得约 0.786，525 °C 得约 0.107。两数来自指定钢种与路径的曲线，不能当成独立原始测点。",
+    "Linear interpolation between archived MC-2-2 points at 600 s gives about 0.786 at 450 °C and 0.107 at 525 °C. Both are readings from curves for a specific steel and history, rather than independent raw samples."
+  ],
+  "investigate": [
+    "对照论文中的试样制备和转变量定义。分别列出各温度最后记录时刻、平台及首次跨越 0.5 的区间，未跨越的留空并说明原因。",
+    "Check specimen preparation and fraction definitions in the paper. List last observation, plateau and first interval crossing 0.5 at each temperature. Leave absent crossings blank and explain."
+  ],
+  "questions": [
+    {
+      "kind": "concept",
+      "route": "kinetics",
+      "prompt": [
+        "某钢在 540 °C 三小时内未检出转变，能说其转变时间为无穷吗？",
+        "Does no detected transformation in three hours at 540 °C imply an infinite transformation time?"
+      ],
+      "first": [
+        "记录终点有多晚？",
+        "When does observation end?"
+      ],
+      "next": [
+        "检查判据与检出限。",
+        "Check the criterion and detection limit."
+      ],
+      "solution": [
+        "不能。只知道该路径在观测窗口内未达到可检测水平。应报告终点与检测方法，对更长时间保持未知。",
+        "No. The detectable threshold was not reached within this path and window. Report the endpoint and method. Longer times remain unresolved."
+      ],
+      "error": [
+        "零读数不证明永不发生。",
+        "Zero readings cannot establish impossibility."
+      ]
+    },
+    {
+      "kind": "graph",
+      "route": "atlas-5/model-jmak",
+      "prompt": [
+        "在等温示意图上读 5 s 和 10 s 的分数。时间翻倍是否使分数翻倍？",
+        "Read fractions at 5 and 10 s on the illustrative isothermal plot. Does doubling time double the fraction?"
+      ],
+      "first": [
+        "先算 0.01t²。",
+        "Evaluate 0.01t²."
+      ],
+      "next": [
+        "将未转变比例从 1 中扣除。",
+        "Subtract the remaining fraction from one."
+      ],
+      "solution": [
+        "分数分别为 0.221 和 0.632，约为 2.86 倍。早期扩展体积加快增长，后期重叠限制增量。",
+        "Fractions are 0.221 and 0.632, a factor of about 2.86. Early growth accelerates, then overlap limits increments."
+      ],
+      "error": [
+        "这里没有代入 MC-2-2 的拟合参数。",
+        "No fitted MC-2-2 parameters enter this illustration."
+      ]
+    },
+    {
+      "kind": "lab",
+      "route": "kinetics",
+      "prompt": [
+        "比较 450 与 525 °C 在 600 s 时的曲线。两条都能报告半转变时间吗？",
+        "Compare 450 and 525 °C curves at 600 s. Can both report a half-transformation time?"
+      ],
+      "first": [
+        "先统一零时刻与纵轴。",
+        "Match time origins and ordinates."
+      ],
+      "next": [
+        "检查整个记录是否跨过 0.5。",
+        "Check full records for a crossing of 0.5."
+      ],
+      "solution": [
+        "约 0.786 与 0.107。450 °C 可在首次跨越处插值。525 °C 的记录未达到原体积的一半，应标为未达到。",
+        "About 0.786 and 0.107. Interpolate at the first 450 °C crossing. At 525 °C half of the initial volume was not reached during observation."
+      ],
+      "error": [
+        "自身平台的一半是另一种指标。",
+        "Half of each plateau is a different metric."
+      ]
+    },
+    {
+      "kind": "decision",
+      "route": "quenching",
+      "prompt": [
+        "能把参考钢的等温曲线作为另一炉 0.45 wt% C 钢的连续冷却放行依据吗？",
+        "Can reference isothermal curves qualify continuous cooling for a different heat at 0.45 wt% C?"
+      ],
+      "first": [
+        "列出除碳以外的差别。",
+        "List differences beyond carbon."
+      ],
+      "next": [
+        "比较奥氏体化、晶粒与实际位置的冷却记录。",
+        "Compare austenitizing, grains and local cooling histories."
+      ],
+      "solution": [
+        "暂缓。取得目标炉次成分与匹配的连续冷却资料，测量表心温度随时间变化，复查金相和硬度。参考曲线只用于设计对照点。",
+        "Defer. Obtain target chemistry and matching continuous cooling data, measure surface and core thermal histories, then verify structure and hardness. Use the reference only to design comparisons."
+      ],
+      "error": [
+        "同一温度可以来自不同先前路径。",
+        "The same temperature can follow different histories."
+      ]
+    }
+  ]
+}

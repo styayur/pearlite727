@@ -124,7 +124,16 @@ export function derivation(entry,view,values) {
   const limit=el('p',lesson.pitfall,'at-limit');
   limit.prepend(el('strong',label(ui.warning)+' · '));
   cite(entry.refs,limit);
-  root.append(summary,el('p',lesson.assume),el('p',lesson.derive),equation,example,
-    experiment(entry,view,values),limit);
+  root.append(summary);
+  if(lesson.question)root.append(el('p',lesson.question,'tb-prompt'),el('small',lesson.category));
+  root.append(el('p',lesson.assume));
+  if(lesson.symbols)root.append(el('p',lesson.symbols));
+  root.append(el('p',lesson.derive),equation,example);
+  if(lesson.dimensions){
+    const units=el('p',lesson.dimensions);
+    units.prepend(el('strong',pair('量纲检验','Dimensional check',true)+' · '));
+    root.append(units,el('p',lesson.limits));
+  }
+  root.append(experiment(entry,view,values),limit);
   return root;
 }

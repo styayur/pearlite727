@@ -21,6 +21,14 @@
       "physical",
       "heat",
       "heat-cycle"
+    ],
+    "study": [
+      "冷轧板想恢复成形性时，先用硬度和晶粒形貌分辨回复与再结晶。前者降低部分内应力，后者以新晶粒替代变形组织。高碳钢软化还可让片状碳化物逐渐球化。",
+      "To restore formability of cold-rolled sheet, use hardness and grain morphology to separate recovery from recrystallization. Recovery relieves some internal stress. Recrystallization replaces deformed grains. Spheroidizing lamellar carbides also softens high-carbon steels."
+    ],
+    "inquiry": [
+      "相同温度下对不同冷加工量试样分时取样，统计无变形新晶粒面积率和硬度。若硬度已下降而新晶粒很少，先考虑回复，避免把硬度变化全算成再结晶分数。",
+      "At fixed temperature sample different prior reductions over time. Measure strain-free grain area and hardness. If softening precedes new grains, consider recovery before using hardness to infer recrystallized fraction."
     ]
   },
   {
@@ -45,6 +53,14 @@
       "heat",
       "heat-cycle",
       "physical"
+    ],
+    "study": [
+      "同炉亚共析钢分别炉冷和空冷，比较原奥氏体晶粒、铁素体晶粒及珠光体层片。较细的层片能增加滑移阻力，这说明为什么正火态常较硬。",
+      "Compare prior austenite grains, ferrite grains and pearlite spacing in furnace- and air-cooled hypoeutectoid steel from one heat. Finer lamellae can resist slip and explain higher normalized hardness."
+    ],
+    "inquiry": [
+      "记录表面与心部通过转变温区所需的时间，按位置比较。若心部比表面粗，应先分离有效厚度和冷却条件，再讨论正火温度的影响。",
+      "Measure transit times through the transformation interval at surface and core. A coarser centre calls for separating effective thickness and cooling effects before attributing it to normalizing temperature."
     ]
   },
   {
@@ -68,6 +84,14 @@
     "refs": [
       "jominy",
       "steel"
+    ],
+    "study": [
+      "把零件表层和心部看成走不同冷却路径的两支试样。若心部已先形成珠光体，后来即使降到 Mₛ 以下，也只有剩余奥氏体能继续转成马氏体。",
+      "Treat surface and core as samples following different cooling paths. Once pearlite forms in the core, only remaining austenite can transform to martensite below Mₛ."
+    ],
+    "inquiry": [
+      "将两条实测温度轨迹叠加在与钢种和奥氏体化状态匹配的 CCT 图上。以截面硬度梯度和组织复核，检查是否有表面脱碳使最快冷处反而偏软。",
+      "Overlay measured histories on a CCT diagram matching grade and austenitization. Check sectional hardness and structure for surface decarburization that could soften even the fastest-cooled region."
     ]
   },
   {
@@ -91,6 +115,14 @@
     "refs": [
       "temper",
       "physical"
+    ],
+    "study": [
+      "从同批淬火试样中留下一支原样，另两支用不同回火条件。比较硬度时也观察碳化物的数量和尺度。碳从过饱和晶格中迁出可减小晶格畸变。",
+      "Keep one as-quenched control and temper two others under different conditions. Compare hardness alongside carbide population and size. Carbon leaving a supersaturated lattice can reduce distortion."
+    ],
+    "inquiry": [
+      "若短时高温与长时低温得到相同硬度，再比较冲击吸收能和残余应力。等硬度不能保证析出相、晶界偏聚或残余奥氏体相同。",
+      "If a short hot temper and a longer cool one give equal hardness, compare impact energy and residual stress. Equal hardness need not imply identical precipitates, boundary segregation or retained austenite."
     ]
   },
   {
@@ -114,6 +146,14 @@
     "refs": [
       "heat-cycle",
       "temper"
+    ],
+    "study": [
+      "调质轴既要承受扭矩，也要容忍台阶附近的局部应力集中。对比相同回火后的表心硬度和冲击吸收能，再判断淬火是否已使有效截面获得适当组织。",
+      "A quenched and tempered shaft must transmit torque and tolerate local stress at shoulders. Compare surface and core hardness and impact energy after matching tempers to assess hardening through the useful section."
+    ],
+    "inquiry": [
+      "把截面位置作为取样因素，将冲击缺口方向、温度和尺寸固定。表心差若在淬后已存在，回火后的差异可能继承自先前冷速，不能只调整回火来解释。",
+      "Sample by section position at fixed notch orientation, temperature and specimen size. Differences present after quenching can survive tempering. Examine earlier cooling before attributing them to tempering."
     ]
   },
   {
@@ -137,6 +177,14 @@
     "refs": [
       "surface",
       "heat"
+    ],
+    "study": [
+      "表面淬火希望在硬化表层下保留韧性心部。沿垂直表面的截线量显微硬度，标出穿过指定阈值的深度，并在台阶和圆角处另取截线。",
+      "Surface hardening aims for a hard skin over a tough core. Make a microhardness traverse normal to the surface. Mark the specified threshold depth and add traverses at shoulders and fillets."
+    ],
+    "inquiry": [
+      "电磁趋肤深度在简单均匀介质中约与频率平方根成反比。实际硬化深度还受热扩散和相变控制。若表层温度改变磁导率，不能直接按频率比例缩放。",
+      "Electromagnetic skin depth in a simple uniform medium scales inversely with square root of frequency. Thermal diffusion and transformation also control hardened depth. Temperature-dependent permeability restricts frequency scaling."
     ]
   },
   {
@@ -160,6 +208,14 @@
     "refs": [
       "surface",
       "carburising"
+    ],
+    "study": [
+      "化学热处理改变表层成分。渗碳时表面供碳决定边界条件，内部扩散控制剖面。氮化还可能形成化合物层，截面检查应把它和下方扩散层区分开。",
+      "Thermochemical treatment alters surface composition. In carburizing, surface supply sets the boundary and internal diffusion shapes the profile. Nitriding can form a compound layer distinct from the diffusion zone beneath."
+    ],
+    "inquiry": [
+      "半无限、表面浓度固定、D 恒定时，同一归一化浓度的位置随 √t 增长。把不同时间剖面对 x/√t 重画，未重合时检查表面供给、温度和浓度依赖。",
+      "In a semi-infinite medium with fixed surface concentration and D, a fixed normalized concentration advances as √t. Replot profiles versus x/√t. If curves separate, check surface supply, temperature and concentration dependence."
     ]
   },
   {
@@ -172,8 +228,8 @@
       "Hardening a thin sheet does not prove the centre of a heavy shaft will harden."
     ],
     "mechanism": [
-      "淬透性描述给定冷却条件下获得硬化组织的深度能力，受合金元素和晶粒等影响。淬硬性关注充分淬硬后可达到的硬度，受固溶碳量显著影响。",
-      "Hardenability concerns depth of hardening under a cooling condition and depends on alloying and grain size. Attainable hardness concerns the fully hardened state and depends strongly on carbon in solution."
+      "把同一截面上各位置的硬度连成曲线，能分别读出峰值和下降的距离。淬透性描述给定冷却条件下获得硬化组织的深度能力，受合金元素和晶粒等影响。淬硬性关注充分淬硬后可达到的硬度，受固溶碳量显著影响。",
+      "Plot hardness across a section to distinguish its peak from the distance over which it falls. Hardenability concerns depth of hardening under a cooling condition and depends on alloying and grain size. Attainable hardness concerns the fully hardened state and depends strongly on carbon in solution."
     ],
     "limit": [
       "单个表面压痕不能代替截面硬度分布或端淬试验。",
@@ -184,6 +240,14 @@
       "jominy",
       "heat",
       "physical"
+    ],
+    "study": [
+      "端淬试验让同一圆棒的一端急冷，沿轴向测硬度。两钢近端硬度相同，远端仍保持高硬度者通常淬透性较高。读图时同时标出端距和硬度标尺。",
+      "An end-quench test cools one end of a bar and measures axial hardness. For equal near-end values, better retention farther away suggests higher hardenability. Record end distance and hardness scale."
+    ],
+    "inquiry": [
+      "端距只是特定试样冷却条件的代表。要映射到零件半径，需用实测冷却历程或适用的等效关系，核查介质、形状、搅动和原奥氏体晶粒。",
+      "End distance represents a cooling condition in a particular specimen. Mapping it to a part radius needs measured histories or validated equivalence accounting for medium, geometry, agitation and prior austenite grain size."
     ]
   },
   {
@@ -209,6 +273,14 @@
       "jominy",
       "expansion",
       "mechanics"
+    ],
+    "study": [
+      "薄厚过渡处由快冷表面和仍热的心部相互约束。先记录淬前直线度和缺口，再追踪热后弯曲方向、裂纹起点及硬度突变位置，区分变形与开裂。",
+      "At thickness transitions a rapidly cooled surface and hot core constrain one another. Record initial straightness and notches, then compare bow direction, crack origin and hardness gradients to distinguish distortion and cracking."
+    ],
+    "inquiry": [
+      "先热收缩、后相变膨胀的顺序会使应力反转。把温度、转变量与尺寸变化画在同一时间轴上，单一终态温差不能还原塑性应变或残余应力符号。",
+      "Thermal contraction followed by transformation expansion can reverse stresses. Align temperature, fraction and dimension histories. A final temperature difference alone cannot recover plastic strain or the sign of residual stress."
     ]
   }
 ]

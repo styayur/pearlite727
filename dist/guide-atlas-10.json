@@ -20,6 +20,14 @@
     "refs": [
       "make",
       "machine"
+    ],
+    "study": [
+      "选加工参数先分清速度、进给和切深。等直径车削时每转进给 0.10 mm、转速 800 r/min，轴向进给为 80 mm/min。切深另由径向位置确定。",
+      "Distinguish cutting speed, feed and depth. Turning at 0.10 mm/rev and 800 r/min gives axial feed 80 mm/min. The radial setting separately controls depth."
+    ],
+    "inquiry": [
+      "刨削以刀具或工件直线往复为主运动，回程通常不切削。工作行程和回程各 0.5 m，速度各为 10 和 20 m/min，忽略换向时每循环为 4.5 s。",
+      "In shaping or planing, the tool or work reciprocates and normally returns idle. For 0.5 m each way at 10 and 20 m/min, one cycle takes 4.5 s ignoring reversal."
     ]
   },
   {
@@ -32,8 +40,8 @@
       "A blunt edge increases ploughing while a thin wedge can chip more readily."
     ],
     "mechanism": [
-      "前角影响切屑流出和剪切变形，后角为刀具与已加工面留出间隙。刀尖圆弧改变接触长度、进给纹与径向力。",
-      "Rake affects chip flow and shear. Clearance separates the flank from the finished surface. Nose radius alters contact length, feed marks and radial force."
+      "前刀面是切屑流过的面，后刀面朝向已加工表面。在正交截面中，前角相对切削速度的垂线量取。前角影响切屑流出和剪切变形，后角为刀具与已加工面留出间隙。刀尖圆弧改变接触长度、进给纹与径向力。",
+      "The chip flows over the rake face. The flank faces the machined surface. In orthogonal cutting rake is measured from a normal to cutting velocity. Rake affects chip flow and shear. Clearance separates the flank from the finished surface. Nose radius alters contact length, feed marks and radial force."
     ],
     "limit": [
       "刀具角度须注明参考平面。刃口磨损后有效角度会变化。",
@@ -42,7 +50,16 @@
     "related": "geometry",
     "refs": [
       "make",
-      "machine"
+      "machine",
+      "mit-cut"
+    ],
+    "study": [
+      "切屑形成时，未切层在刃前的主剪切区发生强烈塑性变形，随后沿前刀面流动并受摩擦。韧性材料可形成连续切屑；周期性剪切集中则可能形成锯齿状切屑。",
+      "During chip formation, the uncut layer deforms intensely in a primary shear zone and flows against the rake face under friction. Ductile metals can produce continuous chips. Periodic localization may generate serrations."
+    ],
+    "inquiry": [
+      "正交切削把主变形区简化成剪切面。记未切厚度与切屑厚度比为 r，前角为 α，几何关系为 tanφ=r cosα/(1−r sinα)。当 α=0、r=0.5，剪切角 φ 约 26.6°。",
+      "Orthogonal cutting idealizes a shear plane. Let r be uncut to chip thickness ratio and α the rake. Geometry gives tanφ=r cosα/(1−r sinα). For α=0 and r=0.5, shear angle φ is about 26.6°."
     ]
   },
   {
@@ -67,6 +84,14 @@
       "machine",
       "make",
       "expansion"
+    ],
+    "study": [
+      "若主切削力 400 N，切削速度 90 m/min，折合 1.5 m/s，主运动功率约 600 W。切屑、刀具、工件和环境分担这部分能量，热尺寸偏差取决于工件吸收多少。",
+      "At 400 N and 90 m/min, equivalent to 1.5 m/s, main cutting power is about 600 W. Chips, tool, part and environment share the energy. Thermal size error depends on the share entering the part."
+    ],
+    "inquiry": [
+      "把净切削功率除以单位时间去除的材料体积，可得单位体积切削能。测量主轴功率时先估空载损耗，同一总功率并不代表相同的比能或磨损状态。",
+      "Divide net cutting power by removal volume per time for specific cutting energy. Estimate idle loss when using spindle power. Equal total power need not mean equal specific energy or wear."
     ]
   },
   {
@@ -90,6 +115,14 @@
     "refs": [
       "make",
       "machine"
+    ],
+    "study": [
+      "把 32 mm 外圆粗车至 30.4 mm，径向切深为 0.8 mm。若最终直径 30.0 mm，精加工单边余量为 0.2 mm。测量记录注明直径与测点距夹持端的位置。",
+      "Rough-turning 32 mm to 30.4 mm takes a radial depth of 0.8 mm. A final 30.0 mm diameter leaves 0.2 mm per side. Record diameters and measurement distances from the grip."
+    ],
+    "inquiry": [
+      "同一走刀后沿轴测三段直径，在互相垂直的方向重复。若靠近自由端更大，检验受力让刀和支承刚度；若两方向差别大，另查装夹变形。",
+      "After one pass compare three axial positions in orthogonal directions. A larger free end suggests checking deflection and support stiffness. Strong directional differences also call for a clamping check."
     ]
   },
   {
@@ -113,6 +146,14 @@
     "refs": [
       "machine",
       "make"
+    ],
+    "study": [
+      "四齿铣刀以 1000 r/min 旋转，若每齿进给 0.05 mm，工作台应走 200 mm/min。同样的工作台速度换成两齿刀，每齿进给会加倍。",
+      "For four teeth at 1000 r/min and 0.05 mm per tooth, table feed is 200 mm/min. A two-tooth cutter at unchanged feed and rpm doubles the feed per tooth."
+    ],
+    "inquiry": [
+      "齿通过频率为齿数乘每秒转数，此例约 66.7 Hz。把振动频谱和表面周期纹比较，区分周期激励与自激颤振，频率接近时需改变转速验证。",
+      "Tooth-passing frequency equals teeth times revolutions per second, about 66.7 Hz here. Compare spectra and surface marks to separate periodic forcing from chatter. Vary speed to resolve close frequencies."
     ]
   },
   {
@@ -137,6 +178,14 @@
       "machine",
       "make",
       "gps"
+    ],
+    "study": [
+      "加工通孔要把钻尖从首次接触到外缘贯穿的额外行程计入时间。盲孔标注若要求圆柱段深度，钻尖形成的锥底不能算进有效深度。",
+      "Timing a through-hole includes travel from first tip contact until the full diameter exits. For a specified cylindrical blind-hole depth the conical bottom contributes no usable length."
+    ],
+    "inquiry": [
+      "理想圆锥钻尖的附加高度约为半径除以顶角一半的正切。钻头磨损、横刃形状和出口毛刺会使实际贯穿位置偏离，测量时先确定深度基准。",
+      "For a conical point extra height is radius divided by the tangent of half the included angle. Wear, chisel geometry and exit burrs shift breakthrough. Define the depth datum before measurement."
     ]
   },
   {
@@ -161,6 +210,14 @@
       "machine",
       "texture",
       "temper"
+    ],
+    "study": [
+      "磨粒从滑擦、耕犁到形成切屑，耗能方式随切入厚度变化。砂轮钝化后即便材料去除量不变，也可能出现功率升高和局部过热。",
+      "A grit rubs, ploughs or forms a chip as penetration changes. A dull wheel can increase power and localized heating even at unchanged removal rate."
+    ],
+    "inquiry": [
+      "对照稳定段和异常段的净功率、去除率与冷却状态。将磨削表层硬度梯度、金相与裂纹检查配对，区分回火软化和局部重新淬硬。",
+      "Compare net power, removal rate and cooling in stable and anomalous intervals. Pair near-surface hardness with microscopy and crack inspection to distinguish temper softening from local rehardening."
     ]
   },
   {
@@ -184,6 +241,14 @@
     "refs": [
       "nist",
       "selection"
+    ],
+    "study": [
+      "连续十件直径逐件增大，与十件都偏大同一数值对应不同处理。前者查热漂移及磨损，后者先查零位和刀具补偿。每次都保留加工顺序。",
+      "Ten steadily increasing diameters call for different checks from ten equal positive offsets. Investigate drift or wear in the first case and zero or tool correction in the second. Preserve production order."
+    ],
+    "inquiry": [
+      "对同一标准件重复测量估量具重复性，再比较不同零件的总离散。独立假设下可在方差层面分离贡献；若共同温度变化，需额外监控相关项。",
+      "Repeat readings on one reference for gauge repeatability and compare overall part scatter. Variance separation assumes independence. Shared thermal changes require a correlation check."
     ]
   },
   {
@@ -207,6 +272,14 @@
     "refs": [
       "texture",
       "machine"
+    ],
+    "study": [
+      "积屑瘤是工件材料粘附并堆积在刃口形成的临时刃形。表面完整性把表面几何和近表层材料状态放在一起看。密封轴要注意贯通的螺旋纹，疲劳敏感部位还要查残余拉应力和微裂纹。",
+      "A built-up edge forms when adhered work material temporarily reshapes the cutting edge. Surface integrity combines geometry with subsurface condition. Sealing shafts need checks for continuous spiral marks. Fatigue-sensitive regions also need checks for tensile residual stress and microcracks."
+    ],
+    "inquiry": [
+      "理想圆弧刀尖半径 R、每转进给 f 且 f 远小于 R 时，残留峰高约 f²/(8R)，来自圆弧弓高近似。它是规则峰谷高度，不能直接当作轮廓算术平均偏差。",
+      "For a circular tip radius R and feed f much smaller than R, the ideal cusp height is approximately f²/(8R) from circular sagitta. This periodic peak-to-valley height differs from arithmetic mean roughness."
     ]
   },
   {
@@ -229,7 +302,16 @@
     "related": "atlas-12",
     "refs": [
       "selection",
-      "make"
+      "make",
+      "am-bridge"
+    ],
+    "study": [
+      "阶梯轴可先建立中心基准，粗加工后留热处理余量，热后复查基准和直线度，再精加工轴颈。若改由外圆定位，需把基准变化写入尺寸链。",
+      "For a stepped shaft establish centres, rough with treatment allowance, recheck datums and straightness after heat treatment, then finish journals. Include any switch to outside-diameter location in the dimension chain."
+    ],
+    "inquiry": [
+      "增材毛坯还可能在脱离基板时变形。借鉴桥形试件，将切离、松夹与精加工分别设测点；若切离后余量不足，事后修正加工坐标不能补回材料。",
+      "Additive blanks may distort when released from the plate. Following the bridge example, measure after separation, unclamping and finishing. Coordinate corrections cannot restore missing stock after release."
     ]
   }
 ]

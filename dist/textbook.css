@@ -1,0 +1,20 @@
+.tb-route {max-width:43rem;overflow-wrap:anywhere;color:var(--pg-ink)}
+.tb-route :is(h2,p,a)>span[lang] {display:block}
+.tb-route label span[lang]+span[lang]::before {content:' / '}
+.tb-route>label {display:block}
+.tb-route select {display:block;margin-top:.4em;max-width:100%;min-width:0;width:min(100%,30em)}
+.tb-route h2 {font-size:1.23em;line-height:1.45;margin:1em 0 0}
+.pg-article .tb-route p {font:inherit;line-height:1.72;margin:.4em 0 .55em}
+.tb-route output {color:var(--pg-muted);font-variant-numeric:tabular-nums;font-size:.93rem}
+.tb-route ol {margin:.7em 0;padding-left:1.8em}
+.tb-route li {border-top:1px solid var(--pg-line);padding:.7em 0}
+.tb-route li::marker {font-variant-numeric:tabular-nums}
+.tb-route li :is(label,a) {min-height:42px;display:inline-flex;align-items:center;cursor:pointer}
+.tb-route li label {gap:.5em}
+.tb-route li input {height:1.15em;width:1.15em;margin:0}
+.tb-route li a {display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;font-weight:600;color:var(--pg-accent);text-decoration:underline;text-underline-offset:.2em}
+.tb-route small {color:var(--pg-muted);font-size:.9rem}
+@media print {
+  .tb-route>label,.tb-route>small {display:none}
+  .tb-route li {break-inside:avoid}
+}

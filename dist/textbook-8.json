@@ -1,0 +1,115 @@
+{
+  "id": "atlas-8",
+  "revision": 1,
+  "refs": [
+    "nickel-prime",
+    "nonferrous",
+    "selection"
+  ],
+  "evidence": [
+    "剑桥的镍基高温合金资料把 γ 基体、γ′ 析出物和高温服役要求联系起来。显微照片可以比较形貌，体积分数、粗化速率或寿命还需要标尺、抽样和时间记录。",
+    "The Cambridge nickel superalloy reading links γ matrix and γ′ precipitates to high-temperature service. Images support morphology comparisons. Volume fraction, coarsening rate or life need scale, sampling and exposure records."
+  ],
+  "investigate": [
+    "比较钛合金与镍基高温合金，分别列出相名、晶体结构与使用温度证据。给不能从显微照片直接得到的指标指定独立试验。",
+    "Compare titanium alloys with nickel superalloys by phase, crystal structure and evidence for service temperature. Assign independent tests to properties a micrograph cannot provide."
+  ],
+  "questions": [
+    {
+      "kind": "concept",
+      "route": "atlas-8/model-mixture",
+      "prompt": [
+        "纵向纤维模量很高，横向也一定同样高吗？",
+        "Does high longitudinal fibre stiffness ensure equal transverse stiffness?"
+      ],
+      "first": [
+        "画出两种传力路径。",
+        "Draw both load paths."
+      ],
+      "next": [
+        "哪种排列更依赖界面和基体？",
+        "Which arrangement depends most on interface and matrix?"
+      ],
+      "solution": [
+        "不能。纵向连续纤维直接承载，横向变形更受基体和界面约束。需按铺层与加载方向分别测量。",
+        "No. Continuous fibres carry axial load directly. The matrix and interface strongly influence transverse response. Test by lay-up and direction."
+      ],
+      "error": [
+        "单个模量不能描述各向异性。",
+        "One modulus cannot characterize anisotropy."
+      ]
+    },
+    {
+      "kind": "graph",
+      "route": "atlas-8/model-mixture",
+      "prompt": [
+        "纤维体积分数从 0.20 增到 0.50，读出模量增量和斜率。",
+        "Raise fibre volume fraction from 0.20 to 0.50. Read modulus gain and slope."
+      ],
+      "first": [
+        "比较 70 与 4 GPa。",
+        "Compare 70 and 4 GPa."
+      ],
+      "next": [
+        "用模量差乘体积分数变化。",
+        "Multiply the modulus contrast by the fraction change."
+      ],
+      "solution": [
+        "模量从 17.2 到 37.0 GPa，增量 19.8 GPa。按单位分数计斜率 66.0 GPa。",
+        "Modulus rises from 17.2 to 37.0 GPa, a 19.8 GPa gain. Slope per unit fraction is 66.0 GPa."
+      ],
+      "error": [
+        "增加一个百分点仅增 0.660 GPa。",
+        "One percentage point adds just 0.660 GPa."
+      ]
+    },
+    {
+      "kind": "lab",
+      "route": "atlas-8/model-mixture",
+      "prompt": [
+        "给定教学观测 V_f 为 0.20 和 0.50 时，纵向模量为 17 和 31 GPa。用模型作对照，计划复查。",
+        "Teaching observations at V_f of 0.20 and 0.50 give axial moduli 17 and 31 GPa. Compare the model and design checks."
+      ],
+      "first": [
+        "统一体积分数定义和方向。",
+        "Match fraction definition and orientation."
+      ],
+      "next": [
+        "列出观测减预测的残差。",
+        "Subtract predictions from observations."
+      ],
+      "solution": [
+        "残差约 −0.2 和 −6 GPa。复测方向和孔隙率，核对体积分数、粘结和引伸计。增加重复件并报告离散程度，再判断偏差是否随含量增大。",
+        "Residuals are about −0.2 and −6 GPa. Recheck orientation, porosity, volume fractions, bonding and extensometer. Replicate to quantify scatter before attributing a trend to fibre content."
+      ],
+      "error": [
+        "两点不足以辨识损伤规律。",
+        "Two points cannot identify a damage law."
+      ]
+    },
+    {
+      "kind": "decision",
+      "route": "marine",
+      "prompt": [
+        "为海边轻型拉杆初筛铝合金、钢和复合材料。如何避免只凭密度选材？",
+        "Screen aluminium, steel and composite for a coastal tie. How would you move beyond density?"
+      ],
+      "first": [
+        "区分刚度控制和强度控制。",
+        "Separate stiffness and strength control."
+      ],
+      "next": [
+        "核对端接头、环境和检查条件。",
+        "Check end joints, exposure and inspectability."
+      ],
+      "solution": [
+        "先查伸长、强度、疲劳、腐蚀与空间限制。等长刚度受限时比 E/ρ，强度受限时比允许应力与密度之比。复核连接、维护和全寿命成本后再选。",
+        "Screen extension, strength, fatigue, corrosion and space. For equal length compare E/ρ under stiffness control or allowable stress per density under strength control. Review joints, maintenance and lifecycle cost."
+      ],
+      "error": [
+        "比强度高不保证伸长小。",
+        "High specific strength does not ensure low extension."
+      ]
+    }
+  ]
+}

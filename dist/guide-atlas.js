@@ -9,7 +9,10 @@ export async function loadChapter(id,retry=false) {
   if(!atlasIndex.some(row=>row.id===id))throw new RangeError('Unknown atlas chapter');
   const url=new URL('./guide-'+id+'.json',import.meta.url);
   if(retry)url.search='retry';
-  return (await import(url.href,{with:{type:'json'}})).default;
+  const supplement=new URL('./textbook-'+id.slice(6)+'.json'+url.search,import.meta.url);
+  const [chapter,book]=await Promise.all([import(url.href,{with:{type:'json'}}),
+    import(supplement.href,{with:{type:'json'}}),chapterStyles(globalThis.document,retry)]);
+  return Object.assign([...chapter.default],{book:book.default});
 }
 import ui from './guide-atlas-labels.json' with {type:'json'};
 import library from './guide-atlas-references.json' with {type:'json'};
@@ -17,9 +20,34 @@ import {engineeringReferences} from './engineering-references.js';
 import {exercises} from './guide-atlas-models.js';
 import {derivation} from './guide-atlas-plots.js';
 
-export const sources = [...library,...engineeringReferences];
+import extension from './textbook-sources.json' with {type:'json'};
+import {practice,chapterLink,listenLanguage} from './textbook-practice.js';
+
+export const sources = [...library,...engineeringReferences,...extension];
 const byId = new Map(sources.map(r => [r.id,r]));
 const style = new URL('./guide-atlas.css',import.meta.url).href;
+// A deep link is positioned on the first frame after mounting. Wait for
+// chapter metrics so a late stylesheet cannot leave that anchor off screen.
+function chapterStyles(doc,retry){
+  if(!doc)return;
+  let sheet=doc.querySelector('link[data-atlas]');
+  if(sheet?.sheet)return;
+  return new Promise((resolve,reject)=>{
+    const add=!sheet;
+    if(add){
+      sheet=doc.createElement('link');
+      sheet.rel='stylesheet';
+      sheet.href=style+(retry?'?retry':'');
+      sheet.dataset.atlas='';
+    }
+    sheet.addEventListener('load',resolve,{once:true});
+    sheet.addEventListener('error',()=>{
+      sheet.remove();
+      reject(new Error('Chapter stylesheet unavailable'));
+    },{once:true});
+    if(add)doc.head.append(sheet);
+  });
+}
 const tr = p => pair(...p,true);
 
 export function citation(r) {
@@ -54,19 +82,13 @@ function save(doc,name,content,type) {
 export function mountAtlas(host,id,items,saved) {
   const doc=host.ownerDocument;
   if(!items) throw new RangeError('Unknown atlas chapter');
-  if(!doc.querySelector('link[data-atlas]')) {
-    const sheet=doc.createElement('link');
-    sheet.rel='stylesheet';
-    sheet.href=style;
-    sheet.dataset.atlas='';
-    doc.head.append(sheet);
-  }
   host.classList.add('atlas');
   host.dataset.localized='';
   function el(tag,text='',cls='') {
     const n=doc.createElement(tag);
     if(cls)n.className=cls;
     if(typeof text==='string')n.textContent=text;
+    else if(text[0]===text[1])n.textContent=text[0];
     else for(const lang of mode==='bi'?[0,1]:[mode==='en'?1:0]) {
       const span=el('span',text[lang]);
       span.lang=lang?'en':'zh-CN';
@@ -88,7 +110,12 @@ export function mountAtlas(host,id,items,saved) {
   const values=new Map(saved?.values);
   const readings=[...items,...models].map(t=>t.refs);
   const refs=[...new Set(readings.flat())].map(key=>byId.get(key));
-  let depth=saved?.depth??0;
+  const preference='pearlite727.textbook.depth.v1';
+  let preferred=0;
+  try {preferred=Number(doc.defaultView.localStorage.getItem(preference))}catch{}
+  let depth=[0,1,2,3].includes(saved?.depth)?saved.depth:[0,1,2,3].includes(preferred)?preferred:0;
+  const book=items.book;
+  const workbook=saved?.workbook?structuredClone(saved.workbook):{kind:'concept',variant:0,drafts:{}};
   host.dataset.depth=String(depth);
   let from;
   function render() {
@@ -99,19 +126,31 @@ export function mountAtlas(host,id,items,saved) {
     bar.setAttribute('aria-label',tr(ui.level));
     const source=el('details','','at-refs');
     const list=el('ol');
-    function level(index) {
+    function level(index,remember=true) {
       depth=index;
+      if(remember)try{doc.defaultView.localStorage.setItem(preference,String(index))}catch{}
       [...bar.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
       const lessons=host.querySelectorAll('.at-unit');
       for(const unit of lessons)unit.open=index>0;
-      host.querySelectorAll('.at-derivation').forEach(d=>d.open=index>=2);
+      host.querySelectorAll('.at-derivation,.tb-inquiry').forEach(d=>d.open=index>=2);
       host.dataset.depth=String(index);
       source.open=index===3;
+      if(!remember)return;
       if(index===3)focus(source.firstChild);
       else if(index===2&&host.querySelector('.at-math'))focus(host.querySelector('.at-math'));
     }
     ui.levels.forEach((label,i)=>bar.append(button(label,()=>level(i))));
     host.append(bar);
+    const jump=el('div','','tb-contents');
+    if(book){
+      const go=button(['练习','Exercises'],()=>{
+        const area=host.querySelector('.tb-practice');
+        area.open=true;
+        focus(area.firstChild);
+      });
+      jump.append(go,chapterLink(el,'curriculum',['路径','Study paths']));
+      host.append(jump);
+    }
     function cite(ids,parent) {
       const cluster=el('span','','at-cite');
       for(const key of ids) {
@@ -142,7 +181,15 @@ export function mountAtlas(host,id,items,saved) {
       summary.setAttribute('aria-label',tr(ui.show)+' · '+tr(t.term));
       const limit=el('p',t.limit,'at-limit');
       limit.prepend(el('strong',tr(ui.scope)+' · '));
-      details.append(summary,el('p',t.mechanism),limit,link);
+      details.append(summary,el('p',t.mechanism));
+      if(t.study)details.append(el('p',t.study));
+      details.append(limit);
+      if(t.inquiry){
+        const analysis=el('details','','tb-inquiry');
+        analysis.append(el('summary',['深入推演与验证','Examine the reasoning']),el('p',t.inquiry));
+        details.append(analysis);
+      }
+      details.append(link);
       section.append(title,intro,details);
       host.append(section);
     });
@@ -151,7 +198,14 @@ export function mountAtlas(host,id,items,saved) {
     math.append(el('h2',ui.math));
     for(const m of models)math.append(derivation(m,{doc,el,button,cite},values));
     host.append(math);
-    source.append(el('summary',ui.source),el('p',ui.external));
+    if(book)host.append(practice(book,{el,button},workbook));
+    source.append(el('summary',ui.source));
+    if(book){
+      const evidence=el('p',book.evidence);
+      cite(book.refs,evidence);
+      source.append(el('h3',['读证据','Read the evidence']),evidence,el('p',book.investigate));
+    }
+    source.append(el('p',ui.external));
     const controls=el('div','','at-bar');
     controls.append(button(tr(ui.export),()=>save(doc,id+'.bib',bibtex(refs),'application/x-bibtex')),
       button(tr(ui.full),()=>save(doc,'Pearlite727.bib',bibtex(sources),'application/x-bibtex')),
@@ -187,12 +241,11 @@ export function mountAtlas(host,id,items,saved) {
       list.append(row);
     }
     host.append(source);
-    [...bar.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===depth)));
-    host.querySelectorAll('details').forEach((d,i)=>d.open=open[i]??false);
+    level(depth,false);
+    if(open.length)host.querySelectorAll('details').forEach((d,i)=>d.open=open[i]??d.open);
   }
   render();
-  doc.addEventListener('pearlite-language',render);
-  const dispose=()=>doc.removeEventListener('pearlite-language',render);
-  dispose.snapshot=()=>({values:[...values],depth});
+  const dispose=listenLanguage(host,'.at-bar,.tb-contents,summary,h2,h3,p,.at-equation,.at-plot,.tb-kind,.tb-variants,.tb-answer,.tb-check,.at-refs li>a',render);
+  dispose.snapshot=()=>({values:[...values],depth,workbook:structuredClone(workbook)});
   return dispose;
 }

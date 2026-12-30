@@ -1,0 +1,115 @@
+{
+  "id": "atlas-4",
+  "revision": 1,
+  "refs": [
+    "kinetic",
+    "okamoto",
+    "diagram"
+  ],
+  "evidence": [
+    "读凝固课程的形核与生长章节，再把 Okamoto 的铁碳评价图与教学图并排。先核对横轴原子百分数或质量百分数、温标和碳端相。相界的近似值与不同热力学评估会共同影响端点。",
+    "Read the nucleation and growth lectures. Compare Okamoto’s Fe–C assessment with the teaching diagram. Check atomic versus mass percent, temperature scale and carbon-rich phase first. Rounding and differing thermodynamic assessments both affect endpoints."
+  ],
+  "investigate": [
+    "选共析点和共晶点做双人独立读图，按线宽给读数区间。改用两个区间端点分别算残液比例，说明总成分接近相界时哪项误差会改变相的判断。",
+    "Have two readers independently locate eutectoid and eutectic points and bound readings by line width. Recompute residual liquid at each limit. Which error can change phase identification near a boundary?"
+  ],
+  "questions": [
+    {
+      "kind": "concept",
+      "route": "solidification",
+      "prompt": [
+        "一张金相图中看到五根枝晶臂，能判为五个晶粒吗？",
+        "Do five dendrite arms in a micrograph prove five grains?"
+      ],
+      "first": [
+        "晶粒用什么来区分？",
+        "What distinguishes grains?"
+      ],
+      "next": [
+        "检查相邻臂之间的取向差。",
+        "Check orientation differences between arms."
+      ],
+      "solution": [
+        "不能。分枝可属于同一晶体。应结合晶界显现和取向测量，检查分枝连通及是否有独立晶核。",
+        "No. Branches may belong to one crystal. Reveal boundaries, map orientations and check connectivity and independent origins."
+      ],
+      "error": [
+        "切片可能把相连分枝切成孤岛。",
+        "A section can separate connected branches."
+      ]
+    },
+    {
+      "kind": "graph",
+      "route": "atlas-4/model-nucleus",
+      "prompt": [
+        "将驱动力从 50 加到 100 MJ/m³。读临界半径，并推断均匀形核势垒变成几倍。",
+        "Increase the driving magnitude from 50 to 100 MJ/m³. Read the critical radii and infer the barrier ratio."
+      ],
+      "first": [
+        "先保持界面能不变。",
+        "Fix surface energy."
+      ],
+      "next": [
+        "将临界半径代回表面项与体积项之和。",
+        "Insert the critical radius in the sum of surface and volume terms."
+      ],
+      "solution": [
+        "半径从 8.00 降到 4.00 nm。峰高为 4πγr*²/3，所以势垒为原来的 0.250 倍。",
+        "Radius falls from 8.00 to 4.00 nm. Peak height equals 4πγr*²/3, giving a barrier ratio of 0.250."
+      ],
+      "error": [
+        "半径比不能直接当势垒比。",
+        "A radius ratio does not equal a barrier ratio."
+      ]
+    },
+    {
+      "kind": "lab",
+      "route": "phase-diagram",
+      "prompt": [
+        "比较 0.45 和 0.76 wt% C 两条缓冷路径。刚过共析点时分别记相和组织组成。",
+        "Compare slow cooling at 0.45 and 0.76 wt% C. Record phases and constituents just below the eutectoid."
+      ],
+      "first": [
+        "先读反应前剩余 γ。",
+        "Read γ remaining just before reaction."
+      ],
+      "next": [
+        "再用 0.022 和 6.67 两端算渗碳体。",
+        "Then use endpoints 0.022 and 6.67 for cementite."
+      ],
+      "solution": [
+        "按完全共析反应，珠光体约占 58.0% 和 100%。两者均含 α 和渗碳体，后者的质量分数分别约为 6.44% 和 11.1%。",
+        "For complete reaction, pearlite occupies about 58.0% and 100% by mass. Both contain α and cementite. Cementite fractions are about 6.44% and 11.1%."
+      ],
+      "error": [
+        "别把一个组织当成纯相。",
+        "A constituent may contain multiple phases."
+      ]
+    },
+    {
+      "kind": "decision",
+      "route": "ledeburite",
+      "prompt": [
+        "同炉铸件边缘白亮而心部灰暗，如何判断是成分差还是石墨化路径不同？",
+        "One casting has a bright rim and grey core. How would you distinguish composition differences from graphitization history?"
+      ],
+      "first": [
+        "沿截面分区取样。",
+        "Sample across the section."
+      ],
+      "next": [
+        "保持制样条件相同，对照局部冷速和硅量。",
+        "Match preparation and compare local cooling and silicon."
+      ],
+      "solution": [
+        "先查总碳、硅与孕育记录，比较冷速、硬度和显微形貌。若成分接近而快冷边缘富碳化物，支持冷却路径解释。再用同炉阶梯试块复核。",
+        "Check carbon, silicon and inoculation. Compare cooling, hardness and microscopy. A carbide-rich fast-cooled rim at similar composition supports a path effect. Cross-check with a stepped casting from the same melt."
+      ],
+      "error": [
+        "断口颜色只是线索。",
+        "Fracture colour is only a clue."
+      ]
+    }
+  ]
+}
