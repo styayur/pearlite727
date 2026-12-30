@@ -47,7 +47,8 @@ python -m http.server 8000 --bind 127.0.0.1
 Offline: serve this directory with the command above. Append ?lang=en#guide/engineering for English.
 Use #guide/dossier for reports. To restore the bench, keep a separate scene JSON.
 Use the i button for controls, licensing and model limits. The Source link on Pages opens the deployed revision.
-See docs/LEGIBILITY.md for reading controls and docs/SAVE-MIGRATION.md for older scenes.
+从 #guide/curriculum 选学习路线。#guide/thermodynamics 生成教学相图，#guide/marine 进入轮机案例。
+See docs/EPISTEME.md for the experiments and docs/SAVE-MIGRATION.md for older scenes.
 version.json 记录本包的提交与模型版本。
 """
 site = root / 'dist'
@@ -61,6 +62,27 @@ for page in ('index.html', 'guide.html'):
     expected = f'<meta name="application-version" content="v{version} · '
     if expected.encode() not in files[page]:
         raise ValueError('Update application-version in ' + page)
+# Preserve modules as separate files, but bind their URL identities to this
+# HTML release, including dynamic chapter imports and their bounded retry.
+# A fresh entry point must not mix a previous Pages cache with new code.
+imports = {}
+for path in sorted(files):
+    if path.endswith(('.js', '.mjs', '.json')):
+        key = './' + path
+        imports[key] = key + '?rev=' + revision
+        if path.endswith(('.js', '.json')):
+            imports[key + '?retry'] = imports[key] + '&retry'
+    if path.endswith(('.html', '.js', '.css')):
+        files[path] = re.sub(rb'((?:\./)?[\w/-]+\.css)(?=["\'])',
+                             rb'\1?rev=' + revision.encode(), files[path])
+mapping = json.dumps({'imports': imports}, separators=(',', ':')).encode()
+for page in ('index.html', 'guide.html'):
+    marker = b'<script type="module"'
+    if files[page].count(marker) != 1:
+        raise ValueError('Missing or duplicated module entry')
+    files[page] = files[page].replace(marker, b'<script type="importmap">' + mapping + b'</script>' + marker)
+files['index.html'] = files['index.html'].replace(
+    b'src="./app.js"', b'src="./app.js?rev=' + revision.encode() + b'"')
 for item in ('LICENSE', 'LICENSES/MIT.txt', 'LICENSING.md', 'licensing.json'):
     files[item] = (root / item).read_bytes()
 url = 'https://github.com/styayur/pearlite727/archive/' + revision + '.zip'

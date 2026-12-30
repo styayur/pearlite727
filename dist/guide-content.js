@@ -1,3 +1,4 @@
+import {labs} from './lab-directory.js';
 import {atlasIndex} from './guide-atlas-index.js';
 // Offline reading text. Link sources for their specific claims; illustrations are drawn locally.
 export const references = {
@@ -273,6 +274,9 @@ for (const [id, title, parent, figure, intro] of [
   const base = topics.find(t => t.id === parent);
   topics.push({ ...base, id, title, figure, intro, related: [parent, ...base.related] });
 }
-topics.splice(topics.findIndex(t=>t.group==='动手'),0,...atlasIndex);
+topics.splice(topics.findIndex(t=>t.group==='动手'),0,...labs,...atlasIndex);
+for(const [chapter,link] of Object.entries({discover:'curriculum',praxis:'thermodynamics',
+  engineering:'continuity',dossier:'continuity','phase-diagram':'thermodynamics','index':'curriculum'}))
+  topics.find(t=>t.id===chapter).related.push(link);
 topics.find(t=>t.id==='engineering').keywords='传动轴 齿轮 滑动轴承 铸铁机座 失效 船用 shaft gear bearing cast iron base failure';
 topics.find(t=>t.id==='dossier').keywords='工艺路线 复制 回放 试样 失效 诊断 CSV JSON HTML PDF SVG report inspection failure replay';

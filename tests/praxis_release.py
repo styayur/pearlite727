@@ -1,5 +1,5 @@
 """Fresh profile, public menu import, export, subpath, reload and build provenance."""
-import argparse,json
+import argparse,json,re
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright,expect
@@ -33,6 +33,12 @@ with sync_playwright() as pw, pw.chromium.launch(channel='chrome') as b:
         assert all(m==meta[0] for m in meta)
         m=meta[0]
         assert m['commit']==rev and m['version']==args.version and m['modified'] is False,m
+        if args.version not in ('0.14.0','0.14.1'):
+            expect(loc('meta[name=application-version]')).to_have_attribute('content',re.compile(r'^v'+re.escape(args.version)+' · .+'))
+            assert any('/app.js?rev='+rev in req for req in seen)
+            stale=[s for s in seen if urlsplit(s).path.endswith(('.js','.mjs','.css','.json'))
+                   and not s.endswith(('/version.json','/source-info.json')) and 'rev='+rev not in s]
+            assert not stale,stale
         return m
     page.goto(url,wait_until='domcontentloaded')
     meta=load()
