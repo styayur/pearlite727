@@ -60,7 +60,7 @@ test('Alternate worked points check units, limits and independently derived valu
     density:[.3,2*.055845/6.02214076e23/(3e-10)**3/1000,'g/cm³'],
     flux:[25,-2.5e-6,'mol/(m²·s)'],fick:[-5e7,-.005,'mol/(m³·s)'],
     arrhenius:[800,1e-5/Math.exp(80/(.008314462618*800)),'m²/s'],
-    hall:[36,150,'MPa'],phase:[1,2,''],balance:[2,4,'g'],
+    hall:[36,200,'MPa'],phase:[1,2,''],balance:[2,4,'g'],
     lever:[.391,.5,''],nucleus:[40,10,'nm'],jmak:[20,1-Math.exp(-4),''],
     diffusion:[200,20,'µm'],stress:[500,25,'MPa'],strain:[55,.1,''],
     hooke:[-250,-50,'MPa'],true:[.2,360,'MPa'],expand:[-25,-.03,'mm'],

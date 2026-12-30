@@ -18,7 +18,7 @@ const choices=['anneal','normalize','harden','austemper','carburise','induction'
 export const steelPart=id=>id==='shaft'||id==='gear';
 export function sourceEligible(source){
   const t=source?.thermal;
-  return !!(source?.kind==='stock'&&source.recipe?.family==='steel'&&Number.isFinite(source.recipe.carbon)&&
+  return !!(source?.kind==='stock'&&!source.fabrication&&source.recipe?.family==='steel'&&Number.isFinite(source.recipe.carbon)&&
     source.recipe.carbon>=.08&&source.recipe.carbon<=1&&typeof source.id==='string'&&Number.isInteger(source.seed)&&
     Array.isArray(source.size)&&source.size.length===3&&source.size.every(n=>Number.isFinite(n)&&n>0)&&
     Array.isArray(source.marks)&&Array.isArray(source.parts)&&!source.parts.length&&Number.isFinite(t?.temperature)&&

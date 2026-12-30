@@ -329,8 +329,11 @@ test('saves round-trip kinetics state and old versions can never carry a referen
   for (let i = 0; i < 10; i++) tick(revived.scene);
   assert.equal(byId(revived.scene, id).kinetics.seconds, saved.seconds + 2.5);
   const doc = JSON.parse(encodeScene(w.scene));
-  assert.equal(doc.version, 8);
-  assert.equal(doc.scene.modelVersion, 'workshop-7');
+  assert.equal(doc.version, 9);
+  assert.equal(doc.scene.modelVersion, 'workshop-8');
+  doc.version = doc.scene.version = 8;
+  doc.model = doc.scene.modelVersion = 'workshop-7';
+  assert.deepEqual(byId(decodeScene(JSON.stringify(doc)),id).kinetics,saved);
   for (const version of [2, 3, 4, 5, 6, 7]) {
     const forged = JSON.parse(encodeScene(w.scene));
     forged.version = forged.scene.version = version;

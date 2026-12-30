@@ -1,5 +1,6 @@
 import {eligible,validEvents,pinLimit} from './ledger.js';
 import {checkBook} from './dossier.js';
+import {checkFabrication} from './continuity-model.js';
 import { recipe, materialVersion, migrateLegacyThermal, validateThermal } from './materials.js';
 import { legacyMaterialVersion } from './material-recipes.js';
 import { validPlastic } from './plasticity.js';
@@ -11,7 +12,7 @@ import { byId, modelVersion, sceneVersion, limit, activeLimit, collectionLimit, 
 
 export const saveKey='pearlite727.workshop.v2';
 const header={application:'PearLite727',version:sceneVersion,model:modelVersion};
-const models=new Map([[2,'workshop-1'],[3,'workshop-2'],[4,'workshop-3'],[5,'workshop-4'],[6,'workshop-5'],[7,'workshop-6'],[sceneVersion,modelVersion]]);
+const models=new Map([[2,'workshop-1'],[3,'workshop-2'],[4,'workshop-3'],[5,'workshop-4'],[6,'workshop-5'],[7,'workshop-6'],[8,'workshop-7'],[sceneVersion,modelVersion]]);
 export const maxSaveBytes=32_000_000;
 function check(ok) {if (!ok) throw Error('存档内容无效，原现场已保留')}
 const plain=x=>x!==null && typeof x==='object' && !Array.isArray(x);
@@ -67,6 +68,8 @@ export function decodeScene(source) {
   check(Number.isInteger(s.next)&&s.next>=1&&s.next<=999999999 && typeof s.paused==='boolean');
   bounded(s.speed,.25,4,'速度');bounded(s.effort,.05,1,'力度');
   check(typeof s.muted==='boolean');
+  if(s.manufacturingFocus!==undefined)check(data.version>=9&&id(s.manufacturingFocus)&&
+    Number(s.manufacturingFocus.slice(1))<s.next);
   const ids=new Set();
   for(const p of s.items) {
     check(plain(p)&&id(p.id)&&!ids.has(p.id)&&Number(p.id.slice(1))<s.next);
@@ -85,6 +88,16 @@ export function decodeScene(source) {
       check(p.lineage.every((v,i)=>id(v)&&Number(v.slice(1))<Number((p.lineage[i+1]??p.id).slice(1))));
     }
     check(Array.isArray(p.parts)&&validEvents(p));
+    if(p.fabrication!==undefined){
+      const root=p.fabrication?.source;
+      check(data.version>=9&&plain(root)&&root.fabrication===undefined&&root.kind==='stock'&&
+        !root.container&&!root.reference&&!root.parts?.length&&!root.flow&&p.kind==='stock'&&!p.reference&&!p.container);
+      const single={...s,items:[root],milestones:undefined,casebook:undefined,held:null,section:null,recipes:[]};
+      const restored=decodeScene(encodeScene(single)).items[0];
+      check(Object.keys(root.recipe).every(k=>Object.hasOwn(restored.recipe,k)));
+      p.fabrication.source=restored;
+      checkFabrication(p);
+    }
     check(Array.isArray(p.marks)&&p.marks.length<=96);
     if(p.workMode!==undefined) check(['hammer','punch'].includes(p.kind)&&['contact','press','bend'].includes(p.workMode));
     if(p.support!==undefined)check(id(p.support));
@@ -143,8 +156,12 @@ export function decodeScene(source) {
   check(usage.active<=activeLimit && usage.stored<=collectionLimit);
   if(s.held!==null) check(byId(s,s.held)&&!byId(s,s.held).stored&&!byId(s,s.held).parent);
   if(s.section!==null) check(byId(s,s.section)&&!byId(s,s.section).stored&&!byId(s,byId(s,s.section).parent)?.stored);
+  // Detached roots below are checked through the current encoder. Upgrade both
+  // scene fields before re-entering it, also for version 8 journals.
+  s.version=sceneVersion;
+  s.modelVersion=modelVersion;
   if(s.milestones!==undefined) {
-    check(Array.isArray(s.milestones)&&s.milestones.length<=pinLimit && data.version===sceneVersion);
+    check(Array.isArray(s.milestones)&&s.milestones.length<=pinLimit && data.version>=8);
     // Reuse the regular loader with a single detached root and no nested journal.
     s.milestones=s.milestones.map(root=>{
       check(plain(root)&&Array.isArray(root.parts)&&eligible(root));
@@ -153,7 +170,7 @@ export function decodeScene(source) {
     });
   }
   if(s.casebook!==undefined) {
-    check(data.version===sceneVersion);
+    check(data.version>=8);
     checkBook(s.casebook);
     for(const run of s.casebook.runs)if(run.source){
       const single={...s,items:[run.source],milestones:undefined,casebook:undefined,held:null,section:null,recipes:[]};
@@ -167,8 +184,6 @@ export function decodeScene(source) {
   if(s.comparison!==undefined)check(Array.isArray(s.comparison)&&s.comparison.length===2&&
     s.comparison.every(x=>typeof x==='string'&&/^(p[1-9]\d{0,8}|m[0-7])$/.test(x)));
   delete s.pourStream;
-  s.version=sceneVersion;
-  s.modelVersion=modelVersion;
   return s;
 }
 export function download(name,data) {

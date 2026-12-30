@@ -1,7 +1,7 @@
 import {Workshop,freshScene} from './workshop.js';
 import {specimens,describe} from './comparison.js';
 import {notes} from './dossier.js';
-import {label} from './i18n.js';
+import {label,pair} from './i18n.js';
 import {tr,terms,mechanisms,dimensions,findings,reference,replay,makeReport,exportReport} from './dossier-report.js';
 import {sourceEligible} from './engineering-input.js';
 import {download} from './storage.js';
@@ -100,6 +100,13 @@ function specimenInfo(parent,entry){
   const ids=[...(p.lineage??(p.origin?[p.origin]:[])),s.id];
   line(dl,tr('origin'),ids.join(' → ')+' · '+s.field);
   line(dl,tr('mass'),decimal(s.mass,5)+' g · '+s.size.map(x=>decimal(x)).join(' × ')+' cm · '+tr('balance'));
+  if(p.fabrication){
+    const {plan,steps,geometry:g}=p.fabrication;
+    line(dl,pair('加工主尺寸','Manufactured size'),decimal(g.d0)+' → '+decimal(g.d1)+' mm');
+    line(dl,pair('成形与加工','Manufacturing'),plan.kind+' · '+steps.length+' · '+decimal(g.volume/1000)+' cm³');
+    add(parent,'small',pair('上方长、高、宽为碰撞包络。精确直径与检验见制造履历。',
+      'The dimensions above are collision bounds. See the manufacturing log for diameters and inspection.'));
+  }
   if(s.evidence==='measured'){
     line(dl,'MC-2-2',s.hold+' °C · '+s.seconds+' s · '+decimal(100*s.bainite)+' %');
     return;
@@ -245,7 +252,13 @@ export function mountDossier(host,desk){
     if(selected){
       const ok=sourceEligible(selected.item);
       action(bar,'clone',()=>branch(selected.item),!ok);
-      add(host,'small',tr(ok?'note':'unsupported'));
+      if(selected.index==null&&selected.item.kind==='stock'&&!selected.item.stored&&selected.item.thermal){
+        const link=add(bar,'a',pair('从毛坯到装配','From stock to assembly'));
+        link.dataset.chapter='continuity';
+        link.href='#guide/continuity';
+        link.addEventListener('click',()=>{desk.selected=selected.item.id});
+      }
+      if(!selected.item.fabrication)add(host,'small',tr(ok?'note':'unsupported'));
     }
     action(bar,'blank',()=>branch(null));
     action(bar,'undo',()=>change('undo'),!world.previous);

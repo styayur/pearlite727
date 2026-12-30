@@ -1,0 +1,475 @@
+{
+  "sources": [
+    {
+      "id": "ct-frustum",
+      "title": "Conical Frustum",
+      "authors": [
+        "Eric W. Weisstein"
+      ],
+      "year": null,
+      "doi": null,
+      "url": "https://mathworld.wolfram.com/ConicalFrustum.html",
+      "edition": null,
+      "chapter": "Volume of a right conical frustum",
+      "page": null,
+      "license": "Metadata and link only. No redistribution rights assumed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "锥台体积可从两端半径和轴向长度积分得到。",
+        "End radii and axial length determine the frustum volume."
+      ],
+      "dataScope": [
+        "直圆锥台",
+        "Right conical frustum"
+      ],
+      "limitations": [
+        "未涉及刀具变形或实际齿廓。",
+        "No tool deflection or tooth geometry."
+      ]
+    },
+    {
+      "id": "ct-csteel",
+      "title": "C45 material data sheet",
+      "authors": [
+        "Ovako"
+      ],
+      "year": null,
+      "doi": null,
+      "url": "https://www.ovako.com/en/services/steel-navigator/material-data-sheets/c45",
+      "edition": null,
+      "chapter": "Physical properties",
+      "page": null,
+      "license": "Metadata and link only. No redistribution rights assumed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "C45 密度和平均线膨胀系数。",
+        "C45 density and mean linear expansion."
+      ],
+      "dataScope": [
+        "7800 kg/m³，20–300 °C 平均 12 µm/(m·K)。",
+        "7800 kg/m³ and 12 µm/(m·K) averaged over 20–300 °C."
+      ],
+      "limitations": [
+        "二元教学钢借用量级，未证明与 C45 等同。",
+        "A scale for the binary steel example, with no grade equivalence."
+      ]
+    },
+    {
+      "id": "ct-metrology",
+      "title": "Guidelines for Evaluating and Expressing the Uncertainty of NIST Measurement Results",
+      "authors": [
+        "Barry N. Taylor",
+        "Chris E. Kuyatt"
+      ],
+      "year": 1994,
+      "doi": "10.6028/NIST.tn.1297",
+      "url": "https://www.nist.gov/pml/nist-technical-note-1297",
+      "edition": "Technical Note 1297 (1994)",
+      "chapter": "3–5, Appendix A",
+      "page": null,
+      "license": "Metadata and link only. No redistribution rights assumed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "重复读数的 A 类分量与独立分量平方和开方。",
+        "Type A evaluation and quadrature for independent components."
+      ],
+      "dataScope": [
+        "一阶不确定度传播。",
+        "First-order propagation."
+      ],
+      "limitations": [
+        "协方差为零、温度标准不确定度 0.5 K 由案例设定。",
+        "Zero covariance and a 0.5 K temperature term are scenario assumptions."
+      ]
+    },
+    {
+      "id": "ct-expansion",
+      "title": "University Physics Volume 2",
+      "authors": [
+        "Samuel J. Ling",
+        "William Moebs",
+        "Jeff Sanny"
+      ],
+      "year": 2016,
+      "doi": null,
+      "url": "https://openstax.org/books/university-physics-volume-2/pages/1-3-thermal-expansion",
+      "edition": null,
+      "chapter": "1.3, Table 1.2",
+      "page": null,
+      "license": "CC BY-NC-SA. Link and metadata only.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "线膨胀近似及钢、铜、铝的代表值。",
+        "Linear expansion and representative steel, copper and aluminium values."
+      ],
+      "dataScope": [
+        "钢 12、铜 17、铝 25 µm/(m·K)。",
+        "Steel 12, copper 17, aluminium 25 µm/(m·K)."
+      ],
+      "limitations": [
+        "只对均温自由膨胀作近似。铁沿用钢的示意值。",
+        "Uniform free expansion. Iron uses the steel example value."
+      ]
+    },
+    {
+      "id": "ct-shear",
+      "title": "Shear and Torsion",
+      "authors": [
+        "David Roylance"
+      ],
+      "year": 2000,
+      "doi": null,
+      "url": "https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/0e0845a9e3abe430080eaffb0c5015ba_MIT3_11F99_torsion.pdf#page=8",
+      "edition": null,
+      "chapter": "3.11, torsion of circular shafts",
+      "page": "7–9",
+      "license": "CC BY-NC-SA. Link and metadata only.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "圆轴扭转的弹性剪应力。",
+        "Elastic shear from torque on a circular shaft."
+      ],
+      "dataScope": [
+        "实心圆轴，取最小局部轴径。",
+        "Solid circular shaft at minimum local diameter."
+      ],
+      "limitations": [
+        "阶梯过渡应力集中和疲劳寿命未计算。",
+        "No shoulder stress concentration or fatigue life."
+      ]
+    },
+    {
+      "id": "ct-bearing",
+      "title": "Design guide",
+      "authors": [
+        "Mitsubishi Chemical Advanced Materials"
+      ],
+      "year": 2023,
+      "doi": null,
+      "url": "https://www.mcam.com/mam/44687/MCG-ENGG-Design-Guide-LIT-EN-230530.pdf#page=40",
+      "edition": null,
+      "chapter": "04 Bearing Design, determining unit pressure",
+      "page": "40",
+      "license": "Copyright 2023 Mitsubishi Chemical Advanced Materials. Link only.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "滑动轴承投影面积和圆周速度。",
+        "Projected area and surface speed of a sleeve bearing."
+      ],
+      "dataScope": [
+        "用孔内径乘孔长求名义投影面积。",
+        "Projected area uses bore diameter times bearing length."
+      ],
+      "limitations": [
+        "原文讨论聚合物轴承。仅取几何定义，未借用设计限值。",
+        "Polymer bearing context. Only geometric definitions are used."
+      ]
+    },
+    {
+      "id": "ct-friction",
+      "title": "University Physics Volume 1",
+      "authors": [
+        "William Moebs",
+        "Samuel J. Ling",
+        "Jeff Sanny"
+      ],
+      "year": 2016,
+      "doi": null,
+      "url": "https://openstax.org/books/university-physics-volume-1/pages/6-2-friction",
+      "edition": null,
+      "chapter": "6.2",
+      "page": null,
+      "license": "CC BY-NC-SA. Link and metadata only.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "动摩擦力的库仑近似。",
+        "Coulomb approximation to kinetic friction."
+      ],
+      "dataScope": [
+        "相对滑动时取耗散功率大小。",
+        "Magnitude of dissipated power under sliding."
+      ],
+      "limitations": [
+        "µ 由试验者指定，未求油膜或温升。",
+        "User-supplied coefficient. No lubricant film or heat calculation."
+      ]
+    },
+    {
+      "id": "ct-power",
+      "title": "University Physics Volume 1",
+      "authors": [
+        "William Moebs",
+        "Samuel J. Ling",
+        "Jeff Sanny"
+      ],
+      "year": 2016,
+      "doi": null,
+      "url": "https://openstax.org/books/university-physics-volume-1/pages/7-4-power",
+      "edition": null,
+      "chapter": "7.4",
+      "page": null,
+      "license": "CC BY-NC-SA. Link and metadata only.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "功率为力与速度的内积。",
+        "Mechanical power is force dotted with velocity."
+      ],
+      "dataScope": [
+        "相对滑动时取耗散功率大小。",
+        "Magnitude of dissipated power under sliding."
+      ],
+      "limitations": [
+        "µ 由试验者指定，未求油膜或温升。",
+        "User-supplied coefficient. No lubricant film or heat calculation."
+      ]
+    },
+    {
+      "id": "ct-temper",
+      "title": "Tempered Martensite",
+      "authors": [
+        "H. K. D. H. Bhadeshia"
+      ],
+      "year": null,
+      "doi": null,
+      "url": "https://www.phase-trans.msm.cam.ac.uk/2004/Tempered.Martensite/tempered.martensite.html",
+      "edition": null,
+      "chapter": "Introduction",
+      "page": null,
+      "license": "Metadata and link only. No redistribution rights assumed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "回火时碳再分布与碳化物析出。",
+        "Carbon redistribution and carbide precipitation during tempering."
+      ],
+      "dataScope": [
+        "马氏体回火机理。",
+        "Martensite tempering mechanisms."
+      ],
+      "limitations": [
+        "工坊温度和示意步数未经标定。",
+        "No calibration of workshop temperatures or illustrative steps."
+      ]
+    },
+    {
+      "id": "ct-quench",
+      "title": "The Jominy End Quench Test",
+      "authors": [
+        "James Marrow",
+        "Justin McCarthy"
+      ],
+      "year": null,
+      "doi": null,
+      "url": "https://www.doitpoms.ac.uk/tlplib/jominy/printall.php",
+      "edition": null,
+      "chapter": "Hardenability",
+      "page": null,
+      "license": "CC BY-NC-SA. Link and metadata only.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "成分、冷却与淬硬深度的关系。",
+        "Effects of composition and cooling on hardening depth."
+      ],
+      "dataScope": [
+        "端淬定性机理。",
+        "Qualitative end-quench mechanism."
+      ],
+      "limitations": [
+        "本模型未解截面冷速或硬度分布。",
+        "No radial cooling rate or hardness distribution in this model."
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "ct-volume",
+      "route": "continuity",
+      "name": [
+        "材料体积",
+        "Solid volume"
+      ],
+      "unit": "mm³",
+      "level": 2,
+      "formula": "V = πL(d₀² + d₀d₁ + d₁²)/12",
+      "scope": [
+        "圆台按轴向积分。孔从外形扣除，齿轮取分度圆等效环。",
+        "Integrate a linear taper and subtract bores. Gear volume uses a pitch-diameter annulus."
+      ],
+      "refs": [
+        "ct-frustum"
+      ],
+      "validation": [
+        "等径极限回到圆柱，并以独立截面积积分复算。",
+        "Equal diameters recover the cylinder. Cross-checked by area integration."
+      ]
+    },
+    {
+      "id": "ct-mass",
+      "route": "continuity",
+      "name": [
+        "质量去向",
+        "Mass balance"
+      ],
+      "unit": "g",
+      "level": 2,
+      "formula": "m = ρV/1000, m₀ = m + Σmᵢ",
+      "scope": [
+        "ρ 用 g/cm³。20 °C 几何，均匀成分，切屑单独记账。",
+        "Density in g/cm³. Reference geometry at 20 °C, homogeneous composition and separate chips."
+      ],
+      "refs": [
+        "ct-csteel",
+        "ct-frustum"
+      ],
+      "validation": [
+        "核对七种几何的质量和碳守恒，未对材料密度标定。",
+        "Mass and carbon checked for seven shapes. Density is uncalibrated."
+      ]
+    },
+    {
+      "id": "ct-heat",
+      "route": "continuity",
+      "name": [
+        "热处理组织",
+        "Heat-treated structure"
+      ],
+      "unit": "1",
+      "level": 1,
+      "formula": "γ → M → tempered M",
+      "scope": [
+        "0.40–0.50 wt% C 的工坊调质示意。热处理保持 20 °C 基准几何，旧检验失效。",
+        "Workshop illustration at 0.40–0.50 wt% C. Reference geometry retained and prior inspections invalidated."
+      ],
+      "refs": [
+        "ct-quench",
+        "ct-temper"
+      ],
+      "validation": [
+        "对照淬火、回火和错误顺序，未预测硬度。",
+        "Checked quench, temper and wrong order. No hardness prediction."
+      ]
+    },
+    {
+      "id": "ct-uncertainty",
+      "route": "continuity",
+      "name": [
+        "合成标准不确定度",
+        "Combined standard uncertainty"
+      ],
+      "unit": "µm",
+      "level": 2,
+      "formula": "f = 1 + α(T−20), d₂₀ = x̄/f, u² = [s²/n + q²/12 + (d₂₀ α uₜ)²]/f²",
+      "scope": [
+        "α 用 K⁻¹。独立分量，分辨率 q，uₜ = 0.5 K。故意保留零偏，量规不给数值，单次不报合成值。",
+        "α in K⁻¹. Independent components, resolution q and uₜ = 0.5 K. Zero bias retained. No scalar for limits or combined value for one sample."
+      ],
+      "refs": [
+        "ct-metrology",
+        "ct-expansion"
+      ],
+      "validation": [
+        "恒定重复值检查 q/√12 与温度分量。",
+        "Constant repeats check q/√12 and the temperature component."
+      ]
+    },
+    {
+      "id": "ct-gap",
+      "route": "continuity",
+      "name": [
+        "包络间隙",
+        "Envelope gap"
+      ],
+      "unit": "µm",
+      "level": 2,
+      "formula": "C = 1000[Dₘᵢₙ(1 + αᵦ ΔTᵦ) − dₘₐₓ(1 + αₛ ΔTₛ)]",
+      "scope": [
+        "基准 20 °C，直径 mm。用最小孔减最大轴作保守检查。忽略约束和温度梯度。",
+        "20 °C, diameters in mm. Conservative minimum bore less maximum shaft. No constraints or temperature gradients."
+      ],
+      "refs": [
+        "ct-expansion"
+      ],
+      "validation": [
+        "核对零温升、干涉和热态间隙闭合。",
+        "Checked zero rise, interference and thermal closure."
+      ]
+    },
+    {
+      "id": "ct-torsion",
+      "route": "continuity",
+      "name": [
+        "名义剪应力",
+        "Nominal shear"
+      ],
+      "unit": "MPa",
+      "level": 2,
+      "formula": "τ = 16 × 1000 T / (πd³)",
+      "scope": [
+        "扭矩 T 用 N·m，d 用 mm。取热态最小直径，不含轴肩应力集中。",
+        "Torque in N·m and minimum hot diameter in mm. Excludes shoulder concentration."
+      ],
+      "refs": [
+        "ct-shear"
+      ],
+      "validation": [
+        "用外缘 τ = Tr/J 复算。",
+        "Recomputed with τ = Tr/J at the rim."
+      ]
+    },
+    {
+      "id": "ct-pressure",
+      "route": "continuity",
+      "name": [
+        "投影面压",
+        "Projected pressure"
+      ],
+      "unit": "MPa",
+      "level": 2,
+      "formula": "p = F/(D L)",
+      "scope": [
+        "均温孔件的热态直径和长度，单位 mm。未求赫兹接触应力。",
+        "Hot bore diameter and length in mm at uniform temperature. No Hertz contact stress."
+      ],
+      "refs": [
+        "ct-bearing"
+      ],
+      "validation": [
+        "核对零载荷与投影面积。",
+        "Checked zero load and projected area."
+      ]
+    },
+    {
+      "id": "ct-loss",
+      "route": "continuity",
+      "name": [
+        "滑动损耗",
+        "Sliding loss"
+      ],
+      "unit": "W",
+      "level": 2,
+      "formula": "v = πdn/60000, P = μFv",
+      "scope": [
+        "d 用 mm，n 用 rpm。μ 为给定值。间隙闭合时停止计算。",
+        "d in mm, n in rpm. Assumed μ. Withheld if the gap closes."
+      ],
+      "refs": [
+        "ct-bearing",
+        "ct-friction",
+        "ct-power"
+      ],
+      "validation": [
+        "零转速、零载荷和干涉单独验证。",
+        "Checked zero speed, zero load and interference."
+      ]
+    }
+  ]
+}
