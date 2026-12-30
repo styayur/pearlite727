@@ -1,0 +1,232 @@
+[
+  {
+    "term": [
+      "形核",
+      "Nucleation"
+    ],
+    "intuition": [
+      "一小团固体刚出现就可能熔回去，长到一定尺度才有继续长大的优势。",
+      "A tiny solid cluster may remelt. Growth becomes favourable only beyond a critical size."
+    ],
+    "mechanism": [
+      "生成固体降低过冷熔体的体自由能，却要付出新界面能。小团簇的表面代价占优。合适的基底可改变接触几何，降低异质形核势垒。",
+      "Freezing lowers the bulk free energy of an undercooled melt but creates a costly surface. Small clusters are dominated by this cost. A suitable substrate can reduce the barrier by changing contact geometry."
+    ],
+    "limit": [
+      "球形均匀形核只是基准。实际晶核数还取决于基底、时间与原子迁移。",
+      "Homogeneous spherical nucleation is a baseline. Real counts depend on substrates, time and atomic mobility."
+    ],
+    "related": "undercooling",
+    "refs": [
+      "kinetic"
+    ]
+  },
+  {
+    "term": [
+      "过冷度",
+      "Undercooling"
+    ],
+    "intuition": [
+      "降到平衡熔点以下，液体仍可能短暂停留。",
+      "Liquid may persist below the equilibrium melting point."
+    ],
+    "mechanism": [
+      "对纯金属，过冷度是平衡熔点减去实际液体温度。过冷增加通常加大凝固驱动力。若潜热释放快于散热，温度会短时回升。",
+      "For a pure metal, undercooling is the equilibrium melting point minus liquid temperature. Greater undercooling usually increases the freezing drive. Rapid latent-heat release can cause recalescence."
+    ],
+    "limit": [
+      "合金需明确局部液相线和成分。最低温点未必等于首次形核时刻。",
+      "An alloy needs a local liquidus and composition. The temperature minimum need not coincide with first nucleation."
+    ],
+    "related": "latent-heat",
+    "refs": [
+      "kinetic"
+    ]
+  },
+  {
+    "term": [
+      "晶体生长",
+      "Crystal growth"
+    ],
+    "intuition": [
+      "晶核形成后，液体里的原子还要跨过界面才能加入晶体。",
+      "After a nucleus forms, atoms must cross the interface to join the crystal."
+    ],
+    "mechanism": [
+      "界面迁移受原子附着、潜热排出与溶质输运共同影响。不同取向的晶体相遇会形成晶界，最终晶粒尺度来自形核数量与生长竞争。",
+      "Attachment, removal of latent heat and solute transport influence interface advance. Differently oriented crystals meet at grain boundaries. Nucleation and competition determine the final grain scale."
+    ],
+    "limit": [
+      "此处不求解真实三维温度场。图中晶粒宽度不提供微米读数。",
+      "The lesson does not solve a three-dimensional temperature field. Grain width has no micrometre calibration."
+    ],
+    "related": "grain-size",
+    "refs": [
+      "kinetic"
+    ]
+  },
+  {
+    "term": [
+      "枝晶",
+      "Dendrites"
+    ],
+    "intuition": [
+      "凝固前沿的小凸起可能比周围长得快，逐渐分出主干和侧枝。",
+      "A protrusion can outrun the surrounding freezing front and develop a trunk and side branches."
+    ],
+    "mechanism": [
+      "当热或溶质梯度使界面失稳，凸起前方的生长条件可能更有利。界面各向异性选择优先生长方向，枝间液体继续富集或贫化。",
+      "Thermal or solutal gradients can destabilize a front, favouring growth at a protrusion. Interfacial anisotropy selects directions while interdendritic liquid changes composition."
+    ],
+    "limit": [
+      "同一枝晶的多条分枝可以属于同一晶粒。不能按枝数统计晶粒数。",
+      "Several arms of one dendrite may belong to the same grain. Arm count cannot substitute for grain count."
+    ],
+    "related": "foundry",
+    "refs": [
+      "kinetic",
+      "defects"
+    ]
+  },
+  {
+    "term": [
+      "偏析",
+      "Segregation"
+    ],
+    "intuition": [
+      "最早结晶的固体和最后冻结的液体可能含有不同数量的溶质。",
+      "The first solid and the last liquid can contain very different solute concentrations."
+    ],
+    "mechanism": [
+      "界面平衡分配比 k = Cₛ/Cₗ。若 k 小于一，固相排出的溶质会使附近液体富集。固态扩散有限时，凝固后仍保留微观成分差。",
+      "At local equilibrium the partition ratio is k = Cₛ/Cₗ. For k below one, rejected solute enriches nearby liquid. Limited solid-state diffusion can preserve microscopic gradients after freezing."
+    ],
+    "limit": [
+      "宏观偏析还涉及液体流动和输运，单个分配比无法确定其位置。",
+      "Large-scale segregation also depends on flow and transport. A partition ratio cannot locate it."
+    ],
+    "related": "atlas-2",
+    "refs": [
+      "kinetic"
+    ]
+  },
+  {
+    "term": [
+      "二元相图",
+      "Binary phase diagrams"
+    ],
+    "intuition": [
+      "给定温度和总成分，相图告诉我们哪些相可以共存。",
+      "A temperature and overall composition locate the phases that can coexist."
+    ],
+    "mechanism": [
+      "定压二元图横轴表示一种组元的含量。冷却越过液相线会开始出现固体，越过固相线后最后的液体消失。两线之间用系线读各相成分。",
+      "The horizontal axis of a fixed-pressure binary diagram measures one component. On equilibrium cooling, solid appears at the liquidus and the last liquid vanishes at the solidus. Tie lines give phase compositions between them."
+    ],
+    "limit": [
+      "限普通凝固区。恒温反应需另外追踪反应进度。",
+      "This reading applies in ordinary freezing fields. Invariant reactions require a separate progress variable."
+    ],
+    "related": "phase-diagram",
+    "refs": [
+      "thermo",
+      "diagram"
+    ]
+  },
+  {
+    "term": [
+      "Fe–Fe₃C 相图",
+      "The Fe–Fe₃C diagram"
+    ],
+    "intuition": [
+      "成分不变的钢沿竖线冷却，磁性变化和晶格改变可以先后发生。",
+      "A steel follows a vertical path at fixed composition. Magnetic order and crystal structure can change separately."
+    ],
+    "mechanism": [
+      "本图采用教学值 A₁ = 727 °C，共析成分 0.76 wt% C。A₃ 与 Acm 分别界定奥氏体区低碳侧和高碳侧。纯铁约 770 °C 改变磁性时仍为体心立方。",
+      "The teaching diagram sets A₁ at 727 °C and the eutectoid at 0.76 wt% C. A₃ and Acm bound austenite on its low- and high-carbon sides. Pure iron remains BCC across its magnetic change near 770 °C."
+    ],
+    "limit": [
+      "教材可取 0.77 或 0.80。此处保持整套坐标一致，不与原子百分比混算。",
+      "Other teaching conventions use 0.77 or 0.80. Keep coordinates consistent and separate atomic from mass percentages."
+    ],
+    "related": "pure-iron",
+    "refs": [
+      "rees",
+      "diagram",
+      "okamoto",
+      "physical"
+    ]
+  },
+  {
+    "term": [
+      "稳定铁碳系与亚稳铁碳系",
+      "Stable and metastable Fe–C"
+    ],
+    "intuition": [
+      "相同总碳量在铸铁中可能表现为石墨，也可能主要结合成渗碳体。",
+      "Equal total carbon in cast iron may appear as graphite or predominantly bound in cementite."
+    ],
+    "mechanism": [
+      "常压稳定平衡以石墨为富碳相。抑制石墨形成时可讨论亚稳 Fe–Fe₃C 平衡。合金元素、孕育条件及冷却路径影响石墨化倾向。",
+      "Graphite is the carbon-rich phase of stable equilibrium at ambient pressure. Suppressing graphite gives the metastable Fe–Fe₃C description. Alloying, inoculation and cooling affect graphitization."
+    ],
+    "limit": [
+      "6.67 wt% C 是教学化合物端界，不能把该图外推至石墨端。",
+      "The classroom compound endpoint is 6.67 wt% C. It cannot be extrapolated to graphite."
+    ],
+    "related": "cementite",
+    "refs": [
+      "okamoto",
+      "cast"
+    ]
+  },
+  {
+    "term": [
+      "包晶、共晶与共析",
+      "Peritectic, eutectic and eutectoid"
+    ],
+    "intuition": [
+      "先看反应前有没有液体，再看生成一个相还是两个相。",
+      "Start by checking for liquid, then count the product phases."
+    ],
+    "mechanism": [
+      "本图缓冷时，包晶 L + δ → γ，液体与固体生成另一固体。共晶 L → γ + Fe₃C，液体分成两固相。共析 γ → α + Fe₃C，全程为固态。",
+      "On cooling, the peritectic L + δ → γ combines liquid and solid. The eutectic L → γ + Fe₃C makes two solids from liquid. The eutectoid γ → α + Fe₃C proceeds entirely in the solid state."
+    ],
+    "limit": [
+      "三者均为定压二元三相反应。水平线不指定反应已经完成多少。",
+      "All three involve three phases in a fixed-pressure binary system. A horizontal line does not specify reaction progress."
+    ],
+    "related": "phase-diagram",
+    "refs": [
+      "thermo",
+      "diagram",
+      "okamoto"
+    ]
+  },
+  {
+    "term": [
+      "钢与铸铁的组织演化",
+      "Microstructures of steels and cast irons"
+    ],
+    "intuition": [
+      "先出现的相和随后形成的混合组织，在同一截面上可以并存。",
+      "Earlier phases and later mixtures can appear side by side on one section."
+    ],
+    "mechanism": [
+      "亚共析钢缓冷时先析出铁素体，余下奥氏体可形成珠光体。亚稳白口铸铁可形成含奥氏体和渗碳体的莱氏体，随后其中奥氏体也会继续转变。",
+      "Hypoeutectoid steel forms ferrite first on slow cooling. Remaining austenite can form pearlite. Metastable white iron can form ledeburite containing austenite and cementite. Its austenite can transform further."
+    ],
+    "limit": [
+      "珠光体和莱氏体是组织。珠光体质量分数不能当作渗碳体质量分数。",
+      "Pearlite and ledeburite are microconstituents. Pearlite mass fraction differs from cementite mass fraction."
+    ],
+    "related": "ledeburite",
+    "refs": [
+      "steel",
+      "diagram",
+      "cast"
+    ]
+  }
+]

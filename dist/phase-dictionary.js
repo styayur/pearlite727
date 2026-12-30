@@ -195,6 +195,7 @@ export const labels={
   lineNote:['沿线段按温度或成分进行线性插值。两相时用同温系线，L、R 分别表示左右端，w 为质量分数。','Interpolate along each segment in temperature or composition. In a two-phase field, L and R denote the tie-line ends and w denotes mass fraction.'],
   precision:['读数位数仅用于复算，不代表实验精度。','Digits aid reproducibility. They do not imply experimental precision.'],
   next:['同成分上下各一度','One degree on either side'],read:['阅读相关章节','Related chapter'],
+  leverDerivation:['杠杆定律推导','Lever rule derivation'],phaseDerivation:['相律推导','Phase rule derivation'],
   indeterminate:['相量未定','Amounts undetermined'], closeUp:['放大此处','Zoom here'],
   progress:['调节下方进度观察三相变化。','Vary the reaction extent below to inspect all three phases.'],
   sketches:['程序生成组织示意，无尺寸标定，颜色面积不表示相比例。','Generated schematic. No length scale. Colour area does not measure fractions.'],

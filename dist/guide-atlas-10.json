@@ -1,0 +1,235 @@
+[
+  {
+    "term": [
+      "切削运动",
+      "Cutting motions"
+    ],
+    "intuition": [
+      "一件车削工件每转一圈，刀具前进一小段，刀尖轨迹呈螺旋状。",
+      "During turning the tool advances a short distance per workpiece revolution and traces a helix."
+    ],
+    "mechanism": [
+      "主运动提供切削速度，进给运动让刀刃接触新的材料。直径 D 用 mm、转速 n 用 r/min 时，圆周速度为 πDn/1000 m/min。",
+      "Primary motion gives cutting speed. Feed exposes fresh material. For diameter D in mm and n revolutions per minute, peripheral speed is πDn/1000 m/min."
+    ],
+    "limit": [
+      "端面车削时局部直径持续改变。每转进给与每分钟进给的单位不同。",
+      "Facing changes the local diameter. Feed per revolution differs from feed per minute."
+    ],
+    "related": "precision",
+    "refs": [
+      "make",
+      "machine"
+    ]
+  },
+  {
+    "term": [
+      "刀具几何",
+      "Tool geometry"
+    ],
+    "intuition": [
+      "刀尖太钝会增加挤压，太薄又容易崩刃。",
+      "A blunt edge increases ploughing while a thin wedge can chip more readily."
+    ],
+    "mechanism": [
+      "前角影响切屑流出和剪切变形，后角为刀具与已加工面留出间隙。刀尖圆弧改变接触长度、进给纹与径向力。",
+      "Rake affects chip flow and shear. Clearance separates the flank from the finished surface. Nose radius alters contact length, feed marks and radial force."
+    ],
+    "limit": [
+      "刀具角度须注明参考平面。刃口磨损后有效角度会变化。",
+      "Specify the reference plane. Wear changes effective edge geometry."
+    ],
+    "related": "geometry",
+    "refs": [
+      "make",
+      "machine"
+    ]
+  },
+  {
+    "term": [
+      "切削力与切削热",
+      "Cutting force and heat"
+    ],
+    "intuition": [
+      "热量会随切屑带走一部分，也会进入工件和刀具。",
+      "Chips remove part of the heat while the work and tool absorb some."
+    ],
+    "mechanism": [
+      "材料剪切和接触摩擦耗功。主切削力 F 用 N、速度 v 用 m/s，主运动功率约为 Fv W。升温会改变刀具磨损和工件热尺寸。",
+      "Shear and friction consume work. With cutting force F in N and speed v in m/s, primary power is about Fv W. Heating affects tool wear and workpiece dimensions."
+    ],
+    "limit": [
+      "功率不是温度。还需热分配、散热、接触时间和材料热性质。",
+      "Power cannot give temperature without heat partition, transfer, contact time and thermal properties."
+    ],
+    "related": "atlas-7",
+    "refs": [
+      "machine",
+      "make",
+      "expansion"
+    ]
+  },
+  {
+    "term": [
+      "车削",
+      "Turning"
+    ],
+    "intuition": [
+      "工件旋转，刀具沿轴向进给，可形成连续轴颈。",
+      "A rotating workpiece and axial tool feed generate a cylindrical journal."
+    ],
+    "mechanism": [
+      "外圆车削去除环形材料。在刚性同轴近似下，径向切深 a 使直径减少 2a。粗车留出余量，精车控制尺寸和表面。",
+      "External turning removes an annulus. For rigid coaxial cutting, radial depth a reduces diameter by 2a. Roughing leaves stock for finish sizing."
+    ],
+    "limit": [
+      "细长轴受力挠曲会形成尺寸沿轴向变化。注意机床采用直径值还是半径值。",
+      "Slender shafts can deflect and vary in size along the axis. Check whether settings use radius or diameter."
+    ],
+    "related": "fits",
+    "refs": [
+      "make",
+      "machine"
+    ]
+  },
+  {
+    "term": [
+      "铣削",
+      "Milling"
+    ],
+    "intuition": [
+      "多个刀齿轮流切入、切出，每一次接触都留下一个局部切削痕迹。",
+      "Successive teeth enter and leave the work, each producing a local cut."
+    ],
+    "mechanism": [
+      "旋转多刃刀具结合进给可生成平面、槽和轮廓。每齿进给 fᶻ 乘齿数和每分钟转数给出理想工作台进给速度。",
+      "A rotating multi-edge cutter and feed generate planes, slots and profiles. Multiply feed per tooth by tooth count and revolutions per minute for ideal table feed."
+    ],
+    "limit": [
+      "跳动使各齿载荷不均。间断切削还会激发振动，影响平面质量。",
+      "Run-out unbalances tooth loads. Interrupted cuts can excite vibration and affect flat surfaces."
+    ],
+    "related": "geometry",
+    "refs": [
+      "machine",
+      "make"
+    ]
+  },
+  {
+    "term": [
+      "钻削",
+      "Drilling"
+    ],
+    "intuition": [
+      "孔越深，切屑越难沿沟槽排出，刀尖散热也更困难。",
+      "Deep holes make chip evacuation and heat removal more difficult."
+    ],
+    "mechanism": [
+      "钻头旋转并沿轴向进给。外缘切削速度最高，靠近轴线的横刃挤压作用显著。钻头偏斜会同时影响孔位和轴线。",
+      "A drill rotates and feeds axially. Peripheral speed peaks at the outer edge while the central chisel edge mainly pushes material. Deflection affects location and axis alignment."
+    ],
+    "limit": [
+      "钻孔常需铰削或镗削等后续精加工。合格直径本身不能证明孔位合格。",
+      "Reaming or boring may follow drilling. A correct diameter does not establish correct position."
+    ],
+    "related": "measurement",
+    "refs": [
+      "machine",
+      "make",
+      "gps"
+    ]
+  },
+  {
+    "term": [
+      "磨削",
+      "Grinding"
+    ],
+    "intuition": [
+      "砂轮上许多磨粒同时参与微小切削，也会擦过和挤压表面。",
+      "Many abrasive grains make tiny cuts while others rub and plough the surface."
+    ],
+    "mechanism": [
+      "高速磨粒可加工已硬化表层。修整改变砂轮形状与有效刃口，冷却和排屑影响局部温升及磨削烧伤风险。",
+      "Fast abrasives can finish hardened surfaces. Dressing changes wheel form and active edges. Cooling and debris removal influence local heating and grinding burn."
+    ],
+    "limit": [
+      "粗糙度小仍可能存在回火软化、裂纹或拉应力。表层完整性另需检验。",
+      "Low roughness can coexist with temper softening, cracks or tension. Inspect surface integrity separately."
+    ],
+    "related": "atlas-6",
+    "refs": [
+      "machine",
+      "texture",
+      "temper"
+    ]
+  },
+  {
+    "term": [
+      "加工精度",
+      "Machining accuracy"
+    ],
+    "intuition": [
+      "同一批零件可能彼此非常接近，却整体偏离图纸目标。",
+      "A batch may cluster tightly while remaining far from the drawing target."
+    ],
+    "mechanism": [
+      "机床几何、定位误差、刀具磨损、受力变形和温漂都会传递到工件。把均值偏移与重复加工的离散程度分开，才便于决定补偿还是稳定过程。",
+      "Machine geometry, location, wear, deflection and thermal drift all transfer to the work. Separate mean offset from spread before choosing compensation or process stabilization."
+    ],
+    "limit": [
+      "观测离散还包含测量系统贡献。须核对重复性和校准记录。",
+      "Observed scatter includes the measuring system. Check repeatability and calibration records."
+    ],
+    "related": "precision",
+    "refs": [
+      "nist",
+      "selection"
+    ]
+  },
+  {
+    "term": [
+      "表面质量",
+      "Surface quality"
+    ],
+    "intuition": [
+      "指尖摸起来光滑的轴颈，仍可能有方向性的加工纹和受损表层。",
+      "A journal that feels smooth can still have directional marks and a damaged surface layer."
+    ],
+    "mechanism": [
+      "表面质量包含纹理、波纹、局部缺陷及表层组织与应力。刀尖圆弧和进给决定理想残留峰形，振动与积屑瘤会改写轮廓。",
+      "Surface quality includes texture, waviness, defects, near-surface structure and stress. Nose radius and feed shape ideal cusps. Vibration and built-up edge modify them."
+    ],
+    "limit": [
+      "单条轮廓或单一 Ra 不能说明承载、密封和润滑性能。",
+      "A single profile or Ra value cannot establish load support, sealing or lubrication performance."
+    ],
+    "related": "geometry",
+    "refs": [
+      "texture",
+      "machine"
+    ]
+  },
+  {
+    "term": [
+      "工艺路线设计",
+      "Process planning"
+    ],
+    "intuition": [
+      "如果热处理会引起变形，过早精加工可能让后续修正没有余量。",
+      "Finishing before a distorting heat treatment may leave no stock for correction."
+    ],
+    "mechanism": [
+      "先从功能表面确定基准与检验项目，再安排毛坯、粗加工、热处理和精加工。把关键尺寸的检验放在仍可返修的位置。",
+      "Identify datums and inspection needs from functional surfaces. Then schedule blanks, roughing, treatment and finishing. Inspect critical dimensions while correction remains possible."
+    ],
+    "limit": [
+      "先后次序受材料、余量、可加工性和设备约束。薄壁件可能需要多次消除应力。",
+      "Order depends on material, allowance, machinability and equipment. Thin walls may require repeated stress relief."
+    ],
+    "related": "atlas-12",
+    "refs": [
+      "selection",
+      "make"
+    ]
+  }
+]

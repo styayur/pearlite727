@@ -1,5 +1,11 @@
 // Canonical Chinese labels stay in legacy records. English is presentation only.
 export const terms = {
+  "回到上一处":"Back to previous reading position",
+  "使用说明与版本":"Help and version",
+  "再试一次":"Try again",
+  "暂时无法载入，检查网络或离线包后再试。":"Check your connection or offline files and try again.",
+  "按 B 取材，E 操作，i 查看说明，Esc 返回。触屏可长按物品或空处。":"Press B for materials, E for actions, i for help and Esc to return. On touchscreens, press and hold an item or empty space.",
+  "应用采用 AGPL-3.0-only，原创教材采用 MIT。外部数据和文献按各自许可使用。":"The application uses AGPL-3.0-only and the original lessons use MIT. Third-party data and publications retain their own terms.",
   "模型与来源":"Models and sources",
   "实验参数或记录无效":"Invalid experiment record or parameters",
   "已保存十二组方案，请先导出并移除一组":"Twelve runs saved. Export and remove one before recording another.",
@@ -972,6 +978,7 @@ export const terms = {
   "操作": "Actions",
   "材料台面。B 打开物品栏，方向键选择物品，E 操作，I 阅读教程，空白处长按打开场景菜单。": "Bench. B opens inventory, arrows select, E opens actions and I opens help. Hold empty space for scene actions.",
   "点击拿起 · B 物品栏 · E 操作 · i 教程": "Click to lift · B inventory · E actions · i help",
+  "返回": "Back",
   "目录与搜索": "Contents",
   "返回现场": "Back to bench",
   "搜索手册": "Search handbook",

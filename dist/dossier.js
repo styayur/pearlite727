@@ -1,4 +1,4 @@
-import {version,validate,sourceEligible} from './engineering-input.js';
+import {version,legacyVersion,validate,sourceEligible} from './engineering-input.js';
 import {simulate} from './engineering.js';
 
 // Scene data contains inputs only. Neither calculated values nor any markup are
@@ -16,7 +16,7 @@ export function checkNotes(memo) {
 export function checkRecord(record) {
   requireValid(exact(record,['model','id','serial','time','params','memo','source','committed']));
   const {model,id,serial,time,params,memo,source,committed}=record;
-  requireValid(model===version && typeof id==='string' && Number.isSafeInteger(serial) && serial>0 &&
+  requireValid((model===version||model===legacyVersion) && typeof id==='string' && Number.isSafeInteger(serial) && serial>0 &&
     typeof time==='string' && Number.isFinite(Date.parse(time)) && new Date(time).toISOString()===time &&
     typeof committed==='boolean');
   checkNotes(memo);
@@ -25,7 +25,7 @@ export function checkRecord(record) {
     requireValid(!Object.hasOwn(source,key));
   try {validate(id,params,source)} catch {requireValid(false)}
   if(committed) {
-    const run=simulate(id,params,source);
+    const run=simulate(id,params,source,model);
     requireValid(run.pass && run.operations.length>0);
     return run.operations;
   }

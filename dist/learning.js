@@ -29,16 +29,22 @@ export function installLearning(open) {
   try {resume.hidden=!localStorage.getItem('pearlite727.reading.v1')}catch{}
   document.addEventListener('pearlite-bookmark',()=>resume.hidden=false);
   document.body.append(nav,resume);
-  if(!document.querySelector('a[href="./source-info.html"]')){
-    const info=document.createElement('button');
-    info.id='model-info';
-    info.textContent='i';
-    info.setAttribute('aria-label','模型与来源');
-    info.onclick=()=>visit('boundaries',info);
-    document.body.append(info);
+  // Pages adds a direct link to the source at the release commit. Give that
+  // link its own name while keeping the same help action online and offline.
+  const source=document.querySelector('a[href="./source-info.html"]');
+  if(source){
+    source.dataset.sourceLabel='';
+    source.dataset.localized='';
   }
+  const info=document.createElement('button');
+  info.id='model-info';
+  info.textContent='i';
+  info.setAttribute('aria-label','使用说明与版本');
+  info.onclick=()=>visit('boundaries',info);
+  document.body.append(info);
   function refresh() {
     document.documentElement.dataset.learning=mode;
+    if(source)source.textContent=label('源码',true);
     nav.setAttribute('aria-label',label("学习路径"));
     select.setAttribute('aria-label',label("学习模式"));
     select.replaceChildren(...Object.entries(modes).map(([key,name])=>new Option(label(name,true),key)));

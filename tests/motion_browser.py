@@ -1,4 +1,4 @@
-"""Material lifecycle via public controls only. Pass URL, output directory and minor release (10–12)."""
+"""Material lifecycle via public controls only. Pass URL, output directory and minor release (10 or newer)."""
 import json
 import re
 import sys
@@ -32,7 +32,11 @@ def exercise(browser, engine, mobile):
     def scene():
         close()
         page.wait_for_selector('#bench[data-ready]')
-        page.mouse.click(25, 100)
+        # The bilingual introduction can cover the previous fixed coordinate.
+        y=page.evaluate('''()=>[100,150,190,230].find(y=>document.elementFromPoint(25,y)?.id==='bench')''')
+        assert y is not None,'No exposed workbench alongside the objects'
+        if mobile:page.touchscreen.tap(25,y)
+        else:page.mouse.click(25,y)
         expect(page.locator('#menu')).to_be_visible()
 
     def steel():

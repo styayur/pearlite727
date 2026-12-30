@@ -29,7 +29,7 @@ const cell=s=>{
 };
 export function replay(record) {
   checkRecord(record);
-  return simulate(record.id,record.params,record.source);
+  return simulate(record.id,record.params,record.source,record.model);
 }
 export function makeReport(record){
   const run=reportRun({...replay(record),time:record.time,serial:record.serial});

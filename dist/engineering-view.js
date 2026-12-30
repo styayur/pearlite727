@@ -2,7 +2,8 @@ import {mountLab} from './lab-kit.js';
 import {button,control,element,select} from './guide-plot.js';
 import {plans,defaults,controls,sourceEligible,simulate,objectives} from './engineering.js';
 import {local,modelNotes,processLabel,reportRun} from './engineering-report.js';
-import {section,chart,plotData,plotFraction,probePoint} from './engineering-figures.js';
+import {section,chart,plotData,plotScale,plotFraction,probePoint} from './engineering-figures.js';
+import {modelProbe} from './chart-probe.js';
 
 const sheetURL=new URL('./engineering.css',import.meta.url).href;
 const aims={shaft:'aimShaft',gear:'aimGear',bearing:'aimBearing',base:'aimBase'};
@@ -66,25 +67,32 @@ function attachPlot(host,run,kind,at,onChange){
   const graph=card(host,'eng-chart'),output=card(host,'eng-probe');
   const cursor=control(host,local('plotX'),0,1000,1,Math.round(at*1000),v=>probe(v/1000));
   cursor.input.name='plotX';
+  graph.innerHTML=chart(data,title,at);
+  const svg=graph.firstElementChild,scale=plotScale(data);
+  const line=svg.querySelector('.eng-reading line'),marker=svg.querySelector('.eng-reading circle');
+  const yLabel={curve:'σ',path:'T',sn:'D'}[kind],unit={curve:' MPa',path:' °C',sn:''}[kind];
+  const reading=({x,y})=>data.x+' = '+round(x,5)+'   ·   '+yLabel+' = '+round(y)+unit;
+  const clear=modelProbe(svg,marker,x=>{
+    const value=Math.round(1000*Math.max(0,Math.min(1,plotFraction(x))))/1000;
+    const sample=probePoint(data,value);
+    return {x:scale.x(sample.x),y:scale.y(sample.y),text:reading(sample),value};
+  },probe);
   function probe(fraction){
+    clear();
     const u=Math.max(0,Math.min(1,fraction));
     const {x,y,j}=probePoint(data,u);
-    graph.innerHTML=chart(data,title,u);
+    marker.setAttribute('cx',scale.x(x));
+    marker.setAttribute('cy',scale.y(y));
+    line.setAttribute('x1',scale.x(x));
+    line.setAttribute('x2',scale.x(x));
     const description=kind==='curve'?(u===1?'rupture':j===1?'elastic':j===2?'plastic':'necking'):kind==='path'?'schedule':'snScope';
-    const measurement=data.x+' = '+round(x,5)+'   ·   '+data.y+' = '+round(y);
-    output.textContent=local(description);
+    const measurement=reading({x,y});
+    const detail=local(description);
+    if(output.textContent!==detail)output.textContent=detail;
     cursor.update(Math.round(1000*u),measurement);
     cursor.input.setAttribute('aria-valuetext',measurement+' · '+output.textContent);
     onChange(u);
   }
-  function hit(e){
-    const svg=graph.firstElementChild;
-    if(!svg?.getScreenCTM())return;
-    const localPoint=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-    probe(plotFraction(localPoint.x));
-  }
-  graph.onpointermove=e=>{if(e.pointerType==='mouse')hit(e)};
-  graph.onclick=hit;
   probe(at);
 }
 function references(host,id){
@@ -178,7 +186,11 @@ export function mountEngineering(host,ctx={}){
       }
     }
     const scope=card(right,'eng-scope');
-    scope.textContent=local(['tension','indentation','fatigue'].includes(group)?'testScope':group==='thermal'?'heatScope':group==='loading'?'costScope':group==='foundry'?'baseScope':group==='cutting'?'resultNote':'auto');
+    const scopeLabel=local(['tension','indentation','fatigue'].includes(group)?'testScope':group==='thermal'?'heatScope':group==='loading'?'costScope':group==='foundry'?'baseScope':group==='cutting'?'resultNote':'auto');
+    if(group==='thermal'){
+      scope.id='eng-heat-note';
+      for(const field of form.querySelectorAll('#eng-peakT,#eng-hold'))field.setAttribute('aria-describedby',scope.id);
+    }else scope.textContent=scopeLabel;
     const nav=card(host,'eng-nav');
     const stepChooser=row(nav);
     const step=select(stepChooser,local('stage'),[],index,v=>seek(Number(v)));
@@ -279,7 +291,8 @@ export function mountEngineering(host,ctx={}){
       stepText.textContent=summary;stepText.dataset.warning=String(!!selected?.reason);
       const final=index===p.route.length;
       tag.dataset.state=final?(run.pass?'pass':'fail'):'review';
-      tag.textContent=(final?local(run.pass?'verified':'failed'):local('intermediate'))+' · '+index+' / '+p.route.length+' · '+title;
+      const verdict=(final?local(run.pass?'verified':'failed'):local('intermediate'))+' · '+index+' / '+p.route.length+' · '+title;
+      if(tag.textContent!==verdict)tag.textContent=verdict;
       stateSummary.replaceChildren();
       const entries=[];
       if(id==='gear'||id==='shaft'){
@@ -294,6 +307,13 @@ export function mountEngineering(host,ctx={}){
     }
     function update(routeChange=false){
       run=simulate(id,p,original);feedback.textContent='';
+      if(group==='thermal'){
+        const unresolved=run.problems.includes('unresolvedHeating');
+        const gamma=run.state.peakGamma;
+        const peak=gamma===undefined?'':local('peakGamma')+' '+round(gamma,5)+' · ';
+        scope.dataset.warning=String(unresolved);
+        scope.textContent=peak+(unresolved?local('unresolvedHeating'):scopeLabel);
+      }
       undo.disabled=!previous.length;redo.disabled=!future.length;
       if(routeChange||!timeline.childElementCount){
         timeline.replaceChildren();step.replaceChildren();

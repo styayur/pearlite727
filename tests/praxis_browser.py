@@ -81,15 +81,18 @@ def exercise(browser,name,mobile):
         act('save')
         expect(loc('input[name=name]')).to_have_value('Trial α · ε 轴')
         snap('notes')
+        model=page.evaluate("async () => (await import('./engineering-input.js')).version")
+        assert model
         for fmt in ['md','csv','html','json','svg']:
             with page.expect_download() as download:
                 press('[data-export='+fmt+']')
             f=path/(run+'-report.'+fmt)
             download.value.save_as(f)
             body=f.read_text(encoding='utf-8-sig')
-            assert all(v in body for v in ['Trial α','20.10 ± 0.03 mm','praxis-engineering-1','https://','727']),fmt
+            assert all(v in body for v in ['Trial α','20.10 ± 0.03 mm',model,'https://','727']),fmt
             if fmt=='json':
                 report=json.loads(body)
+                assert report['run']['model']==report['record']['model']==model
                 assert not report['run']['pass'] and 'unfinished' in report['run']['problems']
                 assert report['record']['memo']['discussion']=='<b>User</b> − 1 °C'
             if fmt=='svg':

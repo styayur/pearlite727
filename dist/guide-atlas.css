@@ -11,7 +11,7 @@
 .atlas p span[lang] + span[lang] {display: block; margin-top:.35em}
 .atlas p span[lang] + span[lang]::before {content: ''}
 .atlas .at-bar {display:flex;flex-wrap:wrap;gap:6px;margin: .8em 0}
-.atlas .at-bar button[aria-pressed=true] {background:var(--pg-accent); color:var(--pg-paper)}
+.atlas .at-bar button[aria-pressed=true] {background:var(--pg-accent);color:var(--pg-paper);font-weight:600;text-decoration:underline;text-underline-offset:.25em}
 .atlas .at-topic {border-top:1px solid var(--pg-line); padding:1em 0 .6em}
 .atlas .at-topic h2,.atlas .at-math h2 {font-size:1.13em;color:var(--pg-ink);font-weight:600}
 .atlas .at-topic h2::before {content:attr(data-ordinal);margin-right:.75em;font: .85em Georgia,serif;color:var(--pg-accent)}
@@ -28,12 +28,13 @@
 .atlas .at-math {border-block:1px solid var(--pg-line);padding-block:1.1em;scroll-margin-top:1em}
 .atlas .at-math:focus {outline-offset:4px}
 .atlas .at-derivation summary {font-weight:600; color:var(--pg-accent)}
-.atlas .at-equation {margin-block:1em;text-align:center}
-.atlas .at-equation math[display=block] {display:revert;width:fit-content;margin-inline:auto;font-size:1.2em;overflow-x:auto;padding:.4em .1em}
+.atlas .at-equation {margin-block:1em;text-align:center;padding-block:.45em;border-block:1px solid var(--pg-line)}
+.atlas .at-equation math[display=block] {display:revert;width:fit-content;margin:0 auto .4em;font-size:1.2em;overflow-x:auto;padding:.5em .1em}
 .atlas .at-equation math:focus-visible {outline:2px solid var(--pg-accent);outline-offset:2px}
 .atlas .at-equation button {min-height:32px;font-size:.85rem}
 .atlas .at-plot {max-width:32rem;padding-block:1em; font-variant-numeric:tabular-nums}
-.atlas .at-plot label, .atlas .at-plot input {display:block;width:100%;margin:.5em 0}
+.atlas .at-plot label, .atlas .at-plot input {display:block;width:100%;margin:.4em 0}
+.atlas .at-plot label {font-size:.96rem}
 .atlas .at-plot svg {display:block;width:100%;height:auto;max-width:none;cursor:crosshair;touch-action:pan-y}
 .atlas .at-plot svg text {font:16px/1.1 system-ui;fill:currentColor}
 .atlas .at-axis,.atlas .at-pointer,.atlas .at-line {fill:none;stroke:currentColor;stroke-width:1.5}
@@ -41,8 +42,16 @@
 .atlas .at-line {stroke:var(--pg-accent);stroke-width:2.4}
 .atlas .at-reading {fill:var(--pg-paper);stroke:var(--pg-accent);stroke-width:3}
 .atlas .at-observation {fill:currentColor}
-.atlas .at-output {display:block;font-weight:600;color:var(--pg-accent)}
+.atlas .at-output {display:block;font-weight:600;color:var(--pg-accent);white-space:pre-wrap;line-height:1.6}
+@media(max-width:550px) {
+  .atlas>.at-bar {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  .atlas>.at-bar button {padding-inline:5px}
+}
 @media print {
-  .atlas button,.atlas .at-bar,.atlas input {display:none}
+  .atlas button,.atlas .at-bar,.atlas .at-plot label,.atlas .at-unit summary {display:none}
+  .atlas .at-cite button {display:inline!important;min-width:auto;min-height:0;padding-inline:.15em;text-decoration:none}
+  .atlas .at-plot {max-width:26rem}
+  .atlas details:not([open]) {display:none}
+  .atlas .at-math {padding-block:.5em}
   .atlas .at-topic, .atlas li, .atlas .at-equation, .atlas .at-plot {break-inside:avoid}
 }

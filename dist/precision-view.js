@@ -40,6 +40,7 @@ function compare(batch){
 const history=[];
 export function precision(host){
   let p={process:'finish',instrument:'micrometer',seed:727,bias:0,n:100},batch;
+  let seedDraft;
   return mountLab(host,refresh=>{
     const form=slot(host,'lab-fields');
     const plan=slot(host,'lab-note');
@@ -53,10 +54,18 @@ export function precision(host){
     }
     slider(form,"每类零件数量",10,500,10,p.n,n=>reset('n',n)).name='count';
     slider(form,"轴的中心漂移",-20,20,1,p.bias,v=>reset('bias',v),'µm').name='bias';
-    const seed=element(form,'label',tr("随机种子"),'pg-select');
+    const field=slot(form,'pg-select');
+    const seed=element(field,'label',tr("随机种子"),'pg-select');
     const number=element(seed,'input');
-    Object.assign(number,{type:'number',min:0,max:4294967295,step:1,value:p.seed,required:true,id:'seed'});
-    number.oninput=()=>{if(number.validity.valid)reset('seed',number.valueAsNumber);else{batch=null;update()}};
+    Object.assign(number,{type:'number',min:0,max:4294967295,step:1,value:seedDraft??p.seed,required:true,id:'seed'});
+    const error=element(field,'small','','lab-error');
+    error.id='seed-error';
+    error.setAttribute('role','status');
+    number.oninput=()=>{
+      seedDraft=number.value;
+      if(number.validity.valid)reset('seed',number.valueAsNumber);
+      else {batch=null;update()}
+    };
     const make=action(actions,"批量加工",()=>{batch=manufacture(p);update()});
     const inspect=action(actions,"测量与分选",()=>{batch=measure(batch);update()});
     const join=action(actions,"随机装配",()=>{
@@ -73,9 +82,17 @@ export function precision(host){
       make.disabled=!number.validity.valid;inspect.disabled=!batch||batch.accepted!=null;
       join.disabled=batch?.accepted==null||!!batch.pairs;
       visual.replaceChildren();
+      number.setAttribute('aria-invalid',String(make.disabled));
+      if(make.disabled){
+        number.setAttribute('aria-describedby',error.id);
+        if(!error.textContent)error.textContent=tr("种子须为 0 至 4294967295 的整数。");
+        result.textContent='';
+        return;
+      }
+      number.removeAttribute('aria-describedby');
+      error.textContent='';
       if(!batch){
-        result.textContent=tr(make.disabled?"种子须为 0 至 4294967295 的整数。":
-          "先预测，提高量具分辨力会减少多少错收？固定种子再比较。");
+        result.textContent=tr("先预测，提高量具分辨力会减少多少错收？固定种子再比较。");
         return;
       }
       const lines=[tr("真实合格率")+' '+pct(batch.good/batch.parts.length)+' · '+batch.good+'/'+batch.parts.length+' · '+batch.time+' s'];
@@ -108,7 +125,7 @@ export function precision(host){
       if(!history.length)return;
       element(records,'h2',tr("批次对照 · 点击恢复方案"));
       for(const record of history){
-        action(row(records),compare(record),()=>{p={...record.p};batch=record;refresh()});
+        action(row(records),compare(record),()=>{p={...record.p};seedDraft=undefined;batch=record;refresh()});
       }
     }
     update();drawHistory();

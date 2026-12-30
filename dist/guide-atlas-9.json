@@ -1,0 +1,210 @@
+[
+  {
+    "term": [
+      "铸造",
+      "Casting"
+    ],
+    "intuition": [
+      "熔体填满模腔后，最后凝固的位置仍可能留下空洞。",
+      "A filled mould can still develop a cavity at the last region to freeze."
+    ],
+    "mechanism": [
+      "浇注把液体送入模腔。凝固收缩时，冒口等液体储区需要通过尚未冻结的通道补充金属。通道过早封闭会增加缩孔风险。",
+      "Pouring delivers liquid into a mould. During shrinkage, a riser feeds metal through still-liquid paths. Early closure can increase shrinkage cavities."
+    ],
+    "limit": [
+      "气孔与缩孔成因不同。还需结合断面位置、形貌和材料体积变化辨别。",
+      "Gas and shrinkage pores differ. Check location, shape and volume changes to distinguish them."
+    ],
+    "related": "foundry",
+    "refs": [
+      "sand-casting",
+      "make",
+      "defects"
+    ]
+  },
+  {
+    "term": [
+      "锻造",
+      "Forging"
+    ],
+    "intuition": [
+      "锤击使坯料变薄时，材料向受约束较少的方向流动。",
+      "A compressed billet spreads where it meets least resistance."
+    ],
+    "mechanism": [
+      "工具施加局部或整体压力使坯料塑性流动。接触摩擦妨碍表面扩展，可能出现鼓形。温度和变形速度影响流动应力与再结晶。",
+      "Dies impose local or bulk compression. Friction restrains surface flow and can cause barrelling. Temperature and strain rate influence flow stress and recrystallization."
+    ],
+    "limit": [
+      "体积近似守恒要求致密材料、忽略氧化与飞边损失。",
+      "Approximate volume conservation assumes dense stock and negligible scale or flash loss."
+    ],
+    "related": "craft",
+    "refs": [
+      "make",
+      "physical"
+    ]
+  },
+  {
+    "term": [
+      "轧制",
+      "Rolling"
+    ],
+    "intuition": [
+      "轧辊把板料压薄，长度通常随之增加。",
+      "Rolls reduce sheet thickness and usually increase length."
+    ],
+    "mechanism": [
+      "转动的轧辊通过摩擦把材料带入辊缝。厚度减小后金属沿长度或宽度方向扩展。多道冷轧能逐步积累加工硬化。",
+      "Rotating rolls use friction to draw stock into a narrowing gap. Metal extends longitudinally or spreads sideways. Multiple cold passes can accumulate work hardening."
+    ],
+    "limit": [
+      "宽度恒定只是宽板近似。打滑、弹性压扁及温差会改变实际出口厚度。",
+      "Constant width is a wide-strip approximation. Slip, roll flattening and temperature gradients affect final thickness."
+    ],
+    "related": "craft",
+    "refs": [
+      "make",
+      "plastic"
+    ]
+  },
+  {
+    "term": [
+      "挤压",
+      "Extrusion"
+    ],
+    "intuition": [
+      "把坯料压过模孔，可以连续得到带复杂截面的长材。",
+      "Forcing stock through a die can produce long lengths of intricate section."
+    ],
+    "mechanism": [
+      "挤压以压应力为主，截面从入口缩至出口。较大挤压比意味着更大的塑性应变，摩擦和冗余变形增加所需功。",
+      "Extrusion mainly compresses stock as it passes to a smaller section. Higher area ratios imply greater plastic strain. Friction and redundant deformation add work."
+    ],
+    "limit": [
+      "面积比只描述平均变形，不能据此独立确定模具载荷或裂纹。",
+      "Area ratio describes mean deformation. Die load and cracking require additional evidence."
+    ],
+    "related": "plasticity",
+    "refs": [
+      "make",
+      "mechanics"
+    ]
+  },
+  {
+    "term": [
+      "拉拔",
+      "Wire and bar drawing"
+    ],
+    "intuition": [
+      "把粗线穿过较细的模孔，从出口牵引即可逐步减径。",
+      "Pull wire through a smaller die opening to reduce its diameter progressively."
+    ],
+    "mechanism": [
+      "出口拉力与模壁压力共同作用，使横截面减小、长度增加。多道次间可退火恢复塑性，降低后续断线风险。",
+      "Exit tension and die pressure reduce area and increase length. Interpass annealing can restore ductility and reduce breakage risk."
+    ],
+    "limit": [
+      "出口段必须承受牵引应力。单道减面率还受摩擦、加工硬化与模角限制。",
+      "The exiting segment must carry the pull. Friction, hardening and die angle limit reduction per pass."
+    ],
+    "related": "atlas-6",
+    "refs": [
+      "make",
+      "plastic"
+    ]
+  },
+  {
+    "term": [
+      "冲压",
+      "Sheet stamping"
+    ],
+    "intuition": [
+      "一张平板被冲成杯形时，边缘起皱和侧壁拉裂可能同时威胁成形。",
+      "Drawing a cup from sheet can cause both flange wrinkling and wall tearing."
+    ],
+    "mechanism": [
+      "凸模与凹模引导板料流动。拉深中压边力太小易起皱，过大则阻碍进料并加剧局部减薄。卸载后弹性恢复会引起回弹。",
+      "Punch and die guide sheet flow. Too little blank holding promotes wrinkles. Excess restraint limits feed and promotes local thinning. Elastic unloading produces springback."
+    ],
+    "limit": [
+      "这里讨论拉深和弯曲。冲裁还涉及刃口剪切与断裂。",
+      "This account concerns drawing and bending. Blanking also involves shearing and fracture at a cutting edge."
+    ],
+    "related": "plasticity",
+    "refs": [
+      "make",
+      "mechanics"
+    ]
+  },
+  {
+    "term": [
+      "焊接",
+      "Welding"
+    ],
+    "intuition": [
+      "离焊缝稍远、没有熔化的母材，也可能因受热而变硬或软化。",
+      "Base metal next to a weld can harden or soften without melting."
+    ],
+    "mechanism": [
+      "熔焊使接头局部熔化并再凝固。邻近热影响区经历不同峰温与冷速，组织随之改变。收缩受约束时会留下残余应力。",
+      "Fusion welding locally melts and resolidifies a joint. Nearby heat-affected regions experience different peak temperatures and cooling rates. Restrained shrinkage leaves residual stress."
+    ],
+    "limit": [
+      "单位长度热输入不能单独确定焊缝质量。固相焊接另有结合机制。",
+      "Energy per length alone cannot certify a weld. Solid-state joining has other bonding mechanisms."
+    ],
+    "related": "praxis",
+    "refs": [
+      "make",
+      "heat"
+    ]
+  },
+  {
+    "term": [
+      "粉末冶金",
+      "Powder metallurgy"
+    ],
+    "intuition": [
+      "压实的粉末已有外形，颗粒之间还需建立足够强的连接。",
+      "A pressed powder compact already has shape but still needs strong particle bonds."
+    ],
+    "mechanism": [
+      "压制提高接触数量，烧结时原子输运使颗粒间连接颈长大。部分输运路径能收缩孔隙，最终孔隙影响强度和含油能力。",
+      "Compaction adds contacts. During sintering, transport enlarges necks between particles. Some paths shrink pores. Remaining porosity affects strength and oil retention."
+    ],
+    "limit": [
+      "连接颈长大并不总伴随致密化。最终密度取决于粉末和烧结条件。",
+      "Neck growth need not cause densification. Final density depends on powder and sintering conditions."
+    ],
+    "related": "atlas-2",
+    "refs": [
+      "make",
+      "kinetic"
+    ]
+  },
+  {
+    "term": [
+      "增材制造",
+      "Additive manufacturing"
+    ],
+    "intuition": [
+      "逐层构建可留下传统刀具难以到达的内部通道。",
+      "Layerwise building can form channels that conventional cutters struggle to reach."
+    ],
+    "mechanism": [
+      "材料按截面逐层结合。金属熔融类工艺中，局部快速冷却和后续反复加热影响晶粒取向、残余应力与层间结合。",
+      "Material joins layer by layer according to section geometry. In metal fusion processes, rapid cooling and reheating affect grain orientation, residual stress and bonding."
+    ],
+    "limit": [
+      "粉床、挤出和光固化机制不同。成形方向、支撑清除与孔隙检验需分别考虑。",
+      "Powder beds, extrusion and photopolymerization differ. Assess build direction, support removal and pores separately."
+    ],
+    "related": "atlas-10",
+    "refs": [
+      "additive",
+      "kinetic"
+    ]
+  }
+]

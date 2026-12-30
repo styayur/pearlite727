@@ -12,10 +12,19 @@ import time
 from zipfile import ZipFile
 
 
-def fetch(url, expected):
+# Rendered by the pinned Pages action. Bind both forms of the revision.
+DISCLOSURE = '254f9c817556f31cfd03ea4f2f51ad059fb18d75168e024e96f40174c3a921b6'
+
+
+def fetch(url, expected=None, commit=None):
     for attempt in range(5):
         result = subprocess.run(['curl', '-fsSL', '--compressed', '--max-time', '40', url],
                                 stdout=subprocess.PIPE)
+        if result.returncode == 0 and commit:
+            revision = commit.encode()
+            template = result.stdout.replace(revision, b'COMMIT').replace(revision[:12], b'SHORT')
+            if sha256(template).hexdigest() == DISCLOSURE:
+                return url, sha256(result.stdout).hexdigest()
         if result.returncode == 0 and result.stdout == expected:
             return url, sha256(expected).hexdigest()
         time.sleep(2 ** attempt)
@@ -45,7 +54,7 @@ def pages_payload(archive, commit):
     return files
 
 
-def verify(directory, commit, live):
+def verify(directory, commit, live, version):
     if not re.fullmatch('[0-9a-f]{40}', commit):
         raise ValueError('Full commit ID required')
     sums = (directory / 'SHA256SUMS').read_text().splitlines()
@@ -54,17 +63,22 @@ def verify(directory, commit, live):
         digest, name = line.split()
         if not re.fullmatch(r'pearlite727-v\d+\.\d+\.\d+(-rc\.\d+)?-(web|source)\.zip|RUN\.txt', name):
             raise ValueError(name)
+        if name in assets or not re.fullmatch('[a-f0-9]{64}', digest):
+            raise ValueError('Invalid or duplicate manifest entry '+name)
         if sha256((directory / name).read_bytes()).hexdigest() != digest:
             raise ValueError('Checksum mismatch '+name)
         assets[name] = digest
         print('verified', digest, name, flush=True)
     source, = [f for f in assets if f.endswith('-source.zip')]
     name = source.replace('-source.zip', '-web.zip')
+    if name != f'pearlite727-v{version}-web.zip':
+        raise ValueError('Unexpected version in archive name')
     if set(assets) != {source, name, 'RUN.txt'}:
         raise ValueError('Incomplete asset manifest')
     with ZipFile(directory / name) as archive:
         metadata = json.loads(archive.read('version.json'))
-        if metadata['commit'] != commit or metadata['modified']:
+        if (metadata['commit'] != commit or metadata['modified'] is not False
+                or metadata['version'] != version):
             raise ValueError(metadata)
         if live:
             site = 'https://styayur.github.io/pearlite727/'
@@ -72,10 +86,12 @@ def verify(directory, commit, live):
             with ThreadPoolExecutor(6) as pool:
                 jobs = [pool.submit(fetch, site + f + '?rev=' + commit, data)
                         for f, data in payload.items()]
+                jobs.append(pool.submit(fetch, site+'source-info.html?rev='+commit, commit=commit))
                 jobs.append(pool.submit(fetch, site, payload['index.html']))
                 jobs.append(pool.submit(fetch, site+'version.json', archive.read('version.json')))
                 for job in jobs:
                     print(*job.result(), flush=True)
+            print(f'Pages matched {len(payload)+1} distinct paths and two unversioned entry requests')
             return
     # Only run the source package after checking it against the local release commit.
     tracked = subprocess.check_output(['git', 'archive', '--format=zip', commit])
@@ -97,5 +113,7 @@ if __name__ == '__main__':
     parser.add_argument('directory', type=Path)
     parser.add_argument('commit')
     parser.add_argument('--live', action='store_true')
+    package = Path(__file__).resolve().parents[1] / 'package.json'
+    parser.add_argument('--version', default=json.loads(package.read_text(encoding='utf8'))['version'])
     args = parser.parse_args()
-    verify(args.directory, args.commit, args.live)
+    verify(args.directory, args.commit, args.live, args.version)

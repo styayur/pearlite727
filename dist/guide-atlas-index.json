@@ -121,5 +121,463 @@
       "notebook precision fits",
       "材料选择 工艺设计 零件制造 装配 摩擦 磨损 腐蚀 海洋环境 服役寿命 失效分析 工程决策 materials selection process design part manufacturing assembly friction wear corrosion marine service life failure analysis engineering decision"
     ]
+  ],
+  "terms": [
+    [
+      [
+        "原子结构",
+        "Atomic structure"
+      ],
+      [
+        "化学键",
+        "Chemical bonds"
+      ],
+      [
+        "晶体与非晶体",
+        "Crystals and amorphous solids"
+      ],
+      [
+        "晶胞与晶粒",
+        "Unit cells and grains"
+      ],
+      [
+        "体心、面心与密排六方",
+        "BCC, FCC and HCP"
+      ],
+      [
+        "晶向、晶面与密勒指数",
+        "Directions, planes and Miller indices"
+      ],
+      [
+        "配位数与原子堆积因子",
+        "Coordination and packing"
+      ]
+    ],
+    [
+      [
+        "空位与间隙原子",
+        "Vacancies and interstitials"
+      ],
+      [
+        "置换与间隙固溶",
+        "Substitutional and interstitial solutions"
+      ],
+      [
+        "刃型与螺型位错",
+        "Edge and screw dislocations"
+      ],
+      [
+        "柏氏矢量",
+        "Burgers vector"
+      ],
+      [
+        "晶界",
+        "Grain boundaries"
+      ],
+      [
+        "扩散机制",
+        "Diffusion mechanisms"
+      ],
+      [
+        "菲克定律",
+        "Fick’s laws"
+      ],
+      [
+        "强化机制",
+        "Strengthening mechanisms"
+      ]
+    ],
+    [
+      [
+        "内能、焓与熵",
+        "Internal energy, enthalpy and entropy"
+      ],
+      [
+        "吉布斯自由能",
+        "Gibbs free energy"
+      ],
+      [
+        "化学势",
+        "Chemical potential"
+      ],
+      [
+        "相平衡",
+        "Phase equilibrium"
+      ],
+      [
+        "公切线",
+        "Common tangent"
+      ],
+      [
+        "吉布斯相律",
+        "Gibbs phase rule"
+      ],
+      [
+        "杠杆定律",
+        "Lever rule"
+      ],
+      [
+        "平衡与非平衡",
+        "Equilibrium and non-equilibrium"
+      ]
+    ],
+    [
+      [
+        "形核",
+        "Nucleation"
+      ],
+      [
+        "过冷度",
+        "Undercooling"
+      ],
+      [
+        "晶体生长",
+        "Crystal growth"
+      ],
+      [
+        "枝晶",
+        "Dendrites"
+      ],
+      [
+        "偏析",
+        "Segregation"
+      ],
+      [
+        "二元相图",
+        "Binary phase diagrams"
+      ],
+      [
+        "Fe–Fe₃C 相图",
+        "The Fe–Fe₃C diagram"
+      ],
+      [
+        "稳定铁碳系与亚稳铁碳系",
+        "Stable and metastable Fe–C"
+      ],
+      [
+        "包晶、共晶与共析",
+        "Peritectic, eutectic and eutectoid"
+      ],
+      [
+        "钢与铸铁的组织演化",
+        "Microstructures of steels and cast irons"
+      ]
+    ],
+    [
+      [
+        "奥氏体化",
+        "Austenitization"
+      ],
+      [
+        "珠光体",
+        "Pearlite"
+      ],
+      [
+        "贝氏体",
+        "Bainite"
+      ],
+      [
+        "马氏体",
+        "Martensite"
+      ],
+      [
+        "扩散型与无扩散型转变",
+        "Diffusional and diffusionless changes"
+      ],
+      [
+        "TTT 与 CCT",
+        "TTT and CCT"
+      ],
+      [
+        "相变动力学",
+        "Transformation kinetics"
+      ],
+      [
+        "残余奥氏体",
+        "Retained austenite"
+      ]
+    ],
+    [
+      [
+        "退火",
+        "Annealing"
+      ],
+      [
+        "正火",
+        "Normalizing"
+      ],
+      [
+        "淬火",
+        "Quenching"
+      ],
+      [
+        "回火",
+        "Tempering"
+      ],
+      [
+        "调质",
+        "Quenching and high tempering"
+      ],
+      [
+        "表面热处理",
+        "Surface heat treatment"
+      ],
+      [
+        "渗碳与氮化",
+        "Carburizing and nitriding"
+      ],
+      [
+        "淬透性与淬硬性",
+        "Hardenability and attainable hardness"
+      ],
+      [
+        "热处理缺陷",
+        "Heat-treatment defects"
+      ]
+    ],
+    [
+      [
+        "应力与应变",
+        "Stress and strain"
+      ],
+      [
+        "弹性与塑性",
+        "Elasticity and plasticity"
+      ],
+      [
+        "屈服与抗拉强度",
+        "Yield and ultimate tensile strength"
+      ],
+      [
+        "硬度",
+        "Hardness"
+      ],
+      [
+        "韧性",
+        "Toughness"
+      ],
+      [
+        "疲劳",
+        "Fatigue"
+      ],
+      [
+        "蠕变",
+        "Creep"
+      ],
+      [
+        "断裂",
+        "Fracture"
+      ],
+      [
+        "残余应力",
+        "Residual stress"
+      ]
+    ],
+    [
+      [
+        "碳钢",
+        "Carbon steels"
+      ],
+      [
+        "合金钢",
+        "Alloy steels"
+      ],
+      [
+        "铸铁",
+        "Cast irons"
+      ],
+      [
+        "不锈钢",
+        "Stainless steels"
+      ],
+      [
+        "铝合金",
+        "Aluminium alloys"
+      ],
+      [
+        "铜合金",
+        "Copper alloys"
+      ],
+      [
+        "钛合金",
+        "Titanium alloys"
+      ],
+      [
+        "陶瓷",
+        "Ceramics"
+      ],
+      [
+        "高分子",
+        "Polymers"
+      ],
+      [
+        "复合材料",
+        "Composites"
+      ]
+    ],
+    [
+      [
+        "铸造",
+        "Casting"
+      ],
+      [
+        "锻造",
+        "Forging"
+      ],
+      [
+        "轧制",
+        "Rolling"
+      ],
+      [
+        "挤压",
+        "Extrusion"
+      ],
+      [
+        "拉拔",
+        "Wire and bar drawing"
+      ],
+      [
+        "冲压",
+        "Sheet stamping"
+      ],
+      [
+        "焊接",
+        "Welding"
+      ],
+      [
+        "粉末冶金",
+        "Powder metallurgy"
+      ],
+      [
+        "增材制造",
+        "Additive manufacturing"
+      ]
+    ],
+    [
+      [
+        "切削运动",
+        "Cutting motions"
+      ],
+      [
+        "刀具几何",
+        "Tool geometry"
+      ],
+      [
+        "切削力与切削热",
+        "Cutting force and heat"
+      ],
+      [
+        "车削",
+        "Turning"
+      ],
+      [
+        "铣削",
+        "Milling"
+      ],
+      [
+        "钻削",
+        "Drilling"
+      ],
+      [
+        "磨削",
+        "Grinding"
+      ],
+      [
+        "加工精度",
+        "Machining accuracy"
+      ],
+      [
+        "表面质量",
+        "Surface quality"
+      ],
+      [
+        "工艺路线设计",
+        "Process planning"
+      ]
+    ],
+    [
+      [
+        "尺寸公差",
+        "Size tolerance"
+      ],
+      [
+        "基本偏差",
+        "Fundamental deviation"
+      ],
+      [
+        "标准公差等级",
+        "Standard tolerance grades"
+      ],
+      [
+        "基孔制与基轴制",
+        "Basic hole and basic shaft"
+      ],
+      [
+        "间隙、过渡及过盈配合",
+        "Clearance, transition and interference"
+      ],
+      [
+        "尺寸链",
+        "Dimensional chains"
+      ],
+      [
+        "几何公差",
+        "Geometrical tolerancing"
+      ],
+      [
+        "表面结构",
+        "Surface texture"
+      ],
+      [
+        "测量误差与不确定度",
+        "Measurement error and uncertainty"
+      ],
+      [
+        "测量仪器与读数",
+        "Instruments and readings"
+      ]
+    ],
+    [
+      [
+        "材料选择",
+        "Materials selection"
+      ],
+      [
+        "工艺设计",
+        "Process design"
+      ],
+      [
+        "零件制造",
+        "Part manufacturing"
+      ],
+      [
+        "装配",
+        "Assembly"
+      ],
+      [
+        "摩擦与磨损",
+        "Friction and wear"
+      ],
+      [
+        "腐蚀",
+        "Corrosion"
+      ],
+      [
+        "海洋环境",
+        "Marine environments"
+      ],
+      [
+        "服役寿命",
+        "Service life"
+      ],
+      [
+        "失效分析",
+        "Failure analysis"
+      ],
+      [
+        "工程决策",
+        "Engineering decisions"
+      ]
+    ]
   ]
 }

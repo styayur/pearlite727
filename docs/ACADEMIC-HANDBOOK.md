@@ -6,7 +6,7 @@
 
 - **L1 直观**给出现象或问题。点标题下面的「展开机理与边界」可以只展开当前主题。
 - **L2 机理**打开本篇的定义、物理解释、适用条件和关联章节。正文方括号中的编号是本篇的引文序号。
-- **L3 推导与边界**转到公式。先读假设，沿推导检查单位，再改变一个输入。鼠标沿图移动、触屏点按或用滑块方向键选择读数。Home 与 End 访问两端。恢复算例可重新核算。空心圆和虚线标出当前读数。离散的晶胞和相数没有连续插值。
+- **L3 推导与边界**转到公式。先读假设，沿推导检查单位，再改变一个输入。沿图移动鼠标可预览，点击、触屏点按或用滑块方向键改变输入。Home 与 End 访问两端。恢复算例可重新核算。空心圆和虚线标出当前读数。离散的晶胞和相数没有连续插值。
 - **L4 文献**打开本篇资料，列出题名、作者、定位、支持的结论和限制。复制单条引文或下载本篇、全书 BibTeX 与完整 JSON。原始文献需联网，教材、图解、公式与书目均可离线使用。
 
 打印前打开要保留的层次。数学表达式采用原生 MathML，复制公式得到可粘贴的线性文本。浏览器未授予剪贴板权限时，可以手动复制已选择的文本。学术插图与图上滑块为独立教学算例，不会回写台面。
@@ -42,7 +42,7 @@ The 25 parameter studies are independent of the bench and carry no fitted materi
 
 ## 维护与回归
 
-目录与搜索只预载 [索引](../dist/guide-atlas-index.json)。进入学术章节时再加载[主题](../dist/guide-atlas-topics.json)、[推导](../dist/guide-atlas-derivations.json)、[公式与定义域](../dist/guide-atlas-models.js)及书目。一次只渲染当前篇。改变自变量时更新读数和指针，保持语言切换前的当前算例值。
+词条标题索引与各篇的 term 顺序逐项测试，修改标题时同步更新。目录与搜索只预载 [索引](../dist/guide-atlas-index.json)。进入学术章节时再加载当篇主题（如[第一篇](../dist/guide-atlas-1.json)）、[推导](../dist/guide-atlas-derivations.json)、[公式与定义域](../dist/guide-atlas-models.js)及书目。一次只渲染当前篇。改变自变量时更新读数和指针，保持语言切换前的当前算例值。
 
 - `node --test tests/atlas.test.mjs` 核对结构、语言、引用和独立参考值。
 - `python tests/atlas_browser.py http://127.0.0.1:8000/ artifacts/browser-tests/atlas` 用 Playwright 驱动 Chrome、Firefox、WebKit，检查章节、MathML、窄屏、滑块、触控、引文返回及 BibTeX 下载。浏览器仿真不能替代真机或真人辅助技术体验。

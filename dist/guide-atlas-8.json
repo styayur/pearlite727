@@ -1,0 +1,233 @@
+[
+  {
+    "term": [
+      "碳钢",
+      "Carbon steels"
+    ],
+    "intuition": [
+      "即使都叫碳钢，薄板和弹簧也可以有很不同的变形能力。",
+      "Carbon steel sheet and spring stock can have very different forming limits."
+    ],
+    "mechanism": [
+      "铁基体中的碳能固溶、形成碳化物或在快冷时过饱和。缓冷亚共析钢提高含碳量通常增加珠光体比例，改变塑性与切削响应。",
+      "Carbon can dissolve in iron, form carbides or become supersaturated on rapid cooling. In slowly cooled hypoeutectoid steels, more carbon generally raises pearlite content and affects forming and cutting."
+    ],
+    "limit": [
+      "还需核对杂质、板厚和供货状态。二元教学配方不对应指定牌号。",
+      "Check impurities, thickness and delivery condition. A binary recipe has no assigned commercial grade."
+    ],
+    "related": "slow-cooling",
+    "refs": [
+      "physical",
+      "steel"
+    ]
+  },
+  {
+    "term": [
+      "合金钢",
+      "Alloy steels"
+    ],
+    "intuition": [
+      "碳量相近的两根轴，采用同一冷却方式也可能得到不同心部组织。",
+      "Two shafts with similar carbon may develop different core structures under the same cooling schedule."
+    ],
+    "mechanism": [
+      "铬、锰、钼等合金元素能改变相稳定性、碳化物形成与扩散型转变速度，进而影响淬透性、回火响应和焊接热影响区。",
+      "Chromium, manganese and molybdenum can alter phase stability, carbide formation and diffusional kinetics. These affect hardenability, tempering and weld heat-affected zones."
+    ],
+    "limit": [
+      "元素作用受含量与相互作用影响。不能把参考钢曲线平移到另一合金。",
+      "Effects depend on amounts and interactions. The reference steel curve cannot be shifted to represent another alloy."
+    ],
+    "related": "kinetics",
+    "refs": [
+      "heat",
+      "jominy",
+      "paper"
+    ]
+  },
+  {
+    "term": [
+      "铸铁",
+      "Cast irons"
+    ],
+    "intuition": [
+      "机座中的石墨形状会改变受力时局部应力的集中程度。",
+      "Graphite shape affects stress concentration in a loaded machine base."
+    ],
+    "mechanism": [
+      "灰铸铁的片状石墨端部容易集中应力。球墨铸铁使石墨趋于球状，降低端部效应。基体是铁素体还是珠光体也会影响强度和加工性。",
+      "Flake ends concentrate stress in grey iron. More spherical graphite reduces the tip effect in ductile iron. A ferritic or pearlitic matrix also changes strength and machinability."
+    ],
+    "limit": [
+      "白口铸铁沿富碳化物路径形成。石墨形态不能从亚稳二元图直接读出。",
+      "White iron follows a carbide-rich route. Graphite shape cannot be read from a metastable binary diagram."
+    ],
+    "related": "ledeburite",
+    "refs": [
+      "cast",
+      "okamoto"
+    ]
+  },
+  {
+    "term": [
+      "不锈钢",
+      "Stainless steels"
+    ],
+    "intuition": [
+      "表面一层很薄的保护膜能显著减慢基体继续腐蚀。",
+      "A thin protective film can greatly slow further attack on the underlying metal."
+    ],
+    "mechanism": [
+      "铬有助于形成富铬钝化膜。奥氏体、铁素体和双相不锈钢的组织与加工响应不同。氯化物和局部缺氧可使点蚀或缝隙腐蚀风险上升。",
+      "Chromium promotes a chromium-rich passive film. Austenitic, ferritic and duplex steels respond differently to processing. Chlorides and oxygen-depleted crevices can increase localized attack."
+    ],
+    "limit": [
+      "耐蚀性须结合牌号、温度、表面和缝隙条件评价。海水中仍需检验。",
+      "Evaluate grade, temperature, finish and crevices. Seawater exposure still requires inspection."
+    ],
+    "related": "atlas-12",
+    "refs": [
+      "sea",
+      "selection"
+    ]
+  },
+  {
+    "term": [
+      "铝合金",
+      "Aluminium alloys"
+    ],
+    "intuition": [
+      "同一铝合金板在不同状态下，折弯时需要的力可能不同。",
+      "Sheet of one aluminium alloy can require different bending forces in different tempers."
+    ],
+    "mechanism": [
+      "铝基体密度较低。可热处理合金经固溶、淬火和时效可形成细小析出物以阻碍位错。另一些合金主要依靠固溶和冷作强化。",
+      "Aluminium has low density. Solution treatment, quenching and ageing of suitable alloys create fine obstacles to dislocations. Other alloys rely mainly on solid solution and cold work."
+    ],
+    "limit": [
+      "纯铝熔点与合金的固液共存区不同。台面纯铝不能代表时效强化牌号。",
+      "Pure aluminium melts differently from an alloy with a freezing range. The bench metal does not model a precipitation-hardened grade."
+    ],
+    "related": "aluminium-thermal",
+    "refs": [
+      "nonferrous",
+      "physical"
+    ]
+  },
+  {
+    "term": [
+      "铜合金",
+      "Copper alloys"
+    ],
+    "intuition": [
+      "导电线和轴承衬套都可含铜，但一个重视导电，另一个重视摩擦副表现。",
+      "Copper appears in both conductors and bushings, with different priorities for conductivity and sliding contact."
+    ],
+    "mechanism": [
+      "加入锌形成黄铜系列，铜锡合金属于一类青铜。溶质、第二相和冷作会改变强度，也可能增加电子散射、降低导电性。",
+      "Zinc gives the brass family and copper–tin alloys form a class of bronzes. Solutes, second phases and cold work alter strength and may increase electron scattering, reducing conductivity."
+    ],
+    "limit": [
+      "轴承选材还需看对偶面、润滑和温度。纯铜试样不能代替轴承青铜。",
+      "Bearing selection also depends on the counterface, lubricant and temperature. Pure copper cannot stand in for bearing bronze."
+    ],
+    "related": "copper-thermal",
+    "refs": [
+      "nonferrous",
+      "bearing"
+    ]
+  },
+  {
+    "term": [
+      "钛合金",
+      "Titanium alloys"
+    ],
+    "intuition": [
+      "同样承载要求下，低密度与高强度的组合能减少部分结构重量。",
+      "A combination of low density and high strength can reduce mass under certain load constraints."
+    ],
+    "mechanism": [
+      "钛的 α 相为密排六方，β 相为体心立方。合金元素和热处理改变两相比例及形貌，进而影响强度、塑性和耐热性。",
+      "Titanium has HCP α and BCC β phases. Alloying and treatment alter phase proportions and morphology, affecting strength, ductility and temperature capability."
+    ],
+    "limit": [
+      "此处 α、β 指钛合金中的相，不能套用铁碳相图。比强度也不能替代刚度校核。",
+      "Here α and β describe titanium, outside the Fe–C diagram. Specific strength cannot replace a stiffness check."
+    ],
+    "related": "hcp",
+    "refs": [
+      "nonferrous",
+      "selection"
+    ]
+  },
+  {
+    "term": [
+      "陶瓷",
+      "Ceramics"
+    ],
+    "intuition": [
+      "硬质陶瓷耐压痕，却可能从细小表面伤痕处开裂。",
+      "A hard ceramic can resist indentation yet crack from a small surface flaw."
+    ],
+    "mechanism": [
+      "强离子键或共价键使许多陶瓷具有较高刚度。室温滑移受限，裂尖难以通过大量塑性流动松弛，缺陷尺寸会显著影响抗拉强度。",
+      "Strong ionic or covalent bonds give many ceramics high stiffness. Limited room-temperature slip restricts crack-tip relaxation by plastic flow. Flaw size strongly affects tensile strength."
+    ],
+    "limit": [
+      "不同陶瓷有不同增韧机制。脆性强度还随试样尺寸和缺陷统计变化。",
+      "Toughening mechanisms vary. Brittle strength also depends on specimen size and flaw statistics."
+    ],
+    "related": "atlas-7",
+    "refs": [
+      "classes",
+      "mechanics"
+    ]
+  },
+  {
+    "term": [
+      "高分子",
+      "Polymers"
+    ],
+    "intuition": [
+      "塑料卡扣短时能夹紧，长时间保持同一开度时夹紧力可能下降。",
+      "A plastic clip may grip firmly at first and lose force during a long hold at fixed opening."
+    ],
+    "mechanism": [
+      "长分子链的运动需要时间。恒应变下应力松弛，恒应力下可能蠕变。温度相对玻璃化转变区的位置会改变链段活动能力。",
+      "Long molecular chains relax over time. Stress can fall at fixed strain, while creep occurs at fixed stress. Temperature relative to the glass transition changes segmental mobility."
+    ],
+    "limit": [
+      "须给出温度、时间尺度和含湿状态，不能只报一个弹性模量。",
+      "Specify temperature, time scale and moisture condition alongside any modulus."
+    ],
+    "related": "atlas-7",
+    "refs": [
+      "classes",
+      "mechanics"
+    ]
+  },
+  {
+    "term": [
+      "复合材料",
+      "Composites"
+    ],
+    "intuition": [
+      "沿纤维拉和横向拉，同一块板可能给出完全不同的刚度。",
+      "One panel can exhibit very different stiffness along and across its fibres."
+    ],
+    "mechanism": [
+      "连续纤维沿轴向承担载荷，基体通过界面传递剪力并保护纤维。铺层角度可改变承载方向，脱粘和分层会破坏传力。",
+      "Continuous fibres carry axial load. The matrix transfers shear at interfaces and protects the fibres. Lay-up controls load paths. Debonding and delamination interrupt them."
+    ],
+    "limit": [
+      "沿纤维等应变近似不能直接用于横向或有损伤的层合板。",
+      "The axial equal-strain approximation does not transfer directly to transverse or damaged laminates."
+    ],
+    "related": "atlas-12",
+    "refs": [
+      "mechanics",
+      "classes"
+    ]
+  }
+]

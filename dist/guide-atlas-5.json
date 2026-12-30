@@ -1,0 +1,188 @@
+[
+  {
+    "term": [
+      "奥氏体化",
+      "Austenitization"
+    ],
+    "intuition": [
+      "钢达到炉温时，内部碳浓度仍可能不均匀。",
+      "Carbon can remain uneven even after the steel reaches furnace temperature."
+    ],
+    "mechanism": [
+      "加热使面心立方奥氏体形核并长大。原组织中的碳化物逐步溶解，碳在新相中扩散。层片间距、升温速率与保温时间都会改变进度。",
+      "Heating nucleates and grows FCC austenite. Carbides dissolve progressively and carbon diffuses in the new phase. Lamellar spacing, heating rate and hold time influence progress."
+    ],
+    "limit": [
+      "越过平衡相界不能保证瞬间完成溶解或均匀化。",
+      "Crossing an equilibrium boundary cannot ensure immediate dissolution or homogenization."
+    ],
+    "related": "heating",
+    "refs": [
+      "heat"
+    ]
+  },
+  {
+    "term": [
+      "珠光体",
+      "Pearlite"
+    ],
+    "intuition": [
+      "两种相相邻生长，可以缩短碳从一侧到另一侧的路程。",
+      "Two phases growing side by side shorten the path for carbon redistribution."
+    ],
+    "mechanism": [
+      "铁素体含碳少，生长时排出碳，邻近渗碳体吸收碳。协同生长形成交替层片。一个珠光体团中的层片常呈近似一致的方向。",
+      "Growing ferrite rejects carbon that nearby cementite takes up. Cooperative growth produces alternating lamellae. Plates in a pearlite colony often share a similar orientation."
+    ],
+    "limit": [
+      "截面倾角改变表观间距。珠光体可以占满组织，仍包含两种相。",
+      "Section angle changes apparent spacing. A fully pearlitic microstructure still contains two phases."
+    ],
+    "related": "pearlite",
+    "refs": [
+      "steel"
+    ]
+  },
+  {
+    "term": [
+      "贝氏体",
+      "Bainite"
+    ],
+    "intuition": [
+      "细小铁素体片成束出现，片内和片间能形成不同的碳化物分布。",
+      "Fine ferrite plates occur in sheaves with distinct carbide distributions within or between them."
+    ],
+    "mechanism": [
+      "贝氏体转变涉及铁素体形成和碳的再分配。上、下贝氏体可依碳化物位置与形貌辨别。足量硅等条件可抑制渗碳体，留下富碳奥氏体。",
+      "Bainitic transformation involves ferrite formation and carbon redistribution. Carbide position and morphology help distinguish upper and lower bainite. Sufficient silicon can suppress cementite and leave carbon-enriched austenite."
+    ],
+    "limit": [
+      "转变温区随钢种而变。这里的实测曲线只限 MC-2-2 指定路径。",
+      "The temperature interval depends on steel grade. The measured curves here cover specified MC-2-2 paths only."
+    ],
+    "related": "kinetics",
+    "refs": [
+      "steel",
+      "data",
+      "paper"
+    ]
+  },
+  {
+    "term": [
+      "马氏体",
+      "Martensite"
+    ],
+    "intuition": [
+      "快冷让碳难以及时扩散，晶格仍能迅速改变形状。",
+      "Rapid cooling limits carbon redistribution while the lattice can still change shape quickly."
+    ],
+    "mechanism": [
+      "钢中的马氏体由奥氏体发生协同位移形成。碳过饱和、晶格畸变和高缺陷密度共同影响强度。许多钢在继续降温时转变量增加。",
+      "Martensite forms by coordinated displacement of austenite. Carbon supersaturation, lattice distortion and defects all influence strength. In many steels more forms as temperature falls."
+    ],
+    "limit": [
+      "起始温度 Mₛ 与成分和状态有关。达到室温也未必转变完全。",
+      "The start temperature Mₛ depends on composition and condition. Room temperature need not imply completion."
+    ],
+    "related": "quenching",
+    "refs": [
+      "steel",
+      "jominy"
+    ]
+  },
+  {
+    "term": [
+      "扩散型与无扩散型转变",
+      "Diffusional and diffusionless changes"
+    ],
+    "intuition": [
+      "观察新相出现时，原子是长程换位还是一群原子共同移动。",
+      "Ask whether atoms travel long distances or shift collectively as the new phase appears."
+    ],
+    "mechanism": [
+      "珠光体生长伴随碳的长程再分配。马氏体形成时原子协同位移，生长前沿通常无需长程成分分配。不同过程还可在同一热循环中先后发生。",
+      "Pearlite growth redistributes carbon over distance. The martensite front advances by coordinated motion, usually without long-range partitioning during growth. Both types can occur in one thermal cycle."
+    ],
+    "limit": [
+      "无扩散描述形成机制。形成后仍可能发生碳偏聚、析出与回火。",
+      "Diffusionless describes formation. Carbon segregation, precipitation and tempering can follow."
+    ],
+    "related": "tempering",
+    "refs": [
+      "steel",
+      "temper"
+    ]
+  },
+  {
+    "term": [
+      "TTT 与 CCT",
+      "TTT and CCT"
+    ],
+    "intuition": [
+      "恒温停留和持续降温经过同一个温度时，试样已经历的时间不同。",
+      "An isothermal hold and a continuous descent can reach one temperature with different histories."
+    ],
+    "mechanism": [
+      "时间–温度–转变图 TTT 比较各温度等温过程。连续冷却转变图 CCT 跟踪不同冷却路径。先对齐钢种、奥氏体化和转变量判据，再读开始或结束时间。",
+      "Time–temperature–transformation diagrams compare isothermal holds. Continuous-cooling-transformation diagrams follow cooling paths. Match grade, austenitization and fraction criterion before reading start or finish times."
+    ],
+    "limit": [
+      "这里展示特定实验轨迹。两条冷速记录不能给出任意冷速下的 CCT 预测。",
+      "Specific experimental traces are displayed. Two cooling rates cannot predict an arbitrary CCT path."
+    ],
+    "related": "kinetics",
+    "refs": [
+      "steel",
+      "data",
+      "paper"
+    ]
+  },
+  {
+    "term": [
+      "相变动力学",
+      "Transformation kinetics"
+    ],
+    "intuition": [
+      "新相先出现、再长大，彼此相遇后剩余可转变区域逐渐减少。",
+      "New regions appear, grow and impinge. Less untransformed material remains available as they meet."
+    ],
+    "mechanism": [
+      "等温曲线可记录起始和平台。仅当转变量达到 50% 时才能读出达到这一比例的时间。MC-2-2 经 960 °C 保温 1800 s 后按指定路径冷却。540 °C 对照在约三小时内未观察到转变。",
+      "An isothermal trace may show an onset and a plateau. A time to 50% transformation exists only if the trace reaches that fraction. MC-2-2 was held at 960 °C for 1800 s before cooling. Its 540 °C control showed no transformation in roughly three hours."
+    ],
+    "limit": [
+      "未观察到转变只约束记录期。下方 JMAK 算例使用假设参数，不能替代实测曲线。",
+      "Non-observation applies to the record duration. The hypothetical JMAK exercise below cannot replace measured traces."
+    ],
+    "related": "kinetics",
+    "refs": [
+      "data",
+      "paper",
+      "physical"
+    ]
+  },
+  {
+    "term": [
+      "残余奥氏体",
+      "Retained austenite"
+    ],
+    "intuition": [
+      "淬火后仍可能有未转变的奥氏体薄膜或块状区域。",
+      "Films or blocks of untransformed austenite can survive quenching."
+    ],
+    "mechanism": [
+      "碳富集和局部约束可提高奥氏体稳定性。后续变形、冷却或回火时，它可能转变或分解，影响尺寸和载荷响应。",
+      "Carbon enrichment and local constraint can stabilize austenite. Deformation, cooling or tempering may later transform or decompose it, changing dimensions and load response."
+    ],
+    "limit": [
+      "总转变量的余数还可能包含其他未计量状态。要定量残余奥氏体需合适的独立测量。",
+      "The remaining fraction can include other unresolved states. Quantification requires an appropriate independent measurement."
+    ],
+    "related": "tempering",
+    "refs": [
+      "steel",
+      "temper",
+      "data"
+    ]
+  }
+]

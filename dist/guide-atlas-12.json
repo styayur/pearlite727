@@ -1,0 +1,235 @@
+[
+  {
+    "term": [
+      "材料选择",
+      "Materials selection"
+    ],
+    "intuition": [
+      "给轴减重时，先问限制来自强度、弯曲刚度还是扭转角。",
+      "Before reducing shaft mass, identify whether strength, bending stiffness or twist governs."
+    ],
+    "mechanism": [
+      "先列载荷、温度、环境和制造约束，淘汰不能满足的材料，再对余下方案比较单位质量性能、可加工性和维护代价。",
+      "List loads, temperature, environment and production constraints. Remove infeasible candidates before comparing performance per mass, machinability and maintenance burden."
+    ],
+    "limit": [
+      "比强度适合部分强度受限问题。实心圆轴扭转时还要检查直径与扭矩决定的剪应力、扭转刚度和接触条件。",
+      "Specific strength helps in some strength-limited designs. For a solid round shaft, also check shear stress from torque and diameter, torsional stiffness and contact conditions."
+    ],
+    "related": "atlas-8",
+    "refs": [
+      "selection",
+      "mechanics",
+      "torsion"
+    ]
+  },
+  {
+    "term": [
+      "工艺设计",
+      "Process design"
+    ],
+    "intuition": [
+      "同一零件可以从铸件、锻件或棒料开始，材料利用率和质量风险各异。",
+      "A casting, forging or bar can become the same part, with different yield and quality risks."
+    ],
+    "mechanism": [
+      "把功能要求分配到工序。成形建立大体几何和流线，热处理调整组织，切削实现尺寸。每个关键步骤都要安排可记录的输入和检验。",
+      "Allocate functions to operations. Forming develops shape and flow lines, treatment changes structure and cutting establishes size. Give each critical step recordable inputs and checks."
+    ],
+    "limit": [
+      "工序先后受设备和材料约束。未经现场校准的成本只可比较假设方案。",
+      "Equipment and material constrain sequencing. Uncalibrated costs compare hypothetical routes only."
+    ],
+    "related": "atlas-10",
+    "refs": [
+      "selection",
+      "make"
+    ]
+  },
+  {
+    "term": [
+      "零件制造",
+      "Part manufacturing"
+    ],
+    "intuition": [
+      "切下来的余料仍有来源。成品尺寸变化时还要能对上材料去向。",
+      "Offcuts retain an origin. A changed finished size should still reconcile with the input material."
+    ],
+    "mechanism": [
+      "为毛坯建立身份，记录每次加工前后的几何、质量和状态。切分后分别记录成品、余料和损耗，借此追查超差首次出现在哪一步。",
+      "Identify the blank and record geometry, mass and state before and after each operation. Track product, offcuts and losses separately to locate the first deviation."
+    ],
+    "limit": [
+      "氧化、渗入或加入材料时应显式记收支，不能强行把开放系统视为封闭系统。",
+      "Record additions, diffusion across surfaces and oxidation as boundary transfers for an open system."
+    ],
+    "related": "notebook",
+    "refs": [
+      "make",
+      "thermo"
+    ]
+  },
+  {
+    "term": [
+      "装配",
+      "Assembly"
+    ],
+    "intuition": [
+      "滑动轴承冷态能转，升温后可能因轴和孔膨胀不同而变紧。",
+      "A journal that turns when cold may tighten as shaft and bore expand differently."
+    ],
+    "mechanism": [
+      "分别计算自由膨胀后的孔径与轴径，再相减求工作间隙。装配偏心、座孔约束和表面峰值会进一步改变最小局部间隙。",
+      "Expand bore and shaft independently, then subtract to estimate running clearance. Eccentricity, housing constraint and asperities further alter local minimum clearance."
+    ],
+    "limit": [
+      "简单直径差不能给出过盈接触压力、油膜厚度或装配力。",
+      "Diameter difference cannot determine interference pressure, film thickness or assembly force."
+    ],
+    "related": "fits",
+    "refs": [
+      "iso",
+      "expansion",
+      "bearing"
+    ]
+  },
+  {
+    "term": [
+      "摩擦与磨损",
+      "Friction and wear"
+    ],
+    "intuition": [
+      "摩擦消耗功，磨损改变表面形状。两者都与润滑有关，却不能互相替代。",
+      "Friction dissipates work and wear changes surfaces. Lubrication influences both through different mechanisms."
+    ],
+    "mechanism": [
+      "粗糙峰接触可能引起黏着和磨粒切削。液体润滑膜可分担载荷，速度、黏度、供油和间隙共同影响润滑状态。",
+      "Asperity contact can cause adhesion and abrasive cutting. A liquid film can carry load. Speed, viscosity, supply and clearance influence lubrication together."
+    ],
+    "limit": [
+      "单个摩擦系数不能确定磨损率。需结合磨屑、温升和表面检查。",
+      "One friction coefficient cannot determine wear rate. Inspect debris, temperature and surfaces together."
+    ],
+    "related": "geometry",
+    "refs": [
+      "bearing",
+      "texture"
+    ]
+  },
+  {
+    "term": [
+      "腐蚀",
+      "Corrosion"
+    ],
+    "intuition": [
+      "金属表面不同部位可在导电液体中形成彼此耦合的反应。",
+      "Separated reactions on one metal surface can couple through a conducting liquid."
+    ],
+    "mechanism": [
+      "阳极区域金属失去电子，阴极区域消耗电子，例如中性含氧水中的氧还原。电子通路与离子通路共同维持电流。局部膜破坏可形成点蚀。",
+      "Metal loses electrons at anodic sites. Cathodic reactions consume them, for example oxygen reduction in aerated neutral water. Electronic and ionic paths close the circuit. Local film breakdown can initiate pits."
+    ],
+    "limit": [
+      "平均失重可能掩盖深坑。区分均匀减薄和局部穿透。",
+      "Average mass loss may conceal deep pits. Distinguish uniform thinning from local penetration."
+    ],
+    "related": "atlas-8",
+    "refs": [
+      "sea",
+      "selection"
+    ]
+  },
+  {
+    "term": [
+      "海洋环境",
+      "Marine environments"
+    ],
+    "intuition": [
+      "同一结构的飞溅区、浸没区和缝隙内，供氧和盐分都可能不同。",
+      "Splash zones, immersed surfaces and crevices can differ in oxygen supply and salt concentration."
+    ],
+    "mechanism": [
+      "干湿循环可浓缩盐分。沉积物下的氧差、电连接异种金属的面积比和水流冲刷都会改变局部腐蚀条件，损伤还可与交变载荷耦合。",
+      "Wet–dry cycles can concentrate salts. Oxygen differences beneath deposits, area ratios of coupled metals and flow all change attack. Damage can interact with cyclic loads."
+    ],
+    "limit": [
+      "必须给出暴露区域、水质和检验周期。此处不推算船用构件寿命或认证等级。",
+      "Specify exposure zone, water conditions and inspection interval. No marine service life or certification follows here."
+    ],
+    "related": "atlas-7",
+    "refs": [
+      "sea",
+      "fatigue"
+    ]
+  },
+  {
+    "term": [
+      "服役寿命",
+      "Service life"
+    ],
+    "intuition": [
+      "把运行小时数相同的两根轴放在一起，载荷峰值次数可能相差很大。",
+      "Two shafts with the same hours of operation may have very different peak-load counts."
+    ],
+    "mechanism": [
+      "先定义失效终点，再记录载荷谱、温度、介质和检验间隔。在线性疲劳累积近似中，各级循环数除以相应试验寿命，再把比值相加。",
+      "Define the failure endpoint and record load spectrum, temperature, medium and inspection intervals. Linear fatigue accumulation sums applied cycles divided by test life at each level."
+    ],
+    "limit": [
+      "线性累积忽略载荷顺序与相互作用。没有匹配试验数据时不能给出剩余小时数。",
+      "Linear accumulation omits sequence and interaction effects. Remaining hours require matching test data."
+    ],
+    "related": "atlas-7",
+    "refs": [
+      "fatigue",
+      "selection"
+    ]
+  },
+  {
+    "term": [
+      "失效分析",
+      "Failure analysis"
+    ],
+    "intuition": [
+      "断口旁的锈迹可能早于裂纹，也可能在断裂后才出现。",
+      "Rust beside a fracture may predate the crack or appear after failure."
+    ],
+    "mechanism": [
+      "保全原始断面、使用记录和未失效对照件。沿起裂位置检查几何、加工痕迹及组织，分别检验过载、疲劳和腐蚀等解释。",
+      "Preserve fracture surfaces, service records and intact controls. Check geometry, machining marks and structure at the origin. Test overload, fatigue and corrosion explanations separately."
+    ],
+    "limit": [
+      "一条线索可支持多个原因。写明还缺哪些证据，修改一项变量并复验。",
+      "One clue may support several causes. State missing evidence and repeat after changing one variable."
+    ],
+    "related": "notebook",
+    "refs": [
+      "selection",
+      "mechanics",
+      "fatigue"
+    ]
+  },
+  {
+    "term": [
+      "工程决策",
+      "Engineering decisions"
+    ],
+    "intuition": [
+      "最便宜的零件如果需要频繁返工，每件合格品可能反而更贵。",
+      "A cheap part that needs frequent rework can cost more per accepted unit."
+    ],
+    "mechanism": [
+      "先检查必须满足的约束，再把质量、时间、合格率和资源消耗并列。若一项改善必须以另一项变差为代价，就要公开权重并做敏感性分析。",
+      "Apply mandatory constraints first, then compare quality, time, yield and resource use. When improving one worsens another, state priorities and test sensitivity to them."
+    ],
+    "limit": [
+      "课堂相对成本与寿命指标没有现场标定，不能作为报价、安全结论或放行依据。",
+      "Relative teaching costs and life indicators are uncalibrated. They cannot support quotation, safety approval or release."
+    ],
+    "related": "precision",
+    "refs": [
+      "selection",
+      "nist"
+    ]
+  }
+]

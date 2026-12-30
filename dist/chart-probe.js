@@ -25,6 +25,7 @@ export function chartHit(series,px,py,sx=1,sy=1,radius=12){
 }
 
 const owners=new WeakMap();
+const dismissers=new WeakMap();
 const observed=new WeakSet();
 // A pointer-only reading can appear while focus is outside the figure.
 // Use one listener per document and never save references to retired charts.
@@ -34,8 +35,67 @@ function dismissActive(e){
   for(const mark of marks){
     if(!mark.getClientRects().length||mark.closest('.pg-browsing'))continue;
     e.preventDefault(); e.stopPropagation();
-    owners.get(mark.parentElement.querySelector('.chart-pick'))?.clear();
+    dismissers.get(mark)?.();
   }
+}
+function dismissOnEscape(tip,clear){
+  const doc=tip.ownerDocument;
+  dismissers.set(tip,clear);
+  if(!observed.has(doc)){
+    doc.addEventListener('keydown',dismissActive,true);
+    observed.add(doc);
+  }
+}
+
+// A transient preview has no effect on the linked range input. A tap, drag
+// or keyboard change of that input explicitly replaces the retained reading.
+export function modelProbe(svg,selected,read,commit){
+  const host=svg.parentElement,doc=svg.ownerDocument;
+  host.classList.add('chart-figure');
+  const tip=doc.createElement('div'),mark=doc.createElement('span');
+  tip.className='chart-tip';
+  mark.className='chart-marker';
+  for(const el of [tip,mark]){
+    el.hidden=true;
+    el.setAttribute('aria-hidden','true');
+    host.append(el);
+  }
+  const clear=()=>{tip.hidden=mark.hidden=true};
+  dismissOnEscape(tip,clear);
+  let drag;
+  function pick(e,apply){
+    const matrix=svg.getScreenCTM();
+    if(!matrix)return;
+    const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
+    const sample=read(point.x);
+    if(apply){clear();commit(sample.value);return}
+    const anchor=new DOMPoint(sample.x,sample.y).matrixTransform(matrix);
+    const box=svg.getBoundingClientRect(),parent=host.getBoundingClientRect();
+    const locked=selected.getBoundingClientRect();
+    if(tip.textContent!==sample.text)tip.textContent=sample.text;
+    tip.hidden=mark.hidden=false;
+    mark.style.transform='translate('+(anchor.x-parent.left)+'px,'+(anchor.y-parent.top)+'px)';
+    placeTooltip(tip,svg,anchor.x-box.left,anchor.y-box.top,
+      [locked.left+locked.width/2-box.left,locked.top+locked.height/2-box.top]);
+  }
+  svg.addEventListener('pointerdown',e=>{
+    if(e.button===0&&e.isPrimary)drag=[e.clientX,e.clientY,e.pointerId];
+  });
+  svg.addEventListener('pointermove',e=>{
+    if(drag&&drag[2]===e.pointerId&&e.buttons===1){
+      const dx=Math.abs(e.clientX-drag[0]);
+      if(dx>5&&dx>Math.abs(e.clientY-drag[1]))pick(e,true);
+    }else if(e.pointerType==='mouse'&&!e.buttons)pick(e,false);
+  });
+  for(const name of ['pointerleave','pointercancel'])
+    svg.addEventListener(name,()=>{drag=null;clear()});
+  // A compatibility click can round clientX down to the nearest integer.
+  // Keep the subpixel precision of the preview on fine-grained scales.
+  svg.addEventListener('pointerup',e=>{
+    if(drag?.[2]===e.pointerId)pick(e,true);
+    drag=null;
+  });
+  return clear;
 }
 let serial=0;
 export function refreshCharts(host){
@@ -48,10 +108,6 @@ export function chartProbe(chart,options){
   if(!series.length)return;
   const host=chart.parentElement;
   const doc=host.ownerDocument;
-  if(!observed.has(doc)){
-    doc.addEventListener('keydown',dismissActive,true);
-    observed.add(doc);
-  }
   const append=(parent,tag,cls,value)=>{
     const el=doc.createElement(tag);
     if(cls)el.className=cls;
@@ -60,6 +116,7 @@ export function chartProbe(chart,options){
   };
   host.classList.add('chart-figure');
   const tip=append(host,'div','chart-tip');
+  dismissOnEscape(tip,clear);
   tip.hidden=true;
   tip.setAttribute('role','tooltip');
   const mark=append(host,'span','chart-marker');
@@ -89,7 +146,7 @@ export function chartProbe(chart,options){
   chart.setAttribute('aria-describedby',summary.id+' '+help.id);
   chart.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight ArrowUp ArrowDown Home End Enter Escape');
   chart.classList.add('chart-pick');
-  let active,pinned=false,scheduled,event;
+  let active,pinned=false,scheduled,event,resize;
   function coords(){
     const box=chart.getBoundingClientRect();
     if(chart.getScreenCTM){
@@ -101,7 +158,9 @@ export function chartProbe(chart,options){
   }
   function clear(){
     cancelAnimationFrame(scheduled);scheduled=undefined;
-    pinned=false;active=null;tip.hidden=mark.hidden=true;live.textContent='';
+    resize?.disconnect();resize=null;
+    pinned=false;active=event=null;tip.hidden=mark.hidden=true;
+    if(live.textContent)live.textContent='';
     chart.classList.remove('chart-locked');
   }
   function show(hit,geo,announce){
@@ -112,17 +171,29 @@ export function chartProbe(chart,options){
     const [x,y,reading]=hit.point??curve.points[hit.index];
     const title=(pinned?say('locked')+' · ':'')+curve.name;
     const sourceText=say('data')+' · '+source;
-    if(announce)live.textContent=title+' · '+reading;
+    const message=title+' · '+reading;
+    if(announce&&live.textContent!==message)live.textContent=message;
     chart.classList.toggle('chart-locked',pinned);
     tip.replaceChildren();
     append(tip,'strong',null,title);
     append(tip,'span',null,reading);
-    if(box.width>=480)append(tip,'small',null,sourceText);
+    if(pinned&&box.width>=480&&box.height>=220)append(tip,'small',null,sourceText);
     mark.hidden=tip.hidden=false;
     const parent=host.getBoundingClientRect();
     const cx=left+sx*x,cy=top+sy*y;
     mark.style.transform='translate('+(cx-parent.left)+'px,'+(cy-parent.top)+'px)';
-    placeTooltip(tip,chart,cx-box.left,cy-box.top);
+    const avoid=options.avoid&&[left+sx*options.avoid[0]-box.left,top+sy*options.avoid[1]-box.top];
+    placeTooltip(tip,chart,cx-box.left,cy-box.top,avoid,()=>tip.querySelector('small')?.remove());
+    if(pinned&&!resize){
+      // Observe only while locked. A narrower article changes both the scale
+      // of a canvas and its centring offset inside the parent.
+      resize=new ResizeObserver(()=>{
+        if(!chart.isConnected)return clear();
+        if(pinned&&active)show(active,coords(),false);
+      });
+      resize.observe(host);
+      resize.observe(chart);
+    }else if(!pinned&&resize){resize.disconnect();resize=null}
   }
   function move(){
     scheduled=undefined;
@@ -132,6 +203,7 @@ export function chartProbe(chart,options){
     const {clientX,clientY,pointerType}=event;
     const hit=chartHit(series,(clientX-m.left)/m.sx,(clientY-m.top)/m.sy,m.sx,m.sy,
       pointerType==='touch'?18:12);
+    if(!hit?.point&&!active?.point&&active?.row===hit?.row&&active?.index===hit?.index)return;
     show(hit,m,false);
   }
   const moveHandler=e=>{

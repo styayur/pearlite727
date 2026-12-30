@@ -95,6 +95,8 @@ export const words={
   flatness:['自由平面度','Free flatness'],drift:['装夹后带宽示意','Mounted span proxy'],work:['拉伸曲线面积','Area under tensile curve'],peak:['抗拉强度','Tensile strength'],yieldStrain:['屈服应变','Yield strain'],
   hardness:['理想维氏读数','Ideal Vickers reading'],impact:['摆锤势能损失','Pendulum energy loss'],damage:['线性损伤 D','Linear damage D'],freeExtension:['自由伸长','Free extension'],restrainedStress:['全约束弹性应力','Fully restrained elastic stress'],
   shortHold:['本例短保温不足以采用完全奥氏体化假设。','The short hold is insufficient for this exercise to assume full austenitisation.'],
+  unresolvedHeating:['本次加热不能确认完全奥氏体化。检查峰温是否在 γ 单相区，并至少保温 2 个示意步。若只想回火，请单独选择回火工序。','Full austenitisation is unconfirmed. Check for a single γ phase at peak temperature and hold for at least two illustrative steps. For tempering alone, use the temper step.'],
+  legacyHeating:['旧模型按原条件重放，可能沿用加热前的组织判定达标。请从记录分支复查加热步骤。','This historical result may rely on the structure before heating. Fork the record to review the heating step under the current model.'],
   recrystallized:['冷作储能驱动再结晶。示意晶粒更新，冷作指数清零。','Stored deformation energy drives recrystallisation. The demonstration renews grains and resets cold work.'],
   recovery:['回复降低冷作指数，暂不替换晶粒。','Recovery reduces the cold work index without replacing grains.'],
   indeterminate:['恰在恒温反应线上，未给进度，γ 比例未定。','On the invariant isotherm, the γ fraction requires a specified progress.'],

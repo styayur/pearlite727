@@ -199,7 +199,15 @@ export function mapLesson(host,graph,choose) {
       ' · C₀ = '+number(a.carbon+(b.carbon-a.carbon)*guessPct/100,4)+' wt% C';
   }
   guess.oninput=balance;
-  return {dispose:stop,update(c,t,state,locked){
+  return {dispose:stop,
+    snapshot:()=>({progress:progress.value,guess:guess.value}),
+    restore(saved){
+      progress.value=saved.progress;
+      guess.value=saved.guess;
+      paint();
+      if(current.state.tieLine)balance();
+    },
+    update(c,t,state,locked){
     if(language!==mode)localize();
     stop();
     const r=reactions.find(r=>state.regionId===r.id+'-invariant');

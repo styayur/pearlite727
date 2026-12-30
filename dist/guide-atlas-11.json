@@ -1,0 +1,229 @@
+[
+  {
+    "term": [
+      "尺寸公差",
+      "Size tolerance"
+    ],
+    "intuition": [
+      "一个直径可以在两个极限之间变化，制造不必追求毫无偏差。",
+      "A diameter may vary between two limits. Manufacturing need not produce zero deviation."
+    ],
+    "mechanism": [
+      "公差是上极限尺寸减下极限尺寸，始终非负。上、下极限偏差分别是对应极限尺寸减公称尺寸，可能同号、异号或有一项为零。",
+      "Tolerance is upper size limit minus lower limit and is nonnegative. Each limit deviation subtracts nominal size from its limit. Deviations can have either sign or be zero."
+    ],
+    "limit": [
+      "本例针对圆柱或相对平行面间的线性尺寸。实际判定还需给出测量定义。",
+      "These examples concern cylinders or opposing parallel planes. Acceptance also requires the size measurement definition."
+    ],
+    "related": "fits",
+    "refs": [
+      "iso",
+      "gb"
+    ]
+  },
+  {
+    "term": [
+      "基本偏差",
+      "Fundamental deviation"
+    ],
+    "intuition": [
+      "把同样宽度的公差带整体平移，装配松紧就会改变。",
+      "Shift a tolerance interval without changing its width and the fit changes."
+    ],
+    "mechanism": [
+      "基本偏差确定公差带相对公称尺寸零线的位置，通常取靠近零线的一侧。孔用大写字母，轴用小写字母。",
+      "The fundamental deviation locates an interval relative to nominal zero, usually by the nearer limit. Capitals denote holes and lowercase letters denote shafts."
+    ],
+    "limit": [
+      "任意拖动得到的偏移只代表教学目标。不能据此自行指定标准字母。",
+      "A manually shifted interval is a teaching target. A standard letter requires verification."
+    ],
+    "related": "fits",
+    "refs": [
+      "iso",
+      "grades"
+    ]
+  },
+  {
+    "term": [
+      "标准公差等级",
+      "Standard tolerance grades"
+    ],
+    "intuition": [
+      "同写 IT7 的两个不同直径，允许的宽度未必一样。",
+      "Two different diameters marked IT7 may have different tolerance widths."
+    ],
+    "mechanism": [
+      "IT 等级与公称尺寸段共同确定标准公差。查表时先核对尺寸段的开闭端，再找等级和适用偏差。字母定位，数字表示等级。",
+      "IT grade and nominal size interval jointly determine width. Check the open and closed interval endpoints before selecting grade and deviations. The letter locates and the number grades the interval."
+    ],
+    "limit": [
+      "本应用配合页只覆盖大于 18 至 30 mm 且含 30 mm 的 IT6、IT7、IT8 例题，不能跨段套用。",
+      "The fits exercise covers IT6, IT7 and IT8 above 18 mm through 30 mm inclusive. Do not reuse its widths across intervals."
+    ],
+    "related": "fits",
+    "refs": [
+      "grades",
+      "gb"
+    ]
+  },
+  {
+    "term": [
+      "基孔制与基轴制",
+      "Basic hole and basic shaft"
+    ],
+    "intuition": [
+      "固定一种基准孔、改换搭配的轴，能减少孔加工工具种类。",
+      "Holding one basic hole and varying its mating shafts can reduce the number of hole tools."
+    ],
+    "mechanism": [
+      "基孔制以孔下偏差为零的 H 孔为基准。基轴制以轴上偏差为零的 h 轴为基准。用另一零件公差带的位置选择配合效果。",
+      "The basic hole system fixes the lower deviation of an H bore at zero. The basic shaft system fixes the upper deviation of an h shaft at zero. The other interval selects the fit."
+    ],
+    "limit": [
+      "H 或 h 只限定一侧偏差，仍要给出尺寸和等级。",
+      "H or h fixes one limit only. Specify size and grade as well."
+    ],
+    "related": "fits",
+    "refs": [
+      "iso",
+      "grades"
+    ]
+  },
+  {
+    "term": [
+      "间隙、过渡及过盈配合",
+      "Clearance, transition and interference"
+    ],
+    "intuition": [
+      "用最小孔配最大轴，再用最大孔配最小轴，就能看到两端情况。",
+      "Pair the smallest hole with the largest shaft and then reverse the extremes."
+    ],
+    "mechanism": [
+      "孔径减轴径为直径间隙。最小值非负为间隙配合，最大值非正为过盈配合，跨越零则为过渡配合。单对装配只给出其中一个值。",
+      "Bore minus shaft gives diametral clearance. A nonnegative minimum gives a clearance fit, a nonpositive maximum an interference fit. An interval straddling zero gives transition. One pair samples one value."
+    ],
+    "limit": [
+      "假设正公差宽度、理想同轴刚体和相同参考温度。间隙半值才是同心时的径向间隙。",
+      "Assume positive interval widths, coaxial rigid features and a common reference temperature. Radial clearance when centred is half the diameter difference."
+    ],
+    "related": "fits",
+    "refs": [
+      "iso"
+    ]
+  },
+  {
+    "term": [
+      "尺寸链",
+      "Dimensional chains"
+    ],
+    "intuition": [
+      "盖板和垫片各自合格，装配后的剩余间隙仍可能过小。",
+      "A cover and spacer can each pass inspection yet leave too little assembly clearance."
+    ],
+    "mechanism": [
+      "闭环尺寸是沿选定方向各组成环的代数和。增环变大使闭环变大，减环相反。用相反极端组合减环可得到最坏情况。",
+      "A closing dimension is a signed sum along a chosen direction. Increasing positive links enlarges it, while negative links reduce it. Reverse the negative-link extremes for worst-case limits."
+    ],
+    "limit": [
+      "适用于线性共线链。统计叠加需验证分布与相关性，不能直接替代最坏情况。",
+      "This assumes a linear collinear chain. Statistical stacking requires distribution and dependence checks before use."
+    ],
+    "related": "fits",
+    "refs": [
+      "iso",
+      "selection"
+    ]
+  },
+  {
+    "term": [
+      "几何公差",
+      "Geometrical tolerancing"
+    ],
+    "intuition": [
+      "一根弯曲的轴在许多截面都可能量得正确直径，却无法穿过长孔。",
+      "A bent shaft may have the correct diameter at many sections and still bind in a long bore."
+    ],
+    "mechanism": [
+      "形状、方向、位置与跳动公差分别约束不同几何特征。平面度要求提取表面落在两平行平面之间，垂直度等还要参照指定基准。",
+      "Form, orientation, location and run-out control different geometrical features. Flatness contains an extracted surface between parallel planes. Perpendicularity also refers to a specified datum."
+    ],
+    "limit": [
+      "有限采样可能漏过峰值，拟合基准和评价方法需与图纸规则一致。",
+      "Finite sampling can miss peaks. Datum construction and evaluation must match the drawing rules."
+    ],
+    "related": "geometry",
+    "refs": [
+      "gps"
+    ]
+  },
+  {
+    "term": [
+      "表面结构",
+      "Surface texture"
+    ],
+    "intuition": [
+      "两个轮廓的平均起伏相同，一个却可能有更深的孤立划痕。",
+      "Two profiles can have equal mean height deviation but differ in isolated deep scratches."
+    ],
+    "mechanism": [
+      "对已去除形状并按规定滤波的等距粗糙度轮廓，Ra 是高度绝对值的平均，Rq 是高度平方平均的平方根。后者给大偏差更高权重。",
+      "For an equally sampled roughness profile after form removal and specified filtering, Ra averages absolute deviations and Rq takes their root mean square. Rq weights large excursions more heavily."
+    ],
+    "limit": [
+      "要报告取样方向、滤波和评定长度。未处理的整条曲线不能直接当作标准粗糙度。",
+      "Report direction, filtering and evaluation length. A raw trace alone does not establish standardized roughness."
+    ],
+    "related": "geometry",
+    "refs": [
+      "texture"
+    ]
+  },
+  {
+    "term": [
+      "测量误差与不确定度",
+      "Measurement error and uncertainty"
+    ],
+    "intuition": [
+      "重复读数相同，只说明在当前分辨力下看不到变化，零点仍可能偏移。",
+      "Identical readings indicate no visible variation at this resolution. Zero offset may remain."
+    ],
+    "mechanism": [
+      "误差相对参考量值定义。不确定度描述可归于被测量的值的分散性。A 类用统计分析评定，B 类可用校准证书、分辨力或其他信息。",
+      "Error refers to a reference value. Uncertainty describes dispersion of values attributed to the measurand. Type A uses statistical analysis. Type B can use calibration, resolution or other evidence."
+    ],
+    "limit": [
+      "A、B 是评定方式。修正已知偏差后仍要计入修正值的不确定度。",
+      "A and B classify evaluation methods. Include uncertainty in corrections after applying them."
+    ],
+    "related": "measurement",
+    "refs": [
+      "nist"
+    ]
+  },
+  {
+    "term": [
+      "测量仪器与读数",
+      "Instruments and readings"
+    ],
+    "intuition": [
+      "先看主尺，再找游标哪一条线与主尺重合。",
+      "Read the main scale first and locate the aligned vernier line."
+    ],
+    "mechanism": [
+      "主尺 12 mm，0.05 mm 游标第 7 线重合，示值为 12.35 mm。千分尺将螺旋转角换为位移，百分表比较偏移，塞规和环规做极限检查，三坐标机用测点拟合特征。",
+      "At 12 mm on the main scale, line 7 of a 0.05 mm vernier gives 12.35 mm. Micrometers use screw travel, dial indicators compare displacement, plug and ring gauges check limits, and coordinate machines fit features to points."
+    ],
+    "limit": [
+      "先核对零位、接触力、温度与对准。三点定圆不能证明整个截面圆度合格。",
+      "Check zero, force, temperature and alignment. Three points defining a circle cannot verify roundness of an entire section."
+    ],
+    "related": "measurement",
+    "refs": [
+      "gauge",
+      "nist",
+      "gps"
+    ]
+  }
+]

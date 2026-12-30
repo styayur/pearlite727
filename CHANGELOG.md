@@ -1,5 +1,14 @@
 # 版本记录
 
+## v0.14.1 · Legibility
+
+- 手册分篇加载。搜索结果显示命中上下文，章节支持小节和公式直达。返回后可以继续试算，窄屏目录可独立收起。
+- 相图和试算曲线区分预览与提交，交汇点提供候选选择。修正窄屏浮窗遮挡，改善标尺、双语标签、折叠标记和键盘焦点。
+- 台面 i 汇集快捷键、版本、模型和源码。保留导入错误及重试入口。减少章节导航触发的图标请求。
+- 校正工程热处理判据、算例边界与引文。保留旧实验的算法以便复算。详见[使用说明](docs/LEGIBILITY.md)。
+
+Legibility restores your reading position, keeps previews distinct from committed samples and loads textbook chapters on demand. Saved Praxis runs retain their original calculation rules.
+
 ## v0.14.0 · Praxis
 
 - 手册增加十二篇分层教材，支持目录检索、书签、公式试算、文献定位、复制和 BibTeX。统一了纸张、字体、图注、折叠与表单控件。

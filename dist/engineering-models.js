@@ -106,8 +106,10 @@ export function heat(state,p){
   }
   if(hold<2)return {next,facts:[...facts,'shortHold']};
   facts.push('solution');
+  next.temperT=null;
   const large=T>=980&&hold>=6;
   if(!skin){
+    next.pearlite=null;
     next.grains=large?'grown':cycle==='normalize'?'refined':'renewed';
     next.cold=0;
     next.caseLeft=0;

@@ -5,7 +5,7 @@ import {seeded} from './metrology.js';
 import {evaluateFeature} from './geometry-model.js';
 import {heat,temper,torsion,coupon,inspect,thermalGap,sliding} from './engineering-models.js';
 
-import {version,steelPart,validate} from './engineering-input.js';
+import {version,legacyVersion,steelPart,validate} from './engineering-input.js';
 export {version,controls,plans,defaults,validate,sourceEligible} from './engineering-input.js';
 
 const materialCost={medium:3,low:2,high:4,bronze:5,grey:1,ductile:3,custom:4,source:0};
@@ -39,7 +39,8 @@ function within(x,mid,band){return Math.abs(x-mid)<=band+1e-8}
 // the practice drawing and the two coupon tests is specified independently.
 // Replay recomputes each prefix from inputs. A rejected operation leaves its
 // entering state untouched. A later machining step invalidates inspection.
-export function simulate(id,p,item=null){
+export function simulate(id,p,item=null,model=version){
+  if(model!==version&&model!==legacyVersion)throw RangeError('model');
   const specs=validate(id,p,item);
   const base=id==='base',shaft=id==='shaft',gear=id==='gear',bearing=id==='bearing';
   const initial=blank(id,p,item),steps=[],operations=[],issues=new Set(),facts=new Set();
@@ -76,11 +77,10 @@ export function simulate(id,p,item=null){
       const result=heat(next,p);
       next=result.next;evidence=result.facts;
       const quench=['carburise','harden','induction'].includes(p.cycle);
-      if(next.peakGamma===1&&p.hold>=2){
-        next.temperT=null;
-        next.stress=quench?6:1;
-        if(p.cycle!=='induction')next.pearlite=result.facts.some(x=>['closeLamella','wideLamella'].includes(x))?next.pearlite:null;
-      }
+      if(next.peakGamma===1&&p.hold>=2)next.stress=quench?6:1;
+      // Partial or indeterminate austenitisation retains the previous structure
+      // for illustration only. It cannot prove a successful heating operation.
+      else if(model!==legacyVersion)warn('unresolvedHeating');
       if(s.finished&&p.hold&&quench){
         next.finished=false;
         evidence.push('reinspect');
@@ -240,7 +240,7 @@ export function simulate(id,p,item=null){
     'velocity','friction','power','voidVolume','need','cavity','flatness','drift'];
   for(const key of metrics)if(Number.isFinite(s[key]))results[key]=s[key];
   results.weighted=objectives(s.cost,s.time,p.costWeight);
-  return {id,model:version,params:structuredClone(p),initial,steps,state:s,results,
+  return {id,model,params:structuredClone(p),initial,steps,state:s,results,
     units:{...units,...Object.fromEntries(Object.entries(specs).map(([k,row])=>[k,row.unit??'']))},
     trace:trial.trace,thermal,observations:[...facts],problems:[...problems],failures:[...issues],
     pass:!problems.size,operations:problems.size?[]:operations};
