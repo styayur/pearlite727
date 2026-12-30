@@ -1,0 +1,114 @@
+// All mutation is staged. The caller owns revisions, invalidation and the ledger.
+import {diameter,properties,validateGeometry} from './tech-geometry.js';
+import {cuts,lathe,mills,mill,number,requireStep} from './tech-process-cut.js';
+import {forming,deform,cast,deposit,weld} from './tech-process-form.js';
+import {initialStructure,heat} from './tech-structure.js';
+export {compareRoutes} from './tech-process-form.js';
+export {renderMicrograph,sampleStructure} from './tech-structure.js';
+export {cuts,mills,forming};
+
+function present(part){
+  return {actual:part.actual,design:part.design,mass:part.mass,stockMass:part.stockMass,
+    material:part.material,chips:part.chips,temperature:part.temperature,strain:part.strain,
+    structure:{...initialStructure(part),...structuredClone(part.structure)},
+    defects:part.defects.slice(),thermal:part.thermal.slice(),surface:structuredClone(part.surface)};
+}
+export function validateState(part){
+  const s=part.structure;
+  const bounded=(n,a,b)=>Number.isFinite(n)&&n>=a&&n<=b;
+  requireStep(s&&part.surface&&typeof s==='object'&&!Array.isArray(s)&&
+    bounded(s.porosity??0,0,.95)&&bounded(s.caseDepth??0,0,1e5)&&
+    bounded(s.coldWork??0,0,1e4)&&bounded(s.hardness??1,0,1e4)&&
+    Number.isInteger(s.grainCount??62)&&bounded(s.grainCount??62,1,180)&&
+    bounded(s.pearlite??0,0,1)&&bounded(part.strain,0,1e4),'process-state');
+  requireStep(!s.caseCuts||(Array.isArray(s.caseCuts)&&s.caseCuts.length<=256&&
+    s.caseCuts.every(z=>bounded(z.x0,0,1e5)&&bounded(z.x1,z.x0,1e5)&&bounded(z.bite,0,1e5))),'process-state');
+  const mass=properties(part.actual).volume*part.material.density*(1-(part.structure.porosity??0))/1000;
+  requireStep(Number.isFinite(mass)&&mass>0&&Math.abs(mass-part.mass)<1e-7*Math.max(1,mass)&&
+    part.chips>=0&&Math.abs(part.mass+part.chips-part.stockMass)<1e-7*Math.max(1,part.stockMass),'process-balance');
+  requireStep(Array.isArray(part.defects)&&part.defects.every(x=>typeof x==='string')&&
+    Array.isArray(part.thermal)&&part.thermal.length<=256&&part.thermal.every(t=>
+      bounded(t.temperature,0,2500)&&Array.isArray(t.trace)&&t.trace.length<=13&&
+      t.trace.every(row=>Array.isArray(row)&&row.length===4&&row.every(Number.isFinite))),'process-state');
+  if(part.surface.zones)requireStep(Array.isArray(part.surface.zones)&&part.surface.zones.length<=256,'process-state');
+  return true;
+}
+function temperatureRecord(p,type,r){
+  p.thermal.push({type,temperature:r.temperature,cooling:r.cooling??'air',trace:r.trace??[],
+    equilibrium:r.equilibrium??null,phase:p.structure.phase});
+  if(p.thermal.length>256)p.thermal.shift();
+  p.temperature=20;
+}
+function machine(p,op,r){
+  const {type}=op,g=p.actual,s=p.structure;
+  const V0=properties(g).volume,V=properties(r.geometry).volume;
+  const removedVolume=V0-V;
+  requireStep(removedVolume>Math.max(1e-10,V0*1e-13),'process-empty');
+  const chipMass=p.mass*removedVolume/V0;
+  p.mass-=chipMass;p.chips+=chipMass;
+  const offcutVolume=r.offcutVolume??0;
+  Object.assign(r,{removedVolume,chipMass,offcutMass:offcutVolume*chipMass/removedVolume,
+    swarfVolume:removedVolume-offcutVolume});
+  const zone={method:type,inner:r.inner,x0:r.x0,x1:r.x1,ra:r.ra};
+  const zones=[...(p.surface.zones??[]),zone].slice(-256);
+  p.surface={method:type,ra:r.ra,zones};
+  if(!r.inner&&s.caseDepth>0&&r.bite&&!['part','face'].includes(type)){
+    (s.caseCuts??=[]).push({x0:r.x0,x1:r.x1,bite:r.bite});
+  }
+  s.local={x0:r.x0,x1:r.x1,strain:Math.min(.2,.02*r.feed),inner:r.inner};
+  if(!g.block&&r.diameter!=null&&r.x1<=p.design.length){
+    const x=Math.min(p.design.length,(r.x0+r.x1)/2);
+    const design=diameter(p.design,x,r.inner);
+    r.allowance=(r.diameter-design)*(r.inner?-1:1)/2;
+    r.outOfTolerance=Math.abs(r.allowance)*2>number(op.tolerance??.02,0,1000)+1e-9;
+  }
+}
+export function processPart(part,op){
+  requireStep(part&&op&&typeof op.type==='string','process-input');
+  const {type}=op;
+  const p=present(part),beforeMass=p.mass;
+  let r;
+  if(cuts.includes(type)||mills.includes(type)){
+    requireStep(!p.actual.holes&&!p.actual.keyway,'process-simple');
+    r=cuts.includes(type)?lathe(p,op):mill(p,op);
+    machine(p,op,r);
+  }else if(forming.includes(type)){
+    r=deform(p,op);
+    const hot=r.temperature>=({copper:420,aluminium:260}[p.material.family]??650);
+    p.strain+=r.strain;
+    const s=p.structure;
+    if(hot)Object.assign(s,initialStructure(p),{porosity:s.porosity,caseCuts:[]});
+    s.coldWork=(hot?0:s.coldWork)+r.strain*(hot?.15:1);
+    s.hardness=(hot?1:s.hardness)+Math.min(.6,r.strain*(hot?.08:.4));
+    s.grainCount=hot?96:s.grainCount;
+    s.local=null;
+    p.surface={method:type,ra:null,zones:[]};
+    temperatureRecord(p,type,r);
+  }else if(type==='cast'||type==='additive'){
+    r=type==='cast'?cast(p,op):deposit(p,op);
+    p.structure={...initialStructure(p),porosity:r.porosity,grainCount:type==='cast'?38:84};
+    p.defects=r.defects.slice();p.strain=0;
+    p.surface={method:type,ra:null,zones:[]};
+    p.mass=properties(r.geometry).volume*p.material.density*(1-r.porosity)/1000;
+    p.stockMass=p.mass+p.chips;
+    r.charge=p.mass-beforeMass;
+    r.temperature={copper:1100,aluminium:710,castIron:1350}[p.material.family]??1580;
+    temperatureRecord(p,type,r);
+  }else if(type==='weld'){
+    r=weld(p,op);
+    p.mass+=r.addedVolume*p.material.density*(1-p.structure.porosity)/1000;
+    p.stockMass=p.mass+p.chips;
+    p.structure.weld={seam:r.seam,haz:r.haz,temperature:r.temperature,joint:r.joint};
+    p.defects=[...new Set([...p.defects,...r.defects])];
+    temperatureRecord(p,type,r);
+  }else if(type==='heat'||type==='harden'){
+    r=heat(p,op);temperatureRecord(p,type,r);
+  }else throw new RangeError('process-input');
+  if(r.geometry){
+    p.actual=validateGeometry(r.geometry);delete r.geometry;
+  }
+  validateState(p);
+  Object.assign(part,p);
+  return {...r,type,beforeMass,mass:p.mass,stockMass:p.stockMass,chips:p.chips,phase:p.structure.phase,
+    hardness:p.structure.hardness,porosity:p.structure.porosity};
+}
