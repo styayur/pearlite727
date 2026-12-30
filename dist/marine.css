@@ -40,3 +40,4 @@
  .sea-drawing .body {fill:ButtonFace}
  .sea-drawing .hotspot {stroke:Highlight}
 }
+.sea-lab .sea-steps button[aria-current]:hover,.sea-lab .sea-bar .sea-next:hover {background:var(--pg-accent);color:var(--pg-paper)}

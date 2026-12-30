@@ -1,3 +1,4 @@
+import {watchVersion} from './revision.js';
 import {installLearning} from './learning.js';
 import {installLanguage,languageControl,localize} from './i18n.js';
 import { Workshop, byId, tick } from './workshop.js';
@@ -16,7 +17,9 @@ import { createPouring } from './pouring.js';
 import { isReference } from './kinetics.js';
 
 const $=s=>document.querySelector(s), canvas=$('#bench'), reader=$('#reader'), hover=$('#hover');
+performance.mark('app-start');
 installLanguage();
+watchVersion();
 const switcher=languageControl();
 switcher.id='bench-language';
 document.body.append(switcher);
@@ -25,13 +28,23 @@ const sound=createSound(()=>world.scene);
 let processing=[];
 let alpha=1, synced=null, holdHeight=4, gripOffset=[0,0];
 let pouring;
-// Fetch the directory alongside the physics engine. Experiments, figures and
-// chapter bodies stay behind their respective entry points.
-const readerModule=import('./guide.js').catch(()=>null);
+// Defer the reader graph until a lesson is requested. Keep one successful module instance.
+let readerModule;
+function readGuide(){
+  if(!readerModule){
+    performance.mark('guide-start');
+    readerModule=import('./guide.js').catch(()=>import('./guide.js?retry'))
+      .then(api=>{performance.mark('guide-ready');return api})
+      .catch(error=>{readerModule=null;throw error});
+  }
+  return readerModule;
+}
+performance.mark('physics-start');
 const physics=await createPhysics({
   onDrop(){pouring?.stop();hover.hidden=true;note('碰到阻挡，已脱手')},
   onContact(event){sound.play('contact',byId(world.scene,event?.id),event?.strength??.35)}
 });
+performance.mark('physics-ready');
 pouring=createPouring({getScene:()=>world.scene,physics,onStop(message){
   const pose=physics.pose(world.scene.held,1);
   if(pose)holdHeight=pose.position[1];
@@ -162,7 +175,7 @@ async function guide(key='index',p=null,sampleIndex,source,coordinate) {
     }
   }
   try {
-    const {openGuide}=await readerModule ?? await import('./guide.js?retry');
+    const {openGuide}=await readGuide();
     disposeGuide=openGuide(reader,{anchor:key,item:p,scene:world.scene,world,
       onCommit:()=>{rebuild();redraw();micro?.update(true)},sampleIndex,coordinate,onProbe:point=>micro?.locate(point),onClose:leave});
   } catch(e) {leave();note(e.message)}
@@ -338,7 +351,8 @@ const deepLink=()=>{if(location.hash.startsWith('#guide/'))guide(location.hash.s
 window.addEventListener('hashchange',deepLink);
 let last=performance.now(), elapsed=0, physicsTime=0, wasActive=false;
 installLearning((key,source)=>guide(key,null,undefined,source));
-redraw();canvas.dataset.ready='true';deepLink();
+performance.mark('draw-start');
+redraw();canvas.dataset.ready='true';performance.mark('bench-ready');deepLink();
 function frame(now) {
   const dt=Math.min(.08,Math.max(0,(now-last)/1000));
   if(!reading && !inventory.isOpen() && !document.hidden) {

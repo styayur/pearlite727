@@ -1,6 +1,8 @@
+import {mode as languageMode,pair} from './i18n.js';
+import {copyForResearch} from './workpiece-copy.js';
 import {eligible} from './ledger.js';
 import {routes,studies,optionsFor,formingState,thermalPath} from './processing.js';
-import {migrate,save,load,backup} from './browser-save.js';
+import {migrate,save,load,backup,clearScenes} from './browser-save.js';
 import { castingMolds } from './casting.js';
 import { presets, constituents, supportsQuench } from './materials.js';
 import { mass } from './contact.js';
@@ -299,6 +301,7 @@ export function createMenus(ctx) {
     else if(p.thermal&&!p.fixture)rows.push(['热处理','process',()=>thermalMenu(id)]);
     if(eligible(p))rows.push(['试样对照','notebook',()=>ctx.compare(p.id)]);
     if(eligible(p))rows.push(['工件履历与实验报告','dossier',()=>guide('dossier',p)]);
+    if(eligible(p))rows.push(['复制到轮机研究','dossier',guarded(()=>copyForResearch(p,languageMode))]);
     if(!isReference(p)&&optionsFor(p).length)rows.push(['加工工艺','craft',()=>craft(p)]);
     if((p.thermal||isReference(p))&&!p.fixture)rows.push(['进入材料内部','metallogenesis',()=>ctx.observeMicro(id)]);
     rows.push([scene().section===id?'合上剖面':'剖视','section',()=>act('section',{id})],['查看','inspect',()=>inspect(p)]);
@@ -362,6 +365,10 @@ export function createMenus(ctx) {
         ['恢复副本','load',restore(backup,'已恢复上一份现场或迁移副本，请导出 JSON 备份')],
         ['导出现场 JSON','export',guarded(()=>download('pearlite727-scene.json',encodeScene(scene())))],
         ['导入现场 JSON','import',()=>pickFile('import',s=>done(()=>{world.restore(decodeScene(s));ctx.rebuild()},'已载入现场'))],
+        ['清除浏览器现场存档','delete',guarded(async()=>{
+          if(!confirm(pair('确认删除本浏览器的现场和副本？当前台面和研究项目保留。','Delete saved scenes and backups here? The open bench and research projects will remain.')))return;
+          await clearScenes();close();note('已清除浏览器现场存档');
+        })],
         ['导入配方','recipe',()=>pickFile('recipe',s=>makeShape(null,decodeRecipe(s)))]],'save')],
       ['全台视角','inspect',()=>done(()=>bench.focus(null))],['教程','guide',()=>guide('index',null)],['重新摆台','restart',()=>list('重新摆台',[['恢复初始三件材料','restart',()=>done(()=>{world.restore(freshScene());ctx.rebuild();bench.focus(null)},'已重新摆台，可撤销')]],'restart')]];
     if(world.future.length)rows.push(['重做','undo',guarded(()=>done(()=>{world.redo();ctx.rebuild()},'已重做'))]);

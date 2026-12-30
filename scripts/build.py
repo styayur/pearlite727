@@ -35,6 +35,10 @@ versions = json.loads(subprocess.check_output([
 ], cwd=root, text=True))
 metadata = {'version': version, 'commit': revision, 'modified': modified, **versions,
             'evidenceDataset': json.loads((root / 'dist/evidence-data.json').read_bytes())['version']}
+metadata.update(projectSchema='pearlite-project/1', projectArchive='empiria-zip/1',
+                researchModels=['empiria-sources-1', 'empiria-plan-1', 'personal-1',
+                                'metallography-1', 'fields-1', 'marine-research-1'],
+                registrySha256=sha256((root / 'dist/dataset-registry.json').read_bytes()).hexdigest())
 instructions = f"""珠熹727 v{version} · 运行说明
 
 在线试玩 https://styayur.github.io/pearlite727/
@@ -50,7 +54,9 @@ Offline: serve this directory with the command above. Append ?lang=en#guide/engi
 Use #guide/dossier for reports. To restore the bench, keep a separate scene JSON.
 Use the i button for controls, licensing and model limits. The Source link on Pages opens the deployed revision.
 从 #guide/curriculum 选学习路线。#guide/thermodynamics 生成教学相图，#guide/marine 进入轮机案例。
-See docs/EPISTEME.md for the experiments and docs/SAVE-MIGRATION.md for older scenes.
+打开 research.html 选择真实数据、个人实验、数字金相、模型标定、数值实验或轮机研究。项目菜单导出 ZIP。
+Open research.html for local data, microscopy, numerical experiments and project backups.
+See docs/EMPIRIA.md for the experiments and docs/SAVE-MIGRATION.md for older scenes.
 version.json 记录本包的提交与模型版本。
 """
 site = root / 'dist'
@@ -58,7 +64,8 @@ files = {p.relative_to(site).as_posix(): p.read_bytes()
          for p in sorted(site.rglob('*')) if p.is_file()}
 # Avoid repeat HTTP requests on each chapter hash change.
 inline_icon = b'data:image/svg+xml;base64,' + b64encode(files['icon.svg'].replace(b'\r\n', b'\n'))
-for page in ('index.html', 'guide.html'):
+files['research.html'] = files['research.html'].replace(b'./icon.svg', inline_icon)
+for page in ('index.html', 'guide.html', 'research.html'):
     if inline_icon not in files[page]:
         raise ValueError('Update inline copy of icon.svg in ' + page)
     expected = f'<meta name="application-version" content="v{version} · '
@@ -80,7 +87,7 @@ for path in sorted(files):
 # Some engines cache a failed dependency even when its parent is retried.
 # Give the retry graph one alternate URL for lesson-local imports only.
 # Shared runtime modules (notably language, guide and workshop) keep identity.
-local = ('marine', 'crystal', 'diffusion', 'grains', 'microstructure-', 'validation-',
+local = ('datasets', 'dataset-', 'research-', 'charpy-', 'empiria-', 'personal-', 'metal-', 'calibration', 'fields-', 'reliability-', 'tabular', 'nist-', 'marine', 'crystal', 'diffusion', 'grains', 'microstructure-', 'validation-',
          'evidence', 'episteme-research', 'thermodynamics', 'lab-plot', 'lab-ui',
          'textbook-', 'guide-atlas-', 'continuity-report', 'continuity-terms',
          'continuity-research', 'continuity-panels', 'continuity-section')
@@ -93,13 +100,17 @@ for path in sorted(files):
     if links:
         scopes[imports['./' + path + '?retry']] = links
 mapping = json.dumps({'imports': imports, 'scopes': scopes}, separators=(',', ':')).encode()
-for page in ('index.html', 'guide.html'):
+for page in ('index.html', 'guide.html', 'research.html'):
     marker = b'<script type="module"'
     if files[page].count(marker) != 1:
         raise ValueError('Missing or duplicated module entry')
     files[page] = files[page].replace(marker, b'<script type="importmap">' + mapping + b'</script>' + marker)
 files['index.html'] = files['index.html'].replace(
     b'src="./app.js"', b'src="./app.js?rev=' + revision.encode() + b'"')
+files['research.html'] = files['research.html'].replace(
+    b'src="./research.js"', b'src="./research.js?rev=' + revision.encode() + b'"')
+files['research.js'] = files['research.js'].replace(b'https://github.com/styayur/pearlite727/tree/main',
+    b'https://github.com/styayur/pearlite727/tree/' + revision.encode())
 for item in ('LICENSE', 'LICENSES/MIT.txt', 'LICENSING.md', 'licensing.json'):
     files[item] = (root / item).read_bytes()
 url = 'https://github.com/styayur/pearlite727/archive/' + revision + '.zip'

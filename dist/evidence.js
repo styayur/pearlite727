@@ -8,7 +8,7 @@ export function fitLine(rows) {
   const x0=mean(rows.map(r=>r.x)),y0=mean(rows.map(r=>r.y));
   const xx=rows.reduce((s,r)=>s+(r.x-x0)**2,0);
   const xy=rows.reduce((s,r)=>s+(r.x-x0)*(r.y-y0),0);
-  if(!(xx>0)||!Number.isFinite(xy/xx))throw new RangeError('Singular fit');
+  if(rows.every(r=>r.x===rows[0].x)||!(xx>0)||!Number.isFinite(xy/xx))throw new RangeError('Singular fit');
   return {intercept:y0-x0*xy/xx,slope:xy/xx,constant:y0};
 }
 export function errors(residuals) {

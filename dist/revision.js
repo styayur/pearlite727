@@ -1,0 +1,26 @@
+// A browser can cache /, /index.html and ?lang=... separately. Leave the open
+// document and its unsaved state intact while offering the current entry URL.
+export function watchVersion(){
+  const rev=new URL(import.meta.url).searchParams.get('rev');
+  if(!rev)return;
+  let pending=false;
+  async function check(){
+    if(pending||document.hidden)return;
+    pending=true;
+    try{
+      const res=await fetch('./version.json?rev='+rev,{cache:'no-store'});
+      if(!res.ok)return;
+      const {commit}=await res.json();
+      if(!/^[a-f0-9]{40}$/.test(commit)||rev===commit)return;
+      const url=new URL(location.href);url.searchParams.set('rev',commit);
+      const a=document.getElementById('upgrade')??document.createElement('a');
+      a.id='upgrade';a.href=url;a.target='_blank';a.rel='noopener';
+      a.textContent=['请先备份 · 在新窗口打开新版','Save first · Open update in new tab'][document.documentElement.lang==='en'?1:0];
+      document.body.append(a);
+    }catch{/* A local offline copy may have no network. Never discard it. */}
+    finally{pending=false}
+  }
+  window.addEventListener('pageshow',check);
+  document.addEventListener('visibilitychange',check);
+  if(document.readyState==='complete')check();
+}

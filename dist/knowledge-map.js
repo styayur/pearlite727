@@ -13,10 +13,11 @@ import micro from './microstructure-research.json' with {type:'json'};
 import components from './marine-cases.json' with {type:'json'};
 import ship from './marine-research.json' with {type:'json'};
 
-const registries=[core,workshop,micro,ship];
+import empiria from './empiria-research.json' with {type:'json'};
+const registries=[core,workshop,micro,ship,empiria];
 export const outputs=registries.flatMap(r=>r.outputs);
 export const papers=[...sources,...registries.flatMap(r=>r.sources)];
-const allowedUnits=new Set(['1','K','°C','g','nm','mm','m','µm','µε','mm³','m³','m²','m²/s','m/s','kg','s',
+const allowedUnits=new Set(['1','K','°C','g','nm','mm','m','µm','µm²','W/m²','µε','mm³','m³','m²','m²/s','m/s','kg','s',
   'a','step','kg/(m²·s)','J₀','nm, J','wt%','wt% C','mol/m³','mol/m⁵','mol/(m²·s)','mol/(m³·s)','MJ/m³','g/cm³','kg/m³','N','MPa','GPa',
   'HV','r/min','m/min','W','J/mol','µm/(m·K)','log10(cycles)','J','kPa','Pa','kW','%','N·m','rad','°']);
 const pairOk=p=>Array.isArray(p)&&p.length===2&&p.every(s=>typeof s==='string'&&s.trim())&&
@@ -111,6 +112,11 @@ async function assemble(retry){
   for(const id of mechanisms)add('failure','failure/'+id,dictionary.failures[id][0],'dossier',
     [cite(reference(id).id),key('continuity'),key('marine')],{definition:dictionary.failures[id][1]});
   for(const [id,name,refs] of [
+    ['in625',['IN625 拉伸','IN625 tension'],['em-tension']],
+    ['charpy',['冲击功','Charpy energy'],['em-impact']],
+    ['isothermal',['等温转变','Isothermal transformation'],['em-ttt']],
+    ['creep',['蠕变文献','Creep reference'],['em-creep']],
+    ['uhcs',['显微图谱','Microscopy reference'],['em-metal']],
     ['fe-c',['铁碳教学坐标','Fe–C teaching coordinates'],['okamoto','diagram']],
     ['steel',['钢的热膨胀','Steel expansion'],['ep-heat']],
     ['sn',['腐蚀与疲劳','Corrosion and fatigue'],['ep-sn']],

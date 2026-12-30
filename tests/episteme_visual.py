@@ -2,6 +2,7 @@
 
 python tests/episteme_visual.py BASE CURRENT ARTIFACTS AXE_JS [visual|access|zoom|focus]
 """
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 from tempfile import TemporaryDirectory
@@ -213,7 +214,7 @@ def zoom(pw):
         (ext/'manifest.json').write_text(json.dumps(dict(manifest_version=3,name='Tab zoom test',
             version='1.0',background=dict(service_worker='worker.js'))))
         (ext/'worker.js').write_text('chrome.runtime.onInstalled.addListener(()=>{});')
-        ctx=pw.chromium.launch_persistent_context(str(Path(tmp)/'browser'),channel='chromium',headless=True,
+        ctx=pw.chromium.launch_persistent_context(str(Path(tmp)/'browser'),executable_path=os.getenv('CHROMIUM_PATH'),channel='chromium',headless=True,
             no_viewport=True,args=['--window-size=1536,864','--disable-extensions-except='+str(ext),'--load-extension='+str(ext)])
         page=ctx.pages[0]
         errors=[];rows=[]
@@ -344,7 +345,7 @@ def verify():
                         failed.append([row['key'],row['width'],'tooltip'])
     if failed:raise AssertionError(failed)
 with sync_playwright() as pw:
-    with pw.chromium.launch(channel='chrome') as browser:
+    with pw.chromium.launch(**({'executable_path':os.environ['CHROME_PATH']} if os.getenv('CHROME_PATH') else {'channel':'chrome'})) as browser:
         if 'visual' in part:visual(browser)
         if 'access' in part:scan(browser)
         if 'focus' in part:focus(browser)

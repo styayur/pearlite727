@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {checkGraph,graph,outputs,papers} from '../dist/knowledge-map.js';
@@ -48,8 +49,26 @@ test('source ledger, transcribed S552, holdout isolation and failed transfer',()
     rows.at(-1).role='neither';
     assert.throws(()=>evaluate(rows),/Unknown/);
   }
-  close(thermal.groups.hold.mae,.6413812828138193);
-  close(fatigue.groups.hold.mae,.145870021978805);
+  // Lock the observations. Derive the reference independently with uncentred
+  // normal equations and reassign specimens from their original identifiers.
+  for(const [key,study,hash] of [
+    ['expansion',thermal,'87a81a1a45ee11b6875f5e8fe0ef032170b36956519c0fc9e87356253744d230'],
+    ['fatigue',fatigue,'6d692ce1f25e33a2e6392347b5d62e3318f88e93aaf7a1d752b6e08f86c5488a']]){
+    assert.equal(createHash('sha256').update(JSON.stringify(data[key])).digest('hex'),hash);
+    const observations=key==='expansion'?data.expansion.flatMap(([id,...values])=>
+      values.map((y,i)=>[[62.5,150,250,350,450,550][i],y,id==='S484'?'shift':+id.slice(1)>552?'hold':'fit'])):
+      data.fatigue.map(([id,peak,amp,n])=>[Math.log(amp)/Math.LN10,Math.log(n)/Math.LN10,
+        !id.startsWith('Pure-')?'shift':peak%20===0?'hold':'fit']);
+    const fit=observations.filter(r=>r[2]==='fit'),n=fit.length;
+    const sum=f=>fit.reduce((s,[x,y])=>s+f(x,y),0);
+    const sx=sum(x=>x),sy=sum((x,y)=>y);
+    const b=(n*sum((x,y)=>x*y)-sx*sy)/(n*sum(x=>x*x)-sx*sx);
+    for(const role of ['fit','hold','shift']){
+      const group=observations.filter(r=>r[2]===role);
+      const mae=group.reduce((s,[x,y])=>s+Math.abs((sy-b*sx)/n+b*x-y),0)/group.length;
+      close(study.groups[role].mae,mae);
+    }
+  }
   assert.ok(!fatigue.groups.shift.better);
   const min=Math.min(...fatigue.results.filter(r=>r.role==='fit').map(r=>r.amplitude));
   assert.equal(fatigue.results.filter(r=>r.role==='shift'&&r.amplitude<min).length,5);

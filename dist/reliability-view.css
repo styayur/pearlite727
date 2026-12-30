@@ -1,0 +1,92 @@
+.rel {max-width:1550px;margin:auto;padding:15px clamp(12px,2.4vw,36px) 40px;overflow-wrap:anywhere}
+.rel-header {display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;justify-content:space-between}
+.rel-header label {display:flex;align-items:center;gap:12px;max-width:100%}
+.rel-header label select {font-weight:600;flex:1}
+.rel-limit {color:#88432f;font-size:.94rem;padding:9px 0;border-bottom:1px solid var(--line)}
+.rel-grid {display:grid;grid-template-columns:minmax(300px,33%) minmax(0,1fr);gap:clamp(14px,2vw,32px);margin-top:15px;align-items:start}
+.rel-grid > *,.rel-screen > * {min-width:0}
+.rel-panel {border-right:1px solid var(--line);padding-right:clamp(12px,2vw,32px)}
+.rel-panel h1 {font-size:1.15rem;margin-bottom:12px}
+.rel-preview {display:none}
+.rel-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end;margin-bottom:12px}
+.rel-fields label,.rel-survey p,.rel-art figcaption,.rel-summary p {font-size:.92rem;color:var(--muted)}
+.rel-fields :is(input,select),.rel-survey input,.rel textarea {display:block;width:100%;font-size:1rem;color:var(--ink);margin-top:3px}
+.rel-fields select {padding:4px}
+.rel label:has(select) {min-width:0;overflow:clip}
+.rel select:focus-visible {outline-offset:-3px}
+.rel-panel .rel-selects {grid-template-columns:minmax(0,1fr);padding-top:10px;border-top:1px solid var(--line)}
+.rel-fields input,.rel-survey input {text-align:right}
+.rel [aria-invalid=true] {border:2px solid var(--danger)}
+.rel-panel .problem,.rel-survey {margin-bottom:8px}
+.rel-screen {display:grid;grid-template-columns:minmax(0,41%) minmax(0,1fr);gap:16px;align-items:center}
+.rel-art svg {display:block;width:100%;max-height:224px}
+.rel-art :is(path,circle){stroke:var(--ink);stroke-width:1.6;fill:none}
+.rel-art .body {fill:#cddcd3}
+.rel-art .bore {fill:var(--paper)}
+.rel-art text {fill:var(--ink);font:15px 'Segoe UI',sans-serif}
+.rel-art .axis {stroke-dasharray:6 4;stroke-width:1}
+.rel-art :is(.hotspot,.heat,.leader){stroke:#9c3b24}
+.rel-art .hotspot {stroke-width:3}
+.rel-art .fluid {stroke-width:3;stroke:#2c6780;stroke-dasharray:12 3}
+.rel .rp-box tbody th {position:static;font-weight:400;background:none}
+.rel .rp-box td {text-align:right}
+.rel-summary td[data-metric] {font-size:1.02rem;font-weight:600;color:var(--accent)}
+.rel-art figcaption {text-align:center}
+.rel-summary tr:last-child :is(td,th) {border-bottom:none}
+.rel-summary .rp-box th,.rel-body details .rp-box :is(td,th) {white-space:normal;overflow-wrap:normal;word-break:normal}
+.rel-summary .rp-box th {min-width:6em}
+.rel-summary p {margin-top:4px}
+.rel-detail {border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.rel-detail p,.rel-context,.rel details p {margin:8px 0}
+.rel-comparison {color:#803c29;font-weight:550}
+.rel-context {color:var(--muted)}
+.rel-links {margin:10px 0}
+.rel-body>details,.rel>div>details {border-top:1px solid var(--line)}
+.rel details>a {display:block;margin:7px 0}
+.rel summary {line-height:1.75}
+.rel .rel-survey .rp-box {overflow:visible}
+.rel-survey table {table-layout:fixed}
+.rel-survey :is(td,th){white-space:normal;text-align:center;padding:4px 2px}
+.rel-survey input {margin:0;padding-inline:3px;font-size:.94rem}
+.rel-survey th:first-child {width:18%}
+.rel textarea {margin-bottom:8px}
+.rel .rp {max-width:580px}
+@media(max-width:1080px){
+ .rel-screen {grid-template-columns:minmax(0,1fr)}
+ .rel-art svg {max-height:148px}
+}
+@media(max-width:760px){
+ .rel-grid {grid-template-columns:minmax(0,1fr);margin-top:10px}
+ .rel-panel {border:0;padding:0}
+ .rel-header label {width:100%}
+ :root[data-lang=both] .rel-header label {display:grid;gap:3px}
+ :root:is([data-lang=both],[data-lang=en]) .rel-fields label:has(select){grid-column:1/-1}
+ .rel-header button {font-size:.91rem;padding:6px 8px}
+ .rel-panel .rel-selects {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rel-limit {line-height:1.5;font-size:.9rem}
+ .rel-panel h1 {margin-bottom:7px}
+ .rel-preview {display:block;border:none;border-radius:0;border-left:3px solid var(--accent);background:#edf2eb;color:var(--accent);width:100%;text-align:left;padding:4px 8px;margin-bottom:10px;font-weight:600}
+ .rel-summary .rp-box td {white-space:normal;overflow-wrap:anywhere}
+ .rel-summary .rp-box th {min-width:4.5em}
+ .rel-fields {gap:6px 10px}
+ .rel .rp-box :is(td,th){padding:5px 4px}
+ .rel .rel-survey .rp-box :is(td,th){padding:3px 1px}
+ .rel .rel-survey :is(th,input) {font-size:13px}
+}
+@media(pointer:coarse) {
+ .rel :is(button,input[type=number],select) {min-height:44px}
+ .rel :is(input[type=number],select) {font-size:16px}
+ .rel .rel-survey .rp-box input {font-size:16px}
+}
+@media(forced-colors:active){
+ .rel-art :is(.body,.axis,.bore,.hotspot,.line,.leader,.heat,.fluid){stroke:CanvasText}
+ .rel-art .body {fill:ButtonFace}
+ .rel-art .hotspot {stroke:Highlight}
+}
+@media print {
+ .rel-grid,.rel-screen {display:block}
+ .rel-panel {border:0}
+ .rel .rp-box {overflow:visible}
+ .rel .rp-box td,.rel .rp-box th {white-space:normal}
+ .rel .rel-art svg {height:120px}
+}

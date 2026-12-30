@@ -240,9 +240,9 @@ def run(browser,w,h,lang,control,zoom=1,forced=False,gray=False):
     finally:page.close()
 
 with sync_playwright() as api:
-    options={'chrome':(api.chromium,dict(channel='chrome')),'edge':(api.chromium,
+    options={'chrome':(api.chromium,dict(executable_path=os.environ['CHROME_PATH']) if os.getenv('CHROME_PATH') else dict(channel='chrome')),'edge':(api.chromium,
         dict(executable_path=os.environ['PRAXIS_EDGE_PATH']) if os.getenv('PRAXIS_EDGE_PATH') else dict(channel='msedge')),
-        'webkit':(api.webkit,{}),'firefox':(api.firefox,{})}
+        'webkit':(api.webkit,dict(executable_path=os.getenv('WEBKIT_PATH'))),'firefox':(api.firefox,{})}
     runner,kwargs=options[engine]
     with runner.launch(**kwargs) as browser:
         run(browser,1366,768,'zh','mouse')

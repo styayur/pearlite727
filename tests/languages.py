@@ -1,4 +1,5 @@
 """Run against a served site and record browser/viewport evidence."""
+import os
 import sys, json
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -7,7 +8,7 @@ url=sys.argv[1].rstrip('/')+'/'
 out=Path(sys.argv[2])
 out.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as pw:
-    for name,engine,options in [('chrome',pw.chromium,dict(channel='chrome')),('firefox',pw.firefox,{}),('webkit',pw.webkit,{})]:
+    for name,engine,options in [('chrome',pw.chromium,{'executable_path':os.environ['CHROME_PATH']} if os.getenv('CHROME_PATH') else {'channel':'chrome'}),('firefox',pw.firefox,{}),('webkit',pw.webkit,{'executable_path':os.getenv('WEBKIT_PATH')})]:
         browser=engine.launch(**options)
         page=browser.new_page(viewport=dict(width=320,height=680),has_touch=True)
         errors=[]

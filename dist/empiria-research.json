@@ -1,0 +1,839 @@
+{
+  "sources": [
+    {
+      "id": "em-tension",
+      "title": "AM Bench 2022 challenge Macroscale Tensile Tests at Different Orientations (CHAL-AMB2022-04-MaTTO)",
+      "authors": [
+        "Jake Benzing",
+        "Newell Moser",
+        "Orion Kafka",
+        "Jordan Weaver",
+        "Nicholas Derimow",
+        "Nik Hrabe"
+      ],
+      "year": 2022,
+      "doi": "10.18434/mds2-2588",
+      "url": "https://doi.org/10.18434/mds2-2588",
+      "edition": "1.1.1",
+      "license": "NIST non-SRD · https://www.nist.gov/open/license#data",
+      "redistribute": true,
+      "accessed": "2026-12-30",
+      "chapter": "0-X.01-1",
+      "dataScope": [
+        "室温 · X 扫描 · 0° · 0.001 s⁻¹",
+        "Room temperature · X scan · 0° · 0.001 s⁻¹"
+      ],
+      "supportedClaims": [
+        "单轴拉伸",
+        "Uniaxial tension"
+      ],
+      "limitations": [
+        "核对引伸计与载荷。未测断后标距，不能从末点给出断后伸长率。",
+        "Check extensometer and load. The last reading cannot establish permanent elongation after fracture."
+      ]
+    },
+    {
+      "id": "em-impact",
+      "title": "Dataset of Charpy V-notch impact test records of nuclear structural materials",
+      "authors": [
+        "Lee, Isshu",
+        "W. Merickel, John",
+        "Kasala Sreenivasulu, Yugandhar",
+        "Xu, Fei",
+        "Tang, Yalei",
+        "E. Rittenhouse, Joshua",
+        "Vakanski, Aleksandar",
+        "Song, Rongjie"
+      ],
+      "year": 2024,
+      "doi": "10.24435/materialscloud:gh-za",
+      "url": "https://doi.org/10.24435/materialscloud:gh-za",
+      "edition": "DataCite · 10.24435/materialscloud:gh-za",
+      "license": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/",
+      "redistribute": true,
+      "accessed": "2026-12-30",
+      "chapter": "SA533B-1 · L/T",
+      "dataScope": [
+        "未辐照 · 纵向与横向",
+        "Unirradiated · L and T"
+      ],
+      "supportedClaims": [
+        "冲击与韧脆转变",
+        "Charpy transition"
+      ],
+      "limitations": [
+        "汇编自 Server 等人的研究。USE 与 DBTT 为原表曲线汇总，不能按逐次冲击独立计数。",
+        "Compiled from Server et al. USE and DBTT are curve summaries, not independent blows."
+      ]
+    },
+    {
+      "id": "em-ttt",
+      "title": "BerndSchuscha/bainite-transformation-kinetics: Initial release",
+      "authors": [
+        "BerndSchuscha"
+      ],
+      "year": 2025,
+      "doi": "10.5281/zenodo.15487157",
+      "url": "https://doi.org/10.5281/zenodo.15487157",
+      "edition": "v1.0",
+      "license": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/",
+      "redistribute": true,
+      "accessed": "2026-12-30",
+      "chapter": "MC-2-2",
+      "dataScope": [
+        "425–530 °C 等温",
+        "Isothermal 425–530 °C"
+      ],
+      "supportedClaims": [
+        "等温转变 TTT",
+        "Isothermal transformation"
+      ],
+      "limitations": [
+        "各保温曲线反映原实验，不构成完整 TTT 相界。",
+        "Individual holds do not define a complete TTT diagram."
+      ]
+    },
+    {
+      "id": "em-creep",
+      "title": "Datasets for Service-Like Creep-Fatigue Experiments on Grade P92 Steel",
+      "authors": [
+        "Sonntag, Nadja",
+        "Jürgens, Maria",
+        "Uhlemann, Patrick",
+        "Skrotzki, Birgit",
+        "Olbricht, Jürgen"
+      ],
+      "year": 2022,
+      "doi": "10.5281/zenodo.7198219",
+      "url": "https://doi.org/10.5281/zenodo.7198219",
+      "edition": "DataCite · 10.5281/zenodo.7198219",
+      "license": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/",
+      "redistribute": false,
+      "accessed": "2026-12-30",
+      "chapter": "RF, SLR, SLC",
+      "dataScope": [
+        "恒温 · 0.2% 应变幅",
+        "Isothermal · 0.2% strain amplitude"
+      ],
+      "supportedClaims": [
+        "蠕变与疲劳",
+        "Creep and fatigue"
+      ],
+      "limitations": [
+        "已核对元数据，当前网络未取得原表。请从原始来源取得文件，选择时间与应变或应力列。",
+        "Metadata verified. Import time and strain or stress columns from the original source."
+      ]
+    },
+    {
+      "id": "em-metal",
+      "title": "UHCSDB: UltraHigh Carbon Steel Micrograph DataBase",
+      "authors": [
+        "DeCost",
+        "Hecht",
+        "Francis",
+        "Webler",
+        "Picard",
+        "Holm"
+      ],
+      "year": 2017,
+      "doi": "10.1007/s40192-017-0097-0",
+      "url": "https://doi.org/10.1007/s40192-017-0097-0",
+      "edition": "UHCSDB · micrograph130",
+      "license": "Citation only · mirror rights unconfirmed",
+      "redistribute": false,
+      "accessed": "2026-12-30",
+      "chapter": "47",
+      "dataScope": [
+        "二次电子 · 珠光体",
+        "Secondary electrons · pearlite"
+      ],
+      "supportedClaims": [
+        "带标尺金相",
+        "Calibrated micrograph"
+      ],
+      "limitations": [
+        "验证用镜像不随包分发。按原图标尺核对 1 µm 对应 129 px。",
+        "Mirror excluded. Verify 129 px per 1 µm against the original scale bar."
+      ]
+    },
+    {
+      "id": "em-ac",
+      "title": "A microscopic theory for antiphase boundary motion and its application to antiphase domain coarsening",
+      "authors": [
+        "S. M. Allen",
+        "J. W. Cahn"
+      ],
+      "year": 1979,
+      "doi": "10.1016/0001-6160(79)90196-2",
+      "url": "https://doi.org/10.1016/0001-6160(79)90196-2",
+      "chapter": "Acta Metallurgica 27, 1085–1095",
+      "edition": "Acta Metallurgica 27, 1085–1095",
+      "accessed": "2026-12-30",
+      "license": "Citation only",
+      "redistribute": false,
+      "supportedClaims": [
+        "非守恒序参量演化",
+        "Nonconserved kinetics"
+      ],
+      "dataScope": [
+        "方法",
+        "Methods"
+      ],
+      "limitations": [
+        "不能验证本例参数",
+        "Does not validate the example inputs"
+      ]
+    },
+    {
+      "id": "em-otsu",
+      "title": "A Threshold Selection Method from Gray-Level Histograms",
+      "authors": [
+        "N. Otsu"
+      ],
+      "year": 1979,
+      "doi": "10.1109/TSMC.1979.4310076",
+      "url": "https://doi.org/10.1109/TSMC.1979.4310076",
+      "chapter": "IEEE SMC 9, 62–66",
+      "edition": "IEEE SMC 9, 62–66",
+      "accessed": "2026-12-30",
+      "license": "Citation only",
+      "redistribute": false,
+      "supportedClaims": [
+        "最大类间方差阈值",
+        "Between-class variance threshold"
+      ],
+      "dataScope": [
+        "方法",
+        "Methods"
+      ],
+      "limitations": [
+        "不能验证本例参数",
+        "Does not validate the example inputs"
+      ]
+    },
+    {
+      "id": "em-e112",
+      "title": "Standard Test Methods for Determining Average Grain Size",
+      "authors": [
+        "ASTM International"
+      ],
+      "year": 2024,
+      "doi": null,
+      "url": "https://store.astm.org/e0112-24.html",
+      "chapter": "E112-24 public scope",
+      "edition": "E112-24 public scope",
+      "accessed": "2026-12-30",
+      "license": "Citation only",
+      "redistribute": false,
+      "supportedClaims": [
+        "平面截线法的适用范围",
+        "Scope of planar intercept counting"
+      ],
+      "dataScope": [
+        "方法",
+        "Methods"
+      ],
+      "limitations": [
+        "不能验证本例参数",
+        "Does not validate the example inputs"
+      ]
+    },
+    {
+      "id": "em-fipy",
+      "title": "FiPy · Discretization",
+      "authors": [
+        "NIST FiPy developers"
+      ],
+      "year": null,
+      "doi": null,
+      "url": "https://github.com/usnistgov/fipy/blob/master/docs/source/numerical/discret.rst",
+      "chapter": "Cell centered finite volume method",
+      "edition": "Cell centered finite volume method",
+      "accessed": "2026-12-30",
+      "license": "Citation only",
+      "redistribute": false,
+      "supportedClaims": [
+        "扩散项离散",
+        "Finite volume discretization"
+      ],
+      "dataScope": [
+        "方法",
+        "Methods"
+      ],
+      "limitations": [
+        "不能验证本例参数",
+        "Does not validate the example inputs"
+      ]
+    },
+    {
+      "id": "em-ua",
+      "title": "Combining uncertainty components",
+      "authors": [
+        "NIST"
+      ],
+      "year": null,
+      "doi": null,
+      "url": "https://physics.nist.gov/cuu/Uncertainty/combination.html",
+      "chapter": "Law of propagation of uncertainty",
+      "edition": "Law of propagation of uncertainty",
+      "accessed": "2026-12-30",
+      "license": "Citation only",
+      "redistribute": false,
+      "supportedClaims": [
+        "相关分量与标准不确定度",
+        "Correlated components and standard uncertainty"
+      ],
+      "dataScope": [
+        "方法",
+        "Methods"
+      ],
+      "limitations": [
+        "不能验证本例参数",
+        "Does not validate the example inputs"
+      ]
+    },
+    {
+      "id": "em-miner",
+      "title": "Fatigue",
+      "authors": [
+        "David Roylance"
+      ],
+      "year": null,
+      "doi": null,
+      "url": "https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/f678e01017186c53d45845ad93c07938_MIT3_11F99_fatigue.pdf",
+      "chapter": "MIT 3.11 · cumulative damage",
+      "edition": "MIT 3.11 · cumulative damage",
+      "accessed": "2026-12-30",
+      "license": "Citation only",
+      "redistribute": false,
+      "supportedClaims": [
+        "线性累积损伤",
+        "Linear damage accumulation"
+      ],
+      "dataScope": [
+        "方法",
+        "Methods"
+      ],
+      "limitations": [
+        "不能验证本例参数",
+        "Does not validate the example inputs"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "em-uncertainty",
+      "route": "validation",
+      "name": [
+        "合成标准不确定度",
+        "Combined standard uncertainty"
+      ],
+      "unit": "1",
+      "level": 2,
+      "formula": "u² = uA² + uB² + 2ρuAuB",
+      "refs": [
+        "em-ua"
+      ],
+      "scope": [
+        "以无量纲重复值为例，B 类为标准量",
+        "Dimensionless example, standard B component"
+      ],
+      "validation": [
+        "Python 复算，覆盖率依赖分布",
+        "Python comparison, coverage depends on distribution"
+      ]
+    },
+    {
+      "id": "em-stress",
+      "route": "validation",
+      "name": [
+        "工程应力",
+        "Engineering stress"
+      ],
+      "unit": "MPa",
+      "level": 2,
+      "formula": "σ=F/A₀",
+      "refs": [
+        "em-tension",
+        "stressstrain"
+      ],
+      "scope": [
+        "单次加载，标距内伸长",
+        "Monotonic test with gauge extension"
+      ],
+      "validation": [
+        "IN625 读数独立复算，未标定材料常数",
+        "Recomputed IN625 readings without a material fit"
+      ]
+    },
+    {
+      "id": "em-e",
+      "route": "validation",
+      "name": [
+        "弹性段斜率",
+        "Elastic-window slope"
+      ],
+      "unit": "MPa",
+      "level": 2,
+      "formula": "cov(ε,σ)/var(ε)",
+      "refs": [
+        "em-tension",
+        "stressstrain"
+      ],
+      "scope": [
+        "单次加载，标距内伸长",
+        "Monotonic test with gauge extension"
+      ],
+      "validation": [
+        "IN625 读数独立复算，未标定材料常数",
+        "Recomputed IN625 readings without a material fit"
+      ]
+    },
+    {
+      "id": "em-proof",
+      "route": "validation",
+      "name": [
+        "规定塑性延伸强度",
+        "Offset proof stress"
+      ],
+      "unit": "MPa",
+      "level": 2,
+      "formula": "σ(ε)=E(ε−εp)+b",
+      "refs": [
+        "em-tension",
+        "stressstrain"
+      ],
+      "scope": [
+        "单次加载，标距内伸长",
+        "Monotonic test with gauge extension"
+      ],
+      "validation": [
+        "IN625 读数独立复算，未标定材料常数",
+        "Recomputed IN625 readings without a material fit"
+      ]
+    },
+    {
+      "id": "em-compression",
+      "route": "validation",
+      "name": [
+        "名义压应力",
+        "Nominal compressive stress"
+      ],
+      "unit": "MPa",
+      "level": 2,
+      "formula": "F/A₀",
+      "refs": [
+        "mechanics"
+      ],
+      "scope": [
+        "按对应模板的输入、方向和单位",
+        "Use the template units and stated geometry"
+      ],
+      "validation": [
+        "解析算例，未对设备作校准",
+        "Analytic checks without instrument calibration"
+      ]
+    },
+    {
+      "id": "em-twist",
+      "route": "validation",
+      "name": [
+        "表面切应力",
+        "Surface shear stress"
+      ],
+      "unit": "MPa",
+      "level": 2,
+      "formula": "16T/(πd³)",
+      "refs": [
+        "torsion"
+      ],
+      "scope": [
+        "按对应模板的输入、方向和单位",
+        "Use the template units and stated geometry"
+      ],
+      "validation": [
+        "解析算例，未对设备作校准",
+        "Analytic checks without instrument calibration"
+      ]
+    },
+    {
+      "id": "em-bend",
+      "route": "validation",
+      "name": [
+        "三点弯曲应力",
+        "Three-point bending stress"
+      ],
+      "unit": "MPa",
+      "level": 2,
+      "formula": "3FL/(2bh²)",
+      "refs": [
+        "sea-bend"
+      ],
+      "scope": [
+        "按对应模板的输入、方向和单位",
+        "Use the template units and stated geometry"
+      ],
+      "validation": [
+        "解析算例，未对设备作校准",
+        "Analytic checks without instrument calibration"
+      ]
+    },
+    {
+      "id": "em-principal",
+      "route": "validation",
+      "name": [
+        "平面主应力",
+        "Principal stress"
+      ],
+      "unit": "MPa",
+      "level": 2,
+      "formula": "E(ε₁+νε₂)/(1−ν²)",
+      "refs": [
+        "mechanics"
+      ],
+      "scope": [
+        "按对应模板的输入、方向和单位",
+        "Use the template units and stated geometry"
+      ],
+      "validation": [
+        "解析算例，未对设备作校准",
+        "Analytic checks without instrument calibration"
+      ]
+    },
+    {
+      "id": "em-bridge",
+      "route": "validation",
+      "name": [
+        "桥路应变",
+        "Bridge strain"
+      ],
+      "unit": "µε",
+      "level": 2,
+      "formula": "ε=4v/[K(1−2v)], v=Vout/Vin",
+      "refs": [
+        "mechanics"
+      ],
+      "scope": [
+        "按对应模板的输入、方向和单位",
+        "Use the template units and stated geometry"
+      ],
+      "validation": [
+        "解析算例，未对设备作校准",
+        "Analytic checks without instrument calibration"
+      ]
+    },
+    {
+      "id": "em-expansion",
+      "route": "validation",
+      "name": [
+        "区间线膨胀系数",
+        "Interval expansion coefficient"
+      ],
+      "unit": "µm/(m·K)",
+      "level": 2,
+      "formula": "d(ΔL)/dT / L₀",
+      "refs": [
+        "expansion"
+      ],
+      "scope": [
+        "按对应模板的输入、方向和单位",
+        "Use the template units and stated geometry"
+      ],
+      "validation": [
+        "解析算例，未对设备作校准",
+        "Analytic checks without instrument calibration"
+      ]
+    },
+    {
+      "id": "em-length",
+      "route": "grains",
+      "name": [
+        "标定距离",
+        "Calibrated distance"
+      ],
+      "unit": "µm",
+      "level": 2,
+      "formula": "s ‖P₂−P₁‖",
+      "refs": [
+        "em-metal"
+      ],
+      "scope": [
+        "方形像素，物理长度须有标定",
+        "Square pixels, traceable scale for physical lengths"
+      ],
+      "validation": [
+        "几何及标尺核验，未确认相身份",
+        "Geometry and scale checks only. Phase identity unresolved."
+      ]
+    },
+    {
+      "id": "em-area",
+      "route": "grains",
+      "name": [
+        "多边形面积",
+        "Polygon area"
+      ],
+      "unit": "µm²",
+      "level": 2,
+      "formula": "½s²|Σ(xᵢ yᵢ₊₁−xᵢ₊₁ yᵢ)|",
+      "refs": [
+        "em-metal"
+      ],
+      "scope": [
+        "方形像素，物理长度须有标定",
+        "Square pixels, traceable scale for physical lengths"
+      ],
+      "validation": [
+        "几何及标尺核验，未确认相身份",
+        "Geometry and scale checks only. Phase identity unresolved."
+      ]
+    },
+    {
+      "id": "em-diameter",
+      "route": "grains",
+      "name": [
+        "等效圆直径",
+        "Area-equivalent diameter"
+      ],
+      "unit": "µm",
+      "level": 2,
+      "formula": "2√(A/π)",
+      "refs": [
+        "em-metal"
+      ],
+      "scope": [
+        "方形像素，物理长度须有标定",
+        "Square pixels, traceable scale for physical lengths"
+      ],
+      "validation": [
+        "几何及标尺核验，未确认相身份",
+        "Geometry and scale checks only. Phase identity unresolved."
+      ]
+    },
+    {
+      "id": "em-intercept",
+      "route": "grains",
+      "name": [
+        "教学平均截距",
+        "Teaching mean intercept"
+      ],
+      "unit": "µm",
+      "level": 2,
+      "formula": "ΣL/ΣP",
+      "refs": [
+        "em-e112"
+      ],
+      "scope": [
+        "方形像素，物理长度须有标定",
+        "Square pixels, traceable scale for physical lengths"
+      ],
+      "validation": [
+        "几何及标尺核验，未确认相身份",
+        "Geometry and scale checks only. Phase identity unresolved."
+      ]
+    },
+    {
+      "id": "em-fraction",
+      "route": "grains",
+      "name": [
+        "二值选区面积分数",
+        "Selected mask area fraction"
+      ],
+      "unit": "1",
+      "level": 2,
+      "formula": "Nselected/Nframe",
+      "refs": [
+        "em-otsu"
+      ],
+      "scope": [
+        "方形像素，物理长度须有标定",
+        "Square pixels, traceable scale for physical lengths"
+      ],
+      "validation": [
+        "几何及标尺核验，未确认相身份",
+        "Geometry and scale checks only. Phase identity unresolved."
+      ]
+    },
+    {
+      "id": "em-multiphase",
+      "route": "thermodynamics",
+      "name": [
+        "三相下包络",
+        "Three-phase lower envelope"
+      ],
+      "unit": "J/mol",
+      "level": 2,
+      "formula": "min Σ fᵢGᵢ(xᵢ)",
+      "refs": [
+        "ep-spin",
+        "thermo"
+      ],
+      "scope": [
+        "理想边界和假设参数",
+        "Ideal boundaries and hypothetical parameters"
+      ],
+      "validation": [
+        "Python 数值复算，未对钢铁材料标定",
+        "Python numerical comparison, no steel calibration"
+      ]
+    },
+    {
+      "id": "em-transport",
+      "route": "diffusion",
+      "name": [
+        "二维质量通量",
+        "Planar mass flux"
+      ],
+      "unit": "kg/(m²·s)",
+      "level": 2,
+      "formula": "J=−D∇c",
+      "refs": [
+        "em-fipy",
+        "ms-fick"
+      ],
+      "scope": [
+        "理想边界和假设参数",
+        "Ideal boundaries and hypothetical parameters"
+      ],
+      "validation": [
+        "Python 数值复算，未对钢铁材料标定",
+        "Python numerical comparison, no steel calibration"
+      ]
+    },
+    {
+      "id": "em-heat",
+      "route": "diffusion",
+      "name": [
+        "热流密度",
+        "Heat flux"
+      ],
+      "unit": "W/m²",
+      "level": 2,
+      "formula": "q=−k∇T",
+      "refs": [
+        "em-fipy"
+      ],
+      "scope": [
+        "理想边界和假设参数",
+        "Ideal boundaries and hypothetical parameters"
+      ],
+      "validation": [
+        "Python 数值复算，未对钢铁材料标定",
+        "Python numerical comparison, no steel calibration"
+      ]
+    },
+    {
+      "id": "em-phase",
+      "route": "grains",
+      "name": [
+        "无量纲相场",
+        "Dimensionless phase field"
+      ],
+      "unit": "1",
+      "level": 2,
+      "formula": "∂φ/∂τ=κ∇²φ−W(φ³−φ)",
+      "refs": [
+        "em-ac"
+      ],
+      "scope": [
+        "理想边界和假设参数",
+        "Ideal boundaries and hypothetical parameters"
+      ],
+      "validation": [
+        "Python 数值复算，未对钢铁材料标定",
+        "Python numerical comparison, no steel calibration"
+      ]
+    },
+    {
+      "id": "em-history",
+      "route": "grains",
+      "name": [
+        "热历史转变示意",
+        "Illustrative thermal progress"
+      ],
+      "unit": "1",
+      "level": 1,
+      "formula": "1−exp(−∫k(T)dt)",
+      "refs": [
+        "kinetic"
+      ],
+      "scope": [
+        "假设单峰速率",
+        "Assumed single rate peak"
+      ],
+      "validation": [
+        "只验证积分，不预测硬度",
+        "Integration check only, no hardness prediction"
+      ]
+    },
+    {
+      "id": "em-damage",
+      "route": "marine",
+      "name": [
+        "假想负荷块损伤",
+        "Hypothetical block damage"
+      ],
+      "unit": "1",
+      "level": 2,
+      "formula": "Σnᵢ/Nᵢ",
+      "refs": [
+        "em-miner",
+        "sea-stern"
+      ],
+      "scope": [
+        "教学工况，无实船边界",
+        "Classroom loads without vessel boundary data"
+      ],
+      "validation": [
+        "独立量纲复算，不能用于放行",
+        "Independent unit checks. No service clearance."
+      ]
+    },
+    {
+      "id": "em-bore",
+      "route": "marine",
+      "name": [
+        "双向缸径差",
+        "Two-axis bore difference"
+      ],
+      "unit": "mm",
+      "level": 2,
+      "formula": "|Dₓ−Dᵧ|",
+      "refs": [
+        "sea-liner",
+        "em-ua"
+      ],
+      "scope": [
+        "教学工况，无实船边界",
+        "Classroom loads without vessel boundary data"
+      ],
+      "validation": [
+        "独立量纲复算，不能用于放行",
+        "Independent unit checks. No service clearance."
+      ]
+    },
+    {
+      "id": "em-thermal",
+      "route": "marine",
+      "name": [
+        "受限热应力幅值",
+        "Restrained thermal stress magnitude"
+      ],
+      "unit": "MPa",
+      "level": 2,
+      "formula": "ηEα|ΔT|",
+      "refs": [
+        "sea-valve",
+        "expansion"
+      ],
+      "scope": [
+        "教学工况，无实船边界",
+        "Classroom loads without vessel boundary data"
+      ],
+      "validation": [
+        "独立量纲复算，不能用于放行",
+        "Independent unit checks. No service clearance."
+      ]
+    }
+  ]
+}

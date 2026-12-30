@@ -1,3 +1,4 @@
+import {recoveredStudies} from './lesson-retry.js';
 // Only labels and routes are needed to search the directory at startup.
 export const labs = [
   ['curriculum','textbook','学习路线与自测','Study routes and practice',
@@ -60,8 +61,10 @@ function stylesheet(doc,base) {
 export async function loadStudy(doc,topic,retry) {
   if(!labs.includes(topic))throw new RangeError('Unknown study');
   const base=topic.entry;
+  retry=retry||recoveredStudies.has(base);
   const css=['crystal','diffusion','grains'].includes(base)?'microstructure-lab':base;
   const [api]=await Promise.all([import('./'+base+'-view.js'+(retry?'?retry':'')),
     stylesheet(doc,'lab-ui'),stylesheet(doc,css)]);
+  if(retry)recoveredStudies.add(base);
   return api;
 }

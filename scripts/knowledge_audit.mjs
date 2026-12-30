@@ -28,7 +28,7 @@ for(const n of nodes){
 function save(file,record){
   writeFileSync(join(dest,file+'.json'),JSON.stringify(record,null,2)+'\n');
 }
-const version='episteme-index-1';
+const version='empiria-index-1';
 const info={version,counts:index,nodes:nodes.length,edges:nodes.reduce((n,r)=>n+r.links.length,0),
   sourceEntries:sources.length,doiEntries:sources.filter(r=>r.doi).length,
   distinctDOIs:new Set(sources.map(r=>r.doi?.toLowerCase()).filter(Boolean)).size,
