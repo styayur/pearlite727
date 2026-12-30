@@ -102,7 +102,8 @@ def run(browser,width,language,control):
         search.fill('result/sea-pump')
         use(loc('.ev-inspect button').first)
         use(loc('.ev-related button').filter(has_text='ref/sea-evidence-pump'))
-        expect(loc('.ev-inspect a').first).to_have_attribute('href',re.compile('https://restservice.epri.com'))
+        pump_source = 'https://restservice.epri.com/publicdownload/000000003002003191/0/Product#page=26'
+        expect(loc('.ev-inspect a').first).to_have_attribute('href', pump_source)
         index=get(loc('.ev-inspect > button'),dest/(name+'-index.json'))
         assert len(index)==len({row['id'] for row in index})>500
         check('.ev-lab')
