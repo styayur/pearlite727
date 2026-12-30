@@ -146,7 +146,7 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
   updateLang();
   doc.addEventListener('pearlite-language',updateLang);
   root.setAttribute('aria-label', '材料手册');
-  root.innerHTML = `<div class="pg-shell"><header class="pg-head"><button type="button" data-contents>目录与搜索</button><button type="button" data-back hidden aria-label="回到上一处">返回</button>
+  root.innerHTML = `<div class="pg-shell"><header class="pg-head"><button type="button" data-contents>目录与搜索</button><button type="button" data-back hidden title="回到上一处">返回</button>
     <span>珠熹 727 · 材料手册</span><button type="button" data-close>返回现场</button></header>
     <div class="pg-body"><nav aria-label="手册目录" class="pg-nav"><label>搜索手册<input type="search" placeholder="术语或章节名"></label>
     <div class="pg-list"></div>

@@ -1,5 +1,24 @@
 # 验收记录
 
+## v0.16.0 · Empiria
+
+在源码根目录运行以下命令。URL 是解压后本地 HTTP 根地址，BASE 是旧版根地址，AXE 是本机 axe.min.js，SHA 是当前构建的完整提交。需要 Python Playwright、对应浏览器及 Node.js 22.12+。专项脚本另需 Pillow、openpyxl。升级测试只访问回环地址并注入测试用的版本变化。长测每次使用新输出文件。
+
+    node --test tests/*.test.mjs
+    python scripts/build.py
+    python scripts/validate_thermodynamics.py artifacts/thermodynamics.json
+    python scripts/validate_evidence.py artifacts/metrics.json
+    node scripts/knowledge_audit.mjs artifacts
+    python tests/empiria_browser.py URL artifacts/integration chrome SHA
+    python tests/empiria_upgrade.py URL artifacts/upgrade chrome
+    python tests/empiria_visual.py URL artifacts/layout AXE
+    python tests/episteme_visual.py BASE URL artifacts AXE
+    python tests/empiria_perf.py BASE URL artifacts/startup
+    python tests/empiria_soak.py URL artifacts/experiments.jsonl 1800 20
+    python tests/episteme_soak.py URL artifacts/bench.jsonl 3600 15
+
+用独立浏览器配置核查原始表、导出、完整包重算、损坏拒绝和旧入口。性能在同机、同缓存策略下交错比较，以台面 ready 标记、网络传输量、脚本时间和第一次实验分别报告。长时测试区分导入峰值和回收后留存。不要把自动化工具保留的远程元素句柄当作应用持有的对象。独立脚本、来源与适用范围见[复算说明](REPRODUCIBILITY.md)和各实验文档。
+
 ## v0.15.0 · Episteme
 
 延续 Legibility 的回归，另测以下场景。先在本地提供 dist HTTP 服务。URL、BASE 分别指新旧版本根地址，AXE 指测试机上的 axe.min.js。脚本的浏览器参数以各自入口为准。使用 Playwright 的独立浏览器上下文。EDGE 可由 PRAXIS_EDGE_PATH 指定本机可执行文件。测试依赖不会随应用发布。

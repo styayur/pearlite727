@@ -1,5 +1,11 @@
 # 数据与模型规范
 
+## Empiria 的数据边界
+
+[实验目录](EXPERIMENTAL-DATA.md)分开标注机器原始列、文献整理、筛选观测、区间汇总及仅引用记录。登记作者、版本、原始单位、试样、取样与整理步骤、来源摘要和再分发范围。缺失项保留未知。新增原始列用 NIST 非 SRD 条款，冲击摘录用 CC BY 4.0。单独导出数据也保留必要署名及处理说明。见[许可](../LICENSING.md)。
+
+用户文件只在本地处理。原表与处理历史分开，不执行工作簿公式或项目代码。本地存储受浏览器配额及清理规则约束。充分备份后再清理。导出时可关闭照片和元数据，仍需检查数值参数、表头等潜在敏感内容，见[分享范围](REPRODUCIBILITY.md)。
+
 ## v0.15.0 · Episteme
 
 [实测数据与模型核查](https://styayur.github.io/pearlite727/#guide/validation)分开列出观测、计算、误差和适用条件。数值文件 [episteme-data-1](../dist/evidence-data.json) 提供原工作表或压缩包的 SHA256、观测子集和分组。每项下载附[引文及授权信息](../dist/episteme-research.json)。三项 Zenodo 记录的 CC BY 4.0 范围和 NBS 历史出版物分别见 [许可](../LICENSING.md)。不打包工作簿、外部插图或论文。
