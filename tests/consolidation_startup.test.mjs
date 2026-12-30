@@ -43,3 +43,19 @@ test('releasing replaced micrographs discards their backing buffers',()=>{
   releaseCanvas(canvas);
   releaseCanvas(null);
 });
+
+test('relinking an omitted image counts the new bytes only, retaining prior notes and annotations',async()=>{
+  const {imageGrowth}=await import('../dist/metal-view.js');
+  const id='f-02',file={size:112,name:'视场 02.png'};
+  const added='a'.repeat(4*Math.ceil(file.size/3));
+  for(const metadata of [{},{[id]:{name:'λ-原图.tif',notes:{bar:'known 1 mm'}}},{other:{notes:{}}}]){
+    for(const images of [{},{other:'AAAA'}]){
+      const before={images,metadata,fields:[{id,history:[{tool:'line'}]}]};
+      const after={...before,images:{...images,[id]:added},
+        metadata:{...metadata,[id]:{...(metadata[id]??{notes:{}}),name:file.name}}};
+      const size=value=>new TextEncoder().encode(JSON.stringify(value)).length;
+      assert.equal(imageGrowth(file,id,images,metadata,true),size(after)-size(before));
+      assert.ok(imageGrowth(file,id,images,metadata,false)>size(after)-size(before));
+    }
+  }
+});

@@ -190,7 +190,7 @@ async function use(next,expected=null,skip=false,checked=false){
   modal.close();clearTimeout(saveTimer);dirty=0;project=next;hash=expected;
   $('risk').hidden=true;delete $('risk').dataset.failure;
   if(!hash&&(project.parent||project.specimens.some(s=>s.experiments.length)))change();
-  go(next.records.datasets?'datasets':Object.keys(next.records)[0]??'datasets',undefined,true);
+  go(Object.keys(next.records)[0]??'datasets',undefined,true);
   return true;
 }
 async function manage(){

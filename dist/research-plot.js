@@ -32,15 +32,23 @@ export function chart(parent,options){
   let narrow=root.clientWidth>0&&root.clientWidth<500;
   let plot=draw(root,options,narrow);
   if(!plot)return;
+  let frame=0;
   const observer=new ResizeObserver(([entry])=>{
-    if(!root.isConnected){observer.disconnect();return}
-    const width=entry.contentRect.width;
-    if(!width||(width<500)===narrow)return;
-    narrow=width<500;
-    const focused=root.contains(document.activeElement);
-    root.replaceChildren();
-    plot=draw(root,{...options,initial:plot.pinned},narrow);
-    if(focused)root.querySelector('input').focus({preventScroll:true});
+    if(!root.isConnected){
+      observer.disconnect();cancelAnimationFrame(frame);return;
+    }
+    if(frame||!entry.contentRect.width||(entry.contentRect.width<500)===narrow)return;
+    // Changing the SVG aspect ratio during observer delivery can resize
+    // this figure in the same layout pass. Read the settled width next frame.
+    frame=requestAnimationFrame(()=>{
+      frame=0;
+      if(!root.isConnected||!root.clientWidth||(root.clientWidth<500)===narrow)return;
+      narrow=root.clientWidth<500;
+      const focused=root.contains(document.activeElement);
+      root.replaceChildren();
+      plot=draw(root,{...options,initial:plot.pinned},narrow);
+      if(focused)root.querySelector('input').focus({preventScroll:true});
+    });
   });
   observer.observe(root);
   return {show:(...args)=>plot.show(...args)};

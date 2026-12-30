@@ -65,12 +65,27 @@ function trainingImage(){
   g.fillRect(60,538,200,6);g.font='21px system-ui';g.fillText('100 µm · synthetic',60,575);
   return new Promise(resolve=>c.toBlob(resolve));
 }
+// Account for the entries added to the two dictionaries without making
+// another copy of large base64 strings. Reattaching an omitted original
+// keeps its existing field, history, summary and notes.
+export function imageGrowth(file,id,images,metadata,relink){
+  const length=value=>new TextEncoder().encode(JSON.stringify(value)).length;
+  const entry=(map,value)=>{
+    const added=length({[id]:value})-2;
+    return Object.hasOwn(map,id)?added-(length({[id]:map[id]})-2):added+(Object.keys(map).length?1:0);
+  };
+  const next={...(metadata[id]??{notes:{}}),name:file.name.slice(0,1000)};
+  const bytes=4*Math.ceil(file.size/3)+entry(images,'')+entry(metadata,next);
+  // Reserve space for a new field, summary and, if needed, experiment.
+  return bytes+(relink?0:2048);
+}
 export function mount(host,ctx){
   const {t}=ctx;
   // The Research shell supplies a private working copy on every mount.
   const state=ctx.state??{model,fields:[],current:null,excludeEdges:true};
   try{validateProject(state)}catch{throw new Error(t('无法读取金相记录，原项目未变。','Cannot read these microscopy records. Original project retained.'))}
   const {fields}=state;
+  let newMaps=(state.images==null?',"images":{}'.length:0)+(state.metadata==null?',"metadata":{}'.length:0);
   const images=state.images??={},metadata=state.metadata??={};
   const names={
     window:t('分析框','Analysis frame'),pan:t('平移','Pan'),scale:t('标定','Scale'),line:t('距离','Distance'),polyline:t('折线','Polyline'),
@@ -155,7 +170,7 @@ export function mount(host,ctx){
         scaleUmPerPixel:scale,fraction:f.analysis?.fraction??null,
         measurements:marks.map(m=>({id:m.id,tool:m.tool,...measure(m,scale)}))};
     });
-    ctx.save(state,{privateKeys:['images','metadata']});
+    ctx.save(state,{privateKeys:['images','metadata']});newMaps=0;
   }
   function fieldName(f){
     return (fields.indexOf(f)+1)+' · '+(metadata[f.id]?.name||f.sha256.slice(0,10));
@@ -303,6 +318,7 @@ export function mount(host,ctx){
   async function addFiles(files,synthetic=false){
     if(loading||worker||dead)return;
     warn();loading=true;setBusy();const errors=[];
+    let remaining;
     for(const file of files){
       if(dead)break;
       try{
@@ -312,19 +328,27 @@ export function mount(host,ctx){
         if(match&&images[match.id])throw Error('duplicate');
         if(!match&&fields.length>=24)throw Error('batch');
         if(Object.values(images).reduce((s,x)=>s+x.length,0)+Math.ceil(bytes.length/3)*4>44*1024**2)throw Error('batch');
+        if(dead)break;
+        // Read the whole project budget once per batch, before modifying
+        // the current view or allocating the next decoded canvas.
+        remaining??=ctx.remaining?.()??Infinity;
+        const id=match?.id??crypto.randomUUID();
+        const growth=newMaps+imageGrowth(file,id,images,metadata,!!match);
+        if(growth>remaining)throw Error('project');
         const {canvas:raw,type}=await decode(bytes);
         if(dead){releaseCanvas(raw);break}
         if(match&&(match.width!==raw.width||match.height!==raw.height)){
           releaseCanvas(raw);throw Error('resolution');
         }
-        const f=match??{id:crypto.randomUUID(),width:raw.width,height:raw.height,type,sha256:hash,
+        const f=match??{id,width:raw.width,height:raw.height,type,sha256:hash,
           source:synthetic?'synthetic':'user',history:[],cursor:0,analysis:null};
         if(!match)fields.push(f);
         images[f.id]=base64(bytes);metadata[f.id]??={notes:{}};
         metadata[f.id].name=file.name.slice(0,1000);
-        activate(f,raw);save();
+        activate(f,raw);save();remaining-=growth;
       }catch(e){
         const message=e.message==='duplicate'?t('相同摘要的视场已存在，未重复计数。','Field with the same hash already exists. No duplicate count.'):
+          e.message==='project'?t('项目将超过 64 MiB。已保留原记录，请在新项目中添加这张照片。','Project would exceed 64 MiB. Previous records retained. Add this image in a new project.'):
           e.message==='batch'?t('最多 24 视场、合计约 33 MiB。','24 fields and about 33 MiB total.'):
           e.message==='size'||e.message==='resolution'?t('请检查文件大小及分辨率。','Check size and resolution.'):
           t('文件损坏或格式不支持。请另存为 PNG、JPEG、WebP 或单页基线 TIFF。','Damaged or unsupported image. Save as PNG, JPEG, WebP or single-page baseline TIFF.');
