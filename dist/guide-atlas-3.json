@@ -1,0 +1,184 @@
+[
+  {
+    "term": [
+      "内能、焓与熵",
+      "Internal energy, enthalpy and entropy"
+    ],
+    "intuition": [
+      "熔化中的纯铁可以继续吸热而温度几乎不变。能量还可用于改变物态。",
+      "Melting iron can take up heat with little change in temperature. Energy also changes the state of matter."
+    ],
+    "mechanism": [
+      "内能 U 描述系统内部能量，焓 H = U + pV 把压力与体积项计入。熵 S 描述可达微观状态的统计特征，可逆路径上 dS = δQᵣₑᵥ/T。",
+      "Internal energy U describes energy within a system. Enthalpy H = U + pV includes pressure and volume. Entropy S reflects accessible microscopic states and obeys dS = δQᵣₑᵥ/T on a reversible path."
+    ],
+    "limit": [
+      "定压封闭体系仅做体积功时，热量才可直接等于焓变。台面归一化焓不能读成焦耳。",
+      "Heat equals enthalpy change for a closed constant-pressure system with only volume work. The bench ledger has no joule scale."
+    ],
+    "related": "latent-heat",
+    "refs": [
+      "thermo"
+    ]
+  },
+  {
+    "term": [
+      "吉布斯自由能",
+      "Gibbs free energy"
+    ],
+    "intuition": [
+      "同一材料在不同温度可以偏好完全不同的结构。",
+      "The same material can favour different structures at different temperatures."
+    ],
+    "mechanism": [
+      "G = H − TS 使能量和熵在同一尺度上竞争。给定温度、压力和总组成，允许的相组合中总 G 最小者为稳定平衡。",
+      "G = H − TS weighs enthalpy against entropy. At fixed temperature, pressure and total composition, the phase assemblage of lowest total G gives stable equilibrium."
+    ],
+    "limit": [
+      "负的 ΔG 说明存在驱动力，形核势垒仍可能阻止转变。T 必须用开尔文。",
+      "Negative ΔG indicates a driving force. Nucleation barriers can still block transformation. Use kelvins for T."
+    ],
+    "related": "atlas-4",
+    "refs": [
+      "thermo",
+      "kinetic"
+    ]
+  },
+  {
+    "term": [
+      "化学势",
+      "Chemical potential"
+    ],
+    "intuition": [
+      "让少量碳从一个相进入另一个相，比较两边自由能的变化。",
+      "Move a small amount of carbon between phases and compare the changes of free energy."
+    ],
+    "mechanism": [
+      "组元 i 的化学势 μᵢ 是定温、定压及其他组元物质的量不变时，G 对 nᵢ 的偏导数，单位 J/mol。可交换组元达到平衡时在各相中化学势相等。",
+      "At fixed temperature, pressure and amounts of all other species, μᵢ is the partial derivative of G with respect to nᵢ in J/mol. Exchangeable species have equal chemical potentials across phases at equilibrium."
+    ],
+    "limit": [
+      "化学势相等允许两相浓度不同。比较时需统一参考态。",
+      "Equal chemical potentials allow unequal concentrations. Use a common reference state."
+    ],
+    "related": "atlas-2",
+    "refs": [
+      "thermo"
+    ]
+  },
+  {
+    "term": [
+      "相平衡",
+      "Phase equilibrium"
+    ],
+    "intuition": [
+      "在一定温度，两种成分不同的晶体可以长期共存。",
+      "Two crystals of different compositions can coexist at a given temperature."
+    ],
+    "mechanism": [
+      "相是具有统一结构和热力学性质的一部分。平衡要求热、力学及组元交换均无净驱动力。二元两相区的一条系线连接该温度下两相成分。",
+      "A phase is a region of consistent structure and thermodynamic character. At equilibrium there is no driving force for heat, mechanical or component exchange. A tie line joins coexisting binary compositions."
+    ],
+    "limit": [
+      "忽略曲率与应力。显微组织中可含多个相，同一种相也能出现在多个组织位置。",
+      "Curvature and stress are neglected. A microstructure may contain several phases and one phase may occur in several constituents."
+    ],
+    "related": "phase-diagram",
+    "refs": [
+      "thermo",
+      "steel"
+    ]
+  },
+  {
+    "term": [
+      "公切线",
+      "Common tangent"
+    ],
+    "intuition": [
+      "分成两相若能降低总自由能，均匀态就不是最稳定的状态。它仍可能因形核势垒而暂时保留。",
+      "If separation lowers total free energy, the homogeneous state can still persist as a metastable state behind a nucleation barrier."
+    ],
+    "mechanism": [
+      "定温定压下，以 B 的摩尔分数 x 为横轴画各相的摩尔吉布斯自由能。两相混合物的摩尔自由能沿两端点连线变化。与两条曲线相切且在整个区间不高于任何候选曲线的直线给出平衡共存成分。把直线延至 x = 0 和 x = 1，纵坐标分别为 μA 和 μB。",
+      "At fixed temperature and pressure, plot molar Gibbs energies against mole fraction x of B. A two-phase mixture lies on the chord between its phases. The tangent at coexistence lies on or below every candidate curve over the whole interval. Its values at x = 0 and x = 1 give μA and μB respectively."
+    ],
+    "limit": [
+      "在摩尔基准上作图。不能直接把质量百分比坐标与摩尔自由能混用。",
+      "Use a molar basis. Mass percent cannot simply replace mole fraction on this diagram."
+    ],
+    "related": "phase-diagram",
+    "refs": [
+      "thermo"
+    ]
+  },
+  {
+    "term": [
+      "吉布斯相律",
+      "Gibbs phase rule"
+    ],
+    "intuition": [
+      "固定压力下，两组元三相共存时没有可自由移动的温度。",
+      "At fixed pressure, three coexisting phases in a binary system leave no adjustable temperature."
+    ],
+    "mechanism": [
+      "自由度 F 统计不改变平衡相数时可独立改变的强度变量。定压二元体系有 F = 3 − P，P 为相数。三相共存时各相成分和温度均受约束。",
+      "Variance F counts independent intensive variables compatible with the phase count. At fixed pressure a binary system has F = 3 − P for P phases. Three phases fix temperature and phase compositions."
+    ],
+    "limit": [
+      "相量属于广延信息。三相反应进度还需热量、历史或额外相量条件约束。",
+      "Amounts are extensive. Three-phase progress needs heat, history or an additional amount constraint."
+    ],
+    "related": "phase-diagram",
+    "refs": [
+      "thermo",
+      "diagram"
+    ]
+  },
+  {
+    "term": [
+      "杠杆定律",
+      "Lever rule"
+    ],
+    "intuition": [
+      "整体成分靠近系线左端时，左边那一相通常占得更多。",
+      "When the overall composition lies near the left tie-line end, more of the left phase is present."
+    ],
+    "mechanism": [
+      "对质量百分比横轴，用总质量与组元质量守恒联立，得到相的质量分数等于对侧臂长除以全长。摩尔分数横轴则给出对应的摩尔比例。换算体积分数还需知道各相密度。",
+      "On a mass-percent axis, total and component mass balances give each mass fraction as opposite arm over full span. A mole-fraction axis yields molar proportions instead. Conversion to volume fractions also requires phase densities."
+    ],
+    "limit": [
+      "只对同温两端相异的两相系线直接成立。示意纹理的面积没有标定。",
+      "Use one temperature and two distinct end compositions. Illustrated texture areas carry no calibration."
+    ],
+    "related": "slow-cooling",
+    "refs": [
+      "thermo",
+      "steel"
+    ]
+  },
+  {
+    "term": [
+      "平衡与非平衡",
+      "Equilibrium and non-equilibrium"
+    ],
+    "intuition": [
+      "缓冷和急冷到同一温度，钢的组织可以完全不同。",
+      "Slow and rapid cooling to the same temperature can leave very different steels."
+    ],
+    "mechanism": [
+      "平衡计算比较可达状态的自由能。真实过程还受原子扩散、形核和界面迁移控制。局部极小值可让亚稳态在实验时间内保持。",
+      "Equilibrium compares admissible free energies. Real paths also depend on diffusion, nucleation and interface motion. A local minimum can retain a metastable state over experimental time."
+    ],
+    "limit": [
+      "相图上的平衡温度与实际升温、降温转变温度要分列记录。",
+      "Record equilibrium temperatures separately from transitions observed during heating and cooling."
+    ],
+    "related": "kinetics",
+    "refs": [
+      "thermo",
+      "kinetic",
+      "heat"
+    ]
+  }
+]

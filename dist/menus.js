@@ -59,7 +59,15 @@ export function createMenus(ctx) {
     if(!ensure(pop.contextFor(e.target))) {e.preventDefault();e.stopImmediatePropagation()}
   },true);
   function guarded(fn) {
-    return async (...args)=>{try {await fn(...args)} catch(e) {note(e.message)}};
+    return async (...args)=>{
+      const layer=pop.layer;
+      layer?.pane.querySelector('.error')?.remove();
+      try {await fn(...args)}
+      catch(e) {
+        if(layer && layer===pop.layer)pop.error(e.message);
+        else note(e.message);
+      }
+    };
   }
   function form(title,help) {
     const f=el('form');f.dataset.help=help;

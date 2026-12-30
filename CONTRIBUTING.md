@@ -6,4 +6,4 @@
 - 加入工艺时，从 Workshop.run 进入克隆事务。拒绝操作不能修改原件。先核对成分、质量、焓和材料场，再验证切分、复制、回收、保存恢复及旧版迁移。
 - 新数据应记录作者、链接、版本、许可、条件、单位、处理脚本与误差。量化模型需要预先冻结验证条件、独立留出和失败记录。手册必须写清适用范围。不要将示意数值当作材料设计参数。
 - 测量完整应用时使用相同浏览器、分辨率和测试路径，分开记录 CPU 时间、帧间隔和资源计数。避免同时运行其他浏览器负载。
-- 发布前检查 PR 与主线检查结果。按 main 完整 SHA 调度 Pages。以同一提交的 git archive ZIP 和网页包构建 SHA256SUMS。回下载后运行 `python scripts/verify_release.py DIRECTORY SHA`，再加 `--live` 比对 Pages。源码归档按同一 Git 版本与时区创建。
+- 发布前检查 PR 与主线检查结果。按 main 完整 SHA 调度 Pages。在干净的发行提交运行 `python scripts/package_release.py` 生成网页与源码 ZIP、RUN.txt 及 SHA256SUMS 并独立复建。核对历史版本时，校验与浏览器脚本接受如 `--version 0.14.0` 的参数。回下载后运行 `python scripts/verify_release.py DIRECTORY SHA`，再加 `--live` 比对 Pages。源码归档按同一 Git 版本与时区创建。

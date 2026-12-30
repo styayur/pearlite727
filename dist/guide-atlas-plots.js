@@ -1,6 +1,7 @@
 import ui from './guide-atlas-labels.json' with {type:'json'};
 import explanations from './guide-atlas-derivations.json' with {type:'json'};
 import {pair} from './i18n.js';
+import {modelProbe} from './chart-probe.js';
 
 const label=p=>pair(...p,true);
 const ns='http://www.w3.org/2000/svg';
@@ -61,33 +62,30 @@ function experiment(m,{doc,el,button},values) {
     input.value=String(m.start);
     update();
   });
+  const reading=(value,result)=>m.x+' = '+show(value)+' '+m.xUnit+'    →    '+m.lhs+' = '+show(result)+' '+m.yUnit;
+  const frame=el('div');
+  frame.append(svg);
+  const clear=modelProbe(svg,mark,x=>{
+    const value=sample(Math.round(n*between(0,1,(x-left)/(right-left))));
+    const result=m.value(value);
+    return {x:px(value),y:py(result),text:reading(value,result),value};
+  },value=>{input.value=String(value);update()});
   function update() {
+    clear();
     const value=between(m.min,m.max,+input.value);
     const result=m.value(value);
     const x=px(value),y=py(result);
     mark.setAttribute('cx',x);
     mark.setAttribute('cy',y);
     pointer.setAttribute('d','M'+left+' '+y+' H'+x+' V'+bottom);
-    output.textContent=m.x+' = '+show(value)+' '+m.xUnit+'    →    '+m.lhs+' = '+show(result)+' '+m.yUnit;
+    const text=reading(value,result);
+    if(output.textContent!==text)output.textContent=text;
+    input.setAttribute('aria-valuetext',text);
     values.set(m.id,value);
   }
   input.oninput=update;
-  function pick(e) {
-    const matrix=svg.getScreenCTM();
-    if(!matrix)return;
-    const point=svg.createSVGPoint();
-    point.x=e.clientX;
-    point.y=e.clientY;
-    const x=point.matrixTransform(matrix.inverse()).x;
-    input.value=String(sample(Math.round(n*between(0,1,(x-left)/(right-left)))));
-    update();
-  }
-  svg.addEventListener('pointermove',e=>{
-    if(e.pointerType==='mouse'||e.buttons===1)pick(e);
-  });
-  svg.addEventListener('click',pick);
   update();
-  plot.append(el('span',title),svg,output,prompt,reset,el('small',ui.figure));
+  plot.append(el('span',title),frame,output,prompt,reset,el('small',ui.figure));
   return plot;
 }
 

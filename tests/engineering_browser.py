@@ -129,7 +129,8 @@ def check(browser, engine, mobile):
     data = json.loads(dl.value.path().read_text(encoding='utf8'))
     assert data['record']['id'] == 'base' and data['run']['pass']
     assert data['run']['trace'][-1] == [0.2, 375]
-    assert data['run']['model'] == 'praxis-engineering-1'
+    model = page.evaluate("async () => (await import('./engineering-input.js')).version")
+    assert model and data['run']['model'] == data['record']['model'] == model
     assert data['run']['workpieceId'] == 'trial-base-727-r8'
     assert data['run']['sources'] and data['run']['steps'][-1]['op'] == 'service'
     loc('[data-record=pick]').select_option('1')

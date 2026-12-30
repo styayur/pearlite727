@@ -134,13 +134,13 @@ function axisControl(parent,label,unit,min,max,step,change) {
   };
 }
 
-export function phaseFigure(host,item,coordinate,onProbe) {
+export function phaseFigure(host,item,coordinate,onProbe,saved) {
   const doc=host.ownerDocument, win=doc.defaultView;
   host.dataset.localized='';
   const tr=(zh,en)=>pair(zh,en,zh.length<12);
   const specimen=specimenFor(item);
-  let c=specimen?.recipe.carbon??CONST.C_EUTECTOID;
-  let t=specimen?.thermal.temperature??CONST.T_EUTECTOID;
+  let c=saved?.c??specimen?.recipe.carbon??CONST.C_EUTECTOID;
+  let t=saved?.t??specimen?.thermal.temperature??CONST.T_EUTECTOID;
   let path, pathC, frame=0, last, holdUntil=0;
   const bar=element(host,'div','','pd-bar');
   const reset=button(bar,'',()=>chart.draw(views.full));
@@ -151,7 +151,7 @@ export function phaseFigure(host,item,coordinate,onProbe) {
   });
   const lang=button(bar,'',()=>setLanguage(mode==='en'?'zh':'en'));
   const graph=element(host,'div','','pg-plot pd-plot');
-  let locked;
+  let locked=saved?.locked;
   const chart=mountChart(graph,'Fe–Fe₃C',selectPoint,view=>{
     preset.value=Object.keys(views).find(k=>views[k]===view)??'custom';
   },hit=>reader.preview(hit));
@@ -296,5 +296,19 @@ export function phaseFigure(host,item,coordinate,onProbe) {
   const refresh=()=>{localize();update()};
   doc.addEventListener('pearlite-language',refresh);
   refresh();
-  return ()=>{reader.dispose();lesson.dispose();track?.dispose();stop();doc.removeEventListener('pearlite-language',refresh);doc.removeEventListener('visibilitychange',hidden);chart.dispose()};
+  if(saved){
+    chart.draw(saved.view);
+    reader.restore(saved.reader);
+    lesson.restore(saved.lesson);
+  }
+  function dispose(){
+    reader.dispose();lesson.dispose();track?.dispose();stop();
+    doc.removeEventListener('pearlite-language',refresh);
+    doc.removeEventListener('visibilitychange',hidden);
+    chart.dispose();
+  }
+  // Retain only values and stable phase-map records for the current guide
+  // session. Never resume a cooling timer or keep a detached figure alive.
+  dispose.snapshot=()=>({c,t,locked,view:chart.view,reader:reader.snapshot(),lesson:lesson.snapshot()});
+  return dispose;
 }

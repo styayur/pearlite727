@@ -1,0 +1,208 @@
+[
+  {
+    "term": [
+      "应力与应变",
+      "Stress and strain"
+    ],
+    "intuition": [
+      "同一拉力作用在细棒和粗棒上，细棒单位面积分担的力更大。",
+      "Under equal tension a thin rod carries more force per unit area than a thick one."
+    ],
+    "mechanism": [
+      "工程应力用轴向力除以初始面积，工程应变用伸长除以初始标距。前者衡量名义内力强度，后者无量纲，便于比较不同长度的试样。",
+      "Engineering stress divides axial force by original area. Engineering strain divides extension by original gauge length. The latter is dimensionless, allowing specimens of different lengths to be compared."
+    ],
+    "limit": [
+      "轴向平均值不能描述缺口峰值。工程应力也不直接等于颈缩区真实应力。",
+      "An axial average misses notch peaks. Engineering stress does not give local true stress in a neck."
+    ],
+    "related": "praxis",
+    "refs": [
+      "stressstrain",
+      "mechanics"
+    ]
+  },
+  {
+    "term": [
+      "弹性与塑性",
+      "Elasticity and plasticity"
+    ],
+    "intuition": [
+      "卸载后恢复的是弹性部分，保留下来的形状变化提示塑性变形。",
+      "Elastic deformation recovers on unloading. A permanent shape change suggests plastic flow."
+    ],
+    "mechanism": [
+      "晶格间距的小幅可逆改变产生弹性响应。金属中位错滑移可留下永久剪切。卸载斜率和残余应变能帮助区分两者。",
+      "Small reversible changes of lattice spacing give elastic response. Dislocation glide in metals can leave permanent shear. Unloading slope and residual strain help separate the contributions."
+    ],
+    "limit": [
+      "黏弹性材料可延迟恢复。立即读到的残余变形不一定全部永久。",
+      "Viscoelastic materials can recover slowly. An immediate offset need not all be permanent."
+    ],
+    "related": "plasticity",
+    "refs": [
+      "mechanics",
+      "physical"
+    ]
+  },
+  {
+    "term": [
+      "屈服与抗拉强度",
+      "Yield and ultimate tensile strength"
+    ],
+    "intuition": [
+      "开始明显永久变形和达到最大拉力，通常是两个不同的时刻。",
+      "Substantial permanent deformation and maximum load usually occur at different times."
+    ],
+    "mechanism": [
+      "没有清晰屈服平台时可用规定塑性延伸强度，例如 0.2% 偏移法。抗拉强度是最大拉力除以初始面积，延性试样此后可出现集中颈缩。",
+      "When no clear yield plateau exists a proof stress such as the 0.2% offset value can be specified. Ultimate strength divides peak load by original area. Local necking may follow in ductile specimens."
+    ],
+    "limit": [
+      "应标明屈服判据。断裂时工程应力可能低于抗拉强度。",
+      "Report the yield criterion. Engineering fracture stress can be below ultimate strength."
+    ],
+    "related": "praxis",
+    "refs": [
+      "stressstrain",
+      "mechanics"
+    ]
+  },
+  {
+    "term": [
+      "硬度",
+      "Hardness"
+    ],
+    "intuition": [
+      "压头在相同载荷下留下更小的压痕，通常说明局部更难压入。",
+      "A smaller indentation under equal force generally indicates greater local resistance to penetration."
+    ],
+    "mechanism": [
+      "维氏法使用金刚石正四棱锥，测量卸载后两条对角线并取平均。载荷和压痕面积决定硬度数值，表层状态会影响结果。",
+      "Vickers testing uses a diamond square pyramid. Average both diagonals after unloading. Load and indentation area determine the hardness number, which can reflect surface condition."
+    ],
+    "limit": [
+      "须报告标尺和载荷。硬度与强度的换算依材料和状态而定，不能据此直接给出韧性。",
+      "Report scale and load. Conversion to strength depends on material and condition. Hardness alone cannot establish toughness."
+    ],
+    "related": "contact",
+    "refs": [
+      "astm",
+      "vickers"
+    ]
+  },
+  {
+    "term": [
+      "韧性",
+      "Toughness"
+    ],
+    "intuition": [
+      "有的试样断裂前能吸收大量能量，即使它的硬度并不突出。",
+      "A specimen may absorb considerable energy before breaking without exceptional hardness."
+    ],
+    "mechanism": [
+      "单轴试验的工程应力–工程应变曲线下方面积表示单位原始体积吸收的功。缺口冲击试验由摆锤势能损失扣除摩擦与空气阻力损失得到吸收能。温度和加载速率都会影响结果。",
+      "The area under an engineering stress–strain curve gives work per original volume. A notched impact test determines absorbed energy from the pendulum’s loss of potential energy after correcting for friction and air resistance. Temperature and loading rate matter."
+    ],
+    "limit": [
+      "冲击吸收能用 J 表示，与裂纹扩展阻力对应的断裂韧度是不同量。",
+      "Absorbed impact energy in J differs from the fracture toughness used for crack resistance."
+    ],
+    "related": "praxis",
+    "refs": [
+      "impact",
+      "mechanics"
+    ]
+  },
+  {
+    "term": [
+      "疲劳",
+      "Fatigue"
+    ],
+    "intuition": [
+      "每次载荷都不足以一次拉断零件，许多次循环后却可能出现裂纹。",
+      "A load too small to break a part once can produce a crack after repeated cycles."
+    ],
+    "mechanism": [
+      "循环滑移能在表面形成微裂纹，缺口和腐蚀坑会提高局部应力。裂纹逐渐扩展，剩余截面最终可能快速断裂。",
+      "Cyclic slip can initiate surface cracks. Notches and pits increase local stress. As a crack grows the remaining section may eventually fracture rapidly."
+    ],
+    "limit": [
+      "寿命曲线需匹配应力比、表面、环境与试样尺度，外推存在离散性。",
+      "Life curves must match stress ratio, finish, environment and scale. Scatter limits extrapolation."
+    ],
+    "related": "atlas-12",
+    "refs": [
+      "fatigue",
+      "mechanics"
+    ]
+  },
+  {
+    "term": [
+      "蠕变",
+      "Creep"
+    ],
+    "intuition": [
+      "持续载荷不变，高温下零件仍可能逐渐伸长。",
+      "A hot component can keep extending under a sustained load."
+    ],
+    "mechanism": [
+      "持续应力下随时间积累的变形称为蠕变。位错攀移、扩散和晶界滑动可在不同温度与应力范围主导。蠕变速率可能先降低、近似稳定，最后因损伤而上升。",
+      "Creep is time-dependent deformation under sustained stress. Climb, diffusion or grain-boundary sliding can dominate at different temperatures and stresses. The rate may fall, level off and then rise with damage."
+    ],
+    "limit": [
+      "三阶段并非总能观察到。不能用室温短时拉伸替代长期高温试验。",
+      "All three stages need not appear. Short room-temperature tension cannot replace a long high-temperature test."
+    ],
+    "related": "atlas-2",
+    "refs": [
+      "mechanics",
+      "kinetic"
+    ]
+  },
+  {
+    "term": [
+      "断裂",
+      "Fracture"
+    ],
+    "intuition": [
+      "有尖锐裂纹的试件，即使平均应力不高，裂尖附近也可能严重变形。",
+      "A sharp crack can produce intense local deformation even at modest mean stress."
+    ],
+    "mechanism": [
+      "延性断裂常涉及微孔形核、长大和连接。脆性断裂可沿特定晶面快速扩展。裂纹尺寸、取向和约束决定局部驱动力。",
+      "Ductile fracture often involves void nucleation, growth and linking. Brittle cracks may advance rapidly on particular planes. Crack size, orientation and constraint govern local driving force."
+    ],
+    "limit": [
+      "线弹性断裂力学要求裂尖塑性区足够小。仅靠断口颜色无法判定机制。",
+      "Linear elastic fracture mechanics requires small-scale yielding. Fracture colour alone cannot identify a mechanism."
+    ],
+    "related": "atlas-12",
+    "refs": [
+      "mechanics"
+    ]
+  },
+  {
+    "term": [
+      "残余应力",
+      "Residual stress"
+    ],
+    "intuition": [
+      "即使夹具已经松开，切去一层金属仍可能让零件翘曲。",
+      "Removing a surface layer can warp a part even after the clamps are released."
+    ],
+    "mechanism": [
+      "不均匀塑性、热收缩或相变使不同区域的自由应变不相容。约束留下自平衡应力，切削或开槽会打破原有平衡。",
+      "Uneven plasticity, thermal contraction or transformation creates incompatible free strains. Constraint leaves self-equilibrating stresses. Cutting or slotting redistributes them."
+    ],
+    "limit": [
+      "自由零件的合力和合矩可为零，局部应力仍可很大。定量值需测量或经过验证的模型。",
+      "A free part may carry large local stresses with zero resultant force and moment. Values need measurement or a validated model."
+    ],
+    "related": "atlas-6",
+    "refs": [
+      "mechanics",
+      "expansion"
+    ]
+  }
+]

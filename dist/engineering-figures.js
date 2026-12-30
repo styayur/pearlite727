@@ -45,7 +45,7 @@ export function section(run,s,label){
     body+=s.teeth?path(gearShape(z,radius),part,edge,layer?3:1.5):disc(115,106,radius,part);
     if(s.rough)body+=disc(115,106,bore,paper);
     if(s.assembled)body+=disc(115,106,bore-2,'#adc2b6');
-    body+=line(14,106,215,106,muted,'14 4 2 4')+line(115,11,115,200,muted,'14 4 2 4');
+    body+=line(14,106,215,106,muted,'14 4 2 4')+line(115,11,115,195,muted,'14 4 2 4');
     const width=60+p.length*.53,x=365-width/2;
     for(const y of [46,126]){
       body+=rect(x,y,width,40,part)+hatching(x,y,width,40);
@@ -53,8 +53,8 @@ export function section(run,s,label){
     }
     if(s.assembled)body+=rect(247,91,234,30,'#bfd5c5');
     body+=line(235,106,488,106,muted,'14 4 2 4')+horizontal(x,x+width,36,'b '+p.length+' mm')+
-      text(365,190,layer?'δ '+num(s.caseLeft)+' mm':'Ø '+num(s.bore??p.basic,3)+' mm')+
-      text(115,204,s.teeth?'z '+z+'   ·   m '+m+' mm':'Ø '+num(pitch+2*m)+' mm');
+      text(365,219,layer?'δ '+num(s.caseLeft)+' mm':'Ø '+num(s.bore??p.basic,3)+' mm')+
+      text(115,219,s.teeth?'z '+z+'   ·   m '+m+' mm':'Ø '+num(pitch+2*m)+' mm');
   }else if(id==='base'){
     const width=225+p.length*1.1,x=250-width/2,h=1.8*d,y=130-h;
     const rise=(s.drift??s.flatness??0)*.6;
@@ -87,13 +87,13 @@ export function section(run,s,label){
         }
       }
       body+=line(x-18,105,x+rod+26,105,muted,'14 4 2 4');
-      if(shaft&&s.served)body+=path('M30 64q24 44 0 82m-2 -12 2 12 10 -5', 'none',rust,2)+text(38,164,p.torque+' N·m','start',rust);
+      if(shaft&&s.served)body+=path('M30 64q24 44 0 82m-2 -12 2 12 10 -5', 'none',rust,2)+text(38,180,p.torque+' N·m','start',rust);
     }
     const a=shaft?x:cx;
-    body+=horizontal(a,shaft?x+rod:cx+collar,32,'L '+p.length+' mm')+
-      text(250,193,'Ø '+num(d,3)+' mm'+(gap==null?'':'     ·     Δ '+num(gap)+' µm'));
+    body+=horizontal(a,shaft?x+rod:cx+collar,26,'L '+p.length+' mm')+
+      text(250,216,'Ø '+num(d,3)+' mm'+(gap==null?'':'     ·     Δ '+num(gap)+' µm'));
   }
-  return svg(body,label);
+  return svg('<g font-size="20">'+body+'</g>',label,234);
 }
 export function plotData(run,kind){
   const p=run.params;
@@ -109,10 +109,15 @@ export function probePoint(data,fraction){
 }
 const left=84, right=427;
 export const plotFraction=x=>(x-left)/(right-left);
-export function chart(data,label,fraction=null){
+export function plotScale(data){
   const {points}=data;
   const xmax=points.at(-1)[0]||1,ymax=Math.max(1,...points.map(q=>q[1]));
   const x=u=>left+(right-left)*u/xmax,y=v=>172-136*v/ymax;
+  return {x,y,xmax,ymax};
+}
+export function chart(data,label,fraction=null){
+  const {points}=data;
+  const {x,y,xmax,ymax}=plotScale(data);
   let body='';
   for(let i=0;i<=4;i++){
     const value=ymax*i/4;
@@ -124,7 +129,8 @@ export function chart(data,label,fraction=null){
   for(const [u,v] of points)body+=disc(x(u),y(v),3.2,paper);
   if(fraction!==null){
     const point=probePoint(data,fraction);
-    body+=line(x(point.x),32,x(point.x),172,rust,'5 4')+disc(x(point.x),y(point.y),4.5,rust,paper);
+    body+='<g class="eng-reading">'+line(x(point.x),32,x(point.x),172,rust,'5 4')+
+      disc(x(point.x),y(point.y),4.5,rust,paper)+'</g>';
   }
   return svg(body,label);
 }

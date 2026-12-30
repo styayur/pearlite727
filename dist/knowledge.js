@@ -41,7 +41,7 @@ export function discover(host) {
   function draw() {
     section.replaceChildren();
     const words=search.value.trim().normalize('NFKC').toLowerCase().split(/\s+/);
-    for(const t of glossary.filter(t=>termMatches(t,words))) {
+    for(const t of (search.value.trim()?glossary.filter(t=>termMatches(t,words)):glossary)) {
       const row=element(section,'details');
       const summary=element(row,'summary',t.name);
       summary.append(' · ',t.plain);

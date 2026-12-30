@@ -16,10 +16,23 @@
 | 力学与海水暴露 | [Roylance](https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/pages/modules/) · [Dexter](https://doi.org/10.31399/asm.hb.v13c.a0004105) | 应力度量、疲劳与腐蚀的影响因素，不推算实际船用设备安全寿命。 |
 | 计量与标准 | [NIST TN 1297](https://doi.org/10.6028/NIST.tn.1297) · [ISO 286-1](https://www.iso.org/standard/45975.html) · [ISO 286-2](https://www.iso.org/standard/54915.html) · [ISO 1101](https://www.iso.org/standard/66777.html) · [GB/T 1800.1](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=B2EA3A6454B903DCF466A0CE16F2ED26) · [ASTM E92](https://store.astm.org/standards/e92) | 公开范围与版本、测量不确定度及方法边界。生产验收应查图纸指定版本及其完整要求。 |
 
+## 关键算例的核对位置
+
+| 现场问题 | 原始资料 | 应用时的限制 |
+| --- | --- | --- |
+| 为什么公切线确定共存成分 | [MIT 3.012 第 17 讲，第 3–5、9 页](https://ocw.mit.edu/courses/3-012-fundamentals-of-materials-science-fall-2005/e4abb04acc7a7b31d1c0964d8caa225f_lec17t.pdf#page=3) | 同温、同压且使用一致的摩尔基准。铁碳图的质量百分数需另按质量守恒解释 |
+| 扩散方向与临界半径如何推导 | [MIT 3.205 第 2 讲，第 2 页](https://ocw.mit.edu/courses/3-205-thermodynamics-and-kinetics-of-materials-fall-2006/lecture02_slides.pdf#page=2) · [第 7 讲，第 9 页](https://ocw.mit.edu/courses/3-205-thermodynamics-and-kinetics-of-materials-fall-2006/lecture07_slides.pdf#page=9) | 常量扩散系数与球形晶核分别是两项算例的假设 |
+| 钢件能否淬透 | [剑桥 DoITPoMS 端淬试验](https://www.doitpoms.ac.uk/tlplib/jominy/printall.php) · [TWI 热处理术语](https://www.twi-global.com/technical-knowledge/job-knowledge/heat-treatment-of-welded-joints-part-1-114) | 比较成分、截面和冷却条件。焊接资料用于区分工序，未提取热处理制度 |
+| 摆锤势能损失是否全被试样吸收 | [NIST TN 2158，第 3 节，PDF 第 10 页](https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.2158.pdf#page=10) | 实测吸收能需校正摩擦和空气阻力。报告仅给出忽略损失的势能差 |
+| 怎样复算圆轴剪应力与线性疲劳损伤 | [Roylance，扭转，第 7–9 页](https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/0e0845a9e3abe430080eaffb0c5015ba_MIT3_11F99_torsion.pdf#page=8) · [疲劳，第 4–6 页](https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/f678e01017186c53d45845ad93c07938_MIT3_11F99_fatigue.pdf#page=5) | 局部应力系数与单级寿命均为指定输入，线性叠加忽略加载顺序 |
+| 为什么分辨力分量不能替代整份测量预算 | [NIST TN 1297，第 5 节](https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-5-combined-standard-uncertainty) | 标准不确定度合成需考虑灵敏系数与协方差。手册假设两输入不相关且灵敏系数均为一 |
+
+2026-12-30 复核时，旧 `heatlab` 讲义地址返回 HTTP 404。热处理和冲击试验改用独立资料 `jominy`、`heat-cycle`、`impact`。[铸铁章节](https://doi.org/10.31399/asm.hb.v01.a0009206)的 ASM 推荐引文使用卷年 1990，章节页和 Crossref 标注 2014-01-01。书目分别保留卷年和章节日期。
+
 ## 数据层级
 
 1. 教材中的推导和图解由项目自行编写。课堂系数仅用于改变变量、核对量纲与复算手算值。原始图片、课件、标准条文及整表未打包。
-2. `fe-fe3c-teaching-v2` 沿用项目同一套质量百分比坐标，取共析 0.76 wt% C、727 °C，渗碳体端点 6.67 wt% C。高碳端采用 1252 °C 的亚稳估值，另有 1227 °C 的评估。Okamoto 表 1 含原子百分比，若需比较应先统一成分基准。详见[原始定义](../dist/science.js)与[相图说明](PHASE-PRAXIS.md)。
+2. `fe-fe3c-teaching-v2` 沿用项目同一套质量百分比坐标，取共析 0.76 wt% C、727 °C，渗碳体端点 6.67 wt% C。[Iowa State 讲义第 29 页](https://faculty.sites.iastate.edu/tec/files/inline-files/L19%20-%20Phase%20Equilibria%205.pdf#page=29)标注的渗碳体端点为 6.70 wt% C，读图时应留意两套坐标的差别。高碳端采用 1252 °C 的亚稳估值，另有 1227 °C 的评估。Okamoto 表 1 含原子百分比，若需比较应先统一成分基准。详见[原始定义](../dist/science.js)与[相图说明](PHASE-PRAXIS.md)。
 3. `data` 指已有的第三方实验数据集，`paper` 指研究论文。仅在已收录的单条实验曲线内部插值。保留 CC BY 4.0 归属、重采样说明和未通过的留出验证。任何算例的可调参数均不能填补记录之外的实验点。见[数据规范](DATA-POLICY.md)。
 4. 一个资料可在线阅读，不意味着图文可随软件再分发。书目中的 CC BY-NC-SA、CC BY-NC 等条目只链接来源。不得把这些资源的文字或图像视为项目 MIT 或 AGPL 授权的一部分。各路径和依赖见[许可说明](../LICENSING.md)。
 

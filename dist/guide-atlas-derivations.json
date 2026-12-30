@@ -27,12 +27,12 @@
       "Density from a unit cell"
     ],
     "assume": [
-      "取理想 BCC 单质，N = 2，算例摩尔质量 M = 55.845 g/mol。阿伏伽德罗常数 Nₐ = 6.02214076 × 10²³ mol⁻¹。",
-      "Use an ideal BCC element with N = 2 and example molar mass M = 55.845 g/mol. The Avogadro constant is 6.02214076 × 10²³ mol⁻¹."
+      "取理想 BCC 单质，N = 2，算例摩尔质量 M = 55.845 g/mol。阿伏伽德罗常数 N_A = 6.02214076 × 10²³ mol⁻¹。",
+      "Use an ideal BCC element with N = 2 and example molar mass M = 55.845 g/mol. The Avogadro constant N_A is 6.02214076 × 10²³ mol⁻¹."
     ],
     "derive": [
-      "一个原子的平均质量是 M/Nₐ。乘 N 得每胞质量，再除以晶胞体积。晶格常数 a 以 nm 输入，先乘 10⁻⁷ 变成 cm 再立方。",
-      "M/Nₐ gives mean mass per atom. Multiply by N for cell mass and divide by cell volume. Convert the lattice parameter a from nm to cm using 10⁻⁷ before cubing."
+      "一个原子的平均质量是 M/N_A。乘 N 得每胞质量，再除以晶胞体积。晶格常数 a 以 nm 输入，先乘 10⁻⁷ 变成 cm 再立方。",
+      "M/N_A gives mean mass per atom. Multiply by N for cell mass and divide by cell volume. Convert the lattice parameter a from nm to cm using 10⁻⁷ before cubing."
     ],
     "worked": [
       "给定 a = 0.2866 nm，代入得 ρ ≈ 7.878 g/cm³。",
@@ -61,8 +61,8 @@
       "For Δc = −50 mol/m³, J = +5 × 10⁻⁶ mol/(m²·s), toward the right."
     ],
     "pitfall": [
-      "负号取决于梯度约定。浓度曲线弯曲时，端点差只给平均梯度。",
-      "The sign depends on the gradient convention. Endpoints give only a mean gradient for a curved profile."
+      "正扩散系数下，负号表示通量与浓度梯度反向。反转坐标轴时，两者的符号同时改变。曲线两端之差除以厚度只给出平均梯度。",
+      "For positive diffusivity, the minus sign means flux opposes the concentration gradient. Reversing the axis reverses both signs. Endpoint difference divided by thickness gives only a mean gradient."
     ]
   },
   "fick": {
@@ -119,8 +119,8 @@
       "Within one material, condition and grain-size interval, assume intercept σ₀ = 100 MPa and slope k = 300 MPa·√µm with mean diameter d in µm."
     ],
     "derive": [
-      "把一系列屈服强度 σ_y 对 1/√d 作图并拟合直线。晶界阻碍滑移为理解强化提供线索，但拟合本身不能证明唯一的指数或机制。",
-      "Fit measured yield stress against 1/√d. Boundary resistance to slip motivates strengthening, but a fit does not establish a unique exponent or mechanism."
+      "实验中可将同一种材料的屈服强度 σ_y 对 1/√d 作图并拟合直线。此算例直接指定系数，4–100 µm 是演示区间。拟合本身不能证明唯一的指数或机制。",
+      "Experiments can fit the yield stress of one material against 1/√d. This example assumes coefficients and illustrates 4–100 µm. A fit does not establish a unique exponent or mechanism."
     ],
     "worked": [
       "d = 25 µm 时，100 + 300/5 = 160 MPa。",
@@ -237,8 +237,8 @@
       "At 10 s, Y = 1 and X ≈ 0.6321. Half-time is √(ln 2/0.01) ≈ 8.33 s."
     ],
     "pitfall": [
-      "这是假设算例。MC-2-2 的平台与留出误差不支持直接套用，实测记录仅供比较。",
-      "This synthetic case cannot reproduce the MC-2-2 plateaus reliably in held-out trials. Measured records are for comparison."
+      "本算例设定了完全转变的极限，未用 MC-2-2 标定。部分实测曲线在 50% 以下便进入平台，不能用这个半转变时间代替实测值。",
+      "The assumed limit is complete transformation. This exercise was never fitted to MC-2-2. Some measured traces plateau below 50%, so the example half-time cannot replace an observation."
     ]
   },
   "diffusion": {
@@ -379,8 +379,8 @@
       "Vickers impression geometry"
     ],
     "assume": [
-      "设对面夹角 136° 的理想金刚石棱锥，试验力 F = 98.07 N，d 为卸载后两条对角线的平均值，单位 mm。",
-      "Use an ideal diamond pyramid of 136° between opposite faces, force F = 98.07 N and mean residual diagonal d in mm."
+      "假设理想金刚石棱锥对面夹角 136°，试验力 F = 98.07 N，卸载后留下正方形压痕。两条等长的对角线取平均值 d，单位 mm。",
+      "Assume a diamond pyramid with 136° between opposite faces, force F = 98.07 N and a square residual impression. Its two equal diagonals have mean length d in mm."
     ],
     "derive": [
       "四个三角形的斜面面积之和为 d²/(2 sin 68°)。用 kgf 表示的力除以该面积，代入 1 kgf = 9.80665 N 后系数约为 0.1891。",
@@ -401,8 +401,8 @@
       "Longitudinal stiffness of a fibre composite"
     ],
     "assume": [
-      "理想平行连续纤维与基体完全粘结，受轴向小载荷。设模量 70 和 4 GPa，纤维体积分数为 Vᶠ。",
-      "Assume parallel continuous fibres bonded perfectly to a matrix under small axial load. Their moduli are 70 and 4 GPa and fibre volume fraction is Vᶠ."
+      "理想平行连续纤维与基体完全粘结，受轴向小载荷。设纤维模量 E_f = 70 GPa，基体模量 E_m = 4 GPa，纤维体积分数为 V_f。",
+      "Assume parallel continuous fibres bonded perfectly to a matrix under small axial load. Fibre modulus E_f = 70 GPa, matrix modulus E_m = 4 GPa and fibre volume fraction is V_f."
     ],
     "derive": [
       "同应变时两相应力分别是各自模量乘应变。对截面合力求和再除总面积，利用均匀平行纤维的面积比等于体积比，约去应变。",

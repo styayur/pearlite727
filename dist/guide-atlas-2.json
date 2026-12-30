@@ -1,0 +1,184 @@
+[
+  {
+    "term": [
+      "空位与间隙原子",
+      "Vacancies and interstitials"
+    ],
+    "intuition": [
+      "原子离开正常格点会留下空位，额外原子也可挤在格点之间。",
+      "An atom leaving a regular site creates a vacancy. Another atom may occupy a gap between sites."
+    ],
+    "mechanism": [
+      "空位形成耗能，但增加可实现的微观排列数。升温通常提高平衡空位浓度，使邻近原子有更多机会换位。间隙原子会引起周围晶格畸变。",
+      "A vacancy costs energy but increases the number of possible configurations. Heating usually raises equilibrium vacancy concentration and opens more paths for exchanges. Interstitials distort neighbouring sites."
+    ],
+    "limit": [
+      "淬冷可能冻结超额空位，不能直接套用室温平衡值。",
+      "Rapid cooling can retain excess vacancies, invalidating a room-temperature equilibrium estimate."
+    ],
+    "related": "solutions",
+    "refs": [
+      "kinetic",
+      "thermo"
+    ]
+  },
+  {
+    "term": [
+      "置换与间隙固溶",
+      "Substitutional and interstitial solutions"
+    ],
+    "intuition": [
+      "黄铜中的锌占据部分铜位，钢中的碳则能进入铁原子间的空隙。",
+      "Zinc takes some copper sites in single-phase brass. Carbon in steel can occupy gaps between iron atoms."
+    ],
+    "mechanism": [
+      "固溶体保持一种母相结构。置换溶质占正常格点，间隙溶质占晶格孔隙。尺寸与化学作用都会影响溶解度和迁移势垒。",
+      "A solid solution retains one host structure. Substitutional solutes sit on regular sites and interstitial ones in lattice gaps. Size and chemical interactions affect solubility and migration barriers."
+    ],
+    "limit": [
+      "超过平衡固溶度可能析出第二相。名义含碳量不等于固溶碳量。",
+      "A second phase may precipitate above equilibrium solubility. Bulk carbon includes carbon outside solution."
+    ],
+    "related": "solutions",
+    "refs": [
+      "physical",
+      "kinetic"
+    ]
+  },
+  {
+    "term": [
+      "刃型与螺型位错",
+      "Edge and screw dislocations"
+    ],
+    "intuition": [
+      "滑移可以从一条线附近逐步发生，无需整层原子同时换位。",
+      "Slip can advance locally near a line without a whole plane changing neighbours at once."
+    ],
+    "mechanism": [
+      "位错是晶格中的线缺陷。刃型位错可看成多出半个原子面，其边缘附近有拉压区。螺型位错周围的原子面绕位错线形成螺旋台阶。",
+      "A dislocation is a line defect. An edge dislocation terminates an extra half-plane with local tension and compression. Around a screw dislocation the planes form a helical ramp."
+    ],
+    "limit": [
+      "实际弯曲的位错线常同时包含两种分量。图中的台阶不能表示真实芯区结构。",
+      "A curved line often has mixed character. The step picture does not resolve the atomic core."
+    ],
+    "related": "plasticity",
+    "refs": [
+      "physical",
+      "plastic"
+    ]
+  },
+  {
+    "term": [
+      "柏氏矢量",
+      "Burgers vector"
+    ],
+    "intuition": [
+      "沿晶格走一圈，若绕住一条位错，同样的步数可能无法闭合。",
+      "Walk a lattice circuit. The same sequence of steps can fail to close if it surrounds a dislocation."
+    ],
+    "mechanism": [
+      "按约定比较有缺陷晶体与完整晶体中的回路，闭合差给出柏氏矢量 b。它和平行的位错线构成纯螺型，和垂直的位错线构成纯刃型。",
+      "Compare corresponding circuits in defective and perfect crystals using a fixed convention. Their closure failure gives the Burgers vector b. A parallel line is pure screw and a perpendicular one pure edge."
+    ],
+    "limit": [
+      "须固定线方向、绕行和闭合约定。反转约定会改符号，不能只凭图面左右判断正负。",
+      "Fix line sense, circuit and closure conventions. Reversing the convention can change the sign."
+    ],
+    "related": "strengthening",
+    "refs": [
+      "physical"
+    ]
+  },
+  {
+    "term": [
+      "晶界",
+      "Grain boundaries"
+    ],
+    "intuition": [
+      "两个取向不同的晶粒相遇，界面上的排列必须彼此协调。",
+      "Where differently oriented grains meet, the atomic arrangements must accommodate each other."
+    ],
+    "mechanism": [
+      "同相晶界分隔取向不同的晶体。局部结构与体内不同，常阻碍滑移传递，也可能提供较快的扩散路径。晶界迁移能降低总界面能。",
+      "A same-phase grain boundary separates different orientations. Local structure can obstruct slip transfer and offer faster diffusion paths. Boundary migration can reduce total interfacial energy."
+    ],
+    "limit": [
+      "晶界性质取决于取向差和界面结构。相界还分隔不同的相。",
+      "Boundary properties depend on misorientation and structure. A phase boundary separates distinct phases."
+    ],
+    "related": "grain-size",
+    "refs": [
+      "physical",
+      "kinetic"
+    ]
+  },
+  {
+    "term": [
+      "扩散机制",
+      "Diffusion mechanisms"
+    ],
+    "intuition": [
+      "每次跳跃看似无序，一群原子却可从高浓度侧向低浓度侧净迁移。",
+      "Individual jumps look disordered, yet many atoms may move in net from high to low concentration."
+    ],
+    "mechanism": [
+      "置换原子常借邻近空位跳跃，间隙原子可在可用间隙间跳跃。化学势梯度提供驱动力，温度改变越过迁移势垒的概率。",
+      "Substitutional atoms often jump into vacancies. Interstitials hop between available gaps. A chemical potential gradient drives transport, and temperature affects barrier crossing."
+    ],
+    "limit": [
+      "强相互作用或多组元耦合时，浓度梯度本身未必给出通量方向。",
+      "Strong interactions or multicomponent coupling can make concentration alone misleading about flux direction."
+    ],
+    "related": "atlas-3",
+    "refs": [
+      "kinetic"
+    ]
+  },
+  {
+    "term": [
+      "菲克定律",
+      "Fick’s laws"
+    ],
+    "intuition": [
+      "穿过一小层左面的原子比离开右面的多，这一层就会积累原子。",
+      "When more atoms enter a thin layer than leave it, the layer gains atoms."
+    ],
+    "mechanism": [
+      "一维等温扩散中，若扩散系数 D 为正常数，通量 J 与浓度梯度反向。第一定律 J = −D∂c/∂x 与局部守恒联立，给出无源介质中的第二定律。",
+      "For isothermal diffusion in one dimension with constant positive diffusivity D, flux opposes the concentration gradient. Combining J = −D∂c/∂x with local conservation gives the second law for a source-free medium."
+    ],
+    "limit": [
+      "需要初始分布和边界条件。稳态可以有非零通量。若 D 随位置变化，对 D∂c/∂x 的整体求导。",
+      "A solution needs initial and boundary conditions. Steady flow can be nonzero. For spatially variable D, differentiate the entire product D∂c/∂x."
+    ],
+    "related": "atlas-6",
+    "refs": [
+      "kinetic"
+    ]
+  },
+  {
+    "term": [
+      "强化机制",
+      "Strengthening mechanisms"
+    ],
+    "intuition": [
+      "给位错增加障碍，继续塑性变形就需要更大的外力。",
+      "Adding obstacles to dislocation motion raises the load needed to continue plastic flow."
+    ],
+    "mechanism": [
+      "冷作增加位错间阻碍。晶界限制滑移，溶质的弹性畸变与位错相互作用，细小析出物可被切过或迫使位错绕行。",
+      "Cold work increases interactions among dislocations. Boundaries interrupt slip, solute strain fields interact with dislocations and fine precipitates can be cut or bypassed."
+    ],
+    "limit": [
+      "机制之间可能耦合。不能把四种教学增量直接相加来预测屈服强度或韧性。",
+      "Mechanisms may interact. Summing four classroom increments cannot predict yield stress or toughness."
+    ],
+    "related": "strengthening",
+    "refs": [
+      "physical",
+      "plastic",
+      "hall"
+    ]
+  }
+]

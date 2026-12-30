@@ -304,13 +304,13 @@ function cctValue(curve, seconds) {
   return [points.at(-2), points.at(-1)];
 }
 
-export function mountFigure(host, kind, item, sampleIndex, coordinate, onProbe) {
+export function mountFigure(host, kind, item, sampleIndex, coordinate, onProbe, phaseState) {
   if (kind === 'praxis') return praxis(host);
   if (kind === 'measurement') return instruments(host);
   if (kind === 'geometry') return geometryLab(host);
   if (kind === 'fits') return fitsLab(host);
   if (kind === 'precision') return precision(host);
-  if (kind==='phase') return phaseFigure(host,item,coordinate,onProbe);
+  if (kind==='phase') return phaseFigure(host,item,coordinate,onProbe,phaseState);
   if (['kinetics','curve','pure','solid','first-nucleus','growth','completion'].includes(kind)) {
     const release=kind==='kinetics'?kineticsFigure(host,item):
       kind==='curve'||kind==='pure'?curveFigure(host,item,kind==='pure',sampleIndex):solidFigure(host,item,kind);

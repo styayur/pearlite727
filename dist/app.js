@@ -25,6 +25,9 @@ const sound=createSound(()=>world.scene);
 let processing=[];
 let alpha=1, synced=null, holdHeight=4, gripOffset=[0,0];
 let pouring;
+// Fetch the directory alongside the physics engine. Experiments, figures and
+// chapter bodies stay behind their respective entry points.
+const readerModule=import('./guide.js').catch(()=>null);
 const physics=await createPhysics({
   onDrop(){pouring?.stop();hover.hidden=true;note('碰到阻挡，已脱手')},
   onContact(event){sound.play('contact',byId(world.scene,event?.id),event?.strength??.35)}
@@ -159,7 +162,7 @@ async function guide(key='index',p=null,sampleIndex,source,coordinate) {
     }
   }
   try {
-    const {openGuide}=await import('./guide.js');
+    const {openGuide}=await readerModule ?? await import('./guide.js?retry');
     disposeGuide=openGuide(reader,{anchor:key,item:p,scene:world.scene,world,
       onCommit:()=>{rebuild();redraw();micro?.update(true)},sampleIndex,coordinate,onProbe:point=>micro?.locate(point),onClose:leave});
   } catch(e) {leave();note(e.message)}

@@ -1,5 +1,25 @@
 # 验收记录
 
+## v0.14.1 · Legibility
+
+沿用下方 Praxis 的回归路径，增加以下检查。新版和旧版各用一个本地 HTTP 地址。用 Playwright 的 Chrome、Edge、Firefox 与 WebKit 两种视口检查手册与图表。触屏为仿真。旧环境或本地未安装的浏览器需单独记录。SOURCE_URL 指 Pages 注入后的站点地址。
+
+~~~
+python tests/legibility-visual.py OLD_URL artifacts/before --baseline
+python tests/legibility-visual.py URL artifacts/after
+python tests/legibility-visual-source.py SOURCE_URL artifacts/source
+python tests/legibility_reader.py URL artifacts/reader
+python tests/legibility-charts.py URL artifacts/charts
+python tests/praxis_perf.py OLD_URL URL artifacts/perf
+python tests/legibility_soak.py URL artifacts/long.jsonl 3600 12
+python tests/praxis_release.py URL SHA SCENE_JSON artifacts/release
+~~~
+
+- 旧版 211 项 Node 测试通过。复建 v0.14.0 源码后匹配 130 个包内条目及两份 Pages 披露文件。校验历史发行时对 verify_release.py 与 praxis_release.py 显式传入 --version 0.14.0。
+- 360 像素宽下 17 处浮窗遮挡修正后实测为零。四浏览器桌面与窄屏共八组验证了从 GS 进入杠杆定律再返回。触屏扩大选择范围，交汇点可能需从候选中再选。键盘和触屏还需验证断网再试、导入失败及焦点恢复。
+- 连续 300 轮打开、切章、操作曲线、生成报告并关闭手册。两次运行分别约 60 和 40 分钟，未刷新。每五轮回收后文档、DOM 节点与监听器数量分别稳定于 2、121 和 77。内联图标减少了重复请求。JS 堆后段仍有小幅增长，不能从有限观测推断长期无泄漏。
+- 短测按最近秩统计 P95，记录每次读数、峰值和中位数。首次打开包括手册可见及首章就绪，再开在相同页面重复。帧回调并非屏幕显示时刻。每次长测使用新输出文件，以防覆盖原始记录。
+
 ## v0.14.0 · Praxis
 
 本次从 main 的 d014e14af83d778bf10ad89d30256860ffd2407d 开始。原版 183 项 Node 测试全部通过。集成后 211 项通过，失败、取消和跳过各 0 项。使用 Windows 11、Node 24.24.0、Python Playwright。应用无新增外部运行时服务。

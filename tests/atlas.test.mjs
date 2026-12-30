@@ -1,14 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {atlasTopics,sources,citation,bibtex} from '../dist/guide-atlas.js';
+import {loadChapter,sources,citation,bibtex} from '../dist/guide-atlas.js';
 import {exercises} from '../dist/guide-atlas-models.js';
 import {atlasIndex} from '../dist/guide-atlas-index.js';
 import derivations from '../dist/guide-atlas-derivations.json' with {type:'json'};
 import labels from '../dist/guide-atlas-labels.json' with {type:'json'};
-import {searchTopics,anchorFor} from '../dist/guide.js';
+import {searchTopics,anchorFor,matchingSection,searchExcerpt} from '../dist/guide.js';
 
 const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<=Math.max(1e-20,Math.abs(expected)*1e-7),
   actual+' vs '+expected);
+const atlasTopics=Object.fromEntries(await Promise.all(atlasIndex.map(async({id})=>[id,await loadChapter(id)])));
 const refs=new Set(sources.map(r=>r.id));
 function checkPair([zh,en]) {
   assert.match(zh,/\p{Script=Han}/u);
@@ -25,6 +26,7 @@ test('Twelve independent chapter routes, bilingual search and all material topic
   const names=new Set();
   for(const chapter of atlasIndex) {
     assert.equal(anchorFor(chapter.id),chapter.id);
+    assert.deepEqual(chapter.terms,atlasTopics[chapter.id].map(t=>t.term),'Refresh the topic index for '+chapter.id);
     assert.ok(exercises.some(m=>m.chapter===chapter.id));
     for(const topic of atlasTopics[chapter.id]) {
       assert.ok(!names.has(topic.term[1]));
@@ -90,4 +92,20 @@ test('Counterfactuals respect shared sites, tie-line mass balance, diffusion dir
   near(m.fit(25.005),-5);
   near(m.fit(25),0);
   near(m.uncertainty(0),3);
+});
+
+test('Term hits retain the section ordinal and the route allowlist rejects unknown inputs', async()=>{
+  for(const chapter of atlasIndex) {
+    for(const [i,[zh,en]] of chapter.terms.entries()) {
+      assert.ok(searchTopics(zh).includes(chapter));
+      assert.ok(searchTopics(en).includes(chapter));
+      const match=matchingSection(chapter,en);
+      assert.equal(match.id,chapter.id+'/topic-'+(i+1));
+      assert.ok(match.excerpt.includes(zh));
+    }
+  }
+  const phase=searchTopics('Acm').find(t=>t.id==='phase-diagram');
+  assert.match(searchExcerpt(phase,'Acm'),/acm/i);
+  assert.equal(matchingSection(phase,''),null);
+  await assert.rejects(loadChapter('../index'),RangeError);
 });

@@ -1,6 +1,6 @@
 import { control, element, select } from './guide-plot.js';
 
-const palette = { host:'#748e99', center:'#b87951', solute:'#ae5c38', ferrite:'#a5b7bd', cementite:'#ad784b', gamma:'#72a59e' };
+const palette = { host:'#748e99', center:'#b87951', solute:'#ae5c38', ferrite:'#b7cbd2', cementite:'#804322', gamma:'#8fbdb6' };
 const models = {
   bcc:['BCC · 体心立方','八个角点围着一个体心。铜色用来标出体心位置，所有球代表同一种原子。'],
   delta:['δ 铁 · 体心立方','高温 δ 铁与低温 α 铁同属 BCC。体心和角点是同种原子。'],
@@ -83,6 +83,7 @@ function microstructure(host,kind) {
     [['all','共晶刚形成'],['cold','缓冷至共析温度以下']];
   select(host,pearlite?'选择观察相':'选择冷却阶段',options,mode,v=>{mode=v;draw();});
   const diagram=element(host,'div','','pg-micro');
+  const key=element(host,'div','','pg-phase-key');
   const caption=element(host,'figcaption');
   element(host,'small','程序绘制的组织示意，层片间距与面积均未标定。');
   function draw() {
@@ -114,6 +115,16 @@ function microstructure(host,kind) {
       caption.textContent=mode==='cold'?'原奥氏体区出现珠光体层片，其周围仍有渗碳体。图示追踪组织来源，未定量面积。':'青绿岛为奥氏体，褐色连续区域为渗碳体。这里呈现高温莱氏体的两相形貌示意。';
     }
     diagram.innerHTML='<svg viewBox="0 0 350 155" role="img" aria-label="'+options.find(p=>p[0]===mode)[1]+'">'+drawing+'</svg>';
+    key.replaceChildren();
+    const alpha=pearlite||mode==='cold';
+    for(const [symbol,name,color] of [
+      [alpha?'α':'γ',alpha?'铁素体':'奥氏体',mode==='cementite'?'#eeeae1':alpha?palette.ferrite:palette.gamma],
+      ['Fe₃C','渗碳体',mode==='alpha'?'#ddd9d0':palette.cementite]
+    ]){
+      const item=element(key,'span');
+      item.append(symbol,' · ',name);
+      item.style.setProperty('--phase-color',color);
+    }
   }
   draw();
 }

@@ -7,7 +7,6 @@ import {lines} from './phase-map.js';
 import {glossary,termMatches,discover} from './knowledge.js';
 import { topics, anchorFor, references } from './guide-content.js';
 import { constituents, presets } from './materials.js';
-import { mountFigure } from './guide-figures.js';
 import { entryChapter, specimenIntro } from './guide-context.js';
 import { isReference, fractionOf } from './kinetics.js';
 
@@ -21,12 +20,45 @@ for(const t of topics) {
 }
 
 export { topics, anchorFor };
+let figures;
 const opened = new WeakMap();
 const byId = new Map(topics.map(t => [t.id, t]));
 const cssURL = new URL('./guide.css', import.meta.url).href;
 const readingKey='pearlite727.reading.v1';
 const order=[...new Set(topics.map(t=>t.group))].flatMap(group=>topics.filter(t=>t.group===group));
 const index=new Map();
+const normalize=s=>s.normalize('NFKC').toLowerCase();
+const queryWords=query=>normalize(query.trim()).split(/\s+/).filter(Boolean);
+
+// Excerpts are plain text from the chapter or its bilingual index. Never put
+// user input into markup, a regular expression or a selector.
+export function matchingSection(topic,query) {
+  const words=queryWords(query);
+  if(!topic.terms || !words.length)return null;
+  const i=topic.terms.findIndex(pair=>words.every(w=>pair.some(t=>normalize(t).includes(w))));
+  if(i<0)return null;
+  return {id:topic.id+'/topic-'+(i+1),excerpt:topic.terms[i].join(' · ')};
+}
+
+export function searchExcerpt(topic,query) {
+  const words=queryWords(query);
+  if(!words.length)return '';
+  const bodies=[topic.intro,...topic.paragraphs,...handbook[topic.id].slice(1)];
+  if(topic.id==='discover')for(const term of glossary.filter(t=>termMatches(t,words))){
+    const lines=[term.plain,term.definition,term.deep];
+    bodies.push(...lines,...lines.map(english));
+  }
+  const labels=experimentIndex[topic.id]??[];
+  bodies.push(...labels,...labels.map(english),topic.keywords??'');
+  for(const sentence of bodies) {
+    const s=normalize(sentence);
+    const word=words.find(w=>s.includes(w));
+    if(!word)continue;
+    const pos=s.indexOf(word),a=Math.max(0,pos-18),b=Math.min(sentence.length,pos+word.length+32);
+    return (a?'…':'')+sentence.slice(a,b)+(b<sentence.length?'…':'');
+  }
+  return mode==='en'?handbook[topic.id][1]:topic.intro;
+}
 
 function node(doc, tag, content, className) {
   const el = doc.createElement(tag);
@@ -53,12 +85,12 @@ const experimentIndex={
   'phase-diagram':['A1 A3 A4 Acm',...catalog.flatMap(k=>knowledge(k).aliases),...lines.flatMap(l=>[l.id,l.note])]
 };
 export function searchTopics(query) {
-  const words = query.trim().normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
+  const words = queryWords(query);
   if (!words.length) return topics;
   return topics.filter(topic => {
     if(topic.id==='discover' && glossary.some(t=>termMatches(t,words)))return true;
     const labels=experimentIndex[topic.id]??[];
-    if(!index.has(topic)) index.set(topic,[topic.keywords,topic.group,english(topic.group),...labels,...labels.map(english),topic.id, topic.title, topic.intro, ...topic.paragraphs, ...handbook[topic.id], ...topic.paragraphs.map(english)].join(' ').normalize('NFKC').toLowerCase());
+    if(!index.has(topic)) index.set(topic,[topic.keywords,...(topic.terms?.flat()??[]),topic.group,english(topic.group),...labels,...labels.map(english),topic.id, topic.title, topic.intro, ...topic.paragraphs, ...handbook[topic.id], ...topic.paragraphs.map(english)].join(' ').normalize('NFKC').toLowerCase());
     return words.every(word => index.get(topic).includes(word));
   });
 }
@@ -113,11 +145,11 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
   updateLang();
   doc.addEventListener('pearlite-language',updateLang);
   root.setAttribute('aria-label', '材料手册');
-  root.innerHTML = `<div class="pg-shell"><header class="pg-head"><button type="button" data-contents>目录与搜索</button>
+  root.innerHTML = `<div class="pg-shell"><header class="pg-head"><button type="button" data-contents>目录与搜索</button><button type="button" data-back hidden aria-label="回到上一处">返回</button>
     <span>珠熹 727 · 材料手册</span><button type="button" data-close>返回现场</button></header>
     <div class="pg-body"><nav aria-label="手册目录" class="pg-nav"><label>搜索手册<input type="search" placeholder="术语或章节名"></label>
     <div class="pg-list"></div>
-    <a class="pg-source" href="https://github.com/styayur/pearlite727/tree/main" target="_blank" rel="noopener noreferrer">AGPL-3.0-only · <span>源码</span></a></nav><article class="pg-article"></article></div></div>`;
+    <div class="pg-meta"><button type="button" class="pg-about">使用说明与版本</button><a class="pg-source" href="https://github.com/styayur/pearlite727/tree/main" target="_blank" rel="noopener noreferrer">AGPL-3.0-only · <span>源码</span></a></div></nav><article class="pg-article"></article></div></div>`;
   root.querySelector('[data-close]').before(languageControl());
   host.replaceChildren(root);
   const article = root.querySelector('article');
@@ -127,17 +159,37 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
   const resize=new ResizeObserver(reveal);
   resize.observe(list);
   const menu = root.querySelector('[data-contents]');
+  const back=root.querySelector('[data-back]');
+  // History holds values only. Never keep the detached article or its listeners.
+  const trail=[];
+  const positions=new Map();
+  const actions='a[href],button,summary,input,select,textarea,[tabindex="0"]';
   let active = '';
+  let lastLink;
+  let activeTarget='';
+  let pendingFrame;
+  back.onclick=()=>{
+    const previous=trail.pop();
+    if(previous)go(previous.id,true,previous);
+  };
+  root.querySelector('.pg-about').onclick=()=>go('boundaries');
   let releaseFigure;
   let disposed = false;
   const collapsed=new Set();
   const desk={selected:item?.id,initial:null,world,onCommit,go};
-  let readingTimer;
+  let readingTimer,drawerTop=0;
+  function bookmark(){
+    // Even if a first-time figure import is pending, this is already the
+    // current chapter. Details indices are safe only after mounting the figure.
+    const state={id:active,top:article.clientHeight?article.scrollTop:drawerTop};
+    if(!article.querySelector('[aria-busy=true]'))
+      state.details=[...article.querySelectorAll('details')].flatMap((d,i)=>d.open?[i]:[]);
+    return state;
+  }
   function remember(){
     win.clearTimeout(readingTimer);
-    if(!active || !article.clientHeight)return;
-    try {win.localStorage.setItem(readingKey,JSON.stringify({id:active,top:article.scrollTop,
-      details:[...article.querySelectorAll('details')].flatMap((d,i)=>d.open?[i]:[])}))} catch {}
+    if(!active)return;
+    try {win.localStorage.setItem(readingKey,JSON.stringify(bookmark()))} catch {}
   }
   article.addEventListener('scroll',()=>{
     win.clearTimeout(readingTimer);
@@ -146,6 +198,9 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
   win.addEventListener('pagehide',remember);
 
   function directory(show) {
+    // Narrow drawers hide the article with display:none. Capture its last
+    // visible offset before the browser starts reporting zero scrollTop.
+    if(show && article.clientHeight)drawerTop=article.scrollTop;
     root.classList.toggle('pg-browsing', show);
     menu.setAttribute('aria-expanded', String(show || win.matchMedia('(min-width: 761px)').matches));
     if(show)reveal();
@@ -173,6 +228,16 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
         const link = chapterLink(doc, t.id);
         link.dataset.number=String(order.indexOf(t)+1).padStart(2,'0');
         if (t.id === active) link.setAttribute('aria-current', 'page');
+        if(search.value.trim()){
+          const match=matchingSection(t,search.value);
+          if(match){
+            link.href='#guide/'+match.id;
+            link.dataset.target=match.id;
+          }
+          const context=node(doc,'small',match?.excerpt??searchExcerpt(t,search.value),'pg-match');
+          context.dataset.localized='';
+          link.append(context);
+        }
         section.append(link);
       }
     }
@@ -188,17 +253,38 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
     }
   }
 
-  function go(id, focus = true, saved=null) {
-    remember();
+  function go(id, focus = true, saved=null, retry=false) {
+    const [chapter,section='']=String(id).replace(/^#?guide\//,'').split('/');
+    const next=anchorFor(chapter);
+    const target=/^(?:math|sources|topic-[1-9]\d?|model-[a-z0-9-]+)$/.test(section)?section:'';
+    win.clearTimeout(readingTimer);
+    win.cancelAnimationFrame(pendingFrame);
+    if(active && !retry && (active!==next || target!==activeTarget)) {
+      const state=bookmark();
+      if(activeTarget)state.id+='/'+activeTarget;
+      const clicked=lastLink??doc.activeElement;
+      state.focus=[...article.querySelectorAll(actions)].indexOf(clicked);
+      if(active==='discover')state.term=article.querySelector('input[type=search]')?.value;
+      state.figure=releaseFigure?.snapshot?.();
+      if(!saved) {
+        trail.push(state);
+        if(trail.length>32)trail.shift();
+      }
+      if(state.figure)positions.set(active,state.figure);
+    }
+    lastLink=null;
+    back.hidden=!trail.length;
     releaseFigure?.();
     releaseFigure = null;
-    active = anchorFor(id);
+    active=next;
+    activeTarget=target;
+    const snapshot=saved?.figure??positions.get(active);
     const topic = byId.get(active);
     if(world) {
       scene=world.scene;
       if(item?.id)item=scene.items.find(p=>p.id===item.id)??item;
     }
-    const hash = '#guide/' + active;
+    const hash = '#guide/' + active + (target?'/'+target:'');
     if (win.location.hash !== hash) win.history.replaceState(win.history.state, '', hash);
     article.classList.toggle('pg-phase', topic.figure === 'phase');
     article.dataset.topic=active;
@@ -209,6 +295,15 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
     const group=node(doc,'div',topic.group,'pg-group');
     group.dataset.number=String(order.indexOf(topic)+1).padStart(2,'0');
     article.append(group, title, node(doc, 'p', intro || topic.intro, 'pg-intro'));
+    if(active==='boundaries') {
+      const version=doc.querySelector('meta[name=application-version]')?.content;
+      const info=node(doc,'aside','','pg-context');
+      info.append(node(doc,'strong','Pearlite727 · '+version),
+        node(doc,'p','按 B 取材，E 操作，i 查看说明，Esc 返回。触屏可长按物品或空处。'),
+        node(doc,'p','应用采用 AGPL-3.0-only，原创教材采用 MIT。外部数据和文献按各自许可使用。'),
+        chapterLink(doc,'index'),' · ',chapterLink(doc,'handling'),' · ',nav.querySelector('.pg-source').cloneNode(true));
+      article.append(info);
+    }
     if (item) article.append(context(doc, item));
     if (intro) article.append(node(doc, 'p', topic.intro));
     const figure = topic.figure && node(doc, 'figure');
@@ -259,9 +354,25 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
     }
     article.append(pagination);
     function restore(){
-      if(!saved || disposed || !title.isConnected)return;
-      article.querySelectorAll('details').forEach((d,i)=>{if(saved.details?.includes?.(i))d.open=true});
-      article.scrollTop=Number(saved.top)||0;
+      if(disposed || !title.isConnected || figure?.hasAttribute('aria-busy'))return;
+      if(saved) {
+        const lookup=article.querySelector('.lexicon')?.previousElementSibling;
+        if(lookup && saved.term){lookup.value=saved.term;lookup.dispatchEvent(new Event('input'))}
+        if(Array.isArray(saved.details))article.querySelectorAll('details').forEach((d,i)=>d.open=saved.details.includes(i));
+        article.scrollTop=Number(saved.top)||0;
+        if(saved.focus>=0 && doc.activeElement===title)
+          article.querySelectorAll(actions)[saved.focus]?.focus({preventScroll:true});
+      } else if(target) {
+        const section=target==='math'?article.querySelector('.at-math'):
+          target==='sources'?article.querySelector('.at-refs'):
+          target.startsWith('model-')?article.querySelector('[data-model="'+target.slice(6)+'"]'):
+          article.querySelectorAll('.at-topic')[Number(target.slice(6))-1];
+        if(!section)return;
+        if(section.tagName==='DETAILS')section.open=true;
+        section.tabIndex=-1;
+        section.scrollIntoView({block:'start'});
+        if(doc.activeElement===title)section.focus({preventScroll:true});
+      }
     }
     const lazy=(module,mount)=>{
       figure.setAttribute('aria-busy','true');
@@ -269,25 +380,41 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
         if(disposed || !figure.isConnected)return;
         releaseFigure=mount(api);
         figure.removeAttribute('aria-busy');
-        restore();
+        win.cancelAnimationFrame(pendingFrame);
+        pendingFrame=win.requestAnimationFrame(restore);
       }).catch(error=>{
         if(!figure.isConnected)return;
         figure.removeAttribute('aria-busy');
         figure.setAttribute('role','alert');
-        figure.textContent='资源未载入，请检查离线包或网络后重新打开本章。';
-        console.error(error);
+        figure.textContent='暂时无法载入，检查网络或离线包后再试。';
+        const button=node(doc,'button','再试一次','pg-retry');
+        button.onclick=()=>go(hash,true,saved,true);
+        figure.append(button);
+        console.warn(error);
       });
     };
     if(topic.figure==='discover')discover(figure);
-    else if(topic.figure==='atlas')lazy(import('./guide-atlas.js'),api=>api.mountAtlas(figure,active));
-    else if(topic.figure==='dossier')lazy(import('./dossier-view.js'),api=>api.mountDossier(figure,desk));
-    else if(topic.figure==='engineering')lazy(Promise.all([import('./engineering-view.js'),import('./dossier-view.js')]),
+    else if(topic.figure==='atlas')lazy(
+      (retry?import('./guide-atlas.js?retry'):import('./guide-atlas.js'))
+        .then(async api=>[api,await api.loadChapter(next,retry)]),
+      ([api,items])=>api.mountAtlas(figure,next,items,snapshot));
+    else if(topic.figure==='dossier')lazy(retry?import('./dossier-view.js?retry'):import('./dossier-view.js'),api=>api.mountDossier(figure,desk));
+    else if(topic.figure==='engineering')lazy(Promise.all([
+      retry?import('./engineering-view.js?retry'):import('./engineering-view.js'),
+      retry?import('./dossier-view.js?retry'):import('./dossier-view.js')]),
       ([engine,records])=>engine.mountEngineering(figure,records.contextFor(desk,figure)));
-    else if (figure) releaseFigure = mountFigure(figure, topic.figure, item, sampleIndex, coordinate, onProbe);
+    else if (figure) {
+      const mount=api=>{
+        figures=api;
+        return api.mountFigure(figure, topic.figure, item, sampleIndex, coordinate, onProbe, snapshot);
+      };
+      if(figures)releaseFigure=mount(figures);
+      else lazy(retry?import('./guide-figures.js?retry'):import('./guide-figures.js'),mount);
+    }
     directory(false);
     markCurrent();
     article.scrollTop = 0;
-    win.requestAnimationFrame(()=>{reveal();restore()});
+    pendingFrame=win.requestAnimationFrame(()=>{reveal();restore()});
     if (focus) title.focus({ preventScroll: true });
   }
 
@@ -296,6 +423,7 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
     remember();
     doc.dispatchEvent(new Event('pearlite-bookmark'));
     resize.disconnect();
+    win.cancelAnimationFrame(pendingFrame);
     win.removeEventListener('pagehide',remember);
     win.removeEventListener('hashchange',route);
     disposed = true;
@@ -324,7 +452,8 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
     const link = e.target.closest('a[data-chapter]');
     if (link && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
       e.preventDefault();
-      go(link.dataset.chapter);
+      lastLink=link;
+      go(link.dataset.target??link.dataset.chapter);
     }
   });
   // WebKit can leave focus on <body> after a pointer click in the guide.
@@ -350,12 +479,18 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
   doc.addEventListener('keydown', navigationKeys);
   opened.set(host, dispose);
   function route(){
-    if(win.location.hash.startsWith('#guide/'))go(anchorFor(win.location.hash));
+    if(win.location.hash.startsWith('#guide/'))go(win.location.hash);
   }
   if(host.tagName!=='MAIN')win.addEventListener('hashchange',route);
   let saved;
-  if(anchor==='resume')try{saved=JSON.parse(win.localStorage.getItem(readingKey))}catch{}
-  go(entryChapter(saved?.id ?? anchor ?? win.location.hash, item),true,saved);
+  if(anchor==='resume')try{
+    const entry=JSON.parse(win.localStorage.getItem(readingKey));
+    if(byId.has(entry?.id))saved={id:entry.id,
+      top:Number.isFinite(entry.top)&&entry.top>=0?entry.top:0,
+      details:Array.isArray(entry.details)?entry.details.filter(Number.isSafeInteger).slice(0,256):[]};
+  }catch{}
+  const [initial,section]=String(saved?.id??anchor??win.location.hash).replace(/^#?guide\//,'').split('/');
+  go(entryChapter(initial,item)+(section?'/'+section:''),true,saved);
   if (active === 'index' && !win.matchMedia('(min-width: 761px)').matches) {
     directory(true);
     menu.focus({ preventScroll: true });

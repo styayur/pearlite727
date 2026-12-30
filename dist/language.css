@@ -1,5 +1,5 @@
 
-[data-language] { min-height:38px; max-width:100%; font:14px system-ui; border:1px solid #788c80; background:#f8faf6; color:#315b50; border-radius:6px; padding:4px }
+[data-language] { min-height:38px; max-width:100%; font:14px system-ui; border:1px solid var(--control-edge); background:#f8faf6; color:#315b50; border-radius:var(--control-radius); padding:4px }
 #bench-language { position:fixed; top:max(10px,env(safe-area-inset-top)); right:12px; background:#f8faf699; z-index:2; }
 body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidden]),#menu:not([hidden])) #bench-language { display:none }
 [data-lang] :is(.pg-head,.inventory header,.inventory nav,.micro-toolbar) { flex-wrap:wrap; gap:6px }
@@ -16,7 +16,8 @@ body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidde
 [data-lang] .micro-panel {overflow:auto}
 [data-lang] .micro-toolbar select {width:100%}
 @media(max-width:760px){
-  [data-lang] .pg-head {display:grid;grid-template-columns:1fr 1.3fr 1fr}
+  [data-lang] .pg-head {display:grid;grid-template-columns:1fr minmax(6.3rem,1fr) 1.25fr}
+  [data-lang] .pg-head:has([data-back]:not([hidden])) {grid-template-columns:1fr auto minmax(6.2rem,1fr) 1.25fr}
   [data-lang] .pg-head span {display:none}
   [data-lang] .pg-head :is(button,select){padding:4px;font-size:12px}
   [data-lang] .micro-panel {grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(220px,1fr) minmax(195px,34vh)}
@@ -41,11 +42,10 @@ body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidde
 .history-track figcaption{font-size:12px}
 
 #learning {position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:12px;display:flex;align-items:start;gap:4px;max-width:calc(100vw - 145px)}
-#learning :is(select,button) {background:#f8faf6dc;border:1px solid #788c80;color:#254d42;border-radius:6px;padding:6px 9px;font-size:14px;min-height:40px;max-width:100%}
-#learning #first-step {position:fixed;bottom:17%;left:50%;transform:translateX(-50%);width:max-content;max-width:min(86vw,580px);font-size:13px;text-align:center;white-space:pre-line}
+#learning :is(select,button) {background:#f8faf6dc;border:1px solid var(--control-edge);color:#254d42;border-radius:var(--control-radius);padding:6px 9px;font-size:14px;min-height:40px;max-width:100%}
+#learning #first-step {position:absolute;top:calc(100% + 8px);left:0;width:max-content;max-width:min(100vw - 24px,36rem);font-size:14px;text-align:left;line-height:1.55;white-space:pre-line}
 body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidden]),#menu:not([hidden])) #learning {display:none}
 @media(max-width:480px){
- #learning {max-width:calc(100vw - 113px)}
  #learning select {min-width:0;flex:1 1 auto}
  #learning #learn-go {flex:none;max-width:45%;line-height:1.2;max-height:64px}
  #learning :is(button,select) {font-size:12px;min-height:44px;padding:4px}
@@ -55,9 +55,12 @@ body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidde
 /* Shared controls. In forced colours the OS paints the select and scrollbar. */
 :root {
   --ink:#26332e; --accent:#245e49; --muted:#52635b; --line:#d9ded7; --paper:#fcfbf7;
-  --control-edge:#788c80;
+  --control-edge:#6f8478;
+  --control-radius:4px;
 }
-:where(input,button,select,textarea,output,svg text) {font-variant-numeric:tabular-nums}
+:where(input,button,select,textarea,output,svg text,dd,td) {font-variant-numeric:tabular-nums}
+input:is([type=radio],[type=checkbox]) {accent-color:var(--accent);width:1.125rem;height:1.125rem;vertical-align:middle}
+input[type=range] {min-height:32px}
 :where(input,button,select,textarea,a,summary,[tabindex]):focus-visible {
   outline: 2px solid var(--accent); outline-offset:3px;
 }
@@ -65,57 +68,77 @@ body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidde
 :where(input,textarea):user-invalid {outline:2px solid #9a3b25}
 :where(button,select,input):disabled {cursor:default;color:#59665d}
 :where(#learning,.inventory,.micro-panel,#menu,.lab,.pg-guide) :is(select,button,input:not([type=range]),textarea),
-#bench-language {border-radius:4px}
-input[type=number] {appearance:textfield;-moz-appearance:textfield}
-input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button {appearance:none;margin:0}
-summary {list-style:none;cursor:pointer}
+#bench-language {border-radius:var(--control-radius)}
+summary {list-style:none;cursor:pointer;padding-inline-start:1.45rem!important}
 summary::-webkit-details-marker {display:none}
 summary::marker {content:""}
+/* Anchor the mark to the first line so wrapped translations use a hanging indent. */
 summary::before {
-  content:"";display:inline-block;width:.48em;height:.48em;vertical-align:.12em;
-  border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);margin:0 .85em 0 .2em;
+  content:"";display:inline-block;box-sizing:border-box;vertical-align:.12em;
+  width:.48rem;height:.48rem;margin-inline:-1.24rem .76rem;
+  border:solid currentColor;border-width:0 1.6px 1.6px 0;
+  transform:rotate(-45deg);
 }
 details[open]>summary::before {transform:rotate(45deg);vertical-align:.22em}
 #model-info,#resume-guide {
   position:fixed;z-index:2;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));
-  width:44px;height:44px;border:1px solid #788c80;border-radius:50%;color:var(--accent);background:var(--paper);
+  width:44px;height:44px;border:1px solid var(--control-edge);border-radius:50%;color:var(--accent);background:var(--paper);
   font:italic 600 22px/1 Georgia,serif;
 }
 #resume-guide {left:max(16px,env(safe-area-inset-left));right:auto;display:grid;place-items:center;border-radius:4px}
 #model-info:hover,#resume-guide:hover {background:#e3efe8}
 body:has(#reader:not([hidden]),#inventory:not([hidden]),#menu:not([hidden]),#micro-reader:not([hidden]),dialog[open]) :is(#resume-guide,#model-info){display:none}
-/* Pages adds its own source disclosure to the body at deployment. Give it a
-   permanent gutter when a reader or another full-screen surface is open. */
+/* Pages injects an inline-styled source link. Only change its appearance once
+   the application has replaced the duplicate "i" glyph with a text label. */
+body > a[data-source-label] {
+  right:calc(max(16px,env(safe-area-inset-right)) + 52px)!important;
+  bottom:max(16px,env(safe-area-inset-bottom))!important;
+  width:auto!important;height:44px!important;padding-inline:9px;
+  white-space:nowrap!important;text-decoration:underline!important;text-underline-offset:.2em;
+  background:var(--paper)!important;color:var(--accent)!important;
+  border:1px solid var(--control-edge);border-radius:var(--control-radius)!important;
+  font:500 .875rem/1.25 "Segoe UI","Microsoft YaHei",system-ui,sans-serif!important;
+}
+body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidden]),#menu:not([hidden])) > a[data-source-label] {
+  right:max(12px,env(safe-area-inset-right))!important;
+  bottom:calc(4px + env(safe-area-inset-bottom))!important;
+  height:28px!important;border:0;
+}
+body:has(#menu:not([hidden])) > a[data-source-label] {z-index:2!important}
 body:has(>a[href="./source-info.html"]) :is(.pg-shell,.micro-panel,.inventory) {padding-bottom:calc(36px + env(safe-area-inset-bottom))}
 [data-lang] [data-language] {width:7.5rem;min-height:36px;font-size:14px}
 [data-lang=bi] [data-language] {width:10rem}
-#learning #first-step {bottom:max(20%,100px); line-height:1.55}
 #hint {bottom:max(11%,68px)}
 @media (forced-colors:none) {
-  * {scrollbar-width:thin;scrollbar-color:#788c80 transparent}
+  input[type=number] {appearance:textfield}
+  input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button {appearance:none;margin:0}
+  * {scrollbar-width:thin;scrollbar-color:var(--control-edge) transparent}
   @supports selector(::-webkit-scrollbar) {
     * {scrollbar-width:auto;scrollbar-color:auto}
-    ::-webkit-scrollbar {width:8px;height:8px}
+    ::-webkit-scrollbar {width:12px;height:12px}
     ::-webkit-scrollbar-button {display:none;width:0;height:0}
     ::-webkit-scrollbar-track {background:transparent}
-    ::-webkit-scrollbar-thumb {background:#788c80;border:2px solid transparent;border-radius:4px;background-clip:padding-box}
+    ::-webkit-scrollbar-thumb {background:var(--control-edge);border:3px solid transparent;border-radius:6px;background-clip:padding-box}
     ::-webkit-scrollbar-thumb:hover {background-color:#466c58}
   }
   body select:not([multiple]):not([size]) {
     appearance:none;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='M2 2.5 7 7.5 12 2.5' fill='none' stroke='%23245e49' stroke-width='1.6'/%3E%3C/svg%3E")!important;
-    background-repeat:no-repeat!important;background-position:right 9px center!important;padding-right:30px!important;
+    background-repeat:no-repeat!important;background-position:right 8px center!important;padding-right:28px!important;
   }
   input[type=range] {appearance:none;background:transparent;accent-color:var(--accent);cursor:pointer}
-  input[type=range]::-webkit-slider-runnable-track {height:4px;background:#788c80;border-radius:2px}
-  input[type=range]::-moz-range-track {height:4px;background:#788c80;border-radius:2px}
+  input[type=range]::-webkit-slider-runnable-track {height:4px;background:var(--control-edge);border-radius:2px}
+  input[type=range]::-moz-range-track {height:4px;background:var(--control-edge);border-radius:2px}
   input[type=range]::-webkit-slider-thumb {appearance:none;width:16px;height:16px;border:2px solid #fff;background:var(--accent);outline:1px solid var(--accent);border-radius:50%;margin-top:-6px}
   input[type=range]::-moz-range-thumb {width:13px;height:13px;border:2px solid #fff;background:var(--accent);outline:1px solid var(--accent);border-radius:50%}
 }
 @media(forced-colors:active) {
   :focus-visible {outline:2px solid Highlight!important}
   body select,input[type=number] {appearance:auto}
-  [aria-current] {outline:2px solid Highlight;outline-offset:-2px}
+  [aria-current],[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-2px}
+  body .pg-list a:not([aria-current]) {border-left:0;padding-left:9px}
+  body .pg-list a[aria-current] {border-color:Highlight;text-decoration:underline}
+  #bench:focus-visible {outline-offset:-3px}
 }
 @media(max-width:480px) {
   [data-lang] #bench-language {width:98px}
@@ -123,7 +146,22 @@ body:has(>a[href="./source-info.html"]) :is(.pg-shell,.micro-panel,.inventory) {
   [data-lang] .pg-head button {font-size:13px}
   [data-lang] #learning {max-width:calc(100vw - 130px)}
 }
-@media(pointer:coarse) {[data-lang] [data-language] {min-height:44px}}
+@media(max-width:390px) {
+  [data-lang=bi] #bench-language {width:86px}
+  [data-lang=bi] #learning {max-width:calc(100vw - 118px)}
+  [data-lang=bi] #learning #learn-go {max-width:max(54px,calc(100vw - 267px))}
+  [data-lang=bi][data-learning=sandbox] #learning #learn-go {min-width:80px}
+}
+@media(max-width:390px) and (forced-colors:none) {
+  [data-lang=bi] :is(#learn-mode,#bench-language) {
+    padding-right:22px!important;background-position:right 4px center!important;
+  }
+}
+@media(pointer:coarse) {[data-lang] :is([data-language],input[type=range]) {min-height:44px}}
+@media(max-height:480px) and (min-width:620px) {
+  #learning #first-step {position:static;max-width:calc(100vw - 28rem);font-size:13px}
+  [data-lang] #hint {bottom:16px;max-width:calc(100vw - 380px)}
+}
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:0s!important}
 }

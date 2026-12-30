@@ -1,4 +1,6 @@
-export const version='praxis-engineering-1';
+// Saved trials carry inputs, so changing a verdict requires explicit replay semantics.
+export const legacyVersion='praxis-engineering-1';
+export const version='legibility-engineering-2';
 const steel=['medium','low','high','custom'];
 const core=['rough','finish','inspect','assemble','service'];
 export const plans={

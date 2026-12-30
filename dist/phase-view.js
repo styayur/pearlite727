@@ -8,6 +8,7 @@ export const views = {
   peritectic:[0,.62,1370,1555], eutectic:[1.9,6.67,1010,1300],
 };
 const clamp = (a,x,b) => Math.min(b,Math.max(a,x));
+const hitRadius=touch=>touch?12:9;
 
 // Use CSS pixels, including after a layout change. The same transform is
 // used for drawing, picking, pinch centres and panning.
@@ -95,7 +96,7 @@ function diagram(view,p,width,height) {
   for (const t of ticks(l,h,d,37)) if (temps.every(v=>Math.abs(y(v)-y(t))>19)) temps.push(t);
   for (const t of temps) {
     body.push(line(left,y(t),right,y(t),'pd-grid'));
-    axes.push(text(left-6,y(t)+4,+t.toFixed(2),'end'));
+    axes.push(text(left-6,y(t)+4,+t.toFixed(t>=1000?1:2),'end'));
   }
   axes.push(text(left-5,12,'°C','end'),text(right,height-3,'wt% C','end'));
   for(const field of fields){
@@ -118,7 +119,6 @@ function diagram(view,p,width,height) {
       (isCentre&&p.w>390||point.id==='Curie'&&p.w>360&&Math.abs(y(CONST.T_EUTECTOID)-y(t))>19
         ?'<text x="7" y="-5">'+symbol+'</text>':'')+'</g>');
   }
-  body.push(fieldLabels(p,view));
   if (b===CONST.MAX_C && l<CONST.T_CEMENTITE_MELT) {
     const mid=(bottom+y(Math.min(h,CONST.T_CEMENTITE_MELT)))/2;
     if (bottom-mid>25) body.push(`<text transform="translate(${right-7},${mid})rotate(-90)" text-anchor="middle">Fe₃C</text>`);
@@ -128,6 +128,9 @@ function diagram(view,p,width,height) {
     <rect x="${left}" y="${top}" width="${w}" height="${d}" fill="#fffcf6" stroke="#96aa9c"/>
     <g clip-path="url(#pd-clip)">${body.join('')}</g>${axes.join('')}
     <g clip-path="url(#pd-clip)" class="pd-marker"></g>
+    <g clip-path="url(#pd-clip)">${fieldLabels(p,view)}
+      <circle data-pd="sample" class="pg-dot" r="5"/>
+    </g>
     <circle class="pd-pointer" r="5" visibility="hidden"/>`;
 }
 
@@ -193,8 +196,10 @@ export function mountChart(host, label, pick, changed, preview) {
       html+=`<path data-pd="tie" class="pd-tie" d="M${a},${py}H${b}"/>`+
         [a,b].map(v=>`<circle cx="${v}" cy="${py}" r="3.5" fill="#954920"/>`).join('');
     }
-    html+=`<circle data-pd="sample" class="pg-dot" cx="${px}" cy="${py}" r="5"/>`;
     marker.innerHTML=html;
+    const dot=objects.get('sample');
+    dot.setAttribute('cx',px);
+    dot.setAttribute('cy',py);
   }
   function draw(next) {
     clear();
@@ -233,8 +238,7 @@ export function mountChart(host, label, pick, changed, preview) {
       : {center:a,span:0};
   }
   function find(at,touch=false){
-    const tolerance=touch?10:7;
-    const primary=nearest(p,at,hover?.item,tolerance);
+    const primary=nearest(p,at,hover?.item,hitRadius(touch));
     if(primary)return {...primary,xy:at};
     const [c,t]=p.point(at);
     const pos=[clamp(0,c,CONST.MAX_C),clamp(CONST.MIN_T,t,CONST.MAX_T)];
@@ -251,6 +255,19 @@ export function mountChart(host, label, pick, changed, preview) {
     }
     return dx<3?{...hit,overlay:'track',at:[C,t]}:hit;
   }
+  function nearby(hit,xy,touch){
+    const hits=candidates(p,xy,hitRadius(touch));
+    // A generous line target may cover an entire narrow two-phase region.
+    // Keep the actual point under the finger available as a second choice.
+    // The cementite field itself coincides with the right-hand boundary.
+    const addField=at=>{
+      const item=fieldAt(...at);
+      if(item&&!hits.some(other=>other.item===item))hits.push({item,at});
+    };
+    if(hit.item.start&&hit.item.id==='Fe₃C')addField(hit.at);
+    if(hit.dist>1.5)addField(p.point(xy));
+    return hits;
+  }
   svg.onpointerleave=clear;
   svg.onblur=clear;
   svg.onkeydown=e=>{
@@ -261,7 +278,7 @@ export function mountChart(host, label, pick, changed, preview) {
     if((e.key==='Enter'||e.key===' ')&&hover){
       e.preventDefault();
       const {at,item,xy}=hover;
-      clear();pick(...at,item,candidates(p,xy));return;
+      clear();pick(...at,item,candidates(p,xy,hitRadius(false)));return;
     }
     const dir=({ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1,Home:0,End:0})[e.key];
     if(!Number.isFinite(dir))return;
@@ -305,7 +322,7 @@ export function mountChart(host, label, pick, changed, preview) {
         const hit=find(at,touch);
         const [c,t]=hit.at;
         clear();
-        if(hit.item?.start||hit.item?.notes)pick(c,t,hit.item,candidates(p,at,touch?10:7));
+        if(hit.item?.start||hit.item?.notes)pick(c,t,hit.item,nearby(hit,at,touch));
         else {
           const sample=hit.overlay==='sample'||hit.overlay==='tie'?[c,t]:[+c.toFixed(3),Math.round(t)];
           pick(...sample,fieldAt(...sample),[],hit.overlay);
@@ -316,7 +333,7 @@ export function mountChart(host, label, pick, changed, preview) {
   const observer=new ResizeObserver(()=>draw(view));
   observer.observe(svg);
   draw(view);
-  return {mark,draw,clear,quiet(value){
+  return {mark,draw,clear,get view(){return view},quiet(value){
     quiet=value;clear();host.classList.toggle('pd-clean',quiet);
   },emphasize(item,other){
     if(item!==pinned){pinned=item;emphasize('pd-pinned',item)}

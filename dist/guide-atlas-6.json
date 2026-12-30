@@ -1,0 +1,214 @@
+[
+  {
+    "term": [
+      "退火",
+      "Annealing"
+    ],
+    "intuition": [
+      "冷作后变硬的材料适当加热，可以重新获得塑性。",
+      "Proper heating can restore ductility to a cold-worked material."
+    ],
+    "mechanism": [
+      "回复使缺陷重新排列，再结晶形成低位错密度的新晶粒。继续保温可能使晶粒长大。钢的完全退火还包括奥氏体化和较慢冷却。",
+      "Recovery rearranges defects. Recrystallization forms new grains with low dislocation density, and further holding can coarsen them. Full annealing of steel also involves austenitization and slow cooling."
+    ],
+    "limit": [
+      "再结晶退火与钢的完全退火目的不同。温度和时间需按初始状态确定。",
+      "Recrystallization and full annealing serve different purposes. Temperature and time depend on initial state."
+    ],
+    "related": "craft",
+    "refs": [
+      "physical",
+      "heat",
+      "heat-cycle"
+    ]
+  },
+  {
+    "term": [
+      "正火",
+      "Normalizing"
+    ],
+    "intuition": [
+      "相似的钢坯在空气中冷却，通常比随炉冷却更快。",
+      "Comparable steel stock usually cools faster in air than inside the furnace."
+    ],
+    "mechanism": [
+      "正火先使适用钢奥氏体化，再空冷。相对缓慢炉冷，较大过冷度在许多碳钢中能细化铁素体及珠光体组织。",
+      "Normalizing involves austenitizing a suitable steel and air cooling. Greater undercooling than in slow furnace cooling can refine ferrite and pearlite in many carbon steels."
+    ],
+    "limit": [
+      "大截面心部冷速较低，高淬透性钢也可能空冷硬化。",
+      "A thick core cools more slowly. High-hardenability steels may harden in air."
+    ],
+    "related": "slow-cooling",
+    "refs": [
+      "heat",
+      "heat-cycle",
+      "physical"
+    ]
+  },
+  {
+    "term": [
+      "淬火",
+      "Quenching"
+    ],
+    "intuition": [
+      "让钢迅速通过容易发生扩散转变的温区，更多奥氏体可保留到低温。",
+      "Rapid passage through a diffusional transformation range can retain more austenite to low temperature."
+    ],
+    "mechanism": [
+      "冷却路径与扩散转变竞争。剩余奥氏体降至 Mₛ 以下可形成马氏体。表面和心部冷速差异影响硬化深度和内部应力。",
+      "Cooling competes with diffusion. Austenite remaining below Mₛ can form martensite. Different surface and core rates affect hardening depth and stress."
+    ],
+    "limit": [
+      "台面特定淬火路径限 0.40–0.50 wt% C 教学配方，不提供工程淬火介质参数。",
+      "The bench path is limited to teaching recipes at 0.40–0.50 wt% C. It supplies no engineering quench-medium settings."
+    ],
+    "related": "quenching",
+    "refs": [
+      "jominy",
+      "steel"
+    ]
+  },
+  {
+    "term": [
+      "回火",
+      "Tempering"
+    ],
+    "intuition": [
+      "把淬硬钢重新加热到较低温度，可以改变碳的分布和内应力。",
+      "Reheating hardened steel to a lower temperature redistributes carbon and changes internal stress."
+    ],
+    "mechanism": [
+      "低于奥氏体形成范围回火时，碳偏聚、碳化物析出及缺陷回复可同时进行。材料常以一部分硬度换取韧性和尺寸稳定性。",
+      "Below the austenite formation range, carbon segregation, carbide precipitation and recovery may overlap. Many steels trade some hardness for toughness and dimensional stability."
+    ],
+    "limit": [
+      "合金钢可出现二次硬化或回火脆性。硬度和韧性不一定单调变化。",
+      "Alloy steels can show secondary hardening or temper embrittlement. Hardness and toughness need not vary monotonically."
+    ],
+    "related": "tempering",
+    "refs": [
+      "temper",
+      "physical"
+    ]
+  },
+  {
+    "term": [
+      "调质",
+      "Quenching and high tempering"
+    ],
+    "intuition": [
+      "传动轴既要能承载，也要抵抗冲击，最高表面硬度未必最重要。",
+      "A shaft must carry load and tolerate impact. Maximum surface hardness alone may have limited value."
+    ],
+    "mechanism": [
+      "调质通常把淬火与高温回火组合起来。先形成硬化组织，再通过回火调节碳化物和缺陷状态，寻求强度与韧性的折中。",
+      "Quenching followed by high tempering first creates a hardened structure and then modifies carbides and defects to balance strength and toughness."
+    ],
+    "limit": [
+      "截面淬透程度、回火温度与冲击试验条件都要核验。这里不指定安全载荷。",
+      "Verify through-hardening, temper and impact conditions. The exercise supplies no safe working load."
+    ],
+    "related": "atlas-12",
+    "refs": [
+      "heat-cycle",
+      "temper"
+    ]
+  },
+  {
+    "term": [
+      "表面热处理",
+      "Surface heat treatment"
+    ],
+    "intuition": [
+      "只把靠近表面的区域加热，内部可以保留不同的组织。",
+      "Localized heating can leave a different microstructure in the core."
+    ],
+    "mechanism": [
+      "感应加热使导电工件表层产生热量，随后快冷可使适用钢表层硬化。热传导和奥氏体化深度共同影响硬化层。",
+      "Induction generates heat near a conducting surface. Fast cooling can then harden a suitable steel. Heat conduction and austenitization depth both affect the case."
+    ],
+    "limit": [
+      "局部热处理可以不改变名义成分。层深需用规定硬度或组织判据实测。",
+      "Localized heating can leave nominal composition unchanged. Case depth requires a specified hardness or structure criterion."
+    ],
+    "related": "atlas-2",
+    "refs": [
+      "surface",
+      "heat"
+    ]
+  },
+  {
+    "term": [
+      "渗碳与氮化",
+      "Carburizing and nitriding"
+    ],
+    "intuition": [
+      "让小原子从表面扩散进去，可以使表层和心部具有不同成分。",
+      "Diffusion of small atoms from a surface can give the case and core different compositions."
+    ],
+    "mechanism": [
+      "渗碳提高低碳钢表层含碳量，再淬火获得硬化层。氮化让氮进入表面，在合适合金中形成氮化物，通常可省去后续淬火。",
+      "Carburizing enriches the surface of low-carbon steel before quenching. Nitriding adds nitrogen and can form nitrides in suitable alloys, often without a subsequent quench."
+    ],
+    "limit": [
+      "需考虑外界传入的元素质量。不能把扩散练习直接读成实际硬化层深。",
+      "Account for mass entering from outside. A diffusion exercise cannot establish actual case depth."
+    ],
+    "related": "atlas-2",
+    "refs": [
+      "surface",
+      "carburising"
+    ]
+  },
+  {
+    "term": [
+      "淬透性与淬硬性",
+      "Hardenability and attainable hardness"
+    ],
+    "intuition": [
+      "薄片能淬硬，不代表同一种钢制成的粗轴心部也会硬化。",
+      "Hardening a thin sheet does not prove the centre of a heavy shaft will harden."
+    ],
+    "mechanism": [
+      "淬透性描述给定冷却条件下获得硬化组织的深度能力，受合金元素和晶粒等影响。淬硬性关注充分淬硬后可达到的硬度，受固溶碳量显著影响。",
+      "Hardenability concerns depth of hardening under a cooling condition and depends on alloying and grain size. Attainable hardness concerns the fully hardened state and depends strongly on carbon in solution."
+    ],
+    "limit": [
+      "单个表面压痕不能代替截面硬度分布或端淬试验。",
+      "One surface indentation cannot replace a cross-section traverse or end-quench test."
+    ],
+    "related": "atlas-7",
+    "refs": [
+      "jominy",
+      "heat",
+      "physical"
+    ]
+  },
+  {
+    "term": [
+      "热处理缺陷",
+      "Heat-treatment defects"
+    ],
+    "intuition": [
+      "同一零件的表面和心部在不同时间收缩和发生相变，冷后可能弯曲。",
+      "Surface and core can contract and transform at different times, leaving a bent part."
+    ],
+    "mechanism": [
+      "温差应变叠加相变体积变化，约束会产生应力。局部塑性可留下变形，拉应力集中与原有缺陷共同促进裂纹。",
+      "Thermal strains combine with transformation volume changes. Constraint generates stress. Local plasticity leaves distortion, while concentrated tension can act on flaws to promote cracking."
+    ],
+    "limit": [
+      "裂纹也可能来自原材料或加工。结合热历史、断口和尺寸记录才能区分。",
+      "Stock defects or machining can also initiate cracks. Compare thermal records, fracture surfaces and dimensions."
+    ],
+    "related": "atlas-12",
+    "refs": [
+      "asm-quench",
+      "jominy",
+      "expansion",
+      "mechanics"
+    ]
+  }
+]

@@ -1,6 +1,6 @@
 // Only bibliographic metadata and our own claim boundaries are distributed.
 // Undated material stays undated, even when a URL or a course has a year.
-const checked='2026-12-29';
+const checked='2026-12-30';
 function source(id,title,authors,year,publisher,chapter,page,url,supportedClaims,dataScope,limitations,edition=null){
   return {id,title,authors,year,publisher,edition,doi:null,url,accessed:checked,
     license:'Link and factual citation only. No external text, artwork or datasets redistributed.',
@@ -10,12 +10,25 @@ const mit='Massachusetts Institute of Technology';
 const cam='University of Cambridge';
 const ocw='https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/';
 export const engineeringReferences=[
-  source('heatlab','Heat Treatment of Low-alloy Steels: Effects on Macroscopic Mechanical Properties',
-    ['MIT Department of Mechanical Engineering'],null,mit,'2.002 Laboratory Module 5, Background','1–6, 18',
-    'https://web.mit.edu/petron/Public/2.002_labs/Lab5/lab5_background_s07_4140.pdf',
-    ['Transformation products depend on the path from austenite.','A pendulum loses potential energy during a notched impact test.'],
-    'Heat treatment of steels and Charpy test principles','Losses and specimen geometry affect the result. The ideal pendulum does not give fracture toughness.'),
-  source('fatigue','Fatigue',['David Roylance'],2001,mit,'3.11, cumulative damage','4–5',
+  {...source('jominy','The Jominy End Quench Test',['James Marrow','Justin McCarthy'],null,
+    cam,'Hardenability and uses of Jominy data',null,
+    'https://www.doitpoms.ac.uk/tlplib/jominy/printall.php',
+    ['Cooling conditions, composition and prior processing affect the depth of martensitic hardening.'],
+    'Steel hardenability and end-quench measurements','No hardness traverse or critical diameter inferred.'),
+    license:'CC BY-NC-SA 4.0. Citation and link only.'},
+  source('heat-cycle','Heat Treatment of Welded Joints - Part 1',['TWI'],null,
+    'TWI','Job Knowledge 114, Annealing through Tempering',null,
+    'https://www.twi-global.com/technical-knowledge/job-knowledge/heat-treatment-of-welded-joints-part-1-114',
+    ['Furnace cooling, normalising in still air, quenching and tempering have distinct purposes.'],
+    'Steel heat treatment terminology','The article concerns welded joints. No temperature schedule or acceptance rule adopted.'),
+  {...source('impact','NIST Software Package for Obtaining Charpy Transition Curves',
+    ['Enrico Lucon','Jolene Splett','Amanda Koepke','David Newton'],2021,'NIST',
+    '3. Establishment of Charpy Transition Curves','PDF 10',
+    'https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.2158.pdf#page=10',
+    ['Charpy absorbed energy uses pendulum potential energy loss corrected for friction and windage.'],
+    'Notched-bar impact testing','The ideal pendulum example neglects machine losses and does not give fracture toughness.',
+    'Technical Note 2158'),doi:'10.6028/NIST.TN.2158'},
+  source('fatigue','Fatigue',['David Roylance'],2001,mit,'3.11, cumulative damage and limitations','4–6',
     ocw+'f678e01017186c53d45845ad93c07938_MIT3_11F99_fatigue.pdf#page=5',
     ['Miner damage sums applied cycles divided by the corresponding cycles to failure.'],
     'Linear cumulative damage with specified fatigue data','No load sequence effects or material life curve supplied by this application.'),

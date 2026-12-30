@@ -1,12 +1,20 @@
 """Fresh profile, public menu import, export, subpath, reload and build provenance."""
-import sys,json
+import argparse,json
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright,expect
-url=sys.argv[1].rstrip('/')+'/'
-rev=sys.argv[2]
-fixture=Path(sys.argv[3]).resolve()
-dest=Path(sys.argv[4])
+parser=argparse.ArgumentParser()
+parser.add_argument('url')
+parser.add_argument('revision')
+parser.add_argument('fixture',type=Path)
+parser.add_argument('dest',type=Path)
+package=Path(__file__).resolve().parents[1]/'package.json'
+parser.add_argument('--version',default=json.loads(package.read_text(encoding='utf8'))['version'])
+args=parser.parse_args()
+url=args.url.rstrip('/')+'/'
+rev=args.revision
+fixture=args.fixture.resolve()
+dest=args.dest
 dest.mkdir(exist_ok=True,parents=True)
 old=json.loads(fixture.read_text(encoding='utf8'))['scene']
 with sync_playwright() as pw, pw.chromium.launch(channel='chrome') as b:
@@ -24,7 +32,7 @@ with sync_playwright() as pw, pw.chromium.launch(channel='chrome') as b:
             const r=await fetch('./version.json',{cache});return r.json()}))""")
         assert all(m==meta[0] for m in meta)
         m=meta[0]
-        assert m['commit']==rev and m['version']=='0.14.0' and m['modified'] is False,m
+        assert m['commit']==rev and m['version']==args.version and m['modified'] is False,m
         return m
     page.goto(url,wait_until='domcontentloaded')
     meta=load()
@@ -51,6 +59,8 @@ with sync_playwright() as pw, pw.chromium.launch(channel='chrome') as b:
         for field in ['recipe','origin','lineage','field','size','marks','history']:
             assert item.get(field)==src.get(field),field
     assert old.get('milestones')==scene.get('milestones')
+    if 'casebook' in old:
+        assert scene.get('casebook')==old['casebook']
     page.keyboard.press('Escape')
     page.goto(url+'?lang=en#guide/dossier',wait_until='domcontentloaded')
     expect(loc('.ds-workbench')).to_be_visible(timeout=60000)
@@ -63,7 +73,16 @@ with sync_playwright() as pw, pw.chromium.launch(channel='chrome') as b:
         check=page.evaluate("async()=>(await fetch('./source-info.json',{cache:'no-store'})).json()")
         assert check['commit']==rev
         expect(loc('a[href="./source-info.html"]')).to_be_visible()
-        assert loc('#model-info').count()==0
+        if args.version=='0.14.0':
+            assert loc('#model-info').count()==0
+        else:
+            expect(loc('a[data-source-label]')).to_contain_text('Source')
+    if args.version!='0.14.0':
+        page.keyboard.press('Escape')
+        loc('#model-info').click()
+        expect(loc('.pg-context')).to_contain_text(args.version)
+        page.keyboard.press('Escape')
+        expect(loc('#model-info')).to_be_focused()
     outside=[s for s in seen if s.startswith(('https:','http:')) and not s.startswith(url)]
     assert not outside and not errors,(outside,errors)
     result=dict(url=url,version=meta,pages=check,engine=b.version,anonymous=True,

@@ -1,7 +1,16 @@
 import {mode, pair} from './i18n.js';
 import {topics} from './guide-content.js';
 import {handbook} from './guide-en.js';
-import chapters from './guide-atlas-topics.json' with {type:'json'};
+import {atlasIndex} from './guide-atlas-index.js';
+
+// The directory is the allowlist. Each successful chapter import is cached by
+// the module loader. A rejected chapter has one alternate URL for recovery.
+export async function loadChapter(id,retry=false) {
+  if(!atlasIndex.some(row=>row.id===id))throw new RangeError('Unknown atlas chapter');
+  const url=new URL('./guide-'+id+'.json',import.meta.url);
+  if(retry)url.search='retry';
+  return (await import(url.href,{with:{type:'json'}})).default;
+}
 import ui from './guide-atlas-labels.json' with {type:'json'};
 import library from './guide-atlas-references.json' with {type:'json'};
 import {engineeringReferences} from './engineering-references.js';
@@ -9,7 +18,6 @@ import {exercises} from './guide-atlas-models.js';
 import {derivation} from './guide-atlas-plots.js';
 
 export const sources = [...library,...engineeringReferences];
-export const atlasTopics = chapters;
 const byId = new Map(sources.map(r => [r.id,r]));
 const style = new URL('./guide-atlas.css',import.meta.url).href;
 const tr = p => pair(...p,true);
@@ -43,9 +51,8 @@ function save(doc,name,content,type) {
   setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 
-export function mountAtlas(host,id) {
+export function mountAtlas(host,id,items,saved) {
   const doc=host.ownerDocument;
-  const items=chapters[id];
   if(!items) throw new RangeError('Unknown atlas chapter');
   if(!doc.querySelector('link[data-atlas]')) {
     const sheet=doc.createElement('link');
@@ -78,10 +85,11 @@ export function mountAtlas(host,id) {
     n.scrollIntoView({block:'start'});
   }
   const models=exercises.filter(m=>m.chapter===id);
-  const values=new Map();
+  const values=new Map(saved?.values);
   const readings=[...items,...models].map(t=>t.refs);
   const refs=[...new Set(readings.flat())].map(key=>byId.get(key));
-  let depth=0;
+  let depth=saved?.depth??0;
+  host.dataset.depth=String(depth);
   let from;
   function render() {
     const open=[...host.querySelectorAll('details')].map(d=>d.open);
@@ -184,5 +192,7 @@ export function mountAtlas(host,id) {
   }
   render();
   doc.addEventListener('pearlite-language',render);
-  return ()=>doc.removeEventListener('pearlite-language',render);
+  const dispose=()=>doc.removeEventListener('pearlite-language',render);
+  dispose.snapshot=()=>({values:[...values],depth});
+  return dispose;
 }

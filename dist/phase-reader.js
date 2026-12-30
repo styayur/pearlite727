@@ -8,10 +8,22 @@ import {placeTooltip} from './chart-position.js';
 
 const text=v=>pair(...v);
 const point=([c,t])=>number(c,5)+' wt% C · '+number(t,3)+' °C';
-const phases=state=>state.supported?state.phases.map(p=>p.symbol).join(' + '):say('outer');
-const pairFields=(item,at)=>sideFields(item,at).map(([id,state])=>say(id)+' '+phases(state)).join('   ·   ');
+const phases=state=>state.supported?state.phases.map(p=>p.symbol).join(' + '):say('outer',true);
+const pairFields=(item,at)=>sideFields(item,at).map(([id,state])=>say(id,true)+' '+phases(state)).join('   ·   ');
 const label=info=>info.symbol+'  '+text(info.name);
-const direction=info=>say('cooling')+'  '+text(info.cooling)+'\n'+say('heating')+'  '+text(info.heating);
+const direction=info=>say('cooling',true)+'  '+text(info.cooling)+'\n'+say('heating',true)+'  '+text(info.heating);
+
+function shortReading(tip,hit){
+  const info=knowledgeAt(hit.item,hit.at);
+  const symbol=hit.overlay?say(hit.overlay,true):info?.symbol??phases(equilibrium(...hit.at));
+  tip.replaceChildren();
+  element(tip,'strong',symbol+' · '+point(hit.at));
+  if(info&&info.kind!=='region'&&!hit.overlay){
+    const arrows={upper:'↑',lower:'↓',lean:'←',rich:'→'};
+    element(tip,'span',sideFields(hit.item,hit.at).map(([id,state])=>
+      arrows[id]+' '+(state.supported?phases(state):'—')).join('   ·   '));
+  }
+}
 
 function content(hit){
   const info=knowledgeAt(hit.item,hit.at);
@@ -56,7 +68,8 @@ function investigate(host,info){
   detail(host,'scope',[info.kinetics,info.scope].map(text).join(' '));
   const formula=element(host,'div','','pd-equation');
   if(info.reaction)element(formula,'span',info.reaction);
-  if(info.kind==='boundary'||info.kind==='region'&&info.symbol.includes('+')){
+  const lever=info.kind==='boundary'||info.kind==='region'&&info.symbol.includes('+');
+  if(lever){
     // Static MathML. Variables and numerical readouts use textContent.
     formula.innerHTML+='<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>w</mi><mi>R</mi></msub><mo>=</mo>'+
       '<mfrac><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>−</mo><msub><mi>C</mi><mi>L</mi></msub></mrow>'+
@@ -71,9 +84,18 @@ function investigate(host,info){
     const link=element(reading,'a',citation);
     link.href=url;link.target='_blank';link.rel='noopener noreferrer';
   }
-  const chapter=element(reading,'a',say('read'));
-  chapter.dataset.chapter=info.concept==='Curie'?'pure-iron':'atlas-4';
-  chapter.href='#guide/'+chapter.dataset.chapter;
+  function chapter(id,title){
+    const a=element(reading,'a',title);
+    a.dataset.chapter=id;
+    a.href='#guide/'+id;
+  }
+  if(info.concept==='Curie')chapter('pure-iron',say('read'));
+  else {
+    if(lever)chapter('atlas-3/model-lever',say('leverDerivation'));
+    else if(info.reaction)
+      chapter('atlas-3/model-phase',say('phaseDerivation'));
+    chapter('atlas-4/topic-'+(info.reaction?'9':'7'),say('read'));
+  }
 }
 
 function trial(host,item,at,apply,second){
@@ -81,13 +103,14 @@ function trial(host,item,at,apply,second){
   const field=element(host,'div','','pd-trial');
   const [c,t]=at;
   const label=element(field,'label',say(item.start?'atCarbon':'next'));
-  const input=element(label,'input');
+  const meter=element(label,'span');
+  const input=element(meter,'input');
   const [a,b]=item.start?[item.start[0],item.end[0]]:[c,c];
   const vertical=a===b;
   Object.assign(input,{type:'number',inputMode:'decimal',min:vertical?0:Math.min(a,b),
     max:vertical?CONST.MAX_C:Math.max(a,b),step:'any',value:number(c,8),required:true});
   input.readOnly=vertical;
-  label.append(' wt% C');
+  meter.append(' wt% C');
   const rows=element(field,'div','','pd-steps');
   function snap(x,y){
     return button(anchors,point([x,y]),()=>{input.value=cursor=x;show();apply(x,y)});
@@ -128,12 +151,13 @@ export function phaseReader(host,graph,chart,apply,lock,release) {
   graph.after(panel);
   const tip=element(graph,'div','','pd-hover');
   tip.hidden=true;
-  tip.id='pd-tooltip';
   tip.setAttribute('role','tooltip');
   const guide=element(graph,'div','','pd-instruction');
   guide.id='pd-instruction';
+  const live=element(graph,'div','','chart-announcement');
+  live.setAttribute('role','status');
   const svg=graph.querySelector('svg');
-  svg.setAttribute('aria-describedby','pd-instruction pd-tooltip');
+  svg.setAttribute('aria-describedby','pd-instruction');
   const toggle=button(host,'',()=>{
     quiet=!quiet;
     chart.quiet(quiet);
@@ -154,12 +178,13 @@ export function phaseReader(host,graph,chart,apply,lock,release) {
     clearTimeout(delay);delay=undefined;
     cancelAnimationFrame(frame);frame=null;
     pending=null;tip.hidden=true;ready=false;
+    if(live.textContent)live.textContent='';
   }
   function render(){
     frame=null;
     if(!pending||quiet)return;
     const [title,...lines]=content(pending);
-    const brief=graph.clientWidth<430||mode==='bi'&&graph.clientWidth<650;
+    const brief=graph.clientWidth<460||mode==='bi'||svg.clientHeight<300;
     tip.replaceChildren();
     element(tip,'strong',title);
     for(const line of lines.slice(0,brief?2:3))element(tip,'span',line);
@@ -168,8 +193,13 @@ export function phaseReader(host,graph,chart,apply,lock,release) {
     const [x,y]=pending.xy;
     const dot=svg.querySelector('.pg-dot');
     const avoid=dot?[Number(dot.getAttribute('cx')),Number(dot.getAttribute('cy'))]:null;
-    placeTooltip(tip,svg,x,y,avoid);
-    tip.setAttribute('aria-live',pending.keyboard?'polite':'off');
+    placeTooltip(tip,svg,x,y,avoid,()=>shortReading(tip,pending));
+    // Keep pointer motion silent. A keyboard step is announced once, with
+    // the full explanation even if the visible tooltip has been condensed.
+    if(pending.keyboard){
+      const message=[title,...lines.slice(0,2)].join(' · ');
+      if(message!==live.textContent)live.textContent=message;
+    }
   }
   function preview(hit){
     if(!hit||quiet){dismiss();return}
@@ -204,8 +234,35 @@ export function phaseReader(host,graph,chart,apply,lock,release) {
     menu.onchange=compare;
     compare();
   }
+  function snapshot(){
+    return {
+      quiet,comparison:panel.querySelector('select')?.value,
+      trial:[...panel.querySelectorAll('.pd-trial input')].map(input=>input.value),
+      expanded:panel.querySelector('details')?.open
+    };
+  }
+  function restore(saved){
+    if(quiet!==saved.quiet){
+      quiet=saved.quiet;
+      chart.quiet(quiet);
+      localize();
+    }
+    const menu=panel.querySelector('select');
+    if(!menu)return;
+    if(saved.comparison && menu.value!==saved.comparison){
+      menu.value=saved.comparison;
+      menu.onchange();
+    }
+    panel.querySelectorAll('.pd-trial input').forEach((input,i)=>{
+      if(input.readOnly||input.value===saved.trial[i])return;
+      input.value=saved.trial[i];
+      input.oninput();
+    });
+    panel.querySelector('details').open=!!saved.expanded;
+  }
   function update(selected){
     if(language===mode&&selected===previous)return;
+    const retain=selected&&selected===previous?snapshot():null;
     if(language!==mode){localize();dismiss()}
     if(selected!==previous)second=undefined;
     previous=selected;
@@ -253,6 +310,7 @@ export function phaseReader(host,graph,chart,apply,lock,release) {
     const mechanism=element(panel,'details');
     element(mechanism,'summary',say('model'));
     investigate(mechanism,info);
+    if(retain)restore(retain);
   }
   function escape(e){
     if(e.key!=='Escape'||e.isComposing||(!pending&&!previous))return;
@@ -262,5 +320,5 @@ export function phaseReader(host,graph,chart,apply,lock,release) {
     else {release();svg.focus({preventScroll:true})}
   }
   doc.addEventListener('keydown',escape,true);
-  return {preview,update,dispose(){dismiss();doc.removeEventListener('keydown',escape,true)}};
+  return {preview,update,snapshot,restore,dispose(){dismiss();doc.removeEventListener('keydown',escape,true)}};
 }

@@ -1,4 +1,5 @@
 """Build the portable static site used by both Pages and Release."""
+from base64 import b64encode
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -45,12 +46,21 @@ python -m http.server 8000 --bind 127.0.0.1
 从 #guide/dossier 复制工件、记录方案并导出报告。复原现场请使用保存与载入中的现场 JSON。
 Offline: serve this directory with the command above. Append ?lang=en#guide/engineering for English.
 Use #guide/dossier for reports. To restore the bench, keep a separate scene JSON.
-See docs/PRAXIS.md for instructions and docs/SAVE-MIGRATION.md for older scenes.
+Use the i button for controls, licensing and model limits. The Source link on Pages opens the deployed revision.
+See docs/LEGIBILITY.md for reading controls and docs/SAVE-MIGRATION.md for older scenes.
 version.json 记录本包的提交与模型版本。
 """
 site = root / 'dist'
 files = {p.relative_to(site).as_posix(): p.read_bytes()
          for p in sorted(site.rglob('*')) if p.is_file()}
+# Avoid repeat HTTP requests on each chapter hash change.
+inline_icon = b'data:image/svg+xml;base64,' + b64encode(files['icon.svg'].replace(b'\r\n', b'\n'))
+for page in ('index.html', 'guide.html'):
+    if inline_icon not in files[page]:
+        raise ValueError('Update inline copy of icon.svg in ' + page)
+    expected = f'<meta name="application-version" content="v{version} · '
+    if expected.encode() not in files[page]:
+        raise ValueError('Update application-version in ' + page)
 for item in ('LICENSE', 'LICENSES/MIT.txt', 'LICENSING.md', 'licensing.json'):
     files[item] = (root / item).read_bytes()
 url = 'https://github.com/styayur/pearlite727/archive/' + revision + '.zip'

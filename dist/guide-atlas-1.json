@@ -1,0 +1,162 @@
+[
+  {
+    "term": [
+      "原子结构",
+      "Atomic structure"
+    ],
+    "intuition": [
+      "原子核很小，周围电子占据的空间决定两个原子能靠多近。",
+      "The nucleus is tiny. The space occupied by electrons sets how close two atoms can approach."
+    ],
+    "mechanism": [
+      "质子数标识元素，中子数区分同位素。电子占据量子态，最外层参与成键的价电子尤其影响导电性和结合方式。",
+      "Proton number identifies the element and neutron number distinguishes isotopes. Electrons occupy quantum states. Valence electrons participate in bonding and strongly influence conduction."
+    ],
+    "limit": [
+      "电子云表示概率分布，不能沿图上的圆周追踪单个电子。",
+      "An electron cloud describes probability, so a drawn orbit cannot track one electron."
+    ],
+    "related": "structures",
+    "refs": [
+      "chem",
+      "thermo"
+    ]
+  },
+  {
+    "term": [
+      "化学键",
+      "Chemical bonds"
+    ],
+    "intuition": [
+      "拉开相邻原子要做功，把它们压得过近也要做功。",
+      "Work is needed both to separate neighbours and to push them too close together."
+    ],
+    "mechanism": [
+      "平衡间距对应相互作用能的极小值。离子键以异号离子吸引为主，共价键涉及电子共享，金属键允许电子在许多原子间离域。",
+      "Equilibrium spacing minimizes interaction energy. Ionic attraction acts between opposite charges, covalent bonds share electrons and metallic bonding allows delocalization across many sites."
+    ],
+    "limit": [
+      "势阱曲率提示小变形刚度。实际拉断载荷还受裂纹和缺陷支配。",
+      "Curvature near the minimum informs small-strain stiffness. Cracks and defects also govern breaking load."
+    ],
+    "related": "atlas-7",
+    "refs": [
+      "chem",
+      "thermo"
+    ]
+  },
+  {
+    "term": [
+      "晶体与非晶体",
+      "Crystals and amorphous solids"
+    ],
+    "intuition": [
+      "玻璃也有相邻原子的局部排列，却没有普通晶体那样的长程重复。",
+      "Glass has local order among neighbours without the long-range repetition of a conventional crystal."
+    ],
+    "mechanism": [
+      "晶格是一组周期性格点，给每个格点附上相同的一组原子就得到周期晶体。非晶态保留短程有序，衍射常出现较宽的峰。",
+      "A lattice is a periodic set of sites. Attach the same group of atoms to each site to form a periodic crystal. Short-range order in an amorphous solid often gives broad diffraction peaks."
+    ],
+    "limit": [
+      "这里讨论周期晶体。极小晶粒也会使峰展宽，单凭宽峰不能定相。",
+      "This model treats periodic crystals. Tiny crystallites also broaden peaks, so width alone cannot identify a phase."
+    ],
+    "related": "atlas-2",
+    "refs": [
+      "chem",
+      "thermo"
+    ]
+  },
+  {
+    "term": [
+      "晶胞与晶粒",
+      "Unit cells and grains"
+    ],
+    "intuition": [
+      "一颗晶粒里能排下很多晶胞。跨过晶界，格子的朝向往往会改变。",
+      "A grain contains many unit cells. The lattice usually turns when a grain boundary is crossed."
+    ],
+    "mechanism": [
+      "晶胞是平移重复的结构单元。常规晶胞便于表现对称性，原胞只含一个格点。晶粒则是取向大致连续的晶体区域。",
+      "A unit cell tiles the lattice by translation. A conventional cell highlights symmetry, while a primitive cell contains one lattice point. A grain is a region with roughly continuous orientation."
+    ],
+    "limit": [
+      "一个格点可以附带多个原子。示意图中的晶胞大小与晶粒直径没有比例关系。",
+      "A site can carry multiple atoms. Cell drawings and grain diameters have independent scales."
+    ],
+    "related": "grain-size",
+    "refs": [
+      "physical",
+      "chem"
+    ]
+  },
+  {
+    "term": [
+      "体心、面心与密排六方",
+      "BCC, FCC and HCP"
+    ],
+    "intuition": [
+      "在立方体中心放一个原子得到体心排列，在每个面中心放一个则得到面心排列。",
+      "Add an atom at the cube centre for a body-centred arrangement or at every face centre for a face-centred one."
+    ],
+    "mechanism": [
+      "体心立方 BCC 的接触沿体对角线。面心立方 FCC 的密排层按 ABC 重复，密排六方 HCP 则按 AB 重复。层间平移不同会改变可用滑移系。",
+      "Body-centred cubic spheres touch along body diagonals. Close-packed layers repeat ABC in face-centred cubic and AB in hexagonal close packing. The stacking changes possible slip systems."
+    ],
+    "limit": [
+      "接触方向采用等径球近似。真实 HCP 的轴比可偏离理想值。",
+      "Contact directions assume equal hard spheres. Real HCP axial ratios can depart from the ideal."
+    ],
+    "related": "hcp",
+    "refs": [
+      "physical",
+      "chem"
+    ]
+  },
+  {
+    "term": [
+      "晶向、晶面与密勒指数",
+      "Directions, planes and Miller indices"
+    ],
+    "intuition": [
+      "晶向标出沿哪条线走，晶面标出在哪一层切。",
+      "A direction tells you where to move. A plane tells you where to cut."
+    ],
+    "mechanism": [
+      "把位移写成晶轴基矢的最简整数比得到 [uvw]。平面截距按各轴晶格常数归一化，取倒数再化整得 (hkl)。截距 a、b、∞ 对应 (110)。",
+      "Reduce lattice-vector components of a displacement to integers for [uvw]. For a plane, normalize intercepts by each lattice parameter, invert and clear fractions to get (hkl). Intercepts a, b and ∞ give (110)."
+    ],
+    "limit": [
+      "平行某轴时该指数为零。仅在立方系等特定度量下才可直接把 [hkl] 当作 (hkl) 的法向。",
+      "A parallel axis has index zero. Only suitable metrics such as the cubic one allow [hkl] to be read directly as the normal to (hkl)."
+    ],
+    "related": "structures",
+    "refs": [
+      "physical"
+    ]
+  },
+  {
+    "term": [
+      "配位数与原子堆积因子",
+      "Coordination and packing"
+    ],
+    "intuition": [
+      "数紧邻一个球的球，再量出所有球占空间的比例。这是两种问题。",
+      "Count the neighbours touching one sphere. Then ask how much space all spheres fill. These are different questions."
+    ],
+    "mechanism": [
+      "等径球模型中，体心立方有 8 个最近邻，面心立方与理想密排六方各有 12 个。原子堆积因子是晶胞内原子球的合计体积除以晶胞体积。",
+      "For equal spheres BCC has eight nearest neighbours, FCC and ideal HCP have twelve. The atomic packing factor divides sphere volume assigned to a cell by cell volume."
+    ],
+    "limit": [
+      "密排度相同的晶体可有不同摩尔质量和晶格常数，因而密度不同。",
+      "Crystals of equal packing factor may differ in molar mass and lattice parameter, hence in density."
+    ],
+    "related": "fcc",
+    "refs": [
+      "physical",
+      "chem"
+    ]
+  }
+]

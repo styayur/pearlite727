@@ -40,7 +40,7 @@
 }
 .pg-guide .eng-lab .eng-route button[aria-current] {font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .eng-lab .eng-description {color:var(--eng-ink);font-size:1rem}
-.eng-lab .eng-data {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr));gap:6px 14px;margin:10px 0 0}
+.eng-lab .eng-data {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr));gap:6px 14px;margin:10px 0 0;font-variant-numeric:tabular-nums}
 .eng-lab .eng-data div {border-top:1px solid var(--eng-line);padding:6px 0}
 .eng-lab .eng-data dt {font-size:.9rem;color:var(--pg-muted)}
 .eng-lab .eng-data dd {font-size:1rem;color:var(--eng-accent);font-weight:600;margin:0}
@@ -55,7 +55,8 @@
 .eng-lab .eng-probe {min-height:3.3em}
 .eng-lab .eng-scroll {overflow-x:auto}
 .eng-lab table {font-size:.92rem;border-collapse:collapse;width:100%}
-.eng-lab :is(th,td) {border-bottom:1px solid var(--eng-line);padding:8px;text-align:start;min-width:78px}
+.eng-lab :is(th,td) {border-bottom:1px solid var(--eng-line);padding:8px;text-align:end;min-width:78px}
+.eng-lab :is(th,td):first-child {text-align:start}
 @container(max-width:680px) {
   .eng-lab .eng-workspace {grid-template-columns:minmax(0,1fr);gap:8px}
   .eng-lab .eng-inputs {border-left:none;border-top:1px solid var(--eng-line);padding:10px 0 0}
