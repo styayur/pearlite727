@@ -1,0 +1,415 @@
+[
+  {
+    "id": "intro",
+    "title": [
+      "零基础材料科学",
+      "Materials from scratch"
+    ],
+    "goal": [
+      "从一根铜线出发，解释它为什么能导电、拉细并逐渐变硬。",
+      "Starting with copper wire, explain why it conducts, draws down and hardens."
+    ],
+    "steps": [
+      {
+        "target": "atlas-1/topic-2",
+        "task": [
+          "把金属键与食盐中的键作比较。哪一种电子能在材料中移动？",
+          "Compare metallic bonding with bonding in salt. Which electrons can move through the solid?"
+        ]
+      },
+      {
+        "target": "crystal",
+        "task": [
+          "找出面心立方晶胞的面心原子，算出每胞净原子数。",
+          "Locate the face centres in an FCC cell and count net atoms per cell."
+        ]
+      },
+      {
+        "target": "atlas-2/topic-3",
+        "task": [
+          "画出半个原子面终止的位置，标出位错线。",
+          "Draw where an extra half-plane ends and mark the dislocation line."
+        ]
+      },
+      {
+        "target": "atlas-9/topic-5",
+        "task": [
+          "忽略损耗，直径减半时线材要延长到几倍？",
+          "Ignoring loss, find the length factor when wire diameter halves."
+        ]
+      },
+      {
+        "target": "atlas-7/topic-3",
+        "task": [
+          "用位错相互阻碍解释为何下一道拉拔更费力。",
+          "Use dislocation interactions to explain why the next draw takes more force."
+        ]
+      },
+      {
+        "target": "atlas-2/practice",
+        "task": [
+          "完成综合实验。再写出一个能使铜线软化的热处理假设和验证指标。",
+          "Do the experiment. Propose a heat treatment to soften the wire and a way to test it."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "major",
+    "title": [
+      "工程材料本科课程",
+      "Undergraduate engineering materials"
+    ],
+    "goal": [
+      "把成分和工艺联系到组织与性能，分清观测、推断和模型。",
+      "Connect composition and processing to structure and performance. Separate observation, inference and modelling."
+    ],
+    "steps": [
+      {
+        "target": "atlas-1/model-density",
+        "task": [
+          "由晶胞质量和体积复算铁的理论密度，列出假设。",
+          "Recalculate the density of iron from cell mass and volume. List assumptions."
+        ]
+      },
+      {
+        "target": "atlas-2/model-arrhenius",
+        "task": [
+          "比较两个绝对温度下的扩散系数，说明 Q 的单位。",
+          "Compare diffusivities at two absolute temperatures. State the units of Q."
+        ]
+      },
+      {
+        "target": "thermodynamics",
+        "task": [
+          "判断等摩尔混合物何时可能分相，指出曲率证据。",
+          "Identify conditions for separation of an equimolar mixture. Use curvature as evidence."
+        ]
+      },
+      {
+        "target": "atlas-4/model-nucleus",
+        "task": [
+          "把体积驱动力加倍，检验临界尺寸的变化。",
+          "Double the bulk driving magnitude. Test the change in critical size."
+        ]
+      },
+      {
+        "target": "atlas-5/topic-6",
+        "task": [
+          "说明如何选等温图和连续冷却图来读两条热路径。",
+          "Choose isothermal or continuous cooling diagrams for two thermal histories."
+        ]
+      },
+      {
+        "target": "atlas-6/topic-8",
+        "task": [
+          "把端淬曲线的高度和下降快慢分别解释。",
+          "Interpret the level and the decay of an end-quench hardness curve separately."
+        ]
+      },
+      {
+        "target": "grains",
+        "task": [
+          "预测细晶对屈服的影响，列出至少两个应控制的变量。",
+          "Predict the effect of refinement on yield. Name at least two controls."
+        ]
+      },
+      {
+        "target": "atlas-8/practice",
+        "task": [
+          "针对开放题写一页选材论证，给出可推翻初选的证据。",
+          "Write a one-page material decision. Give evidence that could overturn your first choice."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "process",
+    "title": [
+      "金属工艺学",
+      "Metalworking processes"
+    ],
+    "goal": [
+      "跟踪毛坯到成品。每次改工序，都说明下一道如何发现上一步的缺陷。",
+      "Trace stock to part. Explain how each operation could reveal defects from the previous one."
+    ],
+    "steps": [
+      {
+        "target": "atlas-9/topic-1",
+        "task": [
+          "在带凸台的铸件上指出最后凝固的位置及补缩路径。",
+          "Locate a likely last-freezing region and feed path in a casting with a boss."
+        ]
+      },
+      {
+        "target": "atlas-9/model-rolling",
+        "task": [
+          "用体积守恒核对一道轧制，写出宽展时的偏差方向。",
+          "Check one rolling pass by volume. Predict the error if the stock spreads."
+        ]
+      },
+      {
+        "target": "atlas-9/topic-7",
+        "task": [
+          "区分熔合区和热影响区，列出两种不同检查。",
+          "Distinguish the fusion zone from the heat-affected zone. Propose two different checks."
+        ]
+      },
+      {
+        "target": "atlas-10/topic-2",
+        "task": [
+          "画出切屑流动方向和剪切区，标出前角。",
+          "Sketch chip flow and the shear zone. Mark the rake angle."
+        ]
+      },
+      {
+        "target": "atlas-10/model-cut",
+        "task": [
+          "比较两个主轴转速的外圆线速度并注明直径。",
+          "Compare two surface speeds at a stated turning diameter."
+        ]
+      },
+      {
+        "target": "continuity",
+        "task": [
+          "记录一次改变毛坯选择后对加工余量和装配的影响。",
+          "Trace the effect of a stock change on machining allowance and assembly."
+        ]
+      },
+      {
+        "target": "atlas-10/practice",
+        "task": [
+          "完成工艺路线决策，标出基准转换和终检位置。",
+          "Complete the process decision. Mark datum transfers and final inspection."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "metrology",
+    "title": [
+      "互换性与测量技术",
+      "Interchangeability and measurement"
+    ],
+    "goal": [
+      "用极限尺寸评估装配风险，再用读数与不确定度审查判定。",
+      "Use size limits to assess assembly risk, then evaluate decisions using readings and uncertainty."
+    ],
+    "steps": [
+      {
+        "target": "measurement",
+        "task": [
+          "独立读一次量具，记录分辨力、单位和可能的零位偏移。",
+          "Read a gauge unaided. Record resolution, units and possible zero offset."
+        ]
+      },
+      {
+        "target": "atlas-11/topic-2",
+        "task": [
+          "分别说明字母与数字控制公差带的哪个属性。",
+          "Explain what the letter and number each determine in a tolerance zone."
+        ]
+      },
+      {
+        "target": "fits",
+        "task": [
+          "计算最小与最大间隙。以两端符号判断配合类别。",
+          "Compute both clearance extremes. Classify the fit by their signs."
+        ]
+      },
+      {
+        "target": "atlas-11/model-chain",
+        "task": [
+          "画出增环与减环，手算最小封闭环。",
+          "Mark positive and negative contributors. Calculate minimum closure."
+        ]
+      },
+      {
+        "target": "geometry",
+        "task": [
+          "给一个尺寸合格仍会卡滞的例子，并写出需要检查的几何要素。",
+          "Give a size-conforming part that still jams. Name the geometry to check."
+        ]
+      },
+      {
+        "target": "atlas-11/model-uncertainty",
+        "task": [
+          "确定两项读数能否按独立处理。若共用零位，列出协方差项。",
+          "Test independence. Add the covariance term for a shared zero."
+        ]
+      },
+      {
+        "target": "atlas-11/practice",
+        "task": [
+          "为开放题写出判定规则，注明哪些情况必须补测。",
+          "State a decision rule for the open problem. Identify cases needing further measurement."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iron",
+    "title": [
+      "铁碳相图专项复习",
+      "Iron–carbon diagram review"
+    ],
+    "goal": [
+      "把一条冷却路径分段，分别回答有哪些相、各多少、如何形成。",
+      "Divide a cooling path into intervals. For each, identify phases, amounts and formation routes."
+    ],
+    "steps": [
+      {
+        "target": "atlas-4/topic-8",
+        "task": [
+          "注明稳定或亚稳参照，检查右端是石墨还是渗碳体。",
+          "State the equilibrium convention. Identify graphite or cementite at the right."
+        ]
+      },
+      {
+        "target": "phase-diagram",
+        "task": [
+          "沿 0.45 wt% C 画竖线，记录先共析相和共析反应。",
+          "Trace 0.45 wt% C. Record the proeutectoid phase and eutectoid reaction."
+        ]
+      },
+      {
+        "target": "atlas-3/model-lever",
+        "task": [
+          "求共析温度上方极限的奥氏体分数并反算总碳。",
+          "Find the limiting austenite fraction just above eutectoid temperature. Recover total carbon."
+        ]
+      },
+      {
+        "target": "pearlite",
+        "task": [
+          "用层片组成说明珠光体和单一相的区别。",
+          "Explain from its lamellae why pearlite is a constituent."
+        ]
+      },
+      {
+        "target": "ledeburite",
+        "task": [
+          "改取共晶成分，区分从液相和从固相开始的反应。",
+          "Switch to eutectic composition. Distinguish liquid and solid parent reactions."
+        ]
+      },
+      {
+        "target": "atlas-4/practice",
+        "task": [
+          "做决策题，并用两条独立证据核查组织归属。",
+          "Complete the decision and use two independent checks on constituent identity."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mechanics",
+    "title": [
+      "材料力学性能专项",
+      "Mechanical properties intensive"
+    ],
+    "goal": [
+      "从试样尺寸、载荷和断口推回可比较的性能指标。",
+      "Infer comparable properties from specimen dimensions, load and fracture appearance."
+    ],
+    "steps": [
+      {
+        "target": "atlas-7/model-stress",
+        "task": [
+          "核对 N/mm² 与 MPa，标明计算用的面积。",
+          "Reconcile N/mm² and MPa. Label the area used."
+        ]
+      },
+      {
+        "target": "atlas-7/model-hooke",
+        "task": [
+          "用两个应变点求斜率，区分刚度和强度。",
+          "Estimate slope from two strain points. Distinguish stiffness from strength."
+        ]
+      },
+      {
+        "target": "atlas-7/topic-3",
+        "task": [
+          "在载荷峰值处区分工程应力与局部真应力。",
+          "Distinguish engineering stress from local true stress at peak load."
+        ]
+      },
+      {
+        "target": "atlas-7/model-hardness",
+        "task": [
+          "比较两条压痕对角线误差对计算结果的影响。",
+          "Compare how two indentation diagonal errors affect the result."
+        ]
+      },
+      {
+        "target": "atlas-7/topic-8",
+        "task": [
+          "在相同名义应力下比较两种裂纹尺寸的驱动力。",
+          "Compare crack driving forces for two sizes under the same nominal stress."
+        ]
+      },
+      {
+        "target": "atlas-7/practice",
+        "task": [
+          "完成实验题，标出不能用均匀变形假设解释的数据。",
+          "Complete the lab and flag data that uniform deformation cannot explain."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "marine",
+    "title": [
+      "轮机工程应用",
+      "Marine machinery applications"
+    ],
+    "goal": [
+      "围绕轴系、滑动副和海水环境整理证据，给出有条件的维护建议。",
+      "Organize evidence on shafts, sliding contacts and seawater. Frame conditional maintenance advice."
+    ],
+    "steps": [
+      {
+        "target": "atlas-8/topic-4",
+        "task": [
+          "列出不锈钢钝化膜受损的环境条件。",
+          "List conditions that can undermine passivity in stainless steel."
+        ]
+      },
+      {
+        "target": "atlas-12/topic-4",
+        "task": [
+          "写出热膨胀对运行间隙的影响方向和必要温度记录。",
+          "Predict thermal clearance changes. Specify the temperature record needed."
+        ]
+      },
+      {
+        "target": "atlas-12/topic-5",
+        "task": [
+          "画出从静止到稳定运行的润滑状态变化和异常信号。",
+          "Trace lubrication from rest to steady operation. Mark warning signals."
+        ]
+      },
+      {
+        "target": "marine",
+        "task": [
+          "把一个可能故障拆成载荷、环境、材料和维护四组证据。",
+          "Sort one possible failure into load, environment, material and maintenance evidence."
+        ]
+      },
+      {
+        "target": "atlas-12/model-miner",
+        "task": [
+          "核算分档损伤并说明载荷顺序为何仍要记录。",
+          "Check block damage. Explain why the loading sequence should still be recorded."
+        ]
+      },
+      {
+        "target": "atlas-12/practice",
+        "task": [
+          "完成开放题，说明何时暂停判断并交由有资质人员复核。",
+          "Complete the decision. State when to defer judgement for qualified review."
+        ]
+      }
+    ]
+  }
+]

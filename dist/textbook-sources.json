@@ -1,0 +1,200 @@
+[
+  {
+    "id": "webbook-fe",
+    "title": "Iron",
+    "authors": [],
+    "year": null,
+    "publisher": "National Institute of Standards and Technology",
+    "edition": "NIST Chemistry WebBook, SRD 69 · Chase 1998 evaluation",
+    "doi": null,
+    "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7439896&Mask=2",
+    "accessed": "2026-12-30",
+    "license": "Data compilation copyright US Secretary of Commerce on behalf of the USA. All rights reserved. Link and derived checks only.",
+    "redistributable": false,
+    "chapter": "Condensed phase thermochemistry · Solid phase heat capacity",
+    "page": null,
+    "supportedClaims": [
+      "Compare the α-δ and γ fits for pure Fe. The α-δ Shomate coefficients have separate intervals at 700, 1042 and 1100 K."
+    ],
+    "dataScope": "Compare the α-δ and γ fits for pure Fe. The α-δ Shomate coefficients have separate intervals at 700, 1042 and 1100 K.",
+    "limitations": "Evaluated thermochemistry for elemental iron. A fit interval is not a phase boundary or a measurement of a steel grade.",
+    "usedIn": [
+      "atlas-3/topic-1"
+    ]
+  },
+  {
+    "id": "iucr-lattice",
+    "title": "Lattice system",
+    "authors": [],
+    "year": 2026,
+    "publisher": "International Union of Crystallography",
+    "edition": "Online Dictionary of Crystallography, revision 5081",
+    "doi": null,
+    "url": "https://dictionary.iucr.org/Lattice_system",
+    "accessed": "2026-12-30",
+    "license": "Citation and link only. No permission to redistribute the work is assumed.",
+    "redistributable": false,
+    "chapter": "Lattice systems in two and three dimensions",
+    "page": null,
+    "supportedClaims": [
+      "The seven three-dimensional lattice systems and the distinction between trigonal and rhombohedral classifications."
+    ],
+    "dataScope": "The seven three-dimensional lattice systems and the distinction between trigonal and rhombohedral classifications.",
+    "limitations": "Classification of translational symmetry. Atomic positions require a basis.",
+    "usedIn": [
+      "atlas-1/topic-4"
+    ]
+  },
+  {
+    "id": "iucr-miller",
+    "title": "Miller indices",
+    "authors": [],
+    "year": null,
+    "publisher": "International Union of Crystallography",
+    "edition": "Online Dictionary of Crystallography, revision 4690",
+    "doi": null,
+    "url": "https://dictionary.iucr.org/Miller_indices",
+    "accessed": "2026-12-30",
+    "license": "Citation and link only. No permission to redistribute the work is assumed.",
+    "redistributable": false,
+    "chapter": "Definition and Bravais–Miller indices",
+    "page": null,
+    "supportedClaims": [
+      "Reciprocal intercepts, plane normals, spacing and the caveat about centred settings."
+    ],
+    "dataScope": "Reciprocal intercepts, plane normals, spacing and the caveat about centred settings.",
+    "limitations": "Geometry and indexing only. Systematic absences require the actual structure.",
+    "usedIn": [
+      "atlas-1/topic-6"
+    ]
+  },
+  {
+    "id": "nickel-prime",
+    "title": "Nickel Based Superalloys",
+    "authors": [
+      "H. K. D. H. Bhadeshia"
+    ],
+    "year": null,
+    "publisher": "University of Cambridge",
+    "edition": "Phase Transformations teaching article",
+    "doi": null,
+    "url": "https://www.phase-trans.msm.cam.ac.uk/2003/Superalloys/superalloys.html",
+    "accessed": "2026-12-30",
+    "license": "Citation and link only. No permission to redistribute the work is assumed.",
+    "redistributable": false,
+    "chapter": "Opening discussion and γ/γ′ micrographs",
+    "page": null,
+    "supportedClaims": [
+      "The γ matrix and ordered γ′ strengthening precipitates in nickel alloys containing Al or Ti. Creep and oxidation as high-temperature constraints."
+    ],
+    "dataScope": "The γ matrix and ordered γ′ strengthening precipitates in nickel alloys containing Al or Ti. Creep and oxidation as high-temperature constraints.",
+    "limitations": "Selected precipitation-strengthened nickel systems. Other families and specific limits require separate evidence.",
+    "usedIn": [
+      "atlas-8/topic-7"
+    ]
+  },
+  {
+    "id": "am-bridge",
+    "title": "AMB2018-01 Description",
+    "authors": [],
+    "year": null,
+    "publisher": "National Institute of Standards and Technology",
+    "edition": "AM Bench 2018 · AMB2018-01",
+    "doi": null,
+    "url": "https://www.nist.gov/ambench/amb2018-01-description",
+    "accessed": "2026-12-30",
+    "license": "Citation and link only. No permission to redistribute the work is assumed.",
+    "redistributable": false,
+    "chapter": "Overview, Fig. 1 and modelling challenges",
+    "page": null,
+    "supportedClaims": [
+      "Laser powder bed fusion of a twelve-legged bridge. Comparison of residual strain before cutting with distortion after partial separation."
+    ],
+    "dataScope": "Laser powder bed fusion of a twelve-legged bridge. Comparison of residual strain before cutting with distortion after partial separation.",
+    "limitations": "Benchmark geometry and process only. Machine, location and alloy must be identified before comparing observations.",
+    "usedIn": [
+      "atlas-9/topic-9",
+      "atlas-10/topic-10",
+      "atlas-7/topic-9"
+    ]
+  },
+  {
+    "id": "jcgm106",
+    "title": "Evaluation of measurement data – The role of measurement uncertainty in conformity assessment",
+    "authors": [
+      "Joint Committee for Guides in Metrology"
+    ],
+    "year": 2012,
+    "publisher": "Bureau International des Poids et Mesures",
+    "edition": "JCGM 106:2012",
+    "doi": "10.59161/JCGM106-2012",
+    "url": "https://www.bipm.org/en/doi/10.59161/jcgm106-2012",
+    "accessed": "2026-12-30",
+    "license": "Citation and link only. No permission to redistribute the work is assumed.",
+    "redistributable": false,
+    "chapter": "Guarded acceptance and guard bands",
+    "page": null,
+    "supportedClaims": [
+      "Acceptance and tolerance limits can differ. The decision rule allocates risk when measurements are uncertain."
+    ],
+    "dataScope": "Acceptance and tolerance limits can differ. The decision rule allocates risk when measurements are uncertain.",
+    "limitations": "General metrology guidance. A project must identify the rule and governing requirements before making a conformity decision.",
+    "usedIn": [
+      "atlas-11/topic-9",
+      "atlas-12/topic-10"
+    ]
+  },
+  {
+    "id": "mit-cut",
+    "title": "Solution Homework #3: Metal Cutting",
+    "authors": [],
+    "year": 2004,
+    "publisher": "MIT OpenCourseWare",
+    "edition": "2.008 Design and Manufacturing II, Spring 2004",
+    "doi": null,
+    "url": "https://ocw.mit.edu/courses/2-008-design-and-manufacturing-ii-spring-2004/f22050dcaaad888ed467df2cd4b889b3_hmewrk_03_sol.pdf#page=1",
+    "accessed": "2026-12-30",
+    "license": "Citation and link only. No permission to redistribute the work is assumed.",
+    "redistributable": false,
+    "chapter": "Problem 1, cutting force diagram and Merchant hypothesis",
+    "page": "1",
+    "supportedClaims": [
+      "Planar force balance, rake and friction in a shear-plane model of cutting."
+    ],
+    "dataScope": "Planar force balance, rake and friction in a shear-plane model of cutting.",
+    "limitations": "A worked idealization. Finite shear zones and actual force calibration require independent data.",
+    "usedIn": [
+      "atlas-10/topic-2"
+    ]
+  },
+  {
+    "id": "ms-takaki",
+    "title": "Effect of Grain Boundary Segregation of Interstitial Elements on Hall–Petch Coefficient in Steels",
+    "authors": [
+      "Setsuo Takaki",
+      "Daichi Akama",
+      "Nobuo Nakada",
+      "Toshihiro Tsuchiyama"
+    ],
+    "year": 2014,
+    "publisher": "The Japan Institute of Metals and Materials",
+    "edition": "Materials Transactions 55(1), 28–34",
+    "doi": "10.2320/matertrans.MA201314",
+    "url": "https://www.jstage.jst.go.jp/article/matertrans/55/1/55_MA201314/_article",
+    "accessed": "2026-12-30",
+    "license": "Citation and link only. No permission to redistribute the work is assumed.",
+    "redistributable": false,
+    "chapter": "Equation (2) and discussion of ferritic steels",
+    "page": "30",
+    "supportedClaims": [
+      "Low-carbon ferritic steel reference relationship for yield strength in MPa, 100 + 600/√d for grain size d in µm."
+    ],
+    "dataScope": "Low-carbon ferritic steel reference relationship for yield strength in MPa, 100 + 600/√d for grain size d in µm.",
+    "limitations": "The coefficient depends on interstitial content. The textbook uses 4–100 µm and the grain exercise 1–100 µm as teaching windows, not published confidence bounds.",
+    "usedIn": [
+      "atlas-2/topic-8",
+      "atlas-2/model-hall",
+      "grains"
+    ]
+  }
+]

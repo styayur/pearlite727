@@ -21,6 +21,14 @@
       "sand-casting",
       "make",
       "defects"
+    ],
+    "study": [
+      "铸件凸台的体积相对散热面积大，常成为较晚凝固的热节。画出从热节到冒口的液体通路，若中途有细颈先冻住，即使还有液体也难以补入。",
+      "A boss with large volume per cooling area can be a late-freezing hot spot. Trace the liquid path to the riser. An early-frozen neck blocks feeding even while liquid remains."
+    ],
+    "inquiry": [
+      "用模数把储热体积与传热表面联系起来，以下是经验估计。在相似材料和铸型下，凝固时间常近似随模数 V/A 的平方变化，A 为有效散热面积。热节模数为相邻区两倍时，时间比约为四。界面条件变化会改变这一估计。",
+      "Modulus links the volume storing heat to the surface removing it in this empirical estimate. For matched alloy and mould, freezing time often scales roughly with squared modulus V/A, where A is cooling area. Double the modulus suggests about four times as long. Interface changes affect the estimate."
     ]
   },
   {
@@ -44,6 +52,14 @@
     "refs": [
       "make",
       "physical"
+    ],
+    "study": [
+      "把圆柱镦短至原高度的一半，若致密无损且保持圆柱，截面积应加倍，直径变成原来的 √2 倍。中部直径明显更大时，可观察到摩擦造成的鼓形。",
+      "Upset a dense lossless cylinder to half its height. If it stays cylindrical, area doubles and diameter grows by √2. A larger midsection exposes friction-induced barreling."
+    ],
+    "inquiry": [
+      "同样压下量下比较高径比与润滑条件，记录端部和中部直径。若只量最大直径再按圆柱算体积，会把鼓形引起的几何偏差误判为材料增加。",
+      "At equal reduction vary aspect ratio and lubrication. Record end and middle diameters. Treating the maximum diameter as uniform falsely suggests a material gain."
     ]
   },
   {
@@ -67,6 +83,14 @@
     "refs": [
       "make",
       "plastic"
+    ],
+    "study": [
+      "板厚从 10 降到 8 mm，压下率为 20%。若宽度不变，出口每段材料的长度增加 25%。连续轧制时还要让后一道入口速度和前一道出口流量相容。",
+      "Reducing thickness from 10 to 8 mm gives 20% reduction. At fixed width each segment lengthens by 25%. In tandem rolling the next stand must accommodate the outgoing flow."
+    ],
+    "inquiry": [
+      "稳态质量流率为 ρbhv，b 是宽度，h 是厚度，v 是材料速度。若出口宽度也增大 5%，速度比由 1.25 变为 1.25/1.05 ≈ 1.19，忽略滑移也不能直接照搬辊面速度。",
+      "Steady mass flow is ρbhv for width b, thickness h and strip speed v. A 5% width gain changes the speed ratio from 1.25 to about 1.19. Distinguish strip velocities from roll surface speed."
     ]
   },
   {
@@ -90,6 +114,14 @@
     "refs": [
       "make",
       "mechanics"
+    ],
+    "study": [
+      "同一根坯料挤成带筋型材时，薄筋与厚壁的流动阻力不同。若各部分出口速度不协调，型材会弯曲。除了总面积，还要观察截面各处的金属流量。",
+      "Thin ribs and thick walls in an extruded profile resist flow differently. Unequal local exit speeds can bend the product. Examine local flow as well as total area."
+    ],
+    "inquiry": [
+      "均匀不可压缩变形时，纵向真应变近似为 ln(A₀/A₁)。若挤压比为 4，约得 1.39。实测功耗还含模壁摩擦和非均匀剪切，不能只用该应变反推载荷。",
+      "Uniform incompressible extension gives true strain ln(A₀/A₁), about 1.39 at ratio four. Die friction and nonuniform shear consume additional work. Strain alone cannot recover force."
     ]
   },
   {
@@ -113,6 +145,14 @@
     "refs": [
       "make",
       "plastic"
+    ],
+    "study": [
+      "线径从 2.0 降至 1.6 mm，直径减小 20%，截面积减小 36%。按体积守恒，长度增加至约 1.56 倍。选择道次数应按减面率和剩余塑性判断。",
+      "Drawing 2.0 mm wire to 1.6 mm reduces diameter by 20% but area by 36%. Length increases by a factor near 1.56 if volume is conserved. Plan passes by area reduction and remaining ductility."
+    ],
+    "inquiry": [
+      "连续两道各减面 20%，总减面率为 1−0.8² = 36%，而真应变可按两段对数相加。若中间退火，应变历史仍在，硬化状态却已改变。",
+      "Two successive 20% area reductions give 1−0.8² = 36% overall. Logarithmic strain increments add. Intermediate annealing changes hardening even though the geometry records both passes."
     ]
   },
   {
@@ -136,6 +176,14 @@
     "refs": [
       "make",
       "mechanics"
+    ],
+    "study": [
+      "拉深杯形件时，凸缘沿圆周受压易起皱，圆角处因材料流动受限容易拉薄。观察网格从圆变成椭圆的位置，能把主要拉伸方向与裂纹位置对应起来。",
+      "In cup drawing the flange can wrinkle under hoop compression while restrained feed thins the corner. A circle grid distorted into ellipses reveals major stretch directions near cracks."
+    ],
+    "inquiry": [
+      "量椭圆两轴与原直径之比，取自然对数得到两主应变。近似等体积下，厚向真应变为面内两者之和的相反数。局部颈缩后网格平均可能漏掉峰值。",
+      "Logarithms of the two ellipse axes divided by the initial diameter give principal strains. At fixed volume the thickness strain is minus their sum. Grid averaging can miss peaks after localization."
     ]
   },
   {
@@ -159,6 +207,14 @@
     "refs": [
       "make",
       "heat"
+    ],
+    "study": [
+      "沿焊缝横截面依次标出焊缝金属、熔合线、热影响区和母材。钢的局部峰温决定哪些区域会重新奥氏体化，随后冷速又影响硬度梯度与裂纹倾向。",
+      "Across a weld mark weld metal, fusion line, heat-affected zone and base metal. Peak temperature controls local reaustenitization in steel. Cooling rate then affects hardness gradients and cracking tendency."
+    ],
+    "inquiry": [
+      "令 U 为电压，I 为电流，v 为焊接速度，η 为传给工件的能量份额。稳态电弧的有效线能量可估为 ηUI/v，若 v 用 mm/s，结果为 J/mm。即使线能量相同，热源分布、板厚和层间温度不同也会改变峰温与冷速。",
+      "Let U denote voltage, I current, v welding speed and η the fraction of energy transferred to the part. Estimate effective arc energy per length as ηUI/v, in J/mm when v uses mm/s. Even at equal energy per length, source distribution, thickness and interpass temperature alter peak temperature and cooling rate."
     ]
   },
   {
@@ -182,6 +238,14 @@
     "refs": [
       "make",
       "kinetic"
+    ],
+    "study": [
+      "烧结前的压坯称生坯。测其质量和外形体积，再测烧结件。若质量近似不变而体积减少，表观密度上升。含油轴承还要保留彼此连通的储油孔隙。",
+      "A compact before sintering is a green body. Compare mass and outer volume before and after sintering. Shrinkage at fixed mass raises bulk density. Oil-retaining bearings also need connected pores."
+    ],
+    "inquiry": [
+      "若固体真密度已知，总孔隙率约为 1−体积密度/真密度。这个比值不能区分开口与闭口孔。将浸液结果和截面观察对照，可检验连通性解释。",
+      "With known solid density, total porosity is approximately one minus bulk-to-solid density ratio. This cannot distinguish open from closed pores. Compare infiltration and section observations to test connectivity."
     ]
   },
   {
@@ -204,7 +268,16 @@
     "related": "atlas-10",
     "refs": [
       "additive",
-      "kinetic"
+      "kinetic",
+      "am-bridge"
+    ],
+    "study": [
+      "激光粉末床熔融逐层铺粉并局部熔化。相邻熔道搭接不足可留下未熔合缺陷；局部热量过于集中也可能产生深熔孔隙。记录位置和形状有助于区分两者。",
+      "Laser powder bed fusion spreads powder and locally melts each layer. Insufficient track overlap can leave lack-of-fusion flaws. Excessive local heating can produce keyhole pores. Compare location and morphology."
+    ],
+    "inquiry": [
+      "比较 NIST 桥形件的切前应变与切后变形时，记录基板约束和切割方向。若只把激光功率除以速度、间距和层厚，所得体积能量指标不足以还原扫描次序与热循环。",
+      "When comparing the NIST bridge before and after release, record plate restraint and cut direction. A volumetric index based on power divided by speed, spacing and thickness cannot recover scan order and thermal cycles."
     ]
   }
 ]

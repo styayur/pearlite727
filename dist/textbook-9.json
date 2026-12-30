@@ -1,0 +1,115 @@
+{
+  "id": "atlas-9",
+  "revision": 1,
+  "refs": [
+    "am-bridge",
+    "additive",
+    "sand-casting"
+  ],
+  "evidence": [
+    "NIST AM Bench 的 2018-01 项目用十二腿桥形试件比较激光粉末床熔融过程，材料含 IN625 与 15-5 PH。切离后的翘曲属于过程留下的结果。它和铸件热节一样提醒我们保留几何位置，但两者的驱动机制不同。",
+    "NIST AM Bench 2018-01 studies laser powder bed fusion of twelve-legged bridges in IN625 and 15-5 PH. Release distortion records process history. Like a casting hot spot it calls for spatially indexed observations, though the mechanisms differ."
+  ],
+  "investigate": [
+    "按桥腿编号列出材料、扫描方向、基准面和切离状态。只在同一状态内比较，再用另一种材料检查结论能否迁移。",
+    "Tabulate material, scan direction, reference plane and release state by leg. Compare within a state first, then test transfer to the other material."
+  ],
+  "questions": [
+    {
+      "kind": "concept",
+      "route": "plasticity",
+      "prompt": [
+        "镦粗后中部鼓起，能否据此认定密度下降？",
+        "Does barreling after upsetting prove lower density?"
+      ],
+      "first": [
+        "先看直径是否处处相等。",
+        "Is diameter uniform?"
+      ],
+      "next": [
+        "把高度分成薄层。",
+        "Divide the height into slices."
+      ],
+      "solution": [
+        "不能。摩擦可使端部流动受限。用多层截面积乘层厚求和，结合实际质量检查平均密度。",
+        "No. Friction can restrain the ends. Sum slice area times thickness and use actual mass to check mean density."
+      ],
+      "error": [
+        "用最大直径会高估体积。",
+        "Maximum diameter overstates volume."
+      ]
+    },
+    {
+      "kind": "graph",
+      "route": "atlas-9/model-rolling",
+      "prompt": [
+        "从 10 mm 轧至 8 mm 和 6 mm。两次相等的压下量带来相等长度增量吗？",
+        "Read lengths at 10, 8 and 6 mm. Do equal thickness steps give equal length gains?"
+      ],
+      "first": [
+        "看纵轴是长度还是延伸率。",
+        "Distinguish length from fractional extension."
+      ],
+      "next": [
+        "比较 1000/h 的两段差值。",
+        "Compare successive differences of 1000/h."
+      ],
+      "solution": [
+        "长度为 100、125 和约 167 mm。增量分别 25.0、41.7 mm，厚度越小斜率绝对值越大。",
+        "Lengths are 100, 125 and about 167 mm. Gains are 25.0 and 41.7 mm. Slope magnitude increases as thickness falls."
+      ],
+      "error": [
+        "曲线是反比关系。",
+        "This is inverse variation."
+      ]
+    },
+    {
+      "kind": "lab",
+      "route": "atlas-9/model-rolling",
+      "prompt": [
+        "试算出口厚度 8 mm。另给实测宽度增大 5% 的教学情形，预测长度并设计核验。",
+        "Set exit thickness to 8 mm. For a teaching case of 5% measured spread predict length and design verification."
+      ],
+      "first": [
+        "保留宽度比。",
+        "Retain the width ratio."
+      ],
+      "next": [
+        "按多个截面量宽厚。",
+        "Sample widths and thicknesses at several sections."
+      ],
+      "solution": [
+        "定宽图给 125 mm。计入宽展得 125/1.05 ≈ 119 mm。等温复测长宽厚和质量，积分不均匀截面，检查氧化与切边损失。",
+        "Fixed width gives 125 mm. With spread, 125/1.05 ≈ 119 mm. Measure dimensions and mass at equal temperature, integrate varying sections and check scaling and trimming losses."
+      ],
+      "error": [
+        "定宽的结果此时偏大。",
+        "The fixed-width estimate is high here."
+      ]
+    },
+    {
+      "kind": "decision",
+      "route": "continuity",
+      "prompt": [
+        "带内流道的小批零件在铸造和增材之间怎样初选？",
+        "How would you screen casting against additive production for a small lot with internal channels?"
+      ],
+      "first": [
+        "两种工艺如何清理流道？",
+        "How can each route clear the channel?"
+      ],
+      "next": [
+        "列出首件必须检查的隐蔽部位。",
+        "Identify hidden regions requiring first-article inspection."
+      ],
+      "solution": [
+        "比较砂芯定位与清砂、粉末排出与支撑可达性。核算收缩、切离变形及精加工余量，指定内部检查与流量复核。无法验证的通道应先改设计。",
+        "Compare core placement and removal with depowdering and support access. Budget for shrinkage, release distortion and finish stock. Specify internal and flow checks. Redesign uninspectable passages."
+      ],
+      "error": [
+        "可成形不保证可清理。",
+        "Buildability does not ensure cleanability."
+      ]
+    }
+  ]
+}

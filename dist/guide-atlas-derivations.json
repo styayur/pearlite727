@@ -19,6 +19,30 @@
     "pitfall": [
       "角点由相邻晶胞共享，不能算作八个完整原子。两种结构间没有连续过渡线。",
       "Corners are shared. Counting eight complete corner atoms overcounts the cell. The two structures are discrete cases."
+    ],
+    "question": [
+      "一个重复晶胞有多少空间落在原子球内？",
+      "What share of a repeating cell lies inside the atomic spheres?"
+    ],
+    "symbols": [
+      "N 为分摊后的原子数。r 为球半径，a 为立方边长，二者都用 nm。APF 是占据比例。",
+      "N is the shared atom count, r the sphere radius and a the cubic edge, both lengths in nm. APF is the occupied fraction."
+    ],
+    "dimensions": [
+      "N 与 π 无量纲，nm³ 除以 nm³。",
+      "N and π are dimensionless. Cubic nanometres cancel."
+    ],
+    "limits": [
+      "成比例放大 a 和 r 不改变结果。重叠或多种半径时要重新建模。",
+      "Scaling a and r equally changes nothing. Overlap or unequal radii require a different model."
+    ],
+    "category": [
+      "几何推论，等径球相切。",
+      "Geometric result for touching equal spheres."
+    ],
+    "evidence": [
+      "等径硬球几何可直接复算，真实原子没有清晰球面。",
+      "Reproducible equal-sphere geometry. Real atoms lack a sharp spherical surface."
     ]
   },
   "density": {
@@ -41,6 +65,30 @@
     "pitfall": [
       "没有计入孔隙、空位或热膨胀。体积换算需把长度换算因子也立方。",
       "Porosity, vacancies and thermal expansion are omitted. Cube the length conversion factor as well."
+    ],
+    "question": [
+      "怎样把原子尺度的长度和称量结果联系起来？",
+      "How can a measured lattice length be related to a mass measurement?"
+    ],
+    "symbols": [
+      "ρ 以 g/cm³ 计，a 输入 nm，N 为每胞原子数，M 为 g/mol，N_A 为每摩尔粒子数。",
+      "Use g/cm³ for density ρ, nm for input a, atoms per cell for N, g/mol for M, and particles per mole for N_A."
+    ],
+    "dimensions": [
+      "每胞质量 NM/N_A 是 g。除以换成 cm³ 的体积。",
+      "NM/N_A is the cell mass in g. Divide by the volume in cm³."
+    ],
+    "limits": [
+      "同一基元下边长加倍，密度降为八分之一。零边长无物理意义。",
+      "With fixed basis, doubling the edge gives one eighth the density. Zero edge is inadmissible."
+    ],
+    "category": [
+      "晶胞质量守恒，单相满占位。",
+      "Mass balance in a fully occupied single phase."
+    ],
+    "evidence": [
+      "晶胞计数和摩尔质量给理想密度。边长为试算输入，未校准孔隙和缺陷。",
+      "Cell count and molar mass give ideal density. The trial edge length excludes calibration of pores or defects."
     ]
   },
   "flux": {
@@ -63,6 +111,30 @@
     "pitfall": [
       "正扩散系数下，负号表示通量与浓度梯度反向。反转坐标轴时，两者的符号同时改变。曲线两端之差除以厚度只给出平均梯度。",
       "For positive diffusivity, the minus sign means flux opposes the concentration gradient. Reversing the axis reverses both signs. Endpoint difference divided by thickness gives only a mean gradient."
+    ],
+    "question": [
+      "给出薄膜两侧浓度，怎样预测单位面积的输运速率？",
+      "What rate per unit area follows from the concentrations across a film?"
+    ],
+    "symbols": [
+      "J 是正向通量，D 为 m²/s，Δc 为末端减始端浓度，单位 mol/m³，Δx 为厚度 m。",
+      "J is flux along the positive axis. D is in m²/s, Δc is downstream minus upstream concentration in mol/m³ and Δx is thickness in m."
+    ],
+    "dimensions": [
+      "单位相乘得 m²/s × mol/m⁴ = mol/(m²·s)。",
+      "Units give m²/s × mol/m⁴ = mol/(m²·s)."
+    ],
+    "limits": [
+      "梯度为零时通量为零。对调两端符号反转。非线性剖面需局部求导。",
+      "Zero gradient gives zero flux. Reversing the endpoints reverses its sign. A nonlinear profile needs a local derivative."
+    ],
+    "category": [
+      "唯象输运定律，有限差分近似梯度。",
+      "Phenomenological transport law with a finite-difference gradient."
+    ],
+    "evidence": [
+      "线性浓度剖面的通量计算。D 与距离均为给定例值，不对应指定合金。",
+      "Flux for a linear concentration profile. D and distance are illustrative inputs without a specified alloy."
     ]
   },
   "fick": {
@@ -85,6 +157,30 @@
     "pitfall": [
       "若 D 随位置变化，必须保留乘积的空间导数。局部速率不能确定完整浓度场。",
       "Variable D stays inside the spatial derivative. One local rate cannot specify the concentration field."
+    ],
+    "question": [
+      "浓度峰顶斜率为零，峰值还会降低吗？",
+      "Can the height of a peak fall when its slope is zero?"
+    ],
+    "symbols": [
+      "c 为浓度 mol/m³，t 为 s，x 为 m，D 为 m²/s。二阶空间导数用 mol/m⁵。",
+      "Concentration c uses mol/m³, t uses s, x uses m and D uses m²/s. Curvature uses mol/m⁵."
+    ],
+    "dimensions": [
+      "空间二阶导乘扩散系数得 mol/(m³·s)。",
+      "Diffusivity times curvature gives mol/(m³·s)."
+    ],
+    "limits": [
+      "线性剖面曲率为零。光滑峰顶若曲率为负则浓度下降。",
+      "A line has zero curvature. A smooth peak with negative curvature decreases."
+    ],
+    "category": [
+      "局部守恒加菲克定律，常 D 且无源。",
+      "Local balance with Fickian flux, constant D and no sources."
+    ],
+    "evidence": [
+      "守恒方程给局部积累率。曲率与 D 为示例，不代表实测剖面。",
+      "Conservation gives a local accumulation rate. Curvature and D are illustrative, independent of measured profiles."
     ]
   },
   "arrhenius": {
@@ -107,6 +203,30 @@
     "pitfall": [
       "不得用摄氏度代入。相变或机制变化时参数也可能改变，算例并非实测。",
       "Use absolute temperature. Phase or mechanism changes can alter the parameters. This is a synthetic example."
+    ],
+    "question": [
+      "相同时间里升温为什么常比延时更能促进扩散？",
+      "Why can heating accelerate transport more than a modest increase in time?"
+    ],
+    "symbols": [
+      "D、前因子 D₀ 用 m²/s，激活能 Q 用 J/mol，R 用 J/(mol·K)，T 为绝对温度 K。",
+      "D and prefactor D₀ are in m²/s, activation energy Q in J/mol, R in J/(mol·K) and absolute temperature T in K."
+    ],
+    "dimensions": [
+      "Q 与 RT 单位相同，指数无量纲。",
+      "Q and RT have identical units. The exponent is dimensionless."
+    ],
+    "limits": [
+      "正 Q 下 T 趋零时模型趋零，T 很大时趋 D₀。跨相变不能沿用同一组参数。",
+      "For positive Q the model tends to zero as T approaches zero and to D₀ at large T. A phase change can invalidate the parameters."
+    ],
+    "category": [
+      "热激活近似，单一机制的经验参数。",
+      "Thermal activation approximation with fitted parameters for one mechanism."
+    ],
+    "evidence": [
+      "可按热激活关系复算。D₀ 与 Q 为假设值，未针对某扩散元素、基体或温区拟合。",
+      "Reproducible thermal activation law. Assumed D₀ and Q have no fit for a specific diffusant, host or temperature interval."
     ]
   },
   "hall": {
@@ -115,20 +235,44 @@
       "Empirical Hall–Petch relation"
     ],
     "assume": [
-      "同一材料和状态，在限定晶粒尺度段假设截距 σ₀ = 100 MPa，斜率 k = 300 MPa·√µm，平均晶粒直径 d 用 µm。",
-      "Within one material, condition and grain-size interval, assume intercept σ₀ = 100 MPa and slope k = 300 MPa·√µm with mean diameter d in µm."
+      "以 Takaki 等（2014）第 30 页式 (2) 的低碳铁素体钢关系作参照。σ₀ = 100 MPa，k = 600 MPa·√µm。这里仅试算 4–100 µm。",
+      "Use Takaki et al. (2014), p. 30, Eq. (2) for low-carbon ferritic steel. σ₀ = 100 MPa and k = 600 MPa·√µm. This exercise spans only 4–100 µm."
     ],
     "derive": [
-      "实验中可将同一种材料的屈服强度 σ_y 对 1/√d 作图并拟合直线。此算例直接指定系数，4–100 µm 是演示区间。拟合本身不能证明唯一的指数或机制。",
-      "Experiments can fit the yield stress of one material against 1/√d. This example assumes coefficients and illustrates 4–100 µm. A fit does not establish a unique exponent or mechanism."
+      "将同一成分和状态的屈服应力对 1/√d 作图。拟合直线给截距与斜率。该文还报告无间隙原子钢的斜率可低至约 150 MPa·√µm，说明溶质状态不可忽略。",
+      "Plot yield stress against 1/√d at fixed chemistry and condition. A linear fit gives the intercept and slope. The same paper reports slopes as low as about 150 MPa·√µm for interstitial-free steel, revealing sensitivity to solute state."
     ],
     "worked": [
-      "d = 25 µm 时，100 + 300/5 = 160 MPa。",
-      "At d = 25 µm, 100 + 300/5 = 160 MPa."
+      "d = 25 µm 时，100 + 600/5 = 220 MPa。",
+      "At d = 25 µm, 100 + 600/5 = 220 MPa."
     ],
     "pitfall": [
-      "系数为假设，不能把 µm 直接改成 m 或把拟合外推到纳米晶。",
-      "Coefficients are hypothetical. Convert k when changing units and avoid extrapolation to nanocrystals."
+      "试算窗口并非原文的置信区间。换用米需换算 k。不能直接套用于其他钢种或与加工硬化量相加。",
+      "The slider range is not a confidence interval. Convert k when changing units. Do not transfer the fit to other steels or add work hardening without validation."
+    ],
+    "question": [
+      "把平均晶粒直径减半，屈服应力也翻倍吗？",
+      "Does halving mean grain size double yield stress?"
+    ],
+    "symbols": [
+      "σ_y 是屈服应力，σ₀ 是拟合截距，单位 MPa。d 是晶粒尺度 µm，k 的单位为 MPa·√µm。",
+      "Yield stress σ_y and intercept σ₀ use MPa. Size d uses µm and k uses MPa·√µm."
+    ],
+    "dimensions": [
+      "k 除以 √d 后与截距同为 MPa。",
+      "Dividing k by √d gives MPa, matching the intercept."
+    ],
+    "limits": [
+      "粒径很大时趋于截距。令 d 趋零会发散，不能外推到纳米晶极限。",
+      "Large sizes approach the intercept. Divergence as d approaches zero precludes extrapolation into the nanocrystalline limit."
+    ],
+    "category": [
+      "经验关系，采用文献参数。",
+      "Empirical relation with published coefficients."
+    ],
+    "evidence": [
+      "只解释细化趋势。低碳铁素体钢的文献参数随溶质状态改变，不适用于任意材料。",
+      "Trend only. Published coefficients for low-carbon ferritic steel depend on solute state and cannot transfer to arbitrary materials."
     ]
   },
   "phase": {
@@ -151,6 +295,30 @@
     "pitfall": [
       "F 为零并不固定各相质量。反应进度未被计数。",
       "Zero variance does not fix phase masses. Reaction progress is outside this count."
+    ],
+    "question": [
+      "三相共存时还能独立调温吗？",
+      "Can temperature vary independently while three phases coexist?"
+    ],
+    "symbols": [
+      "F 是自由度，C 是独立组元数，P 是平衡相数，均为计数。",
+      "F counts independent variables, C independent components and P equilibrium phases."
+    ],
+    "dimensions": [
+      "每项都是无量纲整数。定压留下一个温度变量。",
+      "Each term is a dimensionless count. Fixed pressure leaves one temperature variable."
+    ],
+    "limits": [
+      "定压二元单相有两自由度，三相为零。负值提示独立约束计数或共存假定需要复核。",
+      "One phase gives two degrees of freedom in a fixed-pressure binary. Three give zero. Negative variance calls for checking independence and coexistence."
+    ],
+    "category": [
+      "热力学计数，平衡且无额外场。",
+      "Thermodynamic count for equilibrium without extra fields."
+    ],
+    "evidence": [
+      "按定压二元体系计数，不用相量数据，更不能由此预测转变速率。",
+      "Degrees-of-freedom count for a binary at fixed pressure. It uses no phase amounts and gives no rate."
     ]
   },
   "balance": {
@@ -173,6 +341,30 @@
     "pitfall": [
       "只有等质量混合时才能对两个浓度直接取算术平均。",
       "A simple arithmetic mean of two concentrations assumes equal masses."
+    ],
+    "question": [
+      "封闭熔体中多少碳必须在各相之间分配？",
+      "How much carbon must be shared among phases in a closed melt?"
+    ],
+    "symbols": [
+      "m 和 m_C 分别为总质量和碳质量，单位 g。C₀ 是以 wt% C 表示的数值。",
+      "m and m_C are total and carbon masses in g. C₀ is the numerical value in wt% C."
+    ],
+    "dimensions": [
+      "质量 × 百分数/100 得质量。",
+      "Mass times the percentage divided by 100 gives mass."
+    ],
+    "limits": [
+      "零含碳量给出零碳质量。总质量加倍时碳质量也加倍。氧化脱碳需补充出入项。",
+      "Zero concentration gives zero carbon. Doubling total mass doubles carbon mass. Decarburization requires an outflow term."
+    ],
+    "category": [
+      "质量守恒，封闭系统。",
+      "Conservation of mass for a closed system."
+    ],
+    "evidence": [
+      "给定批量和质量百分数即可核算，未实测熔损和成分变化。",
+      "Checkable from batch mass and mass percent. Melting losses and composition changes are unmeasured."
     ]
   },
   "lever": {
@@ -195,6 +387,30 @@
     "pitfall": [
       "不要把结果看成渗碳体比例。三相线上不能用单条杠杆式求三个相量。",
       "This is not the cementite fraction. One lever equation cannot determine three amounts on an invariant line."
+    ],
+    "question": [
+      "在先共析铁素体与奥氏体间怎样分摊质量？",
+      "How is mass divided between proeutectoid ferrite and austenite?"
+    ],
+    "symbols": [
+      "C₀、Cα、Cγ 依次为总含碳量和两个端点的含碳量，均用 wt% C。wγ 是奥氏体质量分数。",
+      "C₀, Cα and Cγ are bulk and two endpoint compositions in wt% C. wγ is the mass fraction of austenite."
+    ],
+    "dimensions": [
+      "同单位的两个成分差相除，结果无量纲。",
+      "The ratio of composition differences in the same units is dimensionless."
+    ],
+    "limits": [
+      "C₀ 取左、右端时分别得 0、1。端点重合则分母为零，跨出区间需重新判相。",
+      "The left and right endpoints give 0 and 1. Coincident endpoints give a zero denominator. Outside this interval identify the phases again."
+    ],
+    "category": [
+      "两相守恒关系，端点是教材近似值。",
+      "Two-phase balance with approximate teaching endpoints."
+    ],
+    "evidence": [
+      "固定教学系线后按守恒计算。端点取值并非所选钢种的独立平衡测量。",
+      "Conservation at fixed teaching tie-line endpoints. They are not independent equilibrium measurements of a selected grade."
     ]
   },
   "nucleus": {
@@ -217,6 +433,30 @@
     "pitfall": [
       "界面为连续各向同性近似。临界半径不能当作最终晶粒直径。",
       "The model assumes a continuous isotropic interface. Critical radius does not give a final grain diameter."
+    ],
+    "question": [
+      "过冷液体中的团簇多大才能靠长大降低自由能？",
+      "How large must a cluster in undercooled liquid be for growth to lower free energy?"
+    ],
+    "symbols": [
+      "r* 为临界半径 nm，γ 为界面能 J/m²，Δgᵥ 为单位体积自由能变化 MJ/m³。",
+      "Critical radius r* uses nm, surface energy γ uses J/m² and bulk free-energy change Δgᵥ uses MJ/m³."
+    ],
+    "dimensions": [
+      "统一为焦耳后，(J/m²)/(J/m³) 得 m。换算成 nm 再乘 10⁹。",
+      "Convert energies to joules. (J/m²)/(J/m³) leaves m. Multiply by 10⁹ for nm."
+    ],
+    "limits": [
+      "驱动力趋零，临界半径增大。若小到单个原子，连续界面近似失去依据。",
+      "A vanishing driving force sends the critical radius to infinity. At atomic dimensions the continuum interface is doubtful."
+    ],
+    "category": [
+      "经典形核理论中的球形近似。",
+      "Spherical approximation in classical nucleation theory."
+    ],
+    "evidence": [
+      "经典球形模型的临界点。界面能和体积驱动力为演示值，未预测实际成核数。",
+      "Critical point of a spherical model. Illustrative surface energy and driving force give no actual nucleus count."
     ]
   },
   "jmak": {
@@ -239,6 +479,30 @@
     "pitfall": [
       "本算例设定了完全转变的极限，未用 MC-2-2 标定。部分实测曲线在 50% 以下便进入平台，不能用这个半转变时间代替实测值。",
       "The assumed limit is complete transformation. This exercise was never fitted to MC-2-2. Some measured traces plateau below 50%, so the example half-time cannot replace an observation."
+    ],
+    "question": [
+      "晶核长大时不断相遇，如何避免重复计算已转变的区域？",
+      "How can impinging growth be counted without duplicating transformed volume?"
+    ],
+    "symbols": [
+      "X 为已转变分数，Y 为未扣重叠的扩展体积分数。t 用 s，n 无量纲，k 用 s⁻ⁿ。",
+      "X is transformed fraction and Y is extended volume fraction before correcting for overlap. Time t uses s, n is dimensionless and k uses s⁻ⁿ."
+    ],
+    "dimensions": [
+      "指数 ktⁿ 中的秒数抵消，X 介于 0 与 1。",
+      "Seconds cancel in ktⁿ. X is bounded by zero and one."
+    ],
+    "limits": [
+      "当 t 很小时 X ≈ ktⁿ，长时间趋于 1。实验平台较低时检查转变停滞、相竞争和观测窗。",
+      "Initially X ≈ ktⁿ, then it approaches one. For a lower plateau investigate arrest, competing phases and observation window."
+    ],
+    "category": [
+      "随机重叠模型的动力学关系，速率参数仅作示例。",
+      "A kinetic law based on random overlap, with illustrative parameters."
+    ],
+    "evidence": [
+      "只观察曲线形状。k 和 n 为假设值，未对 MC-2-2 或其他钢种标定。",
+      "Curve shape only. Assumed k and n have no calibration for MC-2-2 or another steel."
     ]
   },
   "diffusion": {
@@ -261,6 +525,30 @@
     "pitfall": [
       "渗层深度还取决于表面浓度和判据。该量不能直接充当渗层厚度。",
       "Case depth also depends on surface concentration and threshold. RMS displacement cannot replace it."
+    ],
+    "question": [
+      "原子随机跳，平均位移为零，扩散到底有多远？",
+      "If random jumps give zero mean displacement, how far have atoms spread?"
+    ],
+    "symbols": [
+      "ℓ 为一维均方根位移 µm，D 为扩散系数 m²/s，t 为时间 s。",
+      "ℓ is 1D RMS displacement in µm, D is diffusivity in m²/s and t is time in s."
+    ],
+    "dimensions": [
+      "(m²/s)·s 开平方为 m，再乘 10⁶ 换成 µm。",
+      "The square root of (m²/s)·s is m, multiplied by 10⁶ for µm."
+    ],
+    "limits": [
+      "初始 ℓ = 0。若扩散距离接近工件厚度，无限介质近似需要边界检验。",
+      "Initially ℓ = 0. As the distance approaches part thickness, test for boundary effects."
+    ],
+    "category": [
+      "无偏扩散的统计结果，常 D 近似。",
+      "Statistical result for unbiased diffusion at constant D."
+    ],
+    "evidence": [
+      "按随机游走求统计长度。D 为教学值，未校准具体渗层深度。",
+      "Statistical length from a random walk. The example D does not calibrate an actual case depth."
     ]
   },
   "stress": {
@@ -283,6 +571,30 @@
     "pitfall": [
       "面积换算按长度平方进行，不能用单个长度因子换算。",
       "Square the length conversion factor when converting area."
+    ],
+    "question": [
+      "同样拉力为何在细试样上更容易造成屈服？",
+      "Why can the same force cause yield more readily in a thin specimen?"
+    ],
+    "symbols": [
+      "轴向力 F 用 N，原面积 A₀ 用 mm²，工程正应力 σ 用 MPa。",
+      "Axial force F in N, initial area A₀ in mm², engineering normal stress σ in MPa."
+    ],
+    "dimensions": [
+      "1 N/mm² = 10⁶ Pa = 1 MPa，和力除面积一致。",
+      "1 N/mm² = 10⁶ Pa = 1 MPa, consistent with force over area."
+    ],
+    "limits": [
+      "卸去外力后名义应力归零，局部仍可有残余应力。缺口处不能用平均值代表峰值。",
+      "Zero force gives zero nominal stress but residual stresses may remain. A notch peak can exceed this average."
+    ],
+    "category": [
+      "用原面积定义的截面平均量。",
+      "Section average defined on original area."
+    ],
+    "evidence": [
+      "名义截面定义。载荷与原面积为题设值，未包含缺口峰值。",
+      "Nominal section definition with given load and area, excluding notch peaks."
     ]
   },
   "strain": {
@@ -305,6 +617,30 @@
     "pitfall": [
       "横梁位移可能包含夹具与试验机变形，不能直接当作标距伸长。",
       "Crosshead travel can include grip and frame compliance. Use gauge extension."
+    ],
+    "question": [
+      "两根长短不同的标距都伸长 1 mm，怎样比较变形？",
+      "Two gauge lengths each extend by 1 mm. How do their deformations compare?"
+    ],
+    "symbols": [
+      "L₀ 和 L 是初始和当前标距，单位 mm。工程应变 ε 可用小数或百分数。",
+      "Initial and current gauge lengths L₀ and L use mm. Engineering strain ε can be a fraction or percent."
+    ],
+    "dimensions": [
+      "同单位长度相除，所得数值无量纲。",
+      "Equal length units cancel, giving a dimensionless ratio."
+    ],
+    "limits": [
+      "L = L₀ 时为零。局部变形集中后，改变标距也会改变平均读数。",
+      "Zero when L = L₀. After localization the average reading depends on gauge length."
+    ],
+    "category": [
+      "标距平均工程应变的定义。",
+      "Definition of gauge-average engineering strain."
+    ],
+    "evidence": [
+      "按给定标距求平均应变。该读数不含仪器或夹具修正。",
+      "Average strain at a given gauge length without instrument or fixture corrections."
     ]
   },
   "hooke": {
@@ -327,6 +663,30 @@
     "pitfall": [
       "超过比例极限时应改用对应本构关系。弹性和线性并非同义。",
       "Beyond the proportional limit use an appropriate constitutive law. Elastic response can be nonlinear."
+    ],
+    "question": [
+      "已知微小伸长，如何由弹性段斜率估算应力？",
+      "How can the elastic slope convert small strain into stress?"
+    ],
+    "symbols": [
+      "σ 为应力 MPa，杨氏模量 E 用 GPa 或 MPa，ε 为应变，1 µε = 10⁻⁶。",
+      "Stress σ uses MPa. Young’s modulus E uses GPa or MPa. Strain ε is a ratio, with 1 µε = 10⁻⁶."
+    ],
+    "dimensions": [
+      "模量换成 MPa 乘无量纲应变，结果为 MPa。",
+      "Multiply the modulus in MPa by dimensionless strain for MPa."
+    ],
+    "limits": [
+      "过零点时拉压符号反转。越过比例极限后，固定斜率不能预报继续加载。",
+      "The sign reverses across zero. A fixed slope fails beyond the proportional limit."
+    ],
+    "category": [
+      "小应变线弹性本构近似。",
+      "Small-strain linear elastic constitutive approximation."
+    ],
+    "evidence": [
+      "按线弹性试算。E 为指定例值，未验证比例极限。",
+      "Linear elastic calculation with an assumed E. Proportional limit has not been tested."
     ]
   },
   "true": {
@@ -349,6 +709,30 @@
     "pitfall": [
       "颈缩后标距不再均匀，须测局部面积。算例没有给出材料硬化曲线。",
       "After necking measure local area. This conversion supplies no hardening law."
+    ],
+    "question": [
+      "试样伸长同时变细，已知名义应力能否还原瞬时截面应力？",
+      "A specimen thins. Can instantaneous sectional stress be recovered from nominal stress?"
+    ],
+    "symbols": [
+      "σ 与 σₜ 分别为工程和真实应力 MPa。ε 是工程应变，真实应变为 ln(1+ε)。",
+      "Engineering stress σ and true stress σₜ use MPa. Engineering strain ε gives true strain ln(1+ε)."
+    ],
+    "dimensions": [
+      "1+ε 等于长度比，无量纲。两种应力使用相同单位。",
+      "1+ε is a dimensionless length ratio. Both stresses use the same unit."
+    ],
+    "limits": [
+      "小应变时两者近似相等。颈缩后应跟踪最小截面，并考虑局部多轴应力。",
+      "They agree for vanishing strain. After necking track the minimum section and consider multiaxial stress."
+    ],
+    "category": [
+      "由体积守恒近似换算，未指定硬化曲线。",
+      "Conversion under approximate volume conservation, independent of a hardening law."
+    ],
+    "evidence": [
+      "用等体积假设换算。给定应力和应变并非实测拉伸轨迹。",
+      "Constant-volume conversion. Stress and strain inputs do not trace a measured tensile curve."
     ]
   },
   "expand": {
@@ -371,6 +755,30 @@
     "pitfall": [
       "膨胀间隙、屈服和屈曲都会改变约束应力。",
       "Gaps, yielding and buckling can alter restraint stress."
+    ],
+    "question": [
+      "长轴测量时升温，长度相对参考温度偏移多少？",
+      "How far does a warm shaft depart from its reference-temperature length?"
+    ],
+    "symbols": [
+      "α 是线膨胀系数 K⁻¹，ΔT 是温差 K，原长 L₀ 与伸长 ΔL 用 mm。",
+      "Linear expansion coefficient α in K⁻¹, temperature change ΔT in K, initial length L₀ and extension ΔL in mm."
+    ],
+    "dimensions": [
+      "K⁻¹ 与 K 相消，保留 mm。温差的摄氏度数与开尔文数相同。",
+      "K⁻¹ and K cancel, leaving mm. A temperature interval has equal numerical values in kelvin and Celsius degrees."
+    ],
+    "limits": [
+      "温差为零时伸长为零。跨越相变或有温度梯度时应分段处理。",
+      "Zero temperature change gives zero extension. Treat transformations and thermal gradients separately."
+    ],
+    "category": [
+      "自由均匀膨胀的一阶近似。",
+      "First-order approximation for free uniform expansion."
+    ],
+    "evidence": [
+      "一阶自由热伸长计算。α 为常数例值，与验证页实测膨胀数据分开。",
+      "First-order free extension with illustrative constant α, separate from measured expansion in the validation study."
     ]
   },
   "hardness": {
@@ -393,6 +801,30 @@
     "pitfall": [
       "HV 是约定标尺。用牛顿代入千克力版本的公式会引入约 9.81 倍误差。",
       "HV is a conventional scale. Substituting newtons in the kgf expression introduces a factor of about 9.81."
+    ],
+    "question": [
+      "怎样把给定载荷留下的压痕换成可比较的维氏读数？",
+      "How does an impression under known force become a Vickers reading?"
+    ],
+    "symbols": [
+      "F 是试验力 N，d 为平均对角线 mm，HV 表示维氏硬度标尺。",
+      "Force F uses N and mean diagonal d uses mm. HV identifies the Vickers scale."
+    ],
+    "dimensions": [
+      "F/d² 为 N/mm²。0.1891 包含几何与从牛顿到千克力的数值换算，硬度数不得直接标作 MPa。",
+      "F/d² uses N/mm². The 0.1891 factor includes geometry and conversion from newtons to kilogram-force. Do not relabel hardness MPa."
+    ],
+    "limits": [
+      "定载荷时 d 减少 1%，读数约升 2%。过小压痕会放大读数误差。",
+      "At fixed force a 1% reduction in d raises the number by about 2%. Small marks amplify measurement errors."
+    ],
+    "category": [
+      "标准试验的几何定义及近似换算系数。",
+      "Test-specific geometry and a rounded conversion factor."
+    ],
+    "evidence": [
+      "按压痕几何换算。载荷和对角线均为示例，没有做硬度计校准。",
+      "Indent geometry conversion. Example force and diagonal do not constitute tester calibration."
     ]
   },
   "mixture": {
@@ -415,6 +847,30 @@
     "pitfall": [
       "不能把质量分数代入，也不能据此预测横向强度或分层。",
       "Do not substitute mass fraction or infer transverse strength or delamination."
+    ],
+    "question": [
+      "能否通过改变沿载荷排列的纤维量来调节轴向刚度？",
+      "Can the share of fibres along the load tune axial stiffness?"
+    ],
+    "symbols": [
+      "V_f 是纤维体积分数，E_f、E_m 与 E∥ 分别为纤维、基体和纵向等效模量，单位 GPa。",
+      "V_f is fibre volume fraction. Fibre, matrix and effective axial moduli E_f, E_m and E∥ use GPa."
+    ],
+    "dimensions": [
+      "两个体积分数无量纲且和为 1，加权后仍为 GPa。",
+      "Dimensionless volume fractions sum to one and preserve GPa."
+    ],
+    "limits": [
+      "V_f 为 0 或 1 时分别得到纯基体或纯纤维模量。短纤端部传力不足时会偏离。",
+      "At V_f of zero or one recover pure matrix or pure fibre. Incomplete transfer near short-fibre ends causes deviations."
+    ],
+    "category": [
+      "等应变混合定则，理想纵向上界。",
+      "Equal-strain rule of mixtures, an ideal axial upper bound."
+    ],
+    "evidence": [
+      "等应变模型给出纵向模量。两组元模量为教学输入，未用层合板试验验证。",
+      "Axial modulus under equal strain. Constituent moduli are teaching inputs without laminate tests."
     ]
   },
   "rolling": {
@@ -437,6 +893,30 @@
     "pitfall": [
       "若有宽展，必须代入实际出口宽度重算。该式不确定轧制力。",
       "Include actual exit width when the strip spreads. Volume alone cannot determine rolling force."
+    ],
+    "question": [
+      "压下厚度后需要多长的出料空间？",
+      "How much runout length is needed after reducing thickness?"
+    ],
+    "symbols": [
+      "L₀、L₁ 为轧前后长度，h₀、h₁ 为入口和出口厚度，统一用 mm。",
+      "Entry and exit lengths L₀ and L₁ and thicknesses h₀ and h₁ all use mm."
+    ],
+    "dimensions": [
+      "长度乘厚度比，仍是 mm。",
+      "Length times a thickness ratio retains mm."
+    ],
+    "limits": [
+      "无压下时原长不变。令出口厚度趋零会得到无限长度，实际受轧制力、摩擦和塑性限制。",
+      "No reduction leaves length unchanged. Vanishing exit thickness implies unlimited length, excluded by force, friction and ductility limits."
+    ],
+    "category": [
+      "定宽、等密度下的几何守恒近似。",
+      "Geometric conservation at fixed width and density."
+    ],
+    "evidence": [
+      "按体积守恒求长度。初始尺寸为例值，宽展和损耗未经实测。",
+      "Length from conserved volume. Initial sizes are illustrative. Spread and material loss have not been measured."
     ]
   },
   "cut": {
@@ -459,6 +939,30 @@
     "pitfall": [
       "线速度不能直接充当进给速度。算例不推荐实际转速。",
       "Surface speed differs from feed rate. This example makes no operating-speed recommendation."
+    ],
+    "question": [
+      "主轴转速已知，外圆上刀尖相对表面的速度是多少？",
+      "Given spindle speed, how fast does an outside surface pass the tool?"
+    ],
+    "symbols": [
+      "D 为切削直径 mm，n 是每分钟转数 r/min，v 是圆周速度 m/min。",
+      "Cutting diameter D in mm, rotational speed n in r/min, peripheral speed v in m/min."
+    ],
+    "dimensions": [
+      "一周 πD 为 mm，乘每分钟转数后除以 1000 得 m/min。",
+      "One turn covers πD mm. Multiply by revolutions per minute and divide by 1000 for m/min."
+    ],
+    "limits": [
+      "端面车削若转速固定，接近中心时 v 趋零。恒线速控制仍受主轴转速上限约束。",
+      "During facing at fixed rpm, v approaches zero near the centre. Constant surface speed control still needs an rpm limit."
+    ],
+    "category": [
+      "圆周运动学，未给出推荐加工参数。",
+      "Circular kinematics, independent of recommended cutting conditions."
+    ],
+    "evidence": [
+      "由直径和转速求运动学速度。没有验证刀具寿命、发热或机床能力。",
+      "Kinematic speed at given diameter and rpm, without tool-life, temperature or machine-capacity validation."
     ]
   },
   "chain": {
@@ -481,6 +985,30 @@
     "pitfall": [
       "最坏组合不需要概率独立，但若两段受共同几何约束，极值可能无法同时出现。",
       "Worst-case arithmetic does not require independence. Shared geometry can prevent simultaneous extremes."
+    ],
+    "question": [
+      "组件尺寸分别合格，累积后最小剩余空间有多少？",
+      "How little space may remain when individual dimensions meet specification?"
+    ],
+    "symbols": [
+      "A、B 为同向基准下的两段长度，g 为差值。上下限与结果均用 mm。",
+      "A and B are lengths referenced in the same direction. Their difference g and all limits use mm."
+    ],
+    "dimensions": [
+      "线性尺寸相减仍为 mm。",
+      "Subtracting lengths preserves mm."
+    ],
+    "limits": [
+      "两段公差宽度都为零时区间退化为一点。若尺寸不能独立取端点，极值包络会偏宽。",
+      "Zero tolerance widths collapse the interval. Dependent extremes may make the envelope conservative."
+    ],
+    "category": [
+      "共线尺寸链极值法。",
+      "Worst-case bounds for a collinear chain."
+    ],
+    "evidence": [
+      "按给定上下限求极值。没有假定统计分布或实测合格率。",
+      "Extremes from specified limits, with no assumed statistical distribution or measured yield."
     ]
   },
   "fit": {
@@ -503,6 +1031,30 @@
     "pitfall": [
       "负间隙指尺寸过盈。标准公差带还要核对标准版本、尺寸段、字母和等级。",
       "Negative clearance denotes dimensional interference. Standard intervals require the edition, size range, letter and grade."
+    ],
+    "question": [
+      "孔轴任意互换时，最紧的一对仍有空隙吗？",
+      "Will the tightest interchanged hole and shaft still have clearance?"
+    ],
+    "symbols": [
+      "孔下限 Dₘᵢₙ 与轴上限 dₘₐₓ 用 mm，最小直径间隙 Sₘᵢₙ 用 µm。",
+      "Minimum bore Dₘᵢₙ and maximum shaft dₘₐₓ use mm. Minimum diametral clearance Sₘᵢₙ uses µm."
+    ],
+    "dimensions": [
+      "相减后为 mm，显示 µm 需乘 1000。",
+      "The difference in mm is multiplied by 1000 for µm."
+    ],
+    "limits": [
+      "极限相等时最小间隙为零。最小值为负时还需最大值才能区分过渡和过盈。",
+      "Equal limiting sizes give zero minimum clearance. A negative minimum still needs the maximum to distinguish transition from interference."
+    ],
+    "category": [
+      "尺寸边界计算，未计形状与温差。",
+      "Size-limit calculation excluding form and temperature differences."
+    ],
+    "evidence": [
+      "由自定尺寸带求间隙边界。没有把例值指定为某个标准配合。",
+      "Clearance bounds for custom size zones. No standard fit designation is claimed."
     ]
   },
   "uncertainty": {
@@ -525,6 +1077,30 @@
     "pitfall": [
       "覆盖概率还依赖分布和自由度。读数分度值本身不能直接当作标准不确定度。",
       "Coverage probability depends on distribution and degrees of freedom. Resolution alone is not a standard uncertainty."
+    ],
+    "question": [
+      "两个读数相加后，合成结果的分散程度如何估计？",
+      "How can the spread of a sum of readings be estimated?"
+    ],
+    "symbols": [
+      "u₁、u₂ 为输入标准不确定度，u_c 为合成标准不确定度，均用 µm。",
+      "Input standard uncertainties u₁ and u₂ and combined standard uncertainty u_c use µm."
+    ],
+    "dimensions": [
+      "方差为 µm²，相加开平方还原为 µm。",
+      "Variances in µm² sum and the square root restores µm."
+    ],
+    "limits": [
+      "一项为零时只剩另一项。若正相关且相加，忽略协方差会低估结果。",
+      "With one zero input only the other remains. Ignoring positive covariance in a sum underestimates uncertainty."
+    ],
+    "category": [
+      "线性模型的方差传播，适用于所列不相关输入。",
+      "Variance propagation for a linear model with uncorrelated inputs."
+    ],
+    "evidence": [
+      "按不相关输入传播方差。两项标准不确定度取示例值，未经实物测量评定。",
+      "Variance propagation for uncorrelated inputs. Both standard uncertainties are assumed for this exercise."
     ]
   },
   "miner": {
@@ -547,6 +1123,30 @@
     "pitfall": [
       "D = 1 只是模型参照点。载荷顺序、环境与寿命离散都可能改变结果，禁止据此推算安全服役期。",
       "D = 1 is a model reference. Sequence, environment and life scatter matter. Never infer a safe service interval from this exercise."
+    ],
+    "question": [
+      "不同载荷水平下的循环次数怎样合并成一个筛查指标？",
+      "How can cycles at different load levels be condensed into a screening index?"
+    ],
+    "symbols": [
+      "nᵢ 是第 i 档已用循环数，Nᵢ 为该档恒幅寿命，D 为无量纲累积损伤。",
+      "nᵢ counts applied cycles at level i, Nᵢ is constant-amplitude life there and D is dimensionless damage."
+    ],
+    "dimensions": [
+      "各档循环数相除，累加后仍无量纲。",
+      "Each cycle ratio and the sum are dimensionless."
+    ],
+    "limits": [
+      "无载荷循环时 D = 0。达到 1 仅表示到达模型参考线，腐蚀、顺序与散差会改变实际寿命。",
+      "No applied cycles gives D = 0. One is a model reference. Corrosion, sequence and scatter alter actual life."
+    ],
+    "category": [
+      "线性累积的经验假设，用于比较。",
+      "Empirical linear accumulation for comparison."
+    ],
+    "evidence": [
+      "只比较线性累积趋势。恒幅寿命为假设值，未验证载荷顺序或实际寿命。",
+      "Linear accumulation trend only. Assumed constant-amplitude lives do not validate sequence effects or service life."
     ]
   }
 }

@@ -1,0 +1,115 @@
+{
+  "id": "atlas-12",
+  "revision": 1,
+  "refs": [
+    "sea",
+    "fatigue",
+    "jcgm106"
+  ],
+  "evidence": [
+    "把海洋腐蚀资料与疲劳资料分开读。前者解释环境与局部损伤，后者说明循环载荷与寿命散差。若证据没有覆盖某种环境和载荷的组合，就把腐蚀疲劳寿命列为待验证。",
+    "Read marine corrosion and fatigue evidence separately. One addresses environmental damage, the other cyclic loading and life scatter. Mark corrosion-fatigue life as unresolved whenever the combined exposure and loading lack evidence."
+  ],
+  "investigate": [
+    "为轴套建立位置、检查日期、工况与量测不确定度记录。对照 JCGM 106 区分报警、复测与合格判定，列出仍需设备制造方或适用规范确定的阈值。",
+    "Log position, date, operating conditions and uncertainty for a bushing. Read JCGM 106 and distinguish alerts, retests and conformity decisions. List thresholds still requiring manufacturer or governing requirements."
+  ],
+  "questions": [
+    {
+      "kind": "concept",
+      "route": "marine",
+      "prompt": [
+        "润滑后摩擦下降，能证明磨损也按同比例下降吗？",
+        "Does lower friction after lubrication establish a proportional wear reduction?"
+      ],
+      "first": [
+        "分别定义切向阻力和材料损失。",
+        "Separate tangential resistance and material loss."
+      ],
+      "next": [
+        "查看颗粒污染与膜状态。",
+        "Check debris and film condition."
+      ],
+      "solution": [
+        "不能。低摩擦可与磨粒磨损并存。按相同载荷、滑动距离和温度测失重或轮廓损失，并检查磨屑。",
+        "No. Abrasive wear may coexist with low friction. Match load, distance and temperature, measure mass or profile loss and inspect debris."
+      ],
+      "error": [
+        "摩擦系数并非磨损率。",
+        "Friction coefficient differs from wear rate."
+      ]
+    },
+    {
+      "kind": "graph",
+      "route": "atlas-12/model-miner",
+      "prompt": [
+        "读第一档循环数为零时的截距。第一档增到多少次时图线到达 1？",
+        "Read the intercept at zero first-block cycles. When does the line reach one?"
+      ],
+      "first": [
+        "第二档已使用 5000 次。",
+        "The second block already uses 5000 cycles."
+      ],
+      "next": [
+        "从 1 中扣除第二档贡献。",
+        "Subtract block two from one."
+      ],
+      "solution": [
+        "截距 0.250，余量 0.750。第一档需 7.50×10⁴ 次使模型指标到 1。",
+        "Intercept 0.250 leaves 0.750. The index reaches one at 7.50×10⁴ first-block cycles."
+      ],
+      "error": [
+        "达到参考线不等于实际断裂时刻。",
+        "Crossing a reference line cannot date rupture."
+      ]
+    },
+    {
+      "kind": "lab",
+      "route": "atlas-12/model-miner",
+      "prompt": [
+        "第一档 20000 次，第二档 5000 次。交换两档先后，怎样检验线性模型遗漏的影响？",
+        "For blocks of 20000 and 5000 cycles, how can reversal reveal omitted effects in a linear model?"
+      ],
+      "first": [
+        "先分别计算两个顺序的预测。",
+        "Predict both orders first."
+      ],
+      "next": [
+        "固定试样、环境与总循环数。",
+        "Match specimens, environment and total cycles."
+      ],
+      "solution": [
+        "两者都给 0.450。用同批重复试样做高低、低高顺序对照，按同一检出限测裂纹并报告散差。若差异稳定，说明顺序效应需要独立模型。",
+        "Both give 0.450. Test matched replicate high–low and low–high sequences. Measure cracks at a common detection threshold and report scatter. A consistent difference calls for separate sequence modelling."
+      ],
+      "error": [
+        "交换加数本身不能验证真实顺序效应。",
+        "Reordering a sum cannot validate physical sequence effects."
+      ]
+    },
+    {
+      "kind": "decision",
+      "route": "marine",
+      "prompt": [
+        "海水泵轴套温升和振动同时上扬，能否按一个磨损指标直接决定更换？",
+        "Temperature and vibration rise together on a seawater pump bushing. Is one wear index enough to order replacement?"
+      ],
+      "first": [
+        "核对转速、载荷、测点和报警规则。",
+        "Check speed, load, sensor position and alarm rules."
+      ],
+      "next": [
+        "并列润滑不足、偏心和腐蚀三种解释。",
+        "Compare lubrication loss, eccentricity and corrosion."
+      ],
+      "solution": [
+        "按设备规定处理报警并交由有资质人员评审。保留原始趋势，复核传感器、供油、对中、间隙和磨屑。取得适用限值与检查证据后再决定维护措施。",
+        "Follow equipment alarm procedures and refer for qualified review. Preserve trends, check sensors, oil supply, alignment, clearance and debris. Decide maintenance against applicable limits and inspection evidence."
+      ],
+      "error": [
+        "课堂指标不能授权继续运行。",
+        "A classroom index cannot authorize continued operation."
+      ]
+    }
+  ]
+}

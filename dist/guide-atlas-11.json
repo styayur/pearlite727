@@ -20,6 +20,14 @@
     "refs": [
       "iso",
       "gb"
+    ],
+    "study": [
+      "公称尺寸 25 mm，允许 24.980 至 24.990 mm。下、上偏差分别为 −20 和 −10 µm，公差为 10 µm。把上下限同时平移时，公差宽度保持不变。",
+      "A 25 mm nominal feature allowed between 24.980 and 24.990 mm has deviations −20 and −10 µm. Tolerance is 10 µm. Translating both limits preserves width."
+    ],
+    "inquiry": [
+      "尺寸检验先定义被测量。局部两点直径、拟合圆柱直径和包容边界可能给出不同值。对带棱圆或弯曲的轴，补充截面采样和几何要求会改变判断。",
+      "Define the measurand before inspection. Local two-point size, fitted cylinder diameter and an envelope can differ. A lobed or bent shaft calls for sectional sampling and geometric requirements."
     ]
   },
   {
@@ -43,6 +51,14 @@
     "refs": [
       "iso",
       "grades"
+    ],
+    "study": [
+      "画以公称尺寸为零的纵轴。若轴的上偏差为 −10 µm，公差为 12 µm，下偏差就是 −22 µm。整带位于零线以下，不能只按带宽判断位置。",
+      "Plot deviations from a nominal zero. With upper shaft deviation −10 µm and width 12 µm, lower deviation is −22 µm. The whole zone lies below zero. Width alone gives no position."
+    ],
+    "inquiry": [
+      "从给定字母查基本偏差时要带上尺寸段、孔轴类别和适用等级。若由自定极限反查标准代号，须同时核对两端与表值，不能用最近字母代替。",
+      "Look up a letter with its size interval, feature type and applicable grade. When matching custom limits to a designation, check both tabulated ends before assigning a code."
     ]
   },
   {
@@ -66,6 +82,14 @@
     "refs": [
       "grades",
       "gb"
+    ],
+    "study": [
+      "同为 25 mm 的 H7 孔和 h7 轴，带宽由同一尺寸段的 IT7 决定，零线却分别接触孔带下边和轴带上边。等级数字本身不是微米数。",
+      "For a 25 mm H7 hole and h7 shaft, the IT7 width comes from one size interval. Zero touches the lower hole boundary and upper shaft boundary. The grade number is not a micrometre value."
+    ],
+    "inquiry": [
+      "若尺寸恰好等于 30 mm，与略大于 30 mm 的题分开处理。保存版本、表号和区间端点。试算器给不出下一段时，停止沿用旧段值并查适用标准。",
+      "Treat exactly 30 mm separately from values just above. Record edition, table and interval endpoints. If the tool lacks the next interval, obtain the appropriate standard instead of reusing the previous entry."
     ]
   },
   {
@@ -89,6 +113,14 @@
     "refs": [
       "iso",
       "grades"
+    ],
+    "study": [
+      "同一种标准孔刀具可配多种轴带，常使基孔制更方便。若整根已磨轴上不同位置需要不同配合，保持同一轴带并改变各孔可能更经济。",
+      "One standard hole tool can support multiple shaft zones, favouring a hole basis. If a ground shaft needs several fits along its length, retaining its zone and changing bores may cost less."
+    ],
+    "inquiry": [
+      "把孔、轴两带同时平移相同偏差，间隙区间不变，但量规、加工方法和与第三零件的尺寸链可能变化。配合等效只对这一个差值成立。",
+      "Shift bore and shaft zones equally. The clearance interval stays fixed but gauges, processes and third-part chains can change. Equivalence holds only for that difference."
     ]
   },
   {
@@ -111,6 +143,14 @@
     "related": "fits",
     "refs": [
       "iso"
+    ],
+    "study": [
+      "若孔为 25.000 至 25.020 mm，轴为 24.995 至 25.005 mm，间隙介于 −5 和 25 µm。既可能出现间隙又可能过盈，因此是过渡配合。",
+      "A bore of 25.000–25.020 mm and shaft of 24.995–25.005 mm give −5 to 25 µm diametral clearance. Both clearance and interference are possible, hence a transition fit."
+    ],
+    "inquiry": [
+      "极限区间不能给出装配概率。若要估算过盈比例，应收集孔轴实际分布及配对规则。选配与随机互换可能有相同边界却有不同概率。",
+      "Limits alone give no assembly probabilities. Estimate interference frequency from measured distributions and pairing rules. Selective and random assembly can share limits yet differ in frequency."
     ]
   },
   {
@@ -134,6 +174,14 @@
     "refs": [
       "iso",
       "selection"
+    ],
+    "study": [
+      "设槽宽 A、两垫片厚度 B 与 C，剩余空间 g=A−B−C。画闭合箭头后单独把每个尺寸增加一点，看 g 如何改变，即可检查正负号。",
+      "With slot width A and shim thicknesses B and C, spare space g=A−B−C. Close the dimension loop and perturb one contributor at a time to check signs."
+    ],
+    "inquiry": [
+      "协方差描述两项偏离各自均值时倾向于同向还是反向变化。若 B 和 C 在同一温度下共同膨胀，两者正相关。计算 g 的方差时，两个负灵敏系数相乘给正号，因此正协方差会增大闭环方差。",
+      "Covariance describes whether deviations from two respective means tend to move together or in opposition. If B and C expand together in the same temperature, they are positively correlated. Their two negative sensitivities multiply to a positive sign, so positive covariance increases closure variance."
     ]
   },
   {
@@ -156,6 +204,14 @@
     "related": "geometry",
     "refs": [
       "gps"
+    ],
+    "study": [
+      "平面度只问最窄的两平行平面能否夹住表面，不用外部基准。若要求对底面平行，还必须让公差带按基准定向。一个平整斜面可能满足前者却不满足后者。",
+      "Flatness asks for the narrowest pair of parallel planes enclosing a surface without an external datum. Parallelism to a base fixes zone orientation. A flat tilted face can meet one and fail the other."
+    ],
+    "inquiry": [
+      "比较最小区域和最小二乘拟合。前者直接最小化包容带宽，后者最小化残差平方和。加入一个孤立高点后，两种结果及姿态变化可能不同。",
+      "Compare minimum-zone and least-squares fits. One minimizes enclosing width, the other squared residuals. An isolated high point can change the resulting values and attitudes differently."
     ]
   },
   {
@@ -178,6 +234,14 @@
     "related": "geometry",
     "refs": [
       "texture"
+    ],
+    "study": [
+      "取已滤波、等间距高度 −2、0、0、2 µm。绝对值平均得 Ra = 1 µm，平方平均后开方得 Rq ≈ 1.41 µm。尖峰对后者影响更大。",
+      "Filtered equally spaced heights −2, 0, 0 and 2 µm give mean absolute height Ra = 1 µm and RMS height Rq ≈ 1.41 µm. Peaks weigh more in Rq."
+    ],
+    "inquiry": [
+      "由绝对高度的方差非负可得 Rq²−Ra² ≥ 0。若软件显示同一轮廓 Rq 低于 Ra，先核对滤波、取样区间、单位与取整，再检查算法。",
+      "Nonnegative variance of absolute height gives Rq²−Ra² ≥ 0. If Rq is below Ra for one profile, check filtering, evaluation length, units and rounding before inspecting the algorithm."
     ]
   },
   {
@@ -199,7 +263,16 @@
     ],
     "related": "measurement",
     "refs": [
-      "nist"
+      "nist",
+      "jcgm106"
+    ],
+    "study": [
+      "扩展不确定度 U 是合成标准不确定度乘以选定的覆盖因子。接收限相对公差限向内留出的余量可作为保护带。合格判定先约定规则。若仅设上限 25.020 mm，并约定测量值加扩展不确定度 U 不得越限，示值 25.018 mm、U = 0.003 mm 时不能据此接收，仍应按约定处理未决结果。",
+      "Expanded uncertainty U equals combined standard uncertainty times a selected coverage factor. An inward allowance between acceptance and tolerance limits can serve as a guard band. Agree on a decision rule first. For upper limit 25.020 mm and a rule requiring measured value plus expanded uncertainty U within limit, 25.018 mm with U = 0.003 mm cannot be accepted by that rule. Follow the agreed procedure for unresolved results."
+    ],
+    "inquiry": [
+      "模型 y=f(x₁,x₂) 的一阶传播用灵敏系数 cᵢ=∂f/∂xᵢ。除两项 cᵢ²uᵢ² 外还要加 2c₁c₂cov(x₁,x₂)。判定前注明覆盖因子、风险分配与保护带，阈值不能由软件自行指定。",
+      "First-order propagation for y=f(x₁,x₂) uses sensitivities cᵢ=∂f/∂xᵢ. Add 2c₁c₂cov(x₁,x₂) to the two cᵢ²uᵢ² terms. Specify coverage factor, risk allocation and guard band. A tool cannot choose the decision threshold by itself."
     ]
   },
   {
@@ -224,6 +297,14 @@
       "gauge",
       "nist",
       "gps"
+    ],
+    "study": [
+      "螺距 0.5 mm、微分筒 50 格的千分尺每格 0.01 mm。固定套筒露出 12.5 mm 刻线，微分筒对准 23 格时示值 12.73 mm。漏读半毫米刻线会产生大偏差。",
+      "A micrometer of pitch 0.5 mm with 50 thimble divisions reads 0.01 mm per division. With 12.5 mm visible and division 23 aligned, the indication is 12.73 mm. Missing the half-millimetre mark causes a large error."
+    ],
+    "inquiry": [
+      "若零位示值为 +0.02 mm 且偏差稳定，修正后为 12.71 mm。重复开合核对零位变化，再用接近被测尺寸的量块核查，分辨力相同不代表不确定度相同。",
+      "For a stable +0.02 mm zero error the corrected result is 12.71 mm. Repeat zero checks and use a gauge block near the measured size. Equal resolution need not mean equal uncertainty."
     ]
   }
 ]

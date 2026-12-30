@@ -20,6 +20,14 @@
     "refs": [
       "chem",
       "thermo"
+    ],
+    "study": [
+      "原子轨道描述电子在原子中的量子状态，自旋是电子的内禀角动量。电子排布说明电子怎样占据能量不同的状态。每个轨道至多容纳两个自旋相反的电子。以中性碳原子为例，六个电子排成 1s² 2s² 2p²，外层四个电子使碳有多种成键可能。",
+      "An atomic orbital describes an electronic quantum state in an atom. Spin is intrinsic angular momentum. An electron configuration assigns electrons to states of different energies. Each orbital holds up to two electrons with opposite spin. Neutral carbon has six electrons, 1s² 2s² 2p². Its four outer electrons allow several bonding patterns."
+    ],
+    "inquiry": [
+      "在孤立原子中分立的能级，在大量原子靠近时分裂成密集的能带。比较石墨和金刚石时应固定元素，改看键的空间连接及哪些状态可供电子移动。单凭电子总数无法判断导电方向。",
+      "Levels of isolated atoms split into bands as many atoms approach. Compare graphite with diamond at fixed elemental composition. Look for connected bonds and states available for electron motion. The electron count alone does not specify conducting directions."
     ]
   },
   {
@@ -43,6 +51,14 @@
     "refs": [
       "chem",
       "thermo"
+    ],
+    "study": [
+      "把一对原子间的势能写成 U(r)。拉开一小段距离需克服回复力，力沿间距方向的分量 F = −dU/dr。势阱底 r₀ 处斜率为零。轻微偏离后，曲率越大，相同位移所需的力越大。",
+      "Write the potential energy of a pair as U(r). The radial component of force is F = −dU/dr. The slope vanishes at the bottom r₀ of the well. The greater the curvature there, the greater the force required for a small displacement."
+    ],
+    "inquiry": [
+      "用 U ≈ U₀ + k(r−r₀)²/2 得 k = U″(r₀)，单位 J/m² 即 N/m。这个对称近似能解释小振动，却给不出通常的热膨胀。势阱两侧不对称，才可能让平均间距随振幅改变。",
+      "For U ≈ U₀ + k(r−r₀)²/2, k = U″(r₀) has units J/m² or N/m. This symmetric approximation explains small vibrations. A change in mean separation with amplitude requires terms beyond a symmetric harmonic well."
     ]
   },
   {
@@ -66,6 +82,14 @@
     "refs": [
       "chem",
       "thermo"
+    ],
+    "study": [
+      "格点是等价位置。跟随每个格点平移的一组原子叫基元。用两种颜色画一个成对的基元，再整对平移，会保留近邻关系。只移动其中一种颜色就可能改变晶体结构。",
+      "A lattice point marks an equivalent position. The group of atoms repeated at each point is a basis. Draw a two-colour pair and translate both together. Neighbour relationships repeat. Moving just one colour can change the structure."
+    ],
+    "inquiry": [
+      "衍射是散射波相互加强或削弱的现象，峰的半高宽是峰值一半处的横向宽度。比较冷却前后的衍射强度。记录峰的位置、半高宽和仪器本身的展宽。尖峰叠在弥散背景上时，要保留晶相和非晶相共存的解释，并用不同区域的显微图交叉检查。",
+      "Diffraction arises from interference of scattered waves. Full width at half maximum measures peak width halfway up. Compare diffraction before and after cooling. Record peak positions, widths at half height and instrumental broadening. Sharp peaks over diffuse scattering can indicate coexisting crystalline and amorphous regions. Cross-check by imaging several locations."
     ]
   },
   {
@@ -88,7 +112,16 @@
     "related": "grain-size",
     "refs": [
       "physical",
-      "chem"
+      "chem",
+      "iucr-lattice"
+    ],
+    "study": [
+      "按晶体的点对称性分三斜、单斜、正交、四方、三方、六方、立方七大晶系。点对称操作至少留下一个点不动。晶胞的画法并不唯一，把常规胞换成原胞，实物晶粒并没有缩小。",
+      "The seven crystal systems by point symmetry are triclinic, monoclinic, orthorhombic, tetragonal, trigonal, hexagonal and cubic. A point symmetry leaves at least one point fixed. Choosing a primitive cell over a conventional one leaves the physical grain unchanged."
+    ],
+    "inquiry": [
+      "按平移对称性列十四种布拉菲点阵。三斜 P，单斜 P、C，正交 P、C、I、F，四方 P、I，菱方 R，六方 P，立方 P、I、F。P 为原始，C 为一对底面居中，I 为体心，F 为各面居中，R 为菱方点阵。三方晶体可属菱方或六方点阵系。",
+      "The fourteen Bravais types are triclinic P, monoclinic P and C, orthorhombic P, C, I and F, tetragonal P and I, rhombohedral R, hexagonal P, and cubic P, I and F. P is primitive, C base-centred, I body-centred, F all-face-centred and R rhombohedral. A trigonal crystal may have a rhombohedral or hexagonal lattice."
     ]
   },
   {
@@ -112,6 +145,14 @@
     "refs": [
       "physical",
       "chem"
+    ],
+    "study": [
+      "在第一层的每个球旁放六个邻球。第二层只占一半三角凹位。第三层若正好回到第一层上方，得到 ABAB 堆垛。若落在另一组凹位，则形成 ABCABC。体心立方没有这样的密排层序。",
+      "Place six neighbours around a sphere. A second layer uses half the triangular hollows. A third layer directly above the first gives ABAB stacking. Occupying the other set gives ABCABC. Body-centred cubic lacks that close-packed sequence."
+    ],
+    "inquiry": [
+      "理想密排层内最近邻距 a。相邻层间距 h 由 h²+(a/√3)²=a² 得出。六方周期跨两层，故 c/a=2h/a=√(8/3)。量得偏离此值时应检查晶胞定义和真实键合。",
+      "Let a be the in-plane nearest spacing. Adjacent layers are separated by h with h²+(a/√3)²=a². The hexagonal repeat spans two layers, so c/a=2h/a=√(8/3). Check the cell convention and bonding if measured values differ."
     ]
   },
   {
@@ -133,7 +174,16 @@
     ],
     "related": "structures",
     "refs": [
-      "physical"
+      "physical",
+      "iucr-miller"
+    ],
+    "study": [
+      "立方晶胞中，从原点到 (1,1,0) 的位移方向记为 [110]。截距为 a、a、∞ 的面记为 (110)。平行等间距面之间的垂直距离叫晶面间距 d。若 a = 0.300 nm，d₁₁₀ = a/√2 ≈ 0.212 nm。",
+      "In a cubic cell a displacement to (1,1,0) gives direction [110]. Intercepts a, a and infinity give plane (110). Interplanar spacing d measures normal separation. For a = 0.300 nm, d₁₁₀ = a/√2 ≈ 0.212 nm."
+    ],
+    "inquiry": [
+      "晶体内部不同原子散射波相消，会让某些反射消失，称为消光。立方系平面族满足 hx+ky+lz=na，取相邻整数 n，平面距离公式给 d=a/√(h²+k²+l²)。h、k、l 不能全零。原始轴系的最简指数规则不能机械套给带心常规胞，衍射还受消光条件约束。",
+      "Destructive interference between waves scattered by different atoms can suppress certain reflections, called extinctions. For cubic planes hx+ky+lz=na, take neighbouring integers n. Normal distance gives d=a/√(h²+k²+l²). Exclude three zero indices. Do not automatically reduce indices in a centred setting. Diffraction also depends on reflection conditions."
     ]
   },
   {
@@ -157,6 +207,14 @@
     "refs": [
       "physical",
       "chem"
+    ],
+    "study": [
+      "数最近邻时，从一个原子出发跨过晶胞边界继续找。计算每胞质量则要把边界原子按相邻晶胞分摊。前者数有几个邻居，后者要保证同一原子总共只算一次。",
+      "To count nearest neighbours follow one atom across cell boundaries. For cell mass, share boundary atoms among adjacent cells. The first procedure counts neighbours. The second counts each atom only once across the solid."
+    ],
+    "inquiry": [
+      "相同晶体沿不同方向量得的性质若不同，就叫各向异性。即使立方晶体的三个轴等价，沿 [100] 和 [111] 测得的弹性模量也可能不同。比较单晶与多晶板时，还要查晶粒是否存在择优取向。",
+      "Anisotropy means that a property depends on direction. Even with equivalent cubic axes the Young moduli along [100] and [111] can differ. Before comparing a single crystal with sheet, check whether the grains in the sheet have a preferred orientation."
     ]
   }
 ]

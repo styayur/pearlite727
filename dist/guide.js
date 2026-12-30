@@ -1,3 +1,4 @@
+import {loadStudy} from './lab-directory.js';
 import {catalog,knowledge} from './phase-knowledge.js';
 import {experiments} from './guide-experiments.js';
 import {names as instruments} from './instruments.js';
@@ -256,7 +257,7 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
   function go(id, focus = true, saved=null, retry=false) {
     const [chapter,section='']=String(id).replace(/^#?guide\//,'').split('/');
     const next=anchorFor(chapter);
-    const target=/^(?:math|sources|topic-[1-9]\d?|model-[a-z0-9-]+)$/.test(section)?section:'';
+    const target=/^(?:math|sources|practice|topic-[1-9]\d?|model-[a-z0-9-]+)$/.test(section)?section:'';
     win.clearTimeout(readingTimer);
     win.cancelAnimationFrame(pendingFrame);
     if(active && !retry && (active!==next || target!==activeTarget)) {
@@ -359,11 +360,20 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
         const lookup=article.querySelector('.lexicon')?.previousElementSibling;
         if(lookup && saved.term){lookup.value=saved.term;lookup.dispatchEvent(new Event('input'))}
         if(Array.isArray(saved.details))article.querySelectorAll('details').forEach((d,i)=>d.open=saved.details.includes(i));
-        article.scrollTop=Number(saved.top)||0;
+        const offset=Number(saved.top)||0;
+        article.scrollTop=offset;
         if(saved.focus>=0 && doc.activeElement===title)
           article.querySelectorAll(actions)[saved.focus]?.focus({preventScroll:true});
+        // WebKit can commit a delayed scroll to zero when the previous chapter
+        // was replaced, even after the correct saved offset had taken effect.
+        // Recheck once after layout, only while focus is still on this title.
+        if(offset>0 && doc.activeElement===title)pendingFrame=win.requestAnimationFrame(()=>{
+          if(!disposed && title.isConnected && doc.activeElement===title && article.scrollTop===0)
+            article.scrollTop=offset;
+        });
       } else if(target) {
         const section=target==='math'?article.querySelector('.at-math'):
+          target==='practice'?article.querySelector('.tb-practice'):
           target==='sources'?article.querySelector('.at-refs'):
           target.startsWith('model-')?article.querySelector('[data-model="'+target.slice(6)+'"]'):
           article.querySelectorAll('.at-topic')[Number(target.slice(6))-1];
@@ -385,6 +395,7 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
       }).catch(error=>{
         if(!figure.isConnected)return;
         figure.removeAttribute('aria-busy');
+        delete figure.dataset.localized;
         figure.setAttribute('role','alert');
         figure.textContent='暂时无法载入，检查网络或离线包后再试。';
         const button=node(doc,'button','再试一次','pg-retry');
@@ -394,6 +405,11 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
       });
     };
     if(topic.figure==='discover')discover(figure);
+    else if(topic.figure==='study')lazy(loadStudy(doc,topic,retry),api=>{
+      figure.classList.add('ep-lab');
+      figure.dataset.localized='';
+      return api.mount(figure,{desk,snapshot,chapter:active});
+    });
     else if(topic.figure==='atlas')lazy(
       (retry?import('./guide-atlas.js?retry'):import('./guide-atlas.js'))
         .then(async api=>[api,await api.loadChapter(next,retry)]),

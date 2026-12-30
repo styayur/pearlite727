@@ -1,5 +1,34 @@
 # 验收记录
 
+## v0.15.0 · Episteme
+
+延续 Legibility 的回归，另测以下场景。先在本地提供 dist HTTP 服务。URL、BASE 分别指新旧版本根地址，AXE 指测试机上的 axe.min.js。脚本的浏览器参数以各自入口为准。使用 Playwright 的独立浏览器上下文。EDGE 可由 PRAXIS_EDGE_PATH 指定本机可执行文件。测试依赖不会随应用发布。
+
+~~~
+node --test tests/*.test.mjs
+python scripts/build.py
+node scripts/knowledge_audit.mjs artifacts/audit
+python scripts/validate_thermodynamics.py artifacts/thermodynamics.json
+python scripts/validate_evidence.py artifacts/metrics.json
+python tests/microstructure_reference.py artifacts/microstructure.json
+python tests/textbook_browser.py URL artifacts/book AXE
+python tests/thermodynamics_browser.py URL artifacts/thermo
+python tests/legibility-charts.py URL artifacts/charts
+python tests/microstructure_browser.py URL artifacts/microstructure
+python tests/microstructure_release.py URL artifacts/cleanup.json 20
+python tests/continuity_browser.py URL artifacts/part chrome SCENE013 SCENE014 SCENE0141
+python tests/episteme_browser.py URL artifacts/sea chrome
+python tests/episteme_visual.py BASE URL artifacts/visual AXE
+python tests/episteme_soak.py URL artifacts/long.jsonl 1800 6
+python tests/episteme_package.py ZIP0141 ZIP015 artifacts/upgrade chrome
+~~~
+
+- S1 在 900 K 对照两相、亚稳、临界和理想情况。[平衡实验](THERMODYNAMICS.md)列出复算误差。S2 跨相界，转到推导再返回。复核交点、键盘、触屏和窄屏。
+- S3、S4 验证渗碳体晶格和扩散剖面。[微观实验](MICROSTRUCTURE.md)记录独立解、极端步数及适用边界。S5–S7 验证[从毛坯到装配](ENGINEERING-CASES.md)的过盈、分支修正和服役失效。
+- S8 逐件改变[八个轮机专题](MARINE-ENGINEERING.md)的工艺和条件，检查零厚度、关闭间隙、对照、导出和返回焦点。S9 三个历史版本都用真实现场文件再加工与读回。S10 持续在单个标签页执行实验、章节切换、工程回放、归档和导出。每五轮主动 GC 后采样，结果不能等同于常驻内存或自然回收。
+- 发行包在同一 HTTP 子路径用 600 秒缓存从旧版刷新，分别注入依赖 JSON、入口脚本、样式和教材数据的一次 503，逐项重试并检查资源提交。核验时保留旧失败记录，区分预期注入与运行异常。源码复建与正式站点使用 scripts/verify_release.py 的严格比对。
+- 可访问性覆盖自动规则、颜色、焦点和真实浏览器缩放。触控使用浏览器仿真，WebKit 运行结果不能代表 iOS Safari。自动化与人工阅读截图不能替代真实读屏用户试验或材料、轮机工程师签证。
+
 ## v0.14.1 · Legibility
 
 沿用下方 Praxis 的回归路径，增加以下检查。新版和旧版各用一个本地 HTTP 地址。用 Playwright 的 Chrome、Edge、Firefox 与 WebKit 两种视口检查手册与图表。触屏为仿真。旧环境或本地未安装的浏览器需单独记录。SOURCE_URL 指 Pages 注入后的站点地址。

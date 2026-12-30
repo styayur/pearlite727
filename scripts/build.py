@@ -3,6 +3,7 @@ from base64 import b64encode
 from hashlib import sha256
 import json
 from pathlib import Path
+import posixpath
 import re
 import subprocess
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -32,7 +33,8 @@ versions = json.loads(subprocess.check_output([
     "import {modelVersion} from './dist/workshop.js';"
     "console.log(JSON.stringify({materialVersion, modelVersion, phaseDataset:CONST.DATASET}));",
 ], cwd=root, text=True))
-metadata = {'version': version, 'commit': revision, 'modified': modified, **versions}
+metadata = {'version': version, 'commit': revision, 'modified': modified, **versions,
+            'evidenceDataset': json.loads((root / 'dist/evidence-data.json').read_bytes())['version']}
 instructions = f"""珠熹727 v{version} · 运行说明
 
 在线试玩 https://styayur.github.io/pearlite727/
@@ -47,7 +49,8 @@ python -m http.server 8000 --bind 127.0.0.1
 Offline: serve this directory with the command above. Append ?lang=en#guide/engineering for English.
 Use #guide/dossier for reports. To restore the bench, keep a separate scene JSON.
 Use the i button for controls, licensing and model limits. The Source link on Pages opens the deployed revision.
-See docs/LEGIBILITY.md for reading controls and docs/SAVE-MIGRATION.md for older scenes.
+从 #guide/curriculum 选学习路线。#guide/thermodynamics 生成教学相图，#guide/marine 进入轮机案例。
+See docs/EPISTEME.md for the experiments and docs/SAVE-MIGRATION.md for older scenes.
 version.json 记录本包的提交与模型版本。
 """
 site = root / 'dist'
@@ -61,6 +64,42 @@ for page in ('index.html', 'guide.html'):
     expected = f'<meta name="application-version" content="v{version} · '
     if expected.encode() not in files[page]:
         raise ValueError('Update application-version in ' + page)
+# Preserve modules as separate files, but bind their URL identities to this
+# HTML release, including dynamic chapter imports and their bounded retry.
+# A fresh entry point must not mix a previous Pages cache with new code.
+imports = {}
+for path in sorted(files):
+    if path.endswith(('.js', '.mjs', '.json')):
+        key = './' + path
+        imports[key] = key + '?rev=' + revision
+        if path.endswith(('.js', '.json')):
+            imports[key + '?retry'] = imports[key] + '&retry'
+    if path.endswith(('.html', '.js', '.css')):
+        files[path] = re.sub(rb'((?:\./)?[\w/-]+\.css)(?=["\'])',
+                             rb'\1?rev=' + revision.encode(), files[path])
+# Some engines cache a failed dependency even when its parent is retried.
+# Give the retry graph one alternate URL for lesson-local imports only.
+# Shared runtime modules (notably language, guide and workshop) keep identity.
+local = ('marine', 'crystal', 'diffusion', 'grains', 'microstructure-', 'validation-',
+         'evidence', 'episteme-research', 'thermodynamics', 'lab-plot', 'lab-ui',
+         'textbook-', 'guide-atlas-', 'continuity-report', 'continuity-terms',
+         'continuity-research', 'continuity-panels', 'continuity-section')
+scopes = {}
+for path in sorted(files):
+    if not path.endswith('.js') or not path.startswith(local + ('knowledge-map', 'guide-atlas.', 'continuity-view')):
+        continue
+    deps = re.findall(rb'''from\s*['"](\./[\w-]+\.(?:js|json))['"]''', files[path])
+    links = {d.decode(): imports[d.decode() + '?retry'] for d in deps if d.decode()[2:].startswith(local)}
+    if links:
+        scopes[imports['./' + path + '?retry']] = links
+mapping = json.dumps({'imports': imports, 'scopes': scopes}, separators=(',', ':')).encode()
+for page in ('index.html', 'guide.html'):
+    marker = b'<script type="module"'
+    if files[page].count(marker) != 1:
+        raise ValueError('Missing or duplicated module entry')
+    files[page] = files[page].replace(marker, b'<script type="importmap">' + mapping + b'</script>' + marker)
+files['index.html'] = files['index.html'].replace(
+    b'src="./app.js"', b'src="./app.js?rev=' + revision.encode() + b'"')
 for item in ('LICENSE', 'LICENSES/MIT.txt', 'LICENSING.md', 'licensing.json'):
     files[item] = (root / item).read_bytes()
 url = 'https://github.com/styayur/pearlite727/archive/' + revision + '.zip'
@@ -75,7 +114,19 @@ for doc in sorted((root / 'docs').glob('*.md')):
         files['docs/' + doc.name] = body.replace(b'](../tests/', b'](' + source_base + b'tests/')
 # Keep the public data-policy URL used by earlier releases.
 files['DATA-POLICY.md'] = re.sub(rb'\]\(([A-Z0-9-]+\.md)', rb'](docs/\1', files['docs/DATA-POLICY.md'])
+files['DATA-POLICY.md'] = files['DATA-POLICY.md'].replace(b'](../', b'](./')
 files['version.json'] = (json.dumps(metadata, indent=2) + '\n').encode('utf8')
+# Check document links after moving files from dist/ and duplicating the
+# policy at the old public URL, where ../ would leave the application.
+for path in sorted(files):
+    if not path.endswith('.md'):
+        continue
+    for link in re.findall(rb'\]\(([^)\s]+)\)', files[path]):
+        if link.startswith((b'#', b'https://', b'http://', b'mailto:')):
+            continue
+        target = posixpath.normpath(posixpath.join(posixpath.dirname(path), link.decode().split('#')[0]))
+        if target not in files:
+            raise ValueError(f'Unresolved documentation link from {path} to {target}')
 with ZipFile(out / name, 'w') as archive:
     for path, data in sorted(files.items()):
         entry = ZipInfo(path, (2026, 1, 1, 0, 0, 0))

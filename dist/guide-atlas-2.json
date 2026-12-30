@@ -20,6 +20,14 @@
     "refs": [
       "kinetic",
       "thermo"
+    ],
+    "study": [
+      "原子从内部正常格点转移到表面，内部留下一个空位。若原子只挤入相邻空隙，就同时形成一个空位和一个自间隙原子。后者含有一对缺陷，总原子数照旧。",
+      "An atom moving from a regular interior site to the surface leaves a vacancy. Moving into a nearby gap instead creates both a vacancy and a self-interstitial. The pair changes the defect count while conserving atoms."
+    ],
+    "inquiry": [
+      "平衡浓度由形成缺陷的能量代价与增加排布方式的收益共同决定。稀疏且互不作用时，平衡空位比例约为 exp(−Gf/kBT)。Gf 是单个空位的形成自由能，kB 为玻尔兹曼常数，T 用 K。若指数由 −12 变成 −10，平衡比例约增大 e² 倍。达到新平衡还需要空位源和时间。",
+      "Equilibrium concentration reflects both the cost of creating defects and the gain in possible arrangements. For dilute independent vacancies the equilibrium fraction is about exp(−Gf/kBT), using the formation free energy per vacancy, Boltzmann constant and absolute temperature. An exponent changing from −12 to −10 raises the equilibrium fraction by e². Vacancy sources and time are needed to reach it."
     ]
   },
   {
@@ -43,6 +51,14 @@
     "refs": [
       "physical",
       "kinetic"
+    ],
+    "study": [
+      "若把 100 个母相格点中的 5 个换成溶质，溶质原子分数为 5%。改为向 100 个满占格点的空隙加入 5 个溶质原子，分母变成 105，原子分数约 4.76%。",
+      "Replacing five atoms on 100 host sites gives five atomic percent solute. Inserting five atoms into the gaps of a fully occupied 100-site host gives 5/105 or about 4.76 atomic percent."
+    ],
+    "inquiry": [
+      "由质量分数 w 换算原子分数，先将各质量份额除以各自的摩尔质量，再归一化。铁和碳的摩尔质量相差大，在比较间隙占用率前还要确认每个晶胞有多少类可用空隙。",
+      "To convert mass fractions to atomic fractions divide each mass share by its molar mass, then normalize. Iron and carbon have very different molar masses. Determining site occupancy additionally requires the number and types of available interstices per cell."
     ]
   },
   {
@@ -66,6 +82,14 @@
     "refs": [
       "physical",
       "plastic"
+    ],
+    "study": [
+      "滑移是晶体一部分沿特定晶面相对另一部分错动。推地毯时先做一条皱褶，再把皱褶推过去，最后整张地毯移动了一小段。位错滑移也让原子逐排调整。承载滑移的晶面与面内方向合起来叫一个滑移系。",
+      "Slip displaces one part of a crystal relative to another along a specific plane. Moving a fold across a rug shifts the rug a little without dragging its entire surface at once. Dislocation glide similarly rearranges rows in succession. A slip system combines a glide plane and an in-plane direction."
+    ],
+    "inquiry": [
+      "单轴应力 σ 在某滑移系上分解出 τ = σ cosφ cosλ。φ、λ 分别是载荷轴与面法线、滑移方向的夹角。若二者均为 45°，τ = σ/2。孪生则由相邻层协同剪切形成特定取向关系，可改变后续滑移条件。",
+      "A uniaxial stress resolves as τ = σ cosφ cosλ. Measure φ from the loading axis to the plane normal and λ to the slip direction. At 45° to both, τ = σ/2. Twinning shears successive layers into a specific orientation relationship and can reorient later slip systems."
     ]
   },
   {
@@ -88,6 +112,14 @@
     "related": "strengthening",
     "refs": [
       "physical"
+    ],
+    "study": [
+      "以面心立方为例，沿面对角线走一半就到等价格点。完整位错可有 b = a[110]/2，其中 a 为晶格常数。用勾股关系得长度 a/√2。回路的步数加倍，若仍只围住同一条位错，闭合差不变。",
+      "In FCC, half a face diagonal reaches an equivalent site. A perfect dislocation can have b = a[110]/2, of magnitude a/√2 for cell edge a. Doubling the circuit size preserves the closure failure if it still links only that defect."
+    ],
+    "inquiry": [
+      "让回路同时包围两条柏氏矢量相反的位错。总闭合差为零，内部却仍有缺陷。故大回路只能给净矢量，研究加工硬化还要观察内部分布和位错线总长。",
+      "A circuit enclosing opposite Burgers vectors can close even though defects remain inside. A large circuit gives the net vector. Studying work hardening also requires the internal arrangement and total dislocation line length."
     ]
   },
   {
@@ -111,6 +143,14 @@
     "refs": [
       "physical",
       "kinetic"
+    ],
+    "study": [
+      "单位面积界面的额外自由能 γ 以 J/m² 表示。固定体积中把相似晶粒的直径减半，晶粒数约增至八倍，每粒表面积变成四分之一。边界面积合计约增至两倍。",
+      "Boundary energy γ is excess free energy per area in J/m². At fixed solid volume halving the size of similar grains multiplies their number by eight and divides the area per grain by four. The total boundary area roughly doubles."
+    ],
+    "inquiry": [
+      "计数内部晶界时需要除以二，因为两个晶粒共享一面。若界面能各向同性，曲率产生约与 γ/d 成比例的迁移驱动力。比较退火时间时还要检查析出颗粒是否钉扎晶界。",
+      "Halve the summed areas for internal boundaries shared by two grains. With isotropic boundary energy the curvature driving pressure scales with γ/d. When comparing annealing times check for particle pinning."
     ]
   },
   {
@@ -133,6 +173,14 @@
     "related": "atlas-3",
     "refs": [
       "kinetic"
+    ],
+    "study": [
+      "热运动使原子向两侧随机跳跃。若左侧跳出的原子比右侧多，便产生向右的净通量，即单位时间穿过单位面积的物质的量。左右浓度相等时仍可有自扩散。",
+      "Atoms jump in both directions under thermal agitation. More jumps from the left give a net flux to the right, measured as amount crossing unit area per time. Self-diffusion can persist at equal concentrations."
+    ],
+    "inquiry": [
+      "若每步沿一维随机走 ±a，n 步后平均位移为零，均方位移为 na²，因为独立步的交叉项平均为零。用 2Dt 等同它得到 D。跳跃相关性或不同维数会改变系数。",
+      "For n independent one-dimensional jumps of ±a the mean displacement vanishes, yet the mean square is na² as cross terms average to zero. Equate this to 2Dt to infer D. Correlations or extra dimensions change the coefficient."
     ]
   },
   {
@@ -155,6 +203,14 @@
     "related": "atlas-6",
     "refs": [
       "kinetic"
+    ],
+    "study": [
+      "取厚 Δx 的薄层，左面流入、右面流出。每单位截面积的积累率约为 Δx·Δc/Δt。若通量沿 x 减小，流入较多，这层就增浓。曲线的高度决定存量，斜率控制通量，曲率影响浓度变化。",
+      "For a slice Δx thick, accumulation per area is approximately Δx·Δc/Δt. A decreasing flux along x brings more in than leaves and enriches the slice. Height gives concentration, slope controls flux and curvature governs the local rate for constant D."
+    ],
+    "inquiry": [
+      "把扩散区域划成等宽单元，同一面流出量必须等于邻单元流入量。两端绝热类比在这里指无物质通量。此时对全部单元求和，内部交换抵消。若改为固定表面浓度，要另计边界收支。",
+      "Divide the medium into equal slices. Each outgoing face flux must equal the next slice’s incoming flux. With impermeable ends interior transfers cancel in the total. A prescribed surface concentration instead requires a separate boundary balance."
     ]
   },
   {
@@ -178,7 +234,16 @@
     "refs": [
       "physical",
       "plastic",
-      "hall"
+      "hall",
+      "ms-takaki"
+    ],
+    "study": [
+      "强化的目标是让塑性变形在更高的应力下才开始或继续。晶粒细化缩短了位错在单个晶粒内运行的距离。固溶强化靠溶质的局部作用，加工硬化靠位错增殖与交互，析出强化还取决于第二相颗粒的间距、尺寸及与母相的匹配。",
+      "Strengthening raises the stress needed to initiate or continue plastic flow. Grain refinement shortens the unobstructed distance inside a grain. Solution strengthening comes from local solute interactions, work hardening from dislocation multiplication and interactions, and precipitation strengthening from particle spacing, size and matching to the matrix."
+    ],
+    "inquiry": [
+      "要验证细晶效应，可在同一成分、相分数和近似位错密度下画屈服应力对 d⁻¹ᐟ² 的图，再与其他尺度关系比较残差。只测两个粒径时两点总能连成直线，无法证明指数就是 −1/2。",
+      "Test grain refinement at fixed composition, phase fraction and similar dislocation density. Plot yield stress versus inverse square root of size and compare residuals with other size laws. Two sizes always define a line and cannot establish the exponent."
     ]
   }
 ]

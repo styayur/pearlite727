@@ -19,6 +19,14 @@
     "related": "heating",
     "refs": [
       "heat"
+    ],
+    "study": [
+      "以铁素体和珠光体起步，奥氏体易在两相接触处萌生。先看珠光体是否消失，再看先共析铁素体和碳化物，最后检查新相内部的碳浓度是否均匀。",
+      "Starting from ferrite and pearlite, austenite can nucleate at phase contacts. Check the disappearance of pearlite, then proeutectoid ferrite and carbides, and finally carbon uniformity in the new phase."
+    ],
+    "inquiry": [
+      "膨胀法记录试样长度随温度或时间的变化，结构变化可使曲线偏离单纯热膨胀的趋势。连续加热测出的 Ac₁ 和 Ac₃ 对应加热时的临界事件。对亚共析钢，后者常用作铁素体转完的标志。用相同升温速率、不同初始层片间距比较膨胀曲线可分离一部分组织效应。",
+      "Dilatometry tracks length against temperature or time. Transformation can cause a break from simple thermal expansion. Ac₁ and Ac₃ denote critical events on heating. In hypoeutectoid steel Ac₃ usually signals completion of ferrite transformation. Compare dilatation curves at matched heating rate but different initial spacings to isolate morphology effects."
     ]
   },
   {
@@ -41,6 +49,14 @@
     "related": "pearlite",
     "refs": [
       "steel"
+    ],
+    "study": [
+      "相邻层片缩短碳的横向输运距离，间距过小却要生成更多界面。细珠光体能更频繁地阻碍滑移，所以比较强度时要同时量层片间距和珠光体数量。",
+      "Neighbouring lamellae shorten lateral carbon transport, while tighter spacing creates more interface. Fine pearlite interrupts slip more often. Measure both spacing and amount when comparing strengths."
+    ],
+    "inquiry": [
+      "若板层周期为 s，单位体积新界面约为 2/s。界面能代价约为 2γ/s。过冷增加可支付更高代价，但低温扩散变慢，两者共同限制协同生长。",
+      "At lamellar period s, new area per volume is about 2/s. The energy cost is about 2γ/s. More undercooling can pay a larger cost, but slower low-temperature diffusion constrains coupled growth."
     ]
   },
   {
@@ -65,6 +81,14 @@
       "steel",
       "data",
       "paper"
+    ],
+    "study": [
+      "辨认贝氏体先找成束铁素体板条。上贝氏体的碳化物常在板条之间，下贝氏体还可出现板内细小析出。只看光学显微镜下的深浅很难确认这些位置。",
+      "Look for sheaves of ferrite plates. Upper bainite often shows carbides between plates. Lower bainite can also contain fine intraplate particles. Optical contrast may not resolve these positions."
+    ],
+    "inquiry": [
+      "富硅钢可能形成无碳化物贝氏体。把膨胀法给出的整体转变量与衍射得到的剩余奥氏体及其含碳趋势对照，检验碳再分配假设，并记录两种测量的采样尺度。",
+      "High-silicon steel may form carbide-free bainite. Test carbon redistribution by comparing bulk dilatometry with diffraction estimates of remaining austenite and its carbon trend. Record sampling scales for both."
     ]
   },
   {
@@ -88,6 +112,14 @@
     "refs": [
       "steel",
       "jominy"
+    ],
+    "study": [
+      "淬冷中首次检出马氏体的温度记为 Mₛ，接近转完的约定温度记为 M_f。若室温介于两者之间，试样可能同时含马氏体与未转变的奥氏体。",
+      "Mₛ denotes first detectable martensite on cooling and M_f a specified near-completion temperature. Room temperature between them can leave martensite alongside untransformed austenite."
+    ],
+    "inquiry": [
+      "对以降温为主的非等温马氏体，比较相同最低温度、不同停留时间的转变量。若停留期间明显变化，先排查热滞后、其他转变或等温贡献。",
+      "For predominantly athermal martensite compare equal minimum temperatures with different dwell times. If the fraction changes substantially during a hold, investigate thermal lag, other reactions or an isothermal contribution."
     ]
   },
   {
@@ -111,6 +143,14 @@
     "refs": [
       "steel",
       "temper"
+    ],
+    "study": [
+      "判断机制时分开两件事。晶格怎样改排，溶质何时迁移。珠光体形成需要碳传输，马氏体前沿扫过时可保留母相成分，随后碳仍可在板条内移动。",
+      "Separate lattice rearrangement from the timing of solute transport. Pearlite formation requires carbon transport. A martensite front can preserve parent composition, followed by carbon motion within laths."
+    ],
+    "inquiry": [
+      "观察到表面浮凸可支持形状改变，但不能单独排除扩散。结合取向关系、界面附近成分剖面及分段中断试验，分别约束晶格位移与溶质输运的时序。",
+      "Surface relief supports a shape change but cannot alone rule out diffusion. Combine orientation relationships, interfacial composition profiles and interrupted tests to constrain the timing of displacement and transport."
     ]
   },
   {
@@ -135,6 +175,14 @@
       "steel",
       "data",
       "paper"
+    ],
+    "study": [
+      "读等温图先找保温温度的水平线，再读开始和结束时间。读连续冷却图沿实际轨迹走，每穿过一条起始线就检查剩余奥氏体。此前已转变的部分不再参加后续转变。",
+      "On an isothermal diagram follow the hold temperature horizontally to start and finish. On a cooling diagram follow the actual path, checking remaining austenite at each start line. Earlier products leave the parent inventory."
+    ],
+    "inquiry": [
+      "若先转变 30%，余下奥氏体又有一半转变，第二次对原体积的贡献仅约 35%，这里忽略比容变化。把不同阶段的百分数相加前，先核对各自分母。",
+      "If 30% transforms and half of the remaining austenite follows, the second contribution is about 35% of the original, neglecting specific volume changes. Check denominators before adding percentages."
     ]
   },
   {
@@ -159,6 +207,14 @@
       "data",
       "paper",
       "physical"
+    ],
+    "study": [
+      "对同一路径的 X(t)，相邻读数之差除以时间间隔可估平均速率。若横轴为对数时间，图上相等距离跨越的秒数不同，需要先还原为秒。",
+      "On one X(t) trace, divide differences in readings by elapsed time for mean rates. Equal distances on a logarithmic axis span unequal seconds. Convert to seconds first."
+    ],
+    "inquiry": [
+      "JMAK 是 Johnson、Mehl、Avrami、Kolmogorov 姓名的缩写，用于描述形核和长大共同决定的转变进度。在 0 < X < 1 内，对 JMAK 式取两次对数得 ln[−ln(1−X)] = ln(k·sⁿ)+n ln(t/s)，这里 s 表示一秒。只在近似直线段估 n，端点噪声会被变换放大。",
+      "JMAK stands for Johnson, Mehl, Avrami and Kolmogorov. It models transformation progress controlled by nucleation and growth. For 0 < X < 1, JMAK gives ln[−ln(1−X)] = ln(k·sⁿ)+n ln(t/s), where s means one second. Estimate n only on approximately straight segments. The transform magnifies endpoint noise."
     ]
   },
   {
@@ -183,6 +239,14 @@
       "steel",
       "temper",
       "data"
+    ],
+    "study": [
+      "同一淬火试样可含薄膜状与块状残余奥氏体。即使总体积分数相同，形状、局部成分和邻近相约束也会改变变形过程中开始转变的先后。",
+      "A quenched specimen can contain films and blocks of retained austenite. At equal total fraction, shape, local composition and neighbouring constraints can change the order of transformation during deformation."
+    ],
+    "inquiry": [
+      "用相同衍射条件对照变形前后的多条奥氏体峰，记录织构和表面制备。若只看单峰下降，晶粒取向改变也可能造成类似现象。",
+      "Compare multiple austenite peaks before and after strain under matched diffraction conditions. Record texture and surface preparation. Reorientation alone can lower one peak."
     ]
   }
 ]

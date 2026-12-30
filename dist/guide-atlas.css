@@ -55,3 +55,26 @@
   .atlas .at-math {padding-block:.5em}
   .atlas .at-topic, .atlas li, .atlas .at-equation, .atlas .at-plot {break-inside:avoid}
 }
+
+.atlas .tb-contents {display:flex;align-items:center;gap:1.3em;margin:.4em 0 1em;flex-wrap:wrap}
+.atlas .tb-contents :is(a,button) {font:inherit;color:var(--pg-accent);text-decoration:underline;text-underline-offset:.2em}
+.atlas .tb-contents button {border:none;background:none;padding-inline:0}
+.atlas .tb-contents span[lang]+span[lang]::before {content:' / '}
+.atlas .tb-inquiry {padding-inline-start:.9em;border-inline-start:2px solid var(--control-edge)}
+.atlas .at-unit .tb-inquiry summary {color:var(--pg-ink);font-weight:600}
+.atlas .tb-prompt,.atlas .tb-practice>summary {font-weight:600;color:var(--pg-ink)}
+.atlas .tb-practice {border-bottom:1px solid var(--pg-line);padding:.5em 0}
+.atlas .tb-practice summary {min-height:42px}
+.atlas .tb-practice label {display:block;font:inherit}
+.atlas .tb-practice :is(input,select,textarea) {display:block;max-width:100%;min-height:40px;margin:.3em 0 .6em;padding:6px;border:1px solid var(--control-edge);color:var(--pg-ink);background:var(--pg-paper);font:inherit;line-height:1.45}
+.atlas .tb-practice textarea {min-height:6em;resize:vertical}
+.atlas .tb-practice .tb-message {color:var(--pg-accent);font-weight:600}
+.atlas .tb-practice .tb-message:is([data-result=invalid],[data-result=retry]) {color:#8d3e23}
+.atlas .tb-question>details {border-top:1px solid var(--pg-line)}
+.atlas .tb-practice small {font-size:.9rem}
+.atlas .at-refs h3 {color:var(--pg-ink);font-size:1.05em;margin:.4em 0}
+@media print {
+  .atlas .tb-contents,.atlas .tb-practice>label,.atlas .tb-practice>small,.atlas .tb-variants {display:none}
+  .atlas .tb-practice summary {display:block;padding-left:0!important}
+  .atlas .tb-practice summary::before {display:none}
+}

@@ -1,0 +1,115 @@
+{
+  "id": "atlas-11",
+  "revision": 1,
+  "refs": [
+    "jcgm106",
+    "nist",
+    "iso"
+  ],
+  "evidence": [
+    "JCGM 106 将规定产品允许范围的公差限与用于作决定的接收限分开。向内移动接收限可降低某类误接收风险，也可能增加误拒收。标准不确定度的合成另查 NIST 指南。",
+    "JCGM 106 separates tolerance limits for the product from acceptance limits for decisions. Moving acceptance limits inward can reduce false acceptance while increasing false rejection. See NIST for combining standard uncertainties."
+  ],
+  "investigate": [
+    "画一条上限，在同一测量结果下比较简单接收与带保护带接收。改变 U，标出结论改变的区间。若需要风险概率，还缺哪些分布信息？",
+    "Plot one upper limit. Compare simple and guarded acceptance for the same result. Vary U and mark where conclusions change. What distribution information is missing for risk probabilities?"
+  ],
+  "questions": [
+    {
+      "kind": "concept",
+      "route": "fits",
+      "prompt": [
+        "两套同公称尺寸、同带宽的孔轴组合一定给出同一配合吗？",
+        "Do two pairs with equal nominal sizes and equal zone widths necessarily give the same fit?"
+      ],
+      "first": [
+        "带宽和位置分别由什么决定？",
+        "What sets width and position?"
+      ],
+      "next": [
+        "只向上平移轴带。",
+        "Move only the shaft zone upward."
+      ],
+      "solution": [
+        "不一定。轴带上移使两端间隙都减小，可由间隙变为过渡或过盈。",
+        "No. Raising the shaft zone reduces both clearances and can turn a clearance fit into transition or interference."
+      ],
+      "error": [
+        "等级数字只约束宽度。",
+        "The grade controls width only."
+      ]
+    },
+    {
+      "kind": "graph",
+      "route": "atlas-11/model-fit",
+      "prompt": [
+        "把轴上限调至 25.005 mm。读最小间隙，再算最大间隙和类别。",
+        "Set the shaft maximum to 25.005 mm. Read minimum clearance, then find maximum and class."
+      ],
+      "first": [
+        "轴带宽 0.010 mm。",
+        "Shaft width is 0.010 mm."
+      ],
+      "next": [
+        "最大间隙用最大孔减最小轴。",
+        "Maximum clearance uses the largest bore and smallest shaft."
+      ],
+      "solution": [
+        "最小 −5.00 µm，最大 (25.020−24.995) mm = 25.0 µm，跨零，属过渡。",
+        "Minimum −5.00 µm and maximum (25.020−24.995) mm = 25.0 µm. Crossing zero means transition fit."
+      ],
+      "error": [
+        "最小值为负不能独自判定全为过盈。",
+        "A negative minimum alone cannot prove interference for every pair."
+      ]
+    },
+    {
+      "kind": "lab",
+      "route": "measurement",
+      "prompt": [
+        "用量具练习设计重复读数实验，如何区分读数分散与共同零偏？",
+        "Design a gauge exercise to distinguish reading scatter and shared zero bias."
+      ],
+      "first": [
+        "先留独立参照读数。",
+        "Keep independent reference readings."
+      ],
+      "next": [
+        "同一尺寸重复设置，再换相邻参考尺寸。",
+        "Reset repeatedly at one size and then a nearby reference."
+      ],
+      "solution": [
+        "记录每次示值、零位和分辨力。用平均偏差估零偏，以标准差描述分散。若模拟读数完全重复，另用实物复测，不能判定实际不确定度为零。",
+        "Record indication, zero and resolution. Estimate bias by mean deviation and scatter by standard deviation. Identical virtual readings call for physical checks before drawing conclusions about uncertainty."
+      ],
+      "error": [
+        "重复次数不能消掉共同系统偏差。",
+        "Replication cannot remove a shared systematic bias."
+      ]
+    },
+    {
+      "kind": "decision",
+      "route": "atlas-11/model-uncertainty",
+      "prompt": [
+        "合同只给上限 25.020 mm，测得 25.018 mm，U = 3 µm。可否直接签收？",
+        "A contract states only an upper limit of 25.020 mm. Measurement is 25.018 mm with U = 3 µm. Can you sign off?"
+      ],
+      "first": [
+        "先识别谁确定判定规则。",
+        "Who defines the decision rule?"
+      ],
+      "next": [
+        "试算采用 U 作保护带的接收限。",
+        "Compute an acceptance limit using U as guard."
+      ],
+      "solution": [
+        "先查合同和适用规则。若约定保护带等于 U，接收限为 25.017 mm，此读数不能据此接收。核对覆盖因子、温度和修正，按约定复测或评审。",
+        "Check contract and applicable rules. With an agreed guard of U, the acceptance limit is 25.017 mm and this reading does not meet it. Review coverage, temperature and corrections. Remeasure or review as agreed."
+      ],
+      "error": [
+        "未证明合格不自动等于证明不合格。",
+        "Failure to establish conformity need not establish nonconformity."
+      ]
+    }
+  ]
+}

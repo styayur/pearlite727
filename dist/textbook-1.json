@@ -1,0 +1,115 @@
+{
+  "id": "atlas-1",
+  "revision": 1,
+  "refs": [
+    "iucr-miller",
+    "iucr-lattice",
+    "chem"
+  ],
+  "evidence": [
+    "一张粉末衍射图给出衍射角，认出晶面族还需要波长和晶胞模型。按 IUCr 的定义，把截距换成倒数，再用倒易矢量长度的倒数求晶面间距。将 Bragg 关系 2d sinθ = λ 用在一级反射，仪器横轴若是 2θ 就先折半。",
+    "A powder pattern gives angles. Identification also needs wavelength and a cell model. Follow the IUCr definition from reciprocal intercepts to spacing as the reciprocal of the normal reciprocal vector length. For first order use 2d sinθ = λ. Halve the instrument angle first if plotted as 2θ."
+  ],
+  "investigate": [
+    "试将同一组峰按立方和四方两种度量标定，保留一枚峰检验预测。对比 IUCr 关于带心晶胞的注记。未观测到一个反射可能源于消光、织构或信噪比，应怎样区分？",
+    "Index the same peaks as cubic and tetragonal. Reserve one reflection as a prediction check. Read the IUCr caveat for centred settings. How could absence due to extinction be distinguished from texture or a weak signal?"
+  ],
+  "questions": [
+    {
+      "kind": "concept",
+      "route": "crystal",
+      "prompt": [
+        "在面心立方晶胞里画了八个角球和六个面心球。能把每胞质量写成 14 个原子的质量吗？",
+        "An FCC cell shows eight corner spheres and six face spheres. Does it contain the mass of fourteen atoms?"
+      ],
+      "first": [
+        "把八个晶胞拼在一个角周围。",
+        "Join eight cells around one corner."
+      ],
+      "next": [
+        "每个面心由几个晶胞共用？",
+        "How many cells share a face centre?"
+      ],
+      "solution": [
+        "不能。角点总贡献 8/8 = 1，面心总贡献 6/2 = 3，每胞共 4 个原子。这是对无限周期内部的精确计数。",
+        "No. Corners contribute 8/8 = 1 and faces 6/2 = 3, giving exactly four atoms per cell in the periodic interior."
+      ],
+      "error": [
+        "把球心数量当成了完全归属的原子数。",
+        "Counting drawn centres ignores shared ownership."
+      ]
+    },
+    {
+      "kind": "graph",
+      "route": "atlas-1/model-density",
+      "prompt": [
+        "密度图上把边长从 0.28 nm 改到 0.35 nm。密度变成原来的多少倍？",
+        "Read the density plot at edges of 0.28 and 0.35 nm. Find the density ratio."
+      ],
+      "first": [
+        "只比较同一种基元。",
+        "Keep the basis fixed."
+      ],
+      "next": [
+        "先求两个体积之比。",
+        "Compare cell volumes first."
+      ],
+      "solution": [
+        "质量相同，密度比为 (0.28/0.35)³ = 0.512。图线向右递减，可用两个输出的商核对。",
+        "The same mass gives (0.28/0.35)³ = 0.512. Verify the falling curve by taking the quotient of the displayed outputs."
+      ],
+      "error": [
+        "把边长比直接当体积比会得到 0.8。",
+        "Using the length ratio gives 0.8 instead."
+      ]
+    },
+    {
+      "kind": "lab",
+      "route": "crystal",
+      "prompt": [
+        "用同一边长比较 BCC 和 FCC 的最近邻方向及球半径。先在纸上预测，再转动晶胞核对。",
+        "At one edge length compare nearest-neighbour directions and sphere radii for BCC and FCC. Predict on paper before rotating the cells."
+      ],
+      "first": [
+        "先找通过球心且球相切的对角线。",
+        "Locate a diagonal through touching spheres."
+      ],
+      "next": [
+        "分别数沿这条线排了几个半径。",
+        "Count the radii along each diagonal."
+      ],
+      "solution": [
+        "两条线各跨四个半径。BCC 的体对角线给 r/a = √3/4 ≈ 0.433，FCC 的面对角线给 √2/4 ≈ 0.354。旋转只改投影。",
+        "Each spans four radii. BCC gives r/a = √3/4 ≈ 0.433 on the body diagonal. FCC gives √2/4 ≈ 0.354 on a face diagonal. Rotation changes only the projection."
+      ],
+      "error": [
+        "固定边长而又固定球半径会使至少一个模型失去相切条件。",
+        "Fixing both edge and radius breaks contact in at least one model."
+      ]
+    },
+    {
+      "kind": "decision",
+      "route": "structures",
+      "prompt": [
+        "同一批烧结件的表观密度偏低。仅靠晶胞类型能找出原因吗？",
+        "A batch of sintered parts has low bulk density. Can cell type alone explain it?"
+      ],
+      "first": [
+        "列出每胞质量和体积的独立证据。",
+        "Seek independent evidence for cell mass and volume."
+      ],
+      "next": [
+        "把孔隙和晶体内空位分开检验。",
+        "Separate pores from atomic vacancies."
+      ],
+      "solution": [
+        "先校核成分、物相和晶格常数，再核查称量和外形体积。剖面统计孔隙并说明取样位置。若多相，分别按相量和密度估算总体积，再与实测比较。",
+        "Check chemistry, phases and lattice parameters before auditing mass and external volume. Estimate porosity on sections with known sampling locations. For several phases combine volumes using their amounts and densities before comparing with observation."
+      ],
+      "error": [
+        "表观值偏低不能单独证明存在大量空位。",
+        "Low bulk density alone does not establish a high vacancy fraction."
+      ]
+    }
+  ]
+}

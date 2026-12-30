@@ -11,8 +11,10 @@ import { containerSpec } from './containers.js';
 import { newContainer, batchOf, loadMaterial, transfer, demold, stepContainer, elementMasses } from './material-flow.js';
 import { isReference, createReferenceItem, referenceInfo, startHold, pauseHold, resumeHold, stopHold, stepKinetics } from './kinetics.js';
 
-export const modelVersion = 'workshop-7';
-export const sceneVersion = 8;
+import {fabricate,resumeAt} from './continuity-model.js';
+
+export const modelVersion = 'workshop-8';
+export const sceneVersion = 9;
 export const shapes = {block:[5,2.8,3.4], rod:[8.5,1.3,1.3], sheet:[6.2,0.75,4.4]};
 export const activeLimit = 64; // Top-level rigid bodies; a mounted tool is one body.
 export const collectionLimit = 128; // Stored entities, counting every component.
@@ -100,8 +102,8 @@ function spawn(scene,item,requested) {
     }
     if(!pos) throw Error('台面没有足够的空位，请先移开或收起物品');
   }
-  item.position=pos;
-  item.motion={...restMotion(pos,-dy[0]),rotation};
+  item.position=pos.map(n=>n===0?0:n);
+  item.motion={...restMotion(item.position,-dy[0]),rotation};
 }
 function hold(scene,item) {
   const old=byId(scene,scene.held);
@@ -312,7 +314,53 @@ function supply(scene,p) {
   return p.hold===false?id:hold(scene,item);
 }
 
+function forkPart(scene,parent,at,position){
+  if(!parent?.fabrication)throw Error('continuity/source');
+  const source=parent.fabrication.source;
+  needRoom(scene);needIds(scene,1);
+  const fields=structuredClone(source);
+  delete fields.id;
+  const child=add(scene,{...fields,origin:parent.id,lineage:[...(parent.lineage??[]),parent.id]});
+  copyMicro(source,child);
+  record(child,'沙盒复制',parent.id+' #'+at);
+  resumeAt(child,parent,at);
+  spawn(scene,child,position);
+  return child.id;
+}
+function makeBearing(scene,basic){
+  const id=supply(scene,{material:'copper',shape:'block',size:[3,3.6,3.6],hold:false});
+  const item=byId(scene,id);
+  for(const command of [
+    {op:'form',plan:{kind:'bearing',length:24,basic,limit:20,outer:basic+6}},
+    {op:'rough',allowance:.3},{op:'finish',offset:10,taper:0},
+    {op:'measure',tool:'cmm',temperature:20,station:50,samples:5,zero:0,repeat:1}
+  ])fabricate(scene,item,command);
+  spawn(scene,item);
+  return id;
+}
 export function applyCommand(scene,action,p={}) {
+  if(action==='makeBearing')return makeBearing(scene,p.basic);
+  if(action==='forkPart')return forkPart(scene,freeItem(scene,p.id),p.at,p.position);
+  if(action==='fabricate'){
+    const part=freeItem(scene,p.id);
+    const id=fabricate(scene,part,p.command);
+    if(p.command.op==='form') {
+      spawn(scene,part);
+      if(scene.held===id)scene.held=null;
+    }
+    return id;
+  }
+  // Machined dimensions are authoritative. Generic prism operations would
+  // invalidate their geometry and mass outside the manufacturing journal.
+  const managed=byId(scene,p.id)?.fabrication;
+  if(action==='copy'&&managed){
+    const id=forkPart(scene,byId(scene,p.id),managed.steps.length,p.position);
+    return p.hold?hold(scene,byId(scene,id)):id;
+  }
+  if((managed&&!['take','drop','store','retrieve','section','recycle','move','checkpoint','archive','annotate','removeRecord'].includes(action))||
+      (['assemble','replace','load'].includes(action)&&byId(scene,p.other)?.fabrication)||
+      (action==='applyRoute'&&byId(scene,p.source?.id)?.fabrication))
+    throw Error('请在手册的连续制造中加工此件，或从取材节点建立分支。');
   if(action==='archive')return archive(scene,p);
   if(action==='annotate'||action==='removeRecord')return changeRecord(scene,p,action==='removeRecord');
   if(action==='applyRoute') {

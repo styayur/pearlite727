@@ -1,0 +1,115 @@
+{
+  "id": "atlas-3",
+  "revision": 1,
+  "refs": [
+    "webbook-fe",
+    "thermo",
+    "kinetic"
+  ],
+  "evidence": [
+    "NIST Chemistry WebBook 给出纯铁多段定压热容拟合。用 α–δ 相 298 至 700 K 一段的 Shomate 式，300 K 和 500 K 算得约 25.14 和 29.68 J/(mol·K)。这是评价数据的拟合值。相差近两成，足以提醒我们检查常热容近似。",
+    "The NIST Chemistry WebBook gives piecewise heat capacities for pure Fe. The α–δ Shomate fit for 298–700 K gives about 25.14 and 29.68 J/(mol·K) at 300 and 500 K. This is an evaluated fit. The nearly one-fifth increase tests our constant-capacity assumption."
+  ],
+  "investigate": [
+    "查 NIST 条目中的 t 定义，验证 t = T/1000。把拟合曲线从 300 K 积到 500 K，和固定采用 300 K 热容的结果比较。对照热力学课程，解释为何不能把分段拟合的端点直接当成相变温度。",
+    "Find t = T/1000 in the NIST entry. Integrate the fit from 300 to 500 K and compare with the constant value at 300 K. Use the thermodynamics lectures to explain why an interval boundary alone is insufficient evidence of a phase transition."
+  ],
+  "questions": [
+    {
+      "kind": "concept",
+      "route": "atlas-3/model-phase",
+      "prompt": [
+        "定压二元三相共存时，F = 0 能否推出三个相各占三分之一？",
+        "Does F = 0 imply equal thirds for a binary three-phase equilibrium at fixed pressure?"
+      ],
+      "first": [
+        "先列出相律中的独立变量。",
+        "List the independent variables counted by the phase rule."
+      ],
+      "next": [
+        "给三个质量分数写两个守恒式。",
+        "Write two balances for three mass fractions."
+      ],
+      "solution": [
+        "不能。温度和各相成分受约束。质量分数之和为 1，按成分加权之和等于总成分。通常还缺一个相量条件，例如反应进度。",
+        "No. Temperature and phase compositions are fixed. Mass fractions sum to one and their composition-weighted sum gives the bulk composition. One amount constraint, such as reaction progress, is generally still missing."
+      ],
+      "error": [
+        "相律中的自由度不统计各相的质量。",
+        "Variance does not count the mass of each phase."
+      ]
+    },
+    {
+      "kind": "graph",
+      "route": "atlas-3/model-lever",
+      "prompt": [
+        "在杠杆图上把 C₀ 从 0.45 改为 0.55 wt% C。右相分数增加多少？为什么斜率不变？",
+        "On the lever plot change C₀ from 0.45 to 0.55 wt% C. How much does the right fraction increase, and why is the slope constant?"
+      ],
+      "first": [
+        "记下两端的横坐标，检查温度是否一致。",
+        "Read both endpoints and verify the same temperature applies."
+      ],
+      "next": [
+        "把两次计算式相减，Cα 会消去。",
+        "Subtract the two expressions to eliminate Cα."
+      ],
+      "solution": [
+        "等温端点固定。分数变化 0.100/(0.760−0.022) ≈ 0.136，即约 13.6 个百分点，保留三位有效数字。直线斜率是全臂长的倒数。",
+        "Endpoints are fixed. The fraction changes by 0.100/(0.760−0.022) ≈ 0.136 or 13.6 percentage points to three significant figures. The slope is the reciprocal of the span."
+      ],
+      "error": [
+        "百分点变化与相对增长率不同。",
+        "A percentage-point change differs from relative growth."
+      ]
+    },
+    {
+      "kind": "lab",
+      "route": "thermodynamics",
+      "prompt": [
+        "为正规溶液选正的 Ω。固定参数改变温度，比较等摩尔点处曲率变号和两切点合并的条件。",
+        "For a regular solution choose positive Ω. Vary temperature alone. Compare the curvature change at equimolar composition with the merger of the tangent points."
+      ],
+      "first": [
+        "固定两端参考能，先作等摩尔的对称扰动。",
+        "Keep reference energies fixed. Apply a symmetric perturbation about equal composition."
+      ],
+      "next": [
+        "代入 x = 0.5，将 4RT 与 2Ω 比较。",
+        "Set x = 0.5 and compare 4RT with 2Ω."
+      ],
+      "solution": [
+        "对称模型临界温度 Tc = Ω/(2R)，Ω 用 J/mol，Tc 用 K。低于它中心曲率为负，上升至 Tc 时切点趋于重合。用不同网格复算并报告切点差，不把分辨率误差算作相区。",
+        "The symmetric model gives Tc = Ω/(2R), with Ω in J/mol and Tc in K. Central curvature is negative below Tc. The tangent points converge as T approaches Tc. Repeat with a different grid and report their spacing to expose resolution limits."
+      ],
+      "error": [
+        "能量零点的线性变化可改变切线斜率，不能据此判断临界温度改变。",
+        "A linear reference shift can change the slope without changing Tc."
+      ]
+    },
+    {
+      "kind": "decision",
+      "route": "phase-diagram",
+      "prompt": [
+        "一批钢的金相照片约有六成暗区。能按相图反推碳含量并放行吗？提出复核方案。",
+        "A steel micrograph has about 60% dark area. Can a phase diagram support release by inferring carbon content? Propose checks."
+      ],
+      "first": [
+        "先确认暗区代表什么，再查取样是否有偏。",
+        "Identify the dark constituent and possible sampling bias."
+      ],
+      "next": [
+        "区分面积、体积、质量，并索取热历史。",
+        "Distinguish area, volume and mass. Request the thermal history."
+      ],
+      "solution": [
+        "暂停按单图判定。复查侵蚀和倍率，在多位置作随机视场统计，确认是否为珠光体。检查冷却条件与合金成分，用密度换算比较质量分数，并以独立化学分析和适用验收文件为准。",
+        "Withhold a decision from one image. Verify etching and magnification. Sample random fields at multiple sites and identify pearlite. Check cooling history and alloying, use densities for mass conversion, then obtain independent chemical analysis and applicable acceptance criteria."
+      ],
+      "error": [
+        "暗区面积不能直接当作渗碳体质量分数。",
+        "Dark area alone does not give the cementite mass fraction."
+      ]
+    }
+  ]
+}

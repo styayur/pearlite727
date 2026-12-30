@@ -16,10 +16,15 @@
     "tests/**",
     "tools/**",
     "scripts/**",
-    "dist/engineering-references.js"
+    "dist/engineering-references.js",
+    "dist/textbook-*.json",
+    "dist/*-research.json",
+    "dist/marine-cases.json",
+    "dist/microstructure-labels.json"
   ],
   "excludedFromDefaults": [
-    "dist/vendor/**"
+    "dist/vendor/**",
+    "dist/evidence-data.json"
   ],
   "precedence": [
     "third-party and explicit grants",
@@ -27,5 +32,72 @@
     "retainedMIT",
     "applicationFiles"
   ],
-  "unmatched": "review original grant"
+  "unmatched": "review original grant",
+  "dataAttribution": {
+    "dist/evidence-data.json": {
+      "license": "CC-BY-4.0 applies to selected Zenodo data. Public-domain US federal observations are listed separately.",
+      "terms": "https://creativecommons.org/licenses/by/4.0/",
+      "modifications": "Numerical subsets, aggregation, unit conversion and grouping by scripts/evidence_data.py",
+      "sources": [
+        {
+          "title": "Thermal Expansion of a Few Steels",
+          "authors": [
+            "Wilmer Souder",
+            "Peter Hidnert"
+          ],
+          "year": 1922,
+          "url": "https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper433vol17p611_A2b.pdf#page=6",
+          "doi": null,
+          "license": "US federal publication (1922), public domain in the US. Selected numerical observations transcribed.",
+          "chapter": "Table 3, parts 1 and 2"
+        },
+        {
+          "title": "Change of Fatigue Properties of Steel-S460NL Damaged by Various Levels of Corrosion",
+          "authors": [
+            "Seitl, Stanislav",
+            "Malikova, Lucie",
+            "Al Khazali, Mohammad Sami",
+            "Krivy, Vit",
+            "Vacek, Miroslav"
+          ],
+          "year": 2025,
+          "url": "https://zenodo.org/records/15862656",
+          "doi": "10.5281/zenodo.15862656",
+          "license": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · selected, converted and regrouped",
+          "chapter": "Data_corrosion_S460.xlsx, S460"
+        },
+        {
+          "title": "Effect of Hydrogen Embrittlement on Mechanical Properties of Additively Manufactured 316L Stainless Steel",
+          "authors": [
+            "Kresta, Michal",
+            "Konečná, Kateřina",
+            "Váňová, Petra"
+          ],
+          "year": 2026,
+          "url": "https://zenodo.org/records/19813205",
+          "doi": "10.5281/zenodo.19813205",
+          "license": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · selected, converted and regrouped",
+          "chapter": "Tensile tests.xlsx and Hardness.xlsx"
+        },
+        {
+          "title": "In Situ Observations of Continuous Cooling Transformations in Low Alloy Steels:  Supporting Data",
+          "authors": [
+            "Pickering, Ed"
+          ],
+          "year": 2020,
+          "url": "https://zenodo.org/records/3628209",
+          "doi": "10.5281/zenodo.3628209",
+          "license": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · selected, converted and regrouped",
+          "chapter": "Grade3_900_DIL_output_asc_files.zip"
+        }
+      ]
+    },
+    "dist/kinetics-data.js": {
+      "scope": "MC-2-2 observations only",
+      "license": "CC-BY-4.0",
+      "creator": "BerndSchuscha",
+      "source": "https://doi.org/10.5281/zenodo.15487157",
+      "terms": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  }
 }

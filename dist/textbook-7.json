@@ -1,0 +1,115 @@
+{
+  "id": "atlas-7",
+  "revision": 1,
+  "refs": [
+    "am-bridge",
+    "stressstrain",
+    "impact"
+  ],
+  "evidence": [
+    "NIST AM Bench 2018-01 将桥形件部分切离前的残余应变和切离后的变形分开报告。即使同一试件，两者也有不同单位、参考状态和位置。先对齐坐标，再考虑力学转换。",
+    "NIST AM Bench 2018-01 separates residual strain before partial release from distortion afterward. Even for one specimen the units, reference states and locations differ. Align coordinates before attempting a mechanical conversion."
+  ],
+  "investigate": [
+    "选一根桥腿和一个测量方向。写出从应变到应力所需的无应力参考及弹性常数，再列出计算切后位移需补充的边界与切割信息。",
+    "Choose a leg and direction. Specify the strain reference and elastic constants required to infer stress. Then list boundary and cutting information needed to predict deflection."
+  ],
+  "questions": [
+    {
+      "kind": "concept",
+      "route": "atlas-7/model-true",
+      "prompt": [
+        "越过最大载荷后，工程应力下降是否证明颈部材料已经软化？",
+        "Does falling engineering stress past peak load prove local softening?"
+      ],
+      "first": [
+        "工程应力分母固定。",
+        "The engineering denominator is fixed."
+      ],
+      "next": [
+        "考察颈部面积下降速度。",
+        "Examine loss of neck area."
+      ],
+      "solution": [
+        "不能。局部面积可能比力下降更快，局部平均真应力仍会上升。需同步测量载荷和最小截面并考虑多轴约束。",
+        "No. Area can decline faster than force, raising local average true stress. Measure load and minimum section together and consider multiaxial constraint."
+      ],
+      "error": [
+        "颈缩后不再均匀。",
+        "Deformation ceases to be uniform."
+      ]
+    },
+    {
+      "kind": "graph",
+      "route": "atlas-7/model-hardness",
+      "prompt": [
+        "定载荷下把对角线由 0.300 改为 0.400 mm，读数如何变化？",
+        "At fixed force change the diagonal from 0.300 to 0.400 mm. What happens?"
+      ],
+      "first": [
+        "看分母指数。",
+        "Read the denominator exponent."
+      ],
+      "next": [
+        "用两个长度之比的平方。",
+        "Square the appropriate length ratio."
+      ],
+      "solution": [
+        "维氏数值约从 206 降到 116，后者是前者的 0.563 倍。",
+        "The Vickers number falls from about 206 to 116, a factor of 0.563."
+      ],
+      "error": [
+        "不是随长度线性下降。",
+        "The response is nonlinear."
+      ]
+    },
+    {
+      "kind": "lab",
+      "route": "atlas-7/model-true",
+      "prompt": [
+        "对均匀拉伸假设做检验。取 ε = 0.10、0.20，若观测面积比分别为 0.91、0.65，哪一点需复核？",
+        "Test uniform tension at ε = 0.10 and 0.20. Observed area ratios are 0.91 and 0.65. Which point needs checking?"
+      ],
+      "first": [
+        "用体积守恒预测面积比。",
+        "Predict the area ratio from volume."
+      ],
+      "next": [
+        "比较观测值与 1/(1+ε)。",
+        "Compare with 1/(1+ε)."
+      ],
+      "solution": [
+        "预测 0.909 与 0.833。第二点明显偏低，检查是否读取颈部最小面积及是否同步。若已局部化应停用均匀换算。",
+        "Predictions are 0.909 and 0.833. The second is much lower than expected. Check neck sampling and synchronization. Stop uniform conversion if localization is confirmed."
+      ],
+      "error": [
+        "不要只用工程曲线推断颈部面积。",
+        "The engineering curve alone cannot recover neck area."
+      ]
+    },
+    {
+      "kind": "decision",
+      "route": "grains",
+      "prompt": [
+        "低温构件改用屈服强度更高的细晶钢，是否只复查屈服即可？",
+        "Does a higher-yield fine-grained steel for cold service need only a yield check?"
+      ],
+      "first": [
+        "区分塑性失稳与断裂。",
+        "Separate plastic instability from fracture."
+      ],
+      "next": [
+        "查温度、缺口和焊接状态。",
+        "Check temperature, notches and weld condition."
+      ],
+      "solution": [
+        "还需按实际厚度、方向与低温条件查冲击及适用断裂韧度资料，考虑焊接区和可检缺陷。相同屈服裕量不能推出相同断裂风险。",
+        "Also review impact and applicable toughness data at relevant thickness, orientation and low temperature, including welds and detectable defects. Equal yield margin does not establish equal fracture risk."
+      ],
+      "error": [
+        "冲击能不直接给出 KⅠc。",
+        "Impact energy does not directly give KⅠc."
+      ]
+    }
+  ]
+}

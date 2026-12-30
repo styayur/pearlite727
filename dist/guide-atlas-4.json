@@ -19,6 +19,14 @@
     "related": "undercooling",
     "refs": [
       "kinetic"
+    ],
+    "study": [
+      "均匀形核发生在母相内部，非均匀形核借助壁面或夹杂等现有界面。比较同温熔滴内部与壁面。前者要新建整个球面，后者只长一个球冠，还能替换部分原有的壁液界面。若成核相润湿基底，后者往往先出现可持续长大的晶核。",
+      "Homogeneous nucleation occurs in the parent bulk. Heterogeneous nucleation uses an existing surface such as a wall or inclusion. Compare liquid bulk and wall. The bulk pays for a full sphere. A cap on the wall also replaces some wall–liquid area. Good wetting by the nucleus tends to favour this site."
+    ],
+    "inquiry": [
+      "平整刚性壁面、各向同性界面能下，球冠势垒与球形势垒之比为 (2+cosθ)(1−cosθ)²/4，θ 从晶核内量。θ 为 90° 时势垒减半，临界曲率半径却不变。",
+      "For a flat rigid substrate and isotropic energies, the cap-to-sphere barrier ratio is (2+cosθ)(1−cosθ)²/4, measured through the nucleus. At 90° the barrier halves while the critical curvature radius is unchanged."
     ]
   },
   {
@@ -41,6 +49,14 @@
     "related": "latent-heat",
     "refs": [
       "kinetic"
+    ],
+    "study": [
+      "若熔点取 1538 °C，纯铁液在 1528 °C 首次显出晶体，则观测过冷度为 10 K。更换容器时同时记录熔体体积、降温速率和重复试验的分散性。",
+      "For a 1538 °C melting point and first visible crystal at 1528 °C, observed undercooling in pure iron is 10 K. When changing vessels, record volume, cooling rate and scatter over repeat trials."
+    ],
+    "inquiry": [
+      "近熔点时体积驱动力的大小约为 Lᵥ ΔT/Tₘ，Lᵥ 是单位体积熔化潜热，Tₘ 必须用 K。把它代入临界半径式，便能预测过冷度减半对临界尺寸的影响。",
+      "Near melting the driving magnitude is approximately Lᵥ ΔT/Tₘ. Lᵥ is latent heat of fusion per volume and Tₘ is in kelvin. Substitute into the radius law to predict the effect of halving undercooling."
     ]
   },
   {
@@ -63,6 +79,14 @@
     "related": "grain-size",
     "refs": [
       "kinetic"
+    ],
+    "study": [
+      "面积为 A 的平面界面在 Δt 内前进 vΔt，排出的潜热为 LᵥAvΔt。若只能从模壁散热，凝固层增厚便可能拉长传热路径，后期界面会慢下来。",
+      "A planar front of area A advancing vΔt releases LᵥAvΔt of latent heat. With heat removed only through the mould wall, a growing solid layer lengthens the thermal path and may slow the front."
+    ],
+    "inquiry": [
+      "一维准稳传热下，单位面积热流约为 λΔT/x。令它等于 Lᵥ dx/dt，若温差与导热系数 λ 不变，从零厚度积分得 x² ≈ 2λΔTt/Lᵥ。界面接触热阻会改变早期趋势。",
+      "In quasi-steady 1D transport the flux is about λΔT/x. Equate it to Lᵥ dx/dt. At constant conductivity λ and temperature drop, integration from zero gives x² ≈ 2λΔTt/Lᵥ. Contact resistance alters the early trend."
     ]
   },
   {
@@ -86,6 +110,14 @@
     "refs": [
       "kinetic",
       "defects"
+    ],
+    "study": [
+      "当凝固排出的溶质降低液相线温度时，前沿附近的液相线可随位置上升。若实际液温上升得更慢，前方的液体低于自己的凝固温度，称为成分过冷。",
+      "Suppose rejected solute depresses the liquidus. The local liquidus may rise away from the front faster than the actual temperature. Liquid ahead is then below its own freezing temperature, called constitutional undercooling."
+    ],
+    "inquiry": [
+      "把实测温度 T(x) 与按局部浓度算出的液相线 Tₗ[c(x)] 画在一起。T < Tₗ 区有利于凸起长入。界面曲率代价会压制极短波扰动，仅凭两曲线还算不出枝间距。",
+      "Overlay measured T(x) and local liquidus Tₗ[c(x)]. Protrusions may grow into regions with T < Tₗ. Curvature penalizes very short waves, so the two curves alone cannot predict arm spacing."
     ]
   },
   {
@@ -108,6 +140,14 @@
     "related": "atlas-2",
     "refs": [
       "kinetic"
+    ],
+    "study": [
+      "若界面液相含 2 wt% 溶质且 k = 0.5，首批固相只含 1 wt%。沿枝晶从芯部向边缘作成分线扫，可检验残液富集是否留下梯度。",
+      "At 2 wt% solute in interfacial liquid and k = 0.5, the first solid contains only 1 wt%. A composition scan from dendrite core to rim tests whether enriched liquid left a gradient."
+    ],
+    "inquiry": [
+      "令 fₛ 为已凝固质量分数，C₀ 和 Cₗ 分别为总成分和残液成分。液体全混、固体无回扩散且 k 恒定时，微量凝固的物料平衡给 d ln Cₗ = (k−1)d ln(1−fₛ)。积分得 Scheil 式 Cₗ=C₀(1−fₛ)^(k−1)。共晶出现后须改写相集合。",
+      "Let fₛ be the solid mass fraction, C₀ the bulk composition and Cₗ the liquid composition. With perfect liquid mixing, no solid back diffusion and constant k, an incremental balance gives d ln Cₗ = (k−1)d ln(1−fₛ). Integration yields the Scheil law Cₗ=C₀(1−fₛ)^(k−1). Eutectic formation changes the phase set."
     ]
   },
   {
@@ -120,8 +160,8 @@
       "A temperature and overall composition locate the phases that can coexist."
     ],
     "mechanism": [
-      "定压二元图横轴表示一种组元的含量。冷却越过液相线会开始出现固体，越过固相线后最后的液体消失。两线之间用系线读各相成分。",
-      "The horizontal axis of a fixed-pressure binary diagram measures one component. On equilibrium cooling, solid appears at the liquidus and the last liquid vanishes at the solidus. Tie lines give phase compositions between them."
+      "组元是描述成分所需的独立物质，相是组成与结构均匀的部分。系线是在给定温度连接两共存相成分的线段。定压二元图横轴表示一种组元的含量。冷却越过液相线会开始出现固体，越过固相线后最后的液体消失。两线之间用系线读各相成分。",
+      "Components independently specify composition. A phase is a region of uniform structure and composition. A tie line joins coexisting compositions at one temperature. The horizontal axis of a fixed-pressure binary diagram measures one component. On equilibrium cooling, solid appears at the liquidus and the last liquid vanishes at the solidus. Tie lines give phase compositions between them."
     ],
     "limit": [
       "限普通凝固区。恒温反应需另外追踪反应进度。",
@@ -131,6 +171,14 @@
     "refs": [
       "thermo",
       "diagram"
+    ],
+    "study": [
+      "取一系列已知成分做热分析。标注每条曲线开始和结束凝固的斜率变化，投到温度–成分平面。结合淬取组织或衍射鉴相，才给候选边界之间的区域命名。",
+      "Run thermal analysis at several known compositions. Project slope changes at freezing onset and completion into temperature–composition space. Identify phases by quenched microstructure or diffraction before naming the fields."
+    ],
+    "inquiry": [
+      "比较加热与冷却的转折温度，并以不同扫描速率重复。热滞后、过冷和仪器响应会使转折偏离平衡值。再用两相自由能公切线给出的端点独立核查。",
+      "Compare heating and cooling breaks at multiple scan rates. Thermal lag, undercooling and instrument response displace breaks from equilibrium. Cross-check with endpoints from a common tangent to the phase free energies."
     ]
   },
   {
@@ -156,6 +204,14 @@
       "diagram",
       "okamoto",
       "physical"
+    ],
+    "study": [
+      "沿纯铁冷却，液体先结成体心立方 δ，约 1394 °C 转为面心立方 γ，再约 912 °C 转为体心立方 α。加碳后，间隙容纳碳的能力不同，使单一温度展开成两相区。",
+      "Cooling pure iron gives BCC δ, then FCC γ near 1394 °C and BCC α near 912 °C. With carbon, different interstitial solubilities open two-phase intervals in place of a single transition temperature."
+    ],
+    "inquiry": [
+      "在 1147 °C 的共晶线附近，γ 相碳溶解度上限按本图取 2.14 wt%。在 727 °C，α 端约 0.022 wt%。它们属于不同温度，不能拼成一根系线做杠杆计算。",
+      "Near the eutectic at 1147 °C this diagram uses a maximum γ solubility of 2.14 wt% C. At 727 °C the α end is about 0.022 wt%. Endpoints at different temperatures cannot form one lever-rule tie line."
     ]
   },
   {
@@ -179,6 +235,14 @@
     "refs": [
       "okamoto",
       "cast"
+    ],
+    "study": [
+      "同一炉铁水浇入薄、厚两段，薄处散热快更易出现白口，厚处有更多时间长出石墨。观察黑色颗粒时先确认制样没有把石墨拔出留下孔洞。",
+      "In a stepped casting from one melt, rapid cooling in thin sections can favour white iron. Thick sections allow more time for graphite. Check dark particles for graphite pull-out during preparation."
+    ],
+    "inquiry": [
+      "固定硅量与孕育状态，按壁厚比较热曲线、石墨面积率和碳化物形貌。相同总碳量允许不同路径，热力学稳定性本身无法确定石墨粒数或球化程度。",
+      "At fixed silicon and inoculation compare thermal curves, graphite area fraction and carbide morphology across thicknesses. Different paths can share a bulk carbon level. Stability alone gives neither nodule count nor nodularity."
     ]
   },
   {
@@ -203,6 +267,14 @@
       "thermo",
       "diagram",
       "okamoto"
+    ],
+    "study": [
+      "读反应先找母相。约 1493 °C 的包晶由含 0.53 wt% C 的液体与 0.09 wt% C 的 δ 生成约 0.16 wt% C 的 γ。共晶母液为 4.30 wt% C，共析母相 γ 为 0.76 wt% C。",
+      "Identify parents first. Near 1493 °C, liquid at 0.53 wt% C reacts with δ at 0.09 wt% C to give γ at about 0.16 wt% C. Eutectic liquid contains 4.30 wt% C and eutectoid γ contains 0.76 wt% C."
+    ],
+    "inquiry": [
+      "完全包晶反应所消耗的液相在两反应物中占 (0.16−0.09)/(0.53−0.09) ≈ 15.9%。若 γ 层隔开 δ 和液体，继续反应需要跨层输运，铸态可保留未反应区。",
+      "Liquid supplies (0.16−0.09)/(0.53−0.09) ≈ 15.9% by mass of the reactants for complete peritectic conversion. A γ layer separating δ and liquid demands transport across it, so reaction can remain incomplete."
     ]
   },
   {
@@ -227,6 +299,14 @@
       "steel",
       "diagram",
       "cast"
+    ],
+    "study": [
+      "0.45 wt% C 钢在共析点稍上方的 γ 约占 58.0%。缓冷且全部按共析路径转变，刚越过该点时珠光体也约占 58.0%。过共析钢则先沿原 γ 晶界析出渗碳体。",
+      "A 0.45 wt% C steel contains about 58.0% γ just above the eutectoid. Slow, complete eutectoid transformation gives about 58.0% pearlite immediately below. Hypereutectoid steels can form cementite first along prior γ boundaries."
+    ],
+    "inquiry": [
+      "另取亚稳 3.20 wt% C 铸铁，1147 °C 稍上方残液分数约为 (3.20−2.14)/(4.30−2.14) = 0.491。它决定初生晶体之间的共晶量，继续冷却还要追踪两处 γ 的去向。",
+      "For metastable iron at 3.20 wt% C just above 1147 °C the liquid fraction is about (3.20−2.14)/(4.30−2.14) = 0.491. It sets the eutectic amount between primary crystals. Track γ in both regions on further cooling."
     ]
   }
 ]

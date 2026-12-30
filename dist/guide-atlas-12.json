@@ -21,6 +21,14 @@
       "selection",
       "mechanics",
       "torsion"
+    ],
+    "study": [
+      "材料与结构协同设计时，轴径和材料同样重要。圆轴传递相同扭矩时，增大直径能降低表面剪应力，也会改变质量、惯量、轴承空间和制造路线。",
+      "In joint material and structural design, diameter matters alongside material. At equal torque a larger shaft lowers surface shear but alters mass, inertia, bearing space and manufacturing route."
+    ],
+    "inquiry": [
+      "d 为轴径，扭角表示两个截面之间的相对转角。均匀实心圆轴弹性扭转时，最大剪应力为 16T/(πd³)，单位长度扭角为 32T/(πGd⁴)。T 为扭矩，G 为剪切模量。若 d 加倍，应力降至八分之一，扭角降至十六分之一。",
+      "Here d is shaft diameter and twist means the relative rotation of two sections. For an elastic solid circular shaft, peak shear is 16T/(πd³) and twist per length 32T/(πGd⁴), for torque T and shear modulus G. Doubling d divides stress by eight and twist by sixteen."
     ]
   },
   {
@@ -44,6 +52,14 @@
     "refs": [
       "selection",
       "make"
+    ],
+    "study": [
+      "小批轴套可从棒料切削，也可选近净成形毛坯。前者准备快，后者可能节省材料。先统一最终尺寸、表层要求和检验覆盖，再比较交期与成本。",
+      "Small bushing lots can start from bar or near-net stock. Bar needs little setup while shaped blanks can save material. Match final size, surface requirements and inspection coverage before comparing lead time and cost."
+    ],
+    "inquiry": [
+      "简化为固定准备费 F 和单件变动费 v，批量 n 的单件均摊为 F/n+v。令两条路线相等可估交点。废品率、返修和模具寿命变化时需要重新计算。",
+      "With fixed setup F and variable unit cost v, mean cost at batch n is F/n+v. Equating two routes estimates crossover volume. Recompute for scrap, rework and tool-life changes."
     ]
   },
   {
@@ -67,6 +83,14 @@
     "refs": [
       "make",
       "thermo"
+    ],
+    "study": [
+      "1.00 kg 毛坯留下 0.72 kg 成品和 0.25 kg 可回收余料，差额 0.03 kg。先把差额列为待查，再检查氧化皮、残留切屑、附着液体和称量误差。",
+      "A 1.00 kg blank yields a 0.72 kg part and 0.25 kg of recoverable scrap. Flag the 0.03 kg gap for checks on scale, retained chips, fluid and weighing error."
+    ],
+    "inquiry": [
+      "质量残差应与称量不确定度对照。若使用同一台秤，零偏会在多项加减后部分抵消或保留。沿父件与子件编号逐步闭合，定位首次异常。",
+      "Compare mass residual against weighing uncertainty. On a shared scale bias may cancel partly or persist through additions and subtractions. Reconcile parent and child identities to locate the first anomalous step."
     ]
   },
   {
@@ -91,6 +115,14 @@
       "iso",
       "expansion",
       "bearing"
+    ],
+    "study": [
+      "等温装配后若轴比座孔升温更多，间隙可能减小。取直径约 50 mm、轴的线膨胀系数 12×10⁻⁶ K⁻¹，若只有轴升温 20 K，直径约增加 12 µm。",
+      "If the shaft heats more than its bore after assembly, clearance may fall. For about 50 mm diameter and shaft expansion coefficient 12×10⁻⁶ K⁻¹, a shaft-only rise of 20 K adds about 12 µm."
+    ],
+    "inquiry": [
+      "一般有 ΔS ≈ α孔DΔT孔−α轴dΔT轴。将冷热端分别代入极限配合，并考虑座体约束、偏心和温度测点滞后。自由膨胀只给初步筛查。",
+      "Generally ΔS ≈ α_bore DΔT_bore−α_shaft dΔT_shaft. Evaluate limiting fits hot and cold, including housing restraint, eccentricity and sensor lag. Free expansion only screens the issue."
     ]
   },
   {
@@ -114,6 +146,14 @@
     "refs": [
       "bearing",
       "texture"
+    ],
+    "study": [
+      "边界润滑主要靠表面薄膜减小直接接触。混合润滑由粗糙峰接触与流体膜共同承载。摩擦学研究相对运动表面的摩擦、磨损与润滑。启动时油膜未充分建立，边界膜和粗糙峰可能承载。速度升高后混合润滑可过渡到流体膜承载，供油不足会破坏这一过程。",
+      "Boundary lubrication relies on surface films to reduce direct contact. Mixed lubrication shares load between asperity contacts and a fluid film. Tribology studies friction, wear and lubrication of moving contacts. At startup boundary films and asperities may carry load. Rising speed can shift mixed lubrication toward fluid-film support. Starvation can interrupt this transition."
+    ],
+    "inquiry": [
+      "可用最小油膜厚度除以两表面合成均方根粗糙度作对比。若两轮廓独立，分母近似 √(Rq₁²+Rq₂²)。实际膜厚还受黏温变化、载荷和几何影响，单一比值不能作放行线。",
+      "Compare minimum film thickness with combined RMS roughness. For independent profiles the denominator is approximately √(Rq₁²+Rq₂²). Viscosity change, load and geometry affect film thickness. A ratio alone cannot authorize release."
     ]
   },
   {
@@ -137,6 +177,14 @@
     "refs": [
       "sea",
       "selection"
+    ],
+    "study": [
+      "异种金属接触并浸在电解质中可能形成电偶。若小阳极连接大阴极，阳极上的局部电流密度可能较高。检查绝缘、面积比和沉积物时保留原始位置。",
+      "Dissimilar connected metals in an electrolyte can form a galvanic couple. A small anode connected to a large cathode can see high local current density. Preserve locations while checking insulation, area ratio and deposits."
+    ],
+    "inquiry": [
+      "按失重估均匀减薄时，用净质量损失除以密度和暴露面积。还要报告清洗空白修正、暴露时长、最大坑深和剩余壁厚，因为相同失重可以集中在很小区域。",
+      "For equivalent uniform loss divide net mass loss by density and exposed area. Report cleaning blanks, exposure time, deepest pit and remaining wall. Equal loss can concentrate in a very small area."
     ]
   },
   {
@@ -160,6 +208,14 @@
     "refs": [
       "sea",
       "fatigue"
+    ],
+    "study": [
+      "轮机海水管路中，弯头外侧、垫片缝隙和低流速沉积区有不同环境。将检查位置标到流向图上，配对记录盐度、温度、流速变化和停机积水。",
+      "A marine seawater circuit presents different conditions at bends, gasket crevices and low-flow deposits. Map inspections to flow direction and record salinity, temperature, flow changes and stagnant shutdown periods."
+    ],
+    "inquiry": [
+      "若裂纹起于腐蚀坑，比较同材同位置的未裂区及载荷记录。坑底应力集中可加速疲劳起裂，但断裂后暴露产生的腐蚀也会改变表面，需辨清先后。",
+      "For a crack at a pit compare uncracked material from equivalent positions and review loading. Pit concentration can accelerate fatigue initiation, but corrosion after fracture also alters surfaces. Establish chronology."
     ]
   },
   {
@@ -183,6 +239,14 @@
     "refs": [
       "fatigue",
       "selection"
+    ],
+    "study": [
+      "维护计划要写清监测对象、基准与复查条件。例如按相似转速、载荷和油温比较振动与磨屑趋势。若工况变化，先另建分组，避免把正常负荷变化当作损伤。",
+      "A maintenance plan identifies monitored quantities, baselines and review criteria. Compare vibration and debris at similar speed, load and oil temperature. Separate new operating regimes to avoid confusing load changes with damage."
+    ],
+    "inquiry": [
+      "若两次检查间发现新裂纹，起裂时刻只能限定在一个区间，且上次检查存在检出限。把检测灵敏度与间隔一起记录，避免把发现日当成损伤开始日。",
+      "A new crack between visits only bounds initiation if previously detectable. Record sensitivity alongside intervals. The detection date alone cannot date the onset of damage."
     ]
   },
   {
@@ -207,6 +271,14 @@
       "selection",
       "mechanics",
       "fatigue"
+    ],
+    "study": [
+      "一根轴在台阶处断裂，先标出表面起点、扩展区和最后断裂区。比较圆角半径、加工纹和腐蚀坑位置，再追溯是否曾换件、过载或改变润滑。",
+      "For a shaft broken at a shoulder, mark surface origin, propagation area and final rupture. Compare fillet radius, tool marks and pits, then trace replacements, overloads and lubrication changes."
+    ],
+    "inquiry": [
+      "建立相互竞争的解释。若假设弯曲疲劳，应能说明起点所在侧和载荷循环；若假设一次过载，应检查整体塑性变形和当时事件。为每种解释列一条可能推翻它的证据。",
+      "Compare competing explanations. Bending fatigue must account for the initiation side and load cycles. A single overload calls for gross deformation and an event record. State one finding that could overturn each account."
     ]
   },
   {
@@ -229,7 +301,16 @@
     "related": "precision",
     "refs": [
       "selection",
-      "nist"
+      "nist",
+      "jcgm106"
+    ],
+    "study": [
+      "先把安全、法规和接口要求列为不可用低成本抵消的约束。候选件若缺少关键检验证据，记录未决项、责任人及复核依据，再比较可行方案的交期和维护代价。",
+      "Treat safety, statutory and interface requirements as constraints that low cost cannot offset. For missing inspection evidence record open issues, responsibility and review basis before comparing delivery and maintenance among feasible options."
+    ],
+    "inquiry": [
+      "在两套合理权重下重排候选方案。若排序颠倒，找出主导权衡的指标，优先收集能改变结论的数据。涉及实物合格判定时，还需事先约定测量风险规则。",
+      "Rank options under two plausible weight sets. If the order reverses, locate the dominant trade-off and collect data most likely to resolve it. Physical conformity decisions also need a pre-agreed measurement risk rule."
     ]
   }
 ]

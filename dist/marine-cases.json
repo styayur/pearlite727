@@ -1,0 +1,744 @@
+[
+  {
+    "id": "crank",
+    "name": [
+      "柴油机曲轴",
+      "Diesel crankshaft"
+    ],
+    "values": {
+      "diameter": 160,
+      "radius": 12,
+      "moment": 26,
+      "torque": 18
+    },
+    "purpose": [
+      "把气体作用力变成扭矩。曲柄销与曲柄臂的过渡同时承受周期性弯曲和扭转。",
+      "The crank converts gas force to torque. The pin-to-web transition sees cyclic bending and torsion."
+    ],
+    "material": [
+      "锻钢的流线和调质后的回火组织有助于兼顾强度与韧性。对比轴颈与圆角。表层强化效果要另测。",
+      "Forged steel combines a controlled flow pattern with strength and toughness after quenching and tempering. Compare journal and fillet. Surface effects require measurement."
+    ],
+    "process": [
+      [
+        [
+          "锻造、调质、磨削",
+          "Forge, quench, temper and grind"
+        ],
+        [
+          "磨痕和台阶会改变局部疲劳起点。先找横跨受力方向的磨痕。",
+          "Grinding marks or shoulders can shift initiation. Look for marks transverse to loading."
+        ]
+      ],
+      [
+        [
+          "再滚压圆角",
+          "Add fillet rolling"
+        ],
+        [
+          "滚压可能引入残余压应力。没有残余应力剖面和实物疲劳试验，不能分配固定增益。",
+          "Rolling may introduce compressive residual stress. A stress profile and fatigue tests are needed to quantify any benefit."
+        ]
+      ]
+    ],
+    "environment": [
+      [
+        [
+          "平稳传扭",
+          "Smooth torque"
+        ],
+        [
+          "检查弯曲主导的圆角线索，名义应力没有包括缺口。",
+          "Check bending at the fillet. Nominal stress excludes notch effects."
+        ]
+      ],
+      [
+        [
+          "扭振线索",
+          "Torsional vibration"
+        ],
+        [
+          "实测相位和扭矩谱可能推翻同相假设，另查油孔边缘。",
+          "Measured phase and torque spectra may contradict the in-phase model. Inspect oil-hole edges too."
+        ]
+      ]
+    ],
+    "findings": [
+      [
+        "圆角处应力集中可能使裂纹萌生。不能把名义值当作圆角峰值。",
+        "Fillet stress concentration can initiate a crack. Nominal stress is not the local peak."
+      ],
+      [
+        "圆角小于基准，优先比较过渡几何。改变半径不会改变本例名义截面公式。",
+        "The smaller fillet warrants a geometry comparison. The nominal section formula is insensitive to radius."
+      ],
+      [
+        "输入的交变弯扭均为零。若仍见裂纹，应补查遗漏载荷或既有缺陷。",
+        "Both imposed amplitudes vanish. A crack would warrant checking missing loads or prior defects."
+      ]
+    ],
+    "inspect": [
+      "对照圆角裂纹起点、磨削纹、硬度梯度和扭振记录。圆角半径比只描述几何。",
+      "Compare initiation sites, grinding marks, hardness traverses and torsional vibration records. The radius ratio is geometric only."
+    ],
+    "improve": [
+      "在同一弯扭载荷下先比较轴径，再单独改变圆角与滚压方案，列出仍缺的局部应力证据。",
+      "Compare diameters at fixed loading. Next vary the fillet and rolling route separately and list missing local stress evidence."
+    ],
+    "trial": [
+      "固定载荷，把直径增大一倍。弯曲应力和剪应力怎样变化？",
+      "Double diameter at fixed load. How do the two nominal stresses change?"
+    ],
+    "part": [
+      "轴颈圆角",
+      "Journal fillet"
+    ]
+  },
+  {
+    "id": "liner",
+    "name": [
+      "气缸套",
+      "Cylinder liner"
+    ],
+    "values": {
+      "bore": 420,
+      "alpha": 11,
+      "rise": 85
+    },
+    "purpose": [
+      "缸套为活塞环提供滑动密封面，内壁同时接触燃气和润滑油。比较磨痕集中区与冷端腐蚀。",
+      "The liner seals against the moving rings. Its bore sees both gas and oil. Compare localized scoring with attack at a cool wall."
+    ],
+    "material": [
+      "片状石墨灰铸铁容易铸造成筒，石墨和珩磨纹影响润滑。石墨尖端也会集中应力，基体、硬质相和油膜共同影响耐磨性。",
+      "A grey iron barrel is castable. Flake graphite and honing marks influence lubrication. Graphite tips also concentrate stress. Matrix, hard particles and oil film affect wear."
+    ],
+    "process": [
+      [
+        [
+          "铸造后珩磨",
+          "Cast and hone"
+        ],
+        [
+          "检查交叉网纹和石墨开口，油膜是否有连续供给？",
+          "Inspect the cross-hatch and exposed graphite. Is the oil supply continuous?"
+        ]
+      ],
+      [
+        [
+          "增加镀层",
+          "Add a plated surface"
+        ],
+        [
+          "镀层改变滑动副，另查孔隙、结合与磨穿，不能沿用裸铸铁的磨损率。",
+          "A coating changes the sliding pair. Inspect pores, adhesion and breakthrough. Bare-iron wear rates no longer apply."
+        ]
+      ]
+    ],
+    "environment": [
+      [
+        [
+          "润滑不足",
+          "Poor lubrication"
+        ],
+        [
+          "上止点附近速度低，边界润滑、金属转移和纵向擦伤是候选线索。",
+          "Low speed near reversal makes boundary contact, transfer and axial scoring relevant."
+        ]
+      ],
+      [
+        [
+          "低温且有含硫燃气",
+          "Cool wall and sulfur-bearing gas"
+        ],
+        [
+          "若酸蒸气达到局部露点，先查腐蚀凹坑、油中铁与酸中和情况。温升不能代替露点。",
+          "If the local acid dew point is reached, check pits, iron in oil and neutralization. Temperature rise alone cannot establish condensation."
+        ]
+      ]
+    ],
+    "findings": [
+      [
+        "先比较自由膨胀与冷态间隙。约束和周向温差可使缸孔失圆。",
+        "Compare free expansion with cold clearance. Constraint or asymmetric heating can cause ovality."
+      ],
+      [
+        "温升比原工况高，自由直径增量变大。不能直接推断内壁接触压力。",
+        "A larger rise increases free bore expansion. It does not determine wall contact pressure."
+      ]
+    ],
+    "inspect": [
+      "按高度和方向比较内径并记录测量温度。结合网纹、剥落和油样区分磨粒、黏着与腐蚀。",
+      "Compare bore readings at several heights and directions with temperature recorded. Use scoring, spalls and oil debris to distinguish abrasion, adhesion and corrosion."
+    ],
+    "improve": [
+      "在同一温度基准比较两种表面路线。设计油膜和壁温对照试验，分别排除缺油与冷腐蚀。",
+      "Compare surface routes at a common temperature. Design separate oil-film and wall-temperature trials to isolate starvation and cold corrosion."
+    ],
+    "trial": [
+      "温升加倍，自由直径增量是否也加倍？把磨损误当热膨胀会有什么后果？",
+      "Does doubling the temperature rise double bore growth? What if wear is mistaken for expansion?"
+    ],
+    "part": [
+      "上止点附近的内壁",
+      "Bore near top reversal"
+    ]
+  },
+  {
+    "id": "ring",
+    "name": [
+      "活塞环",
+      "Piston ring"
+    ],
+    "values": {
+      "bore": 220,
+      "gap": 0.75,
+      "alpha": 12,
+      "rise": 150,
+      "linerAlpha": 11,
+      "mateRise": 90
+    },
+    "purpose": [
+      "开口环借弹性和气体背压密封，同时沿缸壁滑动、导热。环比缸套更热时，开口会怎样变？",
+      "A split ring seals by elasticity and gas loading while sliding and conducting heat. What if it runs hotter than the bore?"
+    ],
+    "material": [
+      "选择铸铁或钢基开口环，需要兼顾弹性回复、耐磨表面与抗断裂能力。镀层和基体承担不同作用。",
+      "A split cast iron or steel ring needs spring recovery, a wear surface and fracture resistance. Coating and substrate have different roles."
+    ],
+    "process": [
+      [
+        [
+          "磨削开口环",
+          "Ground split ring"
+        ],
+        [
+          "磨削决定冷态开口与端面平行度，回弹影响装入后的环向压力。",
+          "Grinding sets cold end gap and parallelism. Springback affects installed pressure."
+        ]
+      ],
+      [
+        [
+          "增加耐磨涂层",
+          "Add wear coating"
+        ],
+        [
+          "涂层减薄或局部剥落会改变摩擦副，检查剩余厚度和基体暴露。",
+          "Coating loss alters contact. Compare remaining thickness and substrate exposure."
+        ]
+      ]
+    ],
+    "environment": [
+      [
+        [
+          "供油稳定",
+          "Steady oil supply"
+        ],
+        [
+          "即使有油，换向处仍可能短暂发生混合润滑。",
+          "Mixed lubrication may still occur near reversal."
+        ]
+      ],
+      [
+        [
+          "油膜破坏",
+          "Film disruption"
+        ],
+        [
+          "黏着转移和环面擦伤可与开口顶死同时发生。",
+          "Adhesive transfer and face scuffing can coexist with end butting."
+        ]
+      ]
+    ],
+    "findings": [
+      [
+        "仍有正开口。不能仅凭此排除窜气、卡环或失弹。",
+        "A positive gap does not rule out blow-by, sticking or spring loss."
+      ],
+      [
+        "自由计算得到零或负开口，提示端部接触。此后公式不再表示实际间隙。",
+        "Zero or negative free gap flags end contact. The equation no longer gives physical clearance."
+      ]
+    ],
+    "inspect": [
+      "核对冷态开口、端部亮斑、环面磨痕和缸孔圆度。",
+      "Compare the cold gap, polished ring ends, face scoring and bore roundness."
+    ],
+    "improve": [
+      "在相同温差下比较不同冷开口，另外设计泄漏试验，不能只追求大间隙。",
+      "Compare cold gaps at fixed temperature difference and add a leakage test. Larger is not always better."
+    ],
+    "trial": [
+      "只提高环温，再让环和缸套等温，记录开口变化的符号。",
+      "Raise only the ring temperature, then equalize both rises. Record the sign of the gap change."
+    ],
+    "part": [
+      "开口两端",
+      "Ring ends"
+    ]
+  },
+  {
+    "id": "valve",
+    "name": [
+      "排气阀",
+      "Exhaust valve"
+    ],
+    "values": {
+      "hot": 650,
+      "stem": 300,
+      "alpha": 14
+    },
+    "purpose": [
+      "阀盘在燃气侧反复受热，阀杆和阀座形成不同传热路径。温差与密封面接触共同决定局部变形。",
+      "The disc sees repeated hot gas exposure. Stem and seat conduct heat along different paths. Thermal gradients and seat contact affect distortion."
+    ],
+    "material": [
+      "镍基高温合金可借析出强化保持高温强度。阀头和阀杆的连接、热处理及环境共同决定损伤。此处只试算同材质温差。",
+      "Precipitation-strengthened nickel alloys retain strength at temperature. Joint, heat treatment and environment affect damage. The calculation assumes one material."
+    ],
+    "process": [
+      [
+        [
+          "热锻与时效",
+          "Hot forge and age"
+        ],
+        [
+          "检查晶粒、析出相和阀颈过渡区。时效历史影响组织稳定性。",
+          "Inspect grains, precipitates and neck geometry. Ageing history matters."
+        ]
+      ],
+      [
+        [
+          "阀面堆焊",
+          "Seat hardfacing"
+        ],
+        [
+          "另查稀释区、热影响区和硬度梯度。异材失配须重新建模。",
+          "Check dilution, heat affected zone and hardness gradients. Dissimilar strains need a separate model."
+        ]
+      ]
+    ],
+    "environment": [
+      [
+        [
+          "周期启闭",
+          "Cyclic opening"
+        ],
+        [
+          "温度交变和偏载可能共同诱发热疲劳或弯曲裂纹。",
+          "Cyclic gradients and eccentric loading can produce thermal fatigue or bending cracks."
+        ]
+      ],
+      [
+        [
+          "高温停留与沉积",
+          "Hot dwell with deposits"
+        ],
+        [
+          "持续受力需考虑蠕变。氧化皮与盐沉积造成的热腐蚀须用成分和截面区分。",
+          "Sustained load raises creep questions. Chemistry and sections help distinguish oxide growth from deposit-induced hot corrosion."
+        ]
+      ]
+    ],
+    "findings": [
+      [
+        "温差产生自由应变差。只有受约束时才产生相应热应力。",
+        "A gradient gives a free strain difference. Constraint is needed to produce associated stress."
+      ],
+      [
+        "温差高于基准，检查温度分布与冷却边界。非弹性松弛可能改变局部应力。",
+        "The larger gradient warrants checking cooling boundaries. Inelastic relaxation may change stress."
+      ]
+    ],
+    "inspect": [
+      "比较阀颈裂纹走向、阀面接触带、氧化层和沉积物。个案不能直接证明本阀失效原因。",
+      "Compare neck crack orientation, seat contact, scale and deposits. A published case cannot establish this cause."
+    ],
+    "improve": [
+      "用相同温差、不同高温停留时间检验蠕变假设，再比较不同冷却边界。",
+      "Hold the gradient constant and vary dwell to test a creep hypothesis. Then compare cooling boundaries."
+    ],
+    "trial": [
+      "两处温度同升 40 °C。应变差不变时高温风险是否也不变？",
+      "Raise both temperatures by 40 °C. Does unchanged differential strain imply unchanged high-temperature risk?"
+    ],
+    "part": [
+      "阀颈过渡",
+      "Spindle neck"
+    ]
+  },
+  {
+    "id": "propeller",
+    "name": [
+      "螺旋桨",
+      "Propeller"
+    ],
+    "values": {
+      "speed": 12,
+      "pressure": 145,
+      "vapor": 3,
+      "density": 1025
+    },
+    "purpose": [
+      "桨叶把轴功传给水。局部流速和静压变化可能形成蒸气泡，泡在较高压力区溃灭可损伤表面。",
+      "A propeller transfers shaft work to water. Local pressure changes may allow vapour bubbles to form. Collapse in a higher-pressure region can damage the surface."
+    ],
+    "material": [
+      "铸造镍铝青铜以铜为基，铝参与形成保护膜。厚薄交界处冷却不均，偏析、第二相分布和缩松会影响腐蚀疲劳。",
+      "Cast nickel aluminium bronze has a copper matrix and an aluminium-bearing protective film. Section changes affect segregation, second phases, shrinkage and corrosion fatigue."
+    ],
+    "process": [
+      [
+        [
+          "厚大桨根补缩受限",
+          "Restricted root feeding"
+        ],
+        [
+          "检查桨根缩松是否与交变弯曲裂纹起点重合。",
+          "Check whether root shrinkage coincides with bending-fatigue initiation."
+        ]
+      ],
+      [
+        [
+          "调整补缩并修整表面",
+          "Revised feeding and finish"
+        ],
+        [
+          "内部缺陷与表面粗糙度分别检查，不因外观改善就推定内部致密。",
+          "Inspect internal discontinuities separately from roughness. A smooth surface does not establish soundness."
+        ]
+      ]
+    ],
+    "environment": [
+      [
+        [
+          "较均匀来流",
+          "More uniform inflow"
+        ],
+        [
+          "比较叶背局部压力与材料保护膜状态。参考压力并非最低压力。",
+          "Compare suction-side pressure and surface film. Reference pressure is not the minimum."
+        ]
+      ],
+      [
+        [
+          "强伴流变化",
+          "Unsteady wake"
+        ],
+        [
+          "局部负压、周期弯曲和腐蚀可能耦合。要有相位和载荷谱才能区分机制。",
+          "Pressure minima, cyclic bending and corrosion can interact. Phase and load spectra are needed."
+        ]
+      ]
+    ],
+    "findings": [
+      [
+        "空化数只描述参考压力裕量。没有叶面压力分布，不能裁定是否空化。",
+        "The number describes reference margin. A blade pressure field is needed to judge inception."
+      ],
+      [
+        "空化数低于基准。局部最低压相同尺度下更值得检查空化，不能预测剥蚀速率。",
+        "A lower number warrants checking cavitation for comparable local pressure fields. It gives no erosion rate."
+      ]
+    ],
+    "inspect": [
+      "比较叶背麻点形貌、桨根裂纹方向、铸态组织和内部缺陷位置。",
+      "Compare blade-back pitting, root crack orientation, cast structure and internal flaw locations."
+    ],
+    "improve": [
+      "先固定流场比较两种铸造路线，再固定材料比较来流。将空蚀坑和腐蚀疲劳裂纹分开记录。",
+      "Compare casting routes at fixed flow, then inflow at fixed alloy. Record erosion pits separately from corrosion-fatigue cracks."
+    ],
+    "trial": [
+      "将流速加倍，保持压力和密度不变，比较空化数。",
+      "Double speed at constant pressure and density. Compare the cavitation numbers."
+    ],
+    "part": [
+      "桨叶根部",
+      "Blade root"
+    ]
+  },
+  {
+    "id": "stern",
+    "name": [
+      "艉轴与轴承",
+      "Stern shaft and bearing"
+    ],
+    "values": {
+      "diameter": 240,
+      "gap": 0.25,
+      "alpha": 12,
+      "rise": 85,
+      "linerAlpha": 18,
+      "mateRise": 25,
+      "torque": 40,
+      "load": 145,
+      "length": 450
+    },
+    "purpose": [
+      "艉轴传递扭矩，轴承支撑桨重和水动力载荷。比较热膨胀、对中和润滑对艉端接触的影响。",
+      "The stern shaft carries torque while its bearing supports propeller weight and hydrodynamic forces. Compare expansion, alignment and lubrication at the aft edge."
+    ],
+    "material": [
+      "调质钢轴兼顾强度与韧性。以等效均质衬套试算内孔膨胀。真实衬层与座体相互约束，膨胀系数需要实测。",
+      "Quenched and tempered steel balances strength and toughness. An equivalent homogeneous sleeve represents the bore. In service the lining and housing constrain each other."
+    ],
+    "process": [
+      [
+        [
+          "调质后精磨",
+          "Finish grind after tempering"
+        ],
+        [
+          "比较轴径、圆度、粗糙度与磨削烧伤。交变扭矩可能使表面裂纹扩展。",
+          "Compare diameter, roundness, roughness and grinding burn. Alternating torque may propagate surface cracks."
+        ]
+      ],
+      [
+        [
+          "轴颈修复后重磨",
+          "Regrind after repair"
+        ],
+        [
+          "记录修复层厚度、硬度和实际轴径，重新计算配合。不能由原轴名义尺寸替代。",
+          "Record repair thickness, hardness and actual diameter. Recalculate fit from the repaired part."
+        ]
+      ]
+    ],
+    "environment": [
+      [
+        [
+          "对中近似均匀",
+          "Nominal alignment"
+        ],
+        [
+          "投影面积平均压力不能反映局部接触峰值或油膜承载能力。",
+          "Projected mean pressure cannot resolve edge stress or film capacity."
+        ]
+      ],
+      [
+        [
+          "偏斜与局部缺油",
+          "Misalignment and starvation"
+        ],
+        [
+          "偏斜可能导致艉端边缘接触、油膜破坏和温升，比较磨痕沿轴向的变化。",
+          "Misalignment may concentrate contact at the aft edge and disrupt the film. Compare axial wear patterns."
+        ]
+      ]
+    ],
+    "findings": [
+      [
+        "计算直径间隙为正，仍需考虑转速、黏度、偏心和运行载荷。",
+        "Positive diametral clearance still requires speed, viscosity, eccentricity and load information."
+      ],
+      [
+        "计算直径间隙闭合，存在干涉可能。油膜状态和接触应力超出模型范围。",
+        "The diametral gap has closed. Interference is possible. Film and contact stresses are outside this model."
+      ]
+    ],
+    "inspect": [
+      "按同一基准温度复核轴和孔的读数，查对中记录、油样颗粒、温升与轴颈裂纹。",
+      "Compare shaft and bore at one reference temperature. Check alignment records, oil debris, thermal trends and journal cracks."
+    ],
+    "improve": [
+      "在连续制造中比较轴与配套件的实际尺寸。将冷态间隙和温升分别变化，另行验证油膜。",
+      "Check the actual pair in From stock to assembly. Vary cold gap and heating independently. Verify the film separately."
+    ],
+    "trial": [
+      "单独提高轴温使间隙闭合，再改变衬套温升。对比两次记录。",
+      "Raise shaft temperature to close the gap. Then change the sleeve heating and compare records."
+    ],
+    "part": [
+      "轴承艉端",
+      "Aft bearing edge"
+    ]
+  },
+  {
+    "id": "tube",
+    "name": [
+      "船用锅炉管",
+      "Marine boiler tube"
+    ],
+    "values": {
+      "tube": 76,
+      "wall": 3,
+      "loss": 0.5,
+      "deltaP": 6
+    },
+    "purpose": [
+      "受热管壁隔开高温燃气与承压介质。氧化、沉积和腐蚀会同时改变传热和有效承载截面。",
+      "A heated tube separates gas from pressurized fluid. Scale, deposits and corrosion change both heat transfer and the load-bearing section."
+    ],
+    "material": [
+      "耐热钢通过合金化与稳定组织保持高温承载能力。长期过热可能使强化相粗化。这里不指定牌号或许用应力。",
+      "Heat-resistant steels rely on alloying and stable microstructures. Overheating can coarsen strengthening phases. No grade or allowable stress is implied."
+    ],
+    "process": [
+      [
+        [
+          "无缝管均匀壁厚",
+          "Uniform seamless tube"
+        ],
+        [
+          "名义环向应力按均匀壁厚试算，局部坑蚀需单独分析。",
+          "Nominal hoop stress assumes a uniform wall. A pit requires separate analysis."
+        ]
+      ],
+      [
+        [
+          "弯制与焊接",
+          "Bent and welded"
+        ],
+        [
+          "外弧减薄、热影响区和残余应力可能共同作用。公式未计焊缝和弯管放大。",
+          "Extrados thinning, heat affected zones and residual stress can interact. Bends and joints are excluded."
+        ]
+      ]
+    ],
+    "environment": [
+      [
+        [
+          "长期高温",
+          "Prolonged heat"
+        ],
+        [
+          "温度、时间和应力共同决定蠕变，氧化层会影响壁温。",
+          "Creep depends on temperature, time and stress. Scale changes metal temperature."
+        ]
+      ],
+      [
+        [
+          "沉积与局部过热",
+          "Deposit and overheating"
+        ],
+        [
+          "查沉积下腐蚀和局部传热恶化，不能用平均壁厚排除穿孔。",
+          "Check under-deposit attack and impaired cooling. Mean thickness cannot exclude perforation."
+        ]
+      ]
+    ],
+    "findings": [
+      [
+        "无输入减薄，仍需查高温组织稳定性。",
+        "No imposed thinning. Check high-temperature stability independently."
+      ],
+      [
+        "均匀减薄使同压下名义环向应力上升。局部峰值和蠕变寿命未知。",
+        "Thinning raises nominal hoop stress at fixed pressure. Peaks and creep life are unknown."
+      ],
+      [
+        "剩余壁厚不为正，承压圆筒假设失效。请减少减薄量后再试。",
+        "No positive wall remains. Reduce metal loss to restore the tube model."
+      ]
+    ],
+    "inspect": [
+      "比较厚度分布、鼓包、氧化层和晶界空洞。区分短时过热与长期蠕变。",
+      "Compare wall maps, bulging, scale and boundary cavities. Distinguish short overheating from creep."
+    ],
+    "improve": [
+      "保持压力不变，对比两种剩余壁厚。用不同壁温的组织证据检验过热解释。",
+      "Compare two remaining walls at fixed pressure. Use microstructures from different wall temperatures to test overheating."
+    ],
+    "trial": [
+      "保持内径和压差，将有效壁厚减半，观察应力，再试无剩余壁厚。",
+      "Halve effective thickness at fixed bore and pressure difference. Then try a vanishing wall."
+    ],
+    "part": [
+      "剩余壁厚",
+      "Remaining wall"
+    ]
+  },
+  {
+    "id": "pump",
+    "name": [
+      "海水泵叶轮",
+      "Seawater pump impeller"
+    ],
+    "values": {
+      "pressure": 118,
+      "vapor": 3,
+      "speed": 10,
+      "density": 1025,
+      "area": 2
+    },
+    "purpose": [
+      "旋转叶道向海水传递能量。进口低压、颗粒冲击与异种金属接触可能形成相似的表面损伤。",
+      "Rotating passages transfer energy to seawater. Low inlet pressure, particles and dissimilar metals may leave similar surface damage."
+    ],
+    "material": [
+      "镍铝青铜依靠表面膜耐蚀。与更高电位的异材电连接且共处电解液中，较小的阳极可能承受较高电流密度。",
+      "Nickel aluminium bronze relies on a surface film. When coupled to a more noble metal in the same electrolyte, a small anode can carry high current density."
+    ],
+    "process": [
+      [
+        [
+          "铸造与修整",
+          "Cast and finish"
+        ],
+        [
+          "叶道粗糙与夹杂会影响近壁流动和膜完整性。检查损伤是否沿着铸造缺陷分布。",
+          "Roughness and inclusions affect near-wall flow and the film. Map damage against casting defects."
+        ]
+      ],
+      [
+        [
+          "异材修复",
+          "Dissimilar repair"
+        ],
+        [
+          "比较修复区电位与导通性。只有形成电偶时面积比才有电化学含义。",
+          "Check potential and electrical continuity across the repair. The area ratio only matters for an active couple."
+        ]
+      ]
+    ],
+    "environment": [
+      [
+        [
+          "含砂流动",
+          "Particle-laden flow"
+        ],
+        [
+          "定向切削沟槽提示颗粒冲蚀。结合滤样、流向和近壁速度另查。",
+          "Directional grooves suggest erosion by particles. Compare debris, flow and near-wall speed."
+        ]
+      ],
+      [
+        [
+          "异材电偶",
+          "Galvanic contact"
+        ],
+        [
+          "在假定阴极电流密度不变时，面积比增大放大阳极平均电流密度。极化和电阻会改变真实电流。",
+          "Under fixed cathodic current density the area ratio scales the mean anode density. Polarization and resistance affect actual current."
+        ]
+      ]
+    ],
+    "findings": [
+      [
+        "比较压力裕量、流向和电接触，不能从麻点单独判定机理。",
+        "Compare pressure margin, flow and electrical contact. Pits alone do not establish the mechanism."
+      ],
+      [
+        "参考空化数降低，检查叶片入口的溃泡剥蚀。仍须排除颗粒和电偶作用。",
+        "Lower reference cavitation number motivates looking for collapse damage at the inlet. Rule out particles and galvanic action."
+      ]
+    ],
+    "inspect": [
+      "对照进口麻点、定向沟槽和异材连接附近的腐蚀分布。",
+      "Compare inlet pits, directional grooves and corrosion near dissimilar joints."
+    ],
+    "improve": [
+      "用相同水质和转速比较材料与表面，再单独改变参考压力。将电偶与冲蚀证据分开。",
+      "Compare surfaces at fixed water quality and speed. Change pressure separately. Separate galvanic and particle evidence."
+    ],
+    "trial": [
+      "固定流速只改变面积比，再反过来。哪一个公式随之改变？",
+      "Vary area ratio at fixed speed and then reverse the test. Which equation changes?"
+    ],
+    "part": [
+      "叶道入口",
+      "Impeller eye"
+    ]
+  }
+]

@@ -20,6 +20,14 @@
     "refs": [
       "stressstrain",
       "mechanics"
+    ],
+    "study": [
+      "引伸计直接量标距内伸长，横梁位移还包含机架和夹具变形。例如 50 mm 标距内伸长 0.10 mm，对应 0.002 应变。画曲线前先对齐力和位移的零点。",
+      "An extensometer measures gauge extension. Crosshead travel includes frame and grip deformation. A 0.10 mm extension over 50 mm gives 0.002 strain. Align force and extension zeros before plotting."
+    ],
+    "inquiry": [
+      "将试样与试验机看成串联弹簧，总柔度是两者柔度之和。若只用横梁位移，附加变形会把初始斜率压低。用同载荷的独立引伸计估计这一偏差。",
+      "Specimen and frame act as springs in series. Their compliances add. Crosshead strain alone can depress the initial slope. Estimate the bias from simultaneous extensometer readings."
     ]
   },
   {
@@ -43,6 +51,14 @@
     "refs": [
       "mechanics",
       "physical"
+    ],
+    "study": [
+      "小应变下总应变可分成弹性与塑性两部分。若加载到 200 MPa，E = 200 GPa，卸载后恢复约 0.001。原总应变若是 0.004，剩余约 0.003。",
+      "At small strain add elastic and plastic parts. Unloading from 200 MPa with E = 200 GPa recovers about 0.001 strain. A total of 0.004 therefore leaves about 0.003."
+    ],
+    "inquiry": [
+      "主应力是剪应力为零的主平面上的正应力。多轴应力下，Tresca 准则以最大主应力差达到单轴屈服强度为界。von Mises 准则以三组主应力差平方和的一半开根号作等效应力。纯剪屈服分别约为单轴值的 1/2 和 1/√3，适用于近似各向同性延性材料。",
+      "Principal stresses are normal stresses on planes where shear stress vanishes. Under multiaxial stress, Tresca compares the largest principal stress difference with uniaxial yield. Von Mises uses the root of half the sum of squares of all three pairwise differences. For approximately isotropic ductile metals, pure shear yield is respectively 1/2 or 1/√3 of uniaxial yield."
     ]
   },
   {
@@ -55,8 +71,8 @@
       "Substantial permanent deformation and maximum load usually occur at different times."
     ],
     "mechanism": [
-      "没有清晰屈服平台时可用规定塑性延伸强度，例如 0.2% 偏移法。抗拉强度是最大拉力除以初始面积，延性试样此后可出现集中颈缩。",
-      "When no clear yield plateau exists a proof stress such as the 0.2% offset value can be specified. Ultimate strength divides peak load by original area. Local necking may follow in ductile specimens."
+      "屈服表示开始出现可观测的塑性变形。偏移法把弹性直线沿应变轴平移，取它与试验曲线交点处的应力。没有清晰屈服平台时可用规定塑性延伸强度，例如 0.2% 偏移法。抗拉强度是最大拉力除以初始面积，延性试样此后可出现集中颈缩。",
+      "Yield marks observable plastic flow. An offset method shifts the elastic line along the strain axis and reads stress at its intersection with the test curve. When no clear yield plateau exists a proof stress such as the 0.2% offset value can be specified. Ultimate strength divides peak load by original area. Local necking may follow in ductile specimens."
     ],
     "limit": [
       "应标明屈服判据。断裂时工程应力可能低于抗拉强度。",
@@ -66,6 +82,14 @@
     "refs": [
       "stressstrain",
       "mechanics"
+    ],
+    "study": [
+      "塑性变形中位错增殖、交互使继续变形需要更高应力，称为加工硬化。同时截面缩小使载荷能力下降。若硬化跟不上截面损失，局部变细处会加速收缩，形成颈缩。",
+      "Plastic strain multiplies interacting dislocations and raises flow stress, called work hardening. Area loss opposes this gain. When hardening cannot compensate, a local reduction accelerates into a neck."
+    ],
+    "inquiry": [
+      "真应力 σₜ 按当前截面 A 计算，真应变 εₜ 是各微小伸长除以当时长度的累积。均匀塑性拉伸近似等体积，A=A₀exp(−εₜ)。令 F=σₜA 的导数为零，得 Considère 条件 dσₜ/dεₜ = σₜ。它估计率无关材料的弥散颈缩起点，不能外推到断裂。",
+      "True stress σₜ uses current area A. True strain εₜ accumulates each infinitesimal extension divided by the current length. Uniform plastic tension at fixed volume gives A=A₀exp(−εₜ). At maximum F=σₜA the Considère condition is dσₜ/dεₜ = σₜ. It estimates diffuse necking in a rate-independent solid and does not predict fracture."
     ]
   },
   {
@@ -89,6 +113,14 @@
     "refs": [
       "astm",
       "vickers"
+    ],
+    "study": [
+      "在有硬化层的截面上布置一列压痕，从近表层到心部记录深度、两条对角线与载荷。若两条对角线相差很大，先查表面倾斜、边缘和压痕轮廓。",
+      "On a hardened cross-section record depth, both diagonals and load for a traverse into the core. A large mismatch prompts checks of tilt, edge proximity and indentation outlines."
+    ],
+    "inquiry": [
+      "固定力时 d 的相对误差会以约两倍、反号传给硬度。对角线相同的系统偏差不能靠多次压痕平均消除，需查显微标尺校准和读数方法。",
+      "At fixed force relative diagonal error propagates to hardness with about twice the magnitude and opposite sign. Replicates cannot remove a shared scale error. Check optical calibration and reading method."
     ]
   },
   {
@@ -112,6 +144,14 @@
     "refs": [
       "impact",
       "mechanics"
+    ],
+    "study": [
+      "拉伸曲线上取平均应力 300 MPa、应变跨度 0.10 的一段，单位初始体积吸收功约 30 MJ/m³。比较两条曲线到断裂前的总面积比只看峰值更能反映吸能能力。",
+      "An interval averaging 300 MPa over strain 0.10 absorbs about 30 MJ/m³ of original volume. Compare integrated areas to fracture to account for both stress and strain capacity."
+    ],
+    "inquiry": [
+      "缺口冲击能随温度变化的曲线可能有上下平台。用固定能量阈值或平台中点定义转变温度会得出不同结果。报告试样方向、缺口形式和判据。",
+      "Notched impact energy can show upper and lower shelves versus temperature. A fixed energy threshold and a midpoint criterion can give different transition temperatures. Report orientation, notch type and criterion."
     ]
   },
   {
@@ -135,6 +175,14 @@
     "refs": [
       "fatigue",
       "mechanics"
+    ],
+    "study": [
+      "最大应力 180 MPa、最小应力 20 MPa 时，应力幅为半差 80 MPa，平均应力为半和 100 MPa。用应力幅–寿命曲线前还需核对最小与最大应力之比。",
+      "At extremes of 180 and 20 MPa the stress amplitude is half the range, 80 MPa, and the mean is 100 MPa. Check the ratio of minimum to maximum stress before using an amplitude–life curve."
+    ],
+    "inquiry": [
+      "以循环次数为对数横轴，分别标出断裂件和达到终止循环数仍未断裂的试样。后者只给出寿命下界，按已断裂点拟合会低估耐久性。",
+      "Use a logarithmic cycle axis and separate failures from runouts that survived to the stopping count. Runouts only bound life from below. Treating them as failures biases durability downward."
     ]
   },
   {
@@ -158,6 +206,14 @@
     "refs": [
       "mechanics",
       "kinetic"
+    ],
+    "study": [
+      "在高温恒载试验中，应变从 0.010 增到 0.012 若用 100 h，这一段平均速率为 2×10⁻⁵ h⁻¹。检查相邻时段再判断它是不是近似稳态段。",
+      "At high temperature an increase from 0.010 to 0.012 in 100 h under constant load gives 2×10⁻⁵ h⁻¹. Compare adjacent intervals before calling this steady."
+    ],
+    "inquiry": [
+      "恒载时面积逐渐缩小，真实应力可能上升。若用不同应力下的最低蠕变速率拟合幂律，需统一温度、初始组织和应力度量，防止跨越机制分区。",
+      "At fixed load declining area can raise true stress. To fit a power law to minimum creep rates, match temperature, initial structure and stress measure. Avoid spanning distinct mechanisms."
     ]
   },
   {
@@ -180,6 +236,14 @@
     "related": "atlas-12",
     "refs": [
       "mechanics"
+    ],
+    "study": [
+      "张开型裂纹两面被拉开。在线弹性近似下，裂尖驱动力用应力强度因子 KⅠ=Yσ√(πa) 表示。Y 是几何系数，裂纹尺度 a 用 m，应力用 MPa，KⅠ 的单位为 MPa·√m。",
+      "Mode I opens the crack faces. In linear elasticity the stress intensity KⅠ=Yσ√(πa) describes tip loading. Geometry factor Y is dimensionless. With crack size a in m and stress in MPa, KⅠ uses MPa·√m."
+    ],
+    "inquiry": [
+      "若 Y 与名义应力不变，裂纹尺度变成四倍会使 KⅠ 加倍。与平面应变断裂韧度 KⅠc 比较前须核实厚度、韧带尺寸、加载速率及材料方向。",
+      "At fixed Y and nominal stress a fourfold crack size doubles KⅠ. Before comparison with plane-strain toughness KⅠc, verify thickness, remaining ligament, loading rate and material direction."
     ]
   },
   {
@@ -202,7 +266,16 @@
     "related": "atlas-6",
     "refs": [
       "mechanics",
-      "expansion"
+      "expansion",
+      "am-bridge"
+    ],
+    "study": [
+      "同一块板从一面铣去材料后弯曲，可能因为去掉了一部分平衡应力。分别测量夹紧和松夹后的轮廓，可分离一部分夹具弹性作用。",
+      "A plate can bow when machining one face removes part of a balancing stress field. Compare clamped and released profiles to isolate some fixture elasticity."
+    ],
+    "inquiry": [
+      "NIST 桥形试样在部分切离前后提供不同观测量。先把晶格应变与无应力参考比较，再看切离后的位移。位移受刚度和边界影响，无法单独唯一反演原始应力。",
+      "NIST bridge tests distinguish observations before and after partial release. Compare lattice strain with a stress-free reference and then study deflection. Stiffness and constraints prevent unique inversion from displacement alone."
     ]
   }
 ]

@@ -1,0 +1,17 @@
+.ev-bar {display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+.ev-bar select {text-overflow:ellipsis}
+@media(max-width:390px){.ev-bar select{width:100%}}
+.ev-pair {display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:24px;margin-top:14px}
+.ev-pair>* {min-width:0}
+.ev-table {max-height:390px;overflow:auto;margin:10px 0}
+.ev-table table {width:100%;border-collapse:collapse;font-size:.87rem;white-space:nowrap}
+.ev-table :is(th,td) {text-align:right;padding:6px;border-bottom:1px solid var(--pg-line)}
+.ev-table :is(th,td):first-child {text-align:left}
+.ev-table th {position:sticky;top:0;background:var(--pg-paper)}
+.ev-inspect small {display:block;margin:8px 0}
+.ev-inspect :is(input,select) {padding:8px;margin:4px}
+.ev-inspect div:has(>button) {display:grid;max-height:236px;overflow:auto;margin:8px 0}
+.ev-inspect div button {text-align:left;border-width:0 0 1px;border-radius:0;background:none}
+.ev-lab a {overflow-wrap:anywhere}
+@media(max-width:1150px){.ev-pair{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1151px){.ev-pair .ep-chart{position:sticky;top:8px;align-self:start}}

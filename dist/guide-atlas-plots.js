@@ -1,11 +1,14 @@
 import ui from './guide-atlas-labels.json' with {type:'json'};
 import explanations from './guide-atlas-derivations.json' with {type:'json'};
 import {pair} from './i18n.js';
+import {evidenceLevel} from './guide-atlas-models.js';
 import {modelProbe} from './chart-probe.js';
 
 const label=p=>pair(...p,true);
 const ns='http://www.w3.org/2000/svg';
-const show=v=>String(+v.toPrecision(6)).replace('e-',' × 10^−');
+const show=v=>String(+v.toPrecision(6)).replace(/e-([0-9]+)/,(_,digits)=>
+  '\u00a0×\u00a010⁻'+digits.replace(/./g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)]));
+const withUnit=(v,u)=>show(v)+(u?'\u00a0'+u:'');
 const unit=u=>u?' ('+u+')':'';
 const between=(low,high,n)=>Math.min(high,Math.max(low,n));
 
@@ -25,7 +28,8 @@ function experiment(m,{doc,el,button},values) {
   const title=m.lhs+unit(m.yUnit)+' · '+m.x+unit(m.xUnit);
   svg.setAttribute('viewBox','0 0 450 202');
   svg.setAttribute('role','img');
-  svg.setAttribute('aria-label',title+' · '+label(ui.figure));
+  const credibility=label(ui.credibility)+' L'+evidenceLevel(m.id);
+  svg.setAttribute('aria-label',title+' · '+label(ui.figure)+' · '+credibility);
   function draw(name,props,text) {
     const item=doc.createElementNS(ns,name);
     for(const [key,v] of Object.entries(props))item.setAttribute(key,v);
@@ -62,7 +66,7 @@ function experiment(m,{doc,el,button},values) {
     input.value=String(m.start);
     update();
   });
-  const reading=(value,result)=>m.x+' = '+show(value)+' '+m.xUnit+'    →    '+m.lhs+' = '+show(result)+' '+m.yUnit;
+  const reading=(value,result)=>m.x+' = '+withUnit(value,m.xUnit)+'    →    '+m.lhs+' = '+withUnit(result,m.yUnit);
   const frame=el('div');
   frame.append(svg);
   const clear=modelProbe(svg,mark,x=>{
@@ -85,7 +89,9 @@ function experiment(m,{doc,el,button},values) {
   }
   input.oninput=update;
   update();
-  plot.append(el('span',title),frame,output,prompt,reset,el('small',ui.figure));
+  const scope=el('p',explanations[m.id].evidence,'at-limit');
+  scope.prepend(el('strong',credibility+' · '));
+  plot.append(el('span',title),frame,output,prompt,reset,scope,el('small',ui.noValidation));
   return plot;
 }
 
@@ -124,7 +130,16 @@ export function derivation(entry,view,values) {
   const limit=el('p',lesson.pitfall,'at-limit');
   limit.prepend(el('strong',label(ui.warning)+' · '));
   cite(entry.refs,limit);
-  root.append(summary,el('p',lesson.assume),el('p',lesson.derive),equation,example,
-    experiment(entry,view,values),limit);
+  root.append(summary);
+  if(lesson.question)root.append(el('p',lesson.question,'tb-prompt'),el('small',lesson.category));
+  root.append(el('p',lesson.assume));
+  if(lesson.symbols)root.append(el('p',lesson.symbols));
+  root.append(el('p',lesson.derive),equation,example);
+  if(lesson.dimensions){
+    const units=el('p',lesson.dimensions);
+    units.prepend(el('strong',pair('量纲检验','Dimensional check',true)+' · '));
+    root.append(units,el('p',lesson.limits));
+  }
+  root.append(experiment(entry,view,values),limit);
   return root;
 }

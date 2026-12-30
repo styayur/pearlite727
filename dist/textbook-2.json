@@ -1,0 +1,116 @@
+{
+  "id": "atlas-2",
+  "revision": 1,
+  "refs": [
+    "hall",
+    "kinetic",
+    "plastic",
+    "ms-takaki"
+  ],
+  "evidence": [
+    "细晶材料的屈服应力常按 d⁻¹ᐟ² 拟合。Hall–Petch 尺度效应研究重新比较了已发表的粒径系列。看图前先问横坐标的变换和截距是否预先规定，然后检查可替代的尺度函数。",
+    "Yield stress is often fitted against inverse square root of grain size. The cited Hall–Petch size-effect study re-examines published grain-size series. Before reading its plots ask how the horizontal transform and intercept were chosen. Compare competing size laws."
+  ],
+  "investigate": [
+    "选一组成分和处理一致的数据。分别拟合 d⁻¹ᐟ² 与 d⁻¹ 的线性关系，按处理批次留出样本。画预测误差对粒径的图，报告最细晶粒处的偏差。若取样批次与粒径完全重合，怎样剥离批次效应？",
+    "Use one chemistry and processing series. Fit straight lines in d⁻¹ᐟ² and d⁻¹. Hold out batches and plot prediction error against size, including bias for the finest grains. How could batch effects be isolated if size and batch coincide?"
+  ],
+  "questions": [
+    {
+      "kind": "concept",
+      "route": "diffusion",
+      "prompt": [
+        "浓度分布不随时间变，能断言没有扩散通量吗？",
+        "Does a time-independent concentration profile imply zero flux?"
+      ],
+      "first": [
+        "先考虑两端浓度固定且不同的薄板。",
+        "Consider a slab with two fixed but different end concentrations."
+      ],
+      "next": [
+        "对照每个薄层的流入与流出。",
+        "Compare inflow and outflow for one slice."
+      ],
+      "solution": [
+        "不能。恒定 D 下的直线分布给非零恒定通量，流入恰好补偿流出。若两端无通量，稳态时一维无源体系才处处零通量。",
+        "No. With constant D a linear profile gives constant nonzero flux. Inflow balances outflow. Impermeable ends enforce zero steady flux throughout a source-free one-dimensional system."
+      ],
+      "error": [
+        "积累率是通量的负散度。",
+        "Accumulation is the negative divergence of flux."
+      ]
+    },
+    {
+      "kind": "graph",
+      "route": "atlas-2/model-arrhenius",
+      "prompt": [
+        "扩散系数图的横轴是 T。怎样重画才用斜率求激活能？",
+        "The diffusivity graph uses T. How would you replot it to estimate activation energy from the slope?"
+      ],
+      "first": [
+        "将 D 除以固定的同单位参考量再取自然对数。",
+        "Take the natural log after dividing D by a fixed reference in matching units."
+      ],
+      "next": [
+        "对比两个不同温度的倒数。",
+        "Compare inverse absolute temperatures."
+      ],
+      "solution": [
+        "以 1/T 作横轴，纵轴 ln(D/Dref)。斜率为 −Q/R，教学参数给约 −9.62×10³ K。区间内弯曲时应检查机制或前因子是否变化。",
+        "Plot ln(D/Dref) versus 1/T. The slope is −Q/R, about −9.62×10³ K here. Curvature invites a check of the mechanism and prefactor."
+      ],
+      "error": [
+        "摄氏温度的倒数或常用对数都将改变斜率。",
+        "Reciprocal Celsius or base-ten logarithms change the inferred slope."
+      ]
+    },
+    {
+      "kind": "lab",
+      "route": "diffusion",
+      "prompt": [
+        "同一初始剖面，先令边界无通量，再改为表面供给。检查浓度总量和中心读数怎样改变。",
+        "Start from the same profile. Compare impermeable ends with surface supply. Track total inventory and the centre reading."
+      ],
+      "first": [
+        "相同网格和时刻比较。",
+        "Use matching grids and times."
+      ],
+      "next": [
+        "用各单元浓度乘宽度再求和。",
+        "Sum concentration times cell width."
+      ],
+      "solution": [
+        "封闭时总量应守恒，局部仍能变化。若表面持续高于内部，流入会增加总量。核对增加量与积分边界通量，细化时间和空间步长再比较。",
+        "Closed boundaries conserve inventory while local values can change. A richer maintained surface can add solute. Compare the gain with integrated boundary flux and repeat with finer spatial and time steps."
+      ],
+      "error": [
+        "只看中心一点会漏掉近表面变化。",
+        "A centre reading misses the near-surface changes."
+      ]
+    },
+    {
+      "kind": "decision",
+      "route": "grains",
+      "prompt": [
+        "某板材经冷轧和时效后屈服应力上升。如何区分加工硬化和析出强化？",
+        "A sheet is stronger after cold rolling and ageing. How could work and precipitation hardening be distinguished?"
+      ],
+      "first": [
+        "设计冷轧与时效两个因素。",
+        "Use rolling and ageing as separate factors."
+      ],
+      "next": [
+        "让每个因素有开、关两种处理并保留重复件。",
+        "Cross both binary factors with replicate specimens."
+      ],
+      "solution": [
+        "同批材料分未处理、仅冷轧、仅时效、两者兼有四组。统一拉伸方向与温度，量测粒度、析出相和位错迹象，比较主效应与交互，并检查回复造成的软化。",
+        "Compare untreated, rolled, aged and rolled-plus-aged specimens from one lot. Match tensile direction and temperature. Measure grain size, precipitation and evidence of dislocations. Compare main effects and interaction, including recovery softening."
+      ],
+      "error": [
+        "把两次强度差直接相加会漏掉交互。",
+        "Adding two increments ignores interaction."
+      ]
+    }
+  ]
+}

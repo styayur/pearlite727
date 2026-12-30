@@ -1,4 +1,5 @@
 import { surfaceOffset } from './contact.js';
+import {turnedMesh} from './continuity-mesh.js';
 import { deformPoint, shapeKnots, supportBoxes } from './plasticity.js';
 import { materialField, createSampler } from './metallogenesis.js';
 import { containerBoxes, liquidMesh } from './containers.js';
@@ -31,6 +32,7 @@ export function sectionHeight(u,v,progress=1,axis='z') {
   return .5-1.4*(distance-1+.59*progress);
 }
 export function buildMesh(item, section, axisLimit=112, axis='z') {
+  if(item.fabrication)return turnedMesh(item.fabrication.geometry,section,axis,sectionHeight);
   if(item.liquidView && !section) return liquidMesh(item.liquidView.size,item.liquidView.normal,
     item.liquidView.fraction,item.liquidView.offset);
   if(item.container) return containerBoxes(item).flatMap(box=>

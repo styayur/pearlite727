@@ -1,0 +1,115 @@
+{
+  "id": "atlas-10",
+  "revision": 1,
+  "refs": [
+    "mit-cut",
+    "machine",
+    "am-bridge"
+  ],
+  "evidence": [
+    "MIT 2.008 切削题第一题把切削合力分解到不同坐标系。区分由几何和静力平衡得到的分量关系，以及 Merchant 为选取剪切角增加的最小化假设。后者需要用切屑厚度和力的实测值检验。",
+    "Problem 1 of MIT 2.008 resolves cutting forces in different frames. Separate relations obtained by geometry and equilibrium from Merchant’s additional minimization hypothesis for selecting a shear angle. Test the latter against measured forces and chip thickness."
+  ],
+  "investigate": [
+    "在正交近似内，用切前与切后厚度比求剪切角，再从力分量估摩擦角，比较两种剪切角预测。对断续切屑标注测厚位置和分散度。",
+    "Use chip ratio to estimate shear angle and force components to infer friction angle under orthogonal cutting. Compare shear-angle estimates. For segmented chips report thickness locations and scatter."
+  ],
+  "questions": [
+    {
+      "kind": "concept",
+      "route": "atlas-10/model-cut",
+      "prompt": [
+        "端面车削时恒转速能否保持刀尖处的切削速度？",
+        "Does fixed rpm maintain local surface speed during facing?"
+      ],
+      "first": [
+        "刀尖正经过哪个直径？",
+        "What diameter passes the tip?"
+      ],
+      "next": [
+        "把直径减半而保持转速。",
+        "Halve diameter at fixed rpm."
+      ],
+      "solution": [
+        "不能。速度随局部直径线性减小，接近轴线时趋零。",
+        "No. Speed decreases linearly with local diameter and approaches zero at the axis."
+      ],
+      "error": [
+        "外圆直径不能代替每个位置的直径。",
+        "Outer diameter cannot represent every location."
+      ]
+    },
+    {
+      "kind": "graph",
+      "route": "atlas-10/model-cut",
+      "prompt": [
+        "图上 500 至 1500 r/min 对应的速度增量是多少？",
+        "What surface speed gain corresponds to 500 to 1500 r/min on the plot?"
+      ],
+      "first": [
+        "保持 D = 30 mm。",
+        "Keep D = 30 mm."
+      ],
+      "next": [
+        "先计算转速差。",
+        "Find the rpm change."
+      ],
+      "solution": [
+        "Δv = π × 30 × 1000/1000 ≈ 94.2 m/min。斜率等于一转的周长，以米计。",
+        "Δv = π × 30 × 1000/1000 ≈ 94.2 m/min. Slope is circumference in metres per turn."
+      ],
+      "error": [
+        "别把每分钟转数误作每秒转数。",
+        "Do not treat rpm as revolutions per second."
+      ]
+    },
+    {
+      "kind": "lab",
+      "route": "atlas-10/model-cut",
+      "prompt": [
+        "在 1000 r/min 读线速度。设主力 400 N，净功率教学记录为 650 W，怎样核查？",
+        "Read speed at 1000 r/min. With 400 N main force and an illustrative net power of 650 W, what should be checked?"
+      ],
+      "first": [
+        "把 m/min 除以 60。",
+        "Divide m/min by 60."
+      ],
+      "next": [
+        "计算 Fv 再取残差。",
+        "Compute Fv, then a residual."
+      ],
+      "solution": [
+        "速度约 1.57 m/s，主功率 628 W。记录高约 22 W，先查测点同步、空载扣除、进给功率和仪器不确定度，再判断差异。",
+        "Speed is about 1.57 m/s and main power 628 W. The record is about 22 W higher. Review timing, idle subtraction, feed power and uncertainty before judging the difference."
+      ],
+      "error": [
+        "功率偏差不等于工件发热量。",
+        "Power discrepancy is not workpiece heat."
+      ]
+    },
+    {
+      "kind": "decision",
+      "route": "continuity",
+      "prompt": [
+        "细长轴精车后松夹超差，如何调整工艺路线？",
+        "A slender shaft goes out of tolerance after finish turning and release. How would you revise the route?"
+      ],
+      "first": [
+        "先把夹紧和自由状态分开。",
+        "Distinguish clamped and free states."
+      ],
+      "next": [
+        "查长向尺寸、支承和温度。",
+        "Check axial profile, supports and temperature."
+      ],
+      "solution": [
+        "建立同一测量基准，比较粗车、热后、精车夹紧和松夹四个阶段。按首次偏差安排支承、余量和中检，在自由且温度稳定后终检。",
+        "Use a common datum after roughing, treatment, clamped finishing and release. Place supports, allowance and intermediate checks at the first deviation. Inspect free and thermally stable."
+      ],
+      "error": [
+        "不要先用一个偏置补偿弯曲。",
+        "A single offset cannot remove bow."
+      ]
+    }
+  ]
+}

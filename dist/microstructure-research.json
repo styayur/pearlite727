@@ -1,0 +1,961 @@
+{
+  "sources": [
+    {
+      "id": "ms-wood",
+      "title": "Thermal expansion and crystal structure of cementite, Fe3C, between 4 and 600 K determined by time-of-flight neutron powder diffraction",
+      "authors": [
+        "I. G. Wood",
+        "L. Vočadlo",
+        "K. S. Knight",
+        "D. P. Dobson",
+        "W. G. Marshall",
+        "G. D. Price",
+        "J. Brodholt"
+      ],
+      "year": 2004,
+      "doi": "10.1107/S0021889803024695",
+      "url": "https://journals.iucr.org/paper?ks0206=",
+      "edition": "Journal of Applied Crystallography 37",
+      "chapter": "Supporting information, data block G23753_phase_1, crystal data and fractional coordinates",
+      "page": "82–90",
+      "license": "Bibliographic citation and selected numerical facts only. No permission to redistribute the work is assumed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "redistributable": false,
+      "supportedClaims": [
+        "正交渗碳体的晶格参数和三个不等价位置取自同一个中子衍射数据块。",
+        "One neutron-diffraction block supplies the cementite axes and three inequivalent positions."
+      ],
+      "dataScope": [
+        "G23753_phase_1 对应晶胞体积 154.62 Å³。",
+        "The cell volume in G23753_phase_1 is 154.62 Å³."
+      ],
+      "limitations": [
+        "未将整个温域归入该单组坐标，未推断具体测量温度。",
+        "The selected block does not describe the full temperature series. No temperature is inferred."
+      ],
+      "usedIn": [
+        "crystal"
+      ]
+    },
+    {
+      "id": "ms-aflow",
+      "title": "Cementite (Fe3C, D011) Structure, AB3_oP16_62_c_cd-001",
+      "authors": [
+        "H. Eckert",
+        "S. Divilov",
+        "M. J. Mehl",
+        "D. Hicks",
+        "A. C. Zettel",
+        "M. Esters",
+        "X. Campilongo",
+        "S. Curtarolo"
+      ],
+      "year": 2024,
+      "doi": "10.1016/j.commatsci.2024.112988",
+      "url": "https://aflow.org/p/AB3_oP16_62_c_cd-001/AB3_oP16_62_c_cd-001.pdf",
+      "edition": "The AFLOW Library of Crystallographic Prototypes, Part 4, Computational Materials Science 240, 112988",
+      "chapter": "AB3_oP16_62_c_cd-001, primitive basis",
+      "page": "1–3",
+      "license": "Bibliographic citation and selected numerical facts only. No permission to redistribute the work is assumed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "redistributable": false,
+      "supportedClaims": [
+        "按 Pnma 第 62 号空间群核对 C 4c、Fe 4c 和 8d 的等价位置。",
+        "Equivalent C 4c and Fe 4c, 8d positions follow Pnma, space group 62."
+      ],
+      "dataScope": [
+        "只核对原型和等价点。",
+        "Prototype and symmetry cross-check."
+      ],
+      "limitations": [
+        "作者、年份和 DOI 指向原型库论文。原型中铁的编号应先按 Wyckoff 位置对齐。",
+        "Authors, year and DOI identify the library paper. Match iron sites by Wyckoff letter before comparing labels."
+      ],
+      "usedIn": [
+        "crystal"
+      ]
+    },
+    {
+      "id": "ms-seki",
+      "title": "Lattice Constant of Iron and Austenite Including Its Supersaturation Phase of Carbon",
+      "authors": [
+        "Ichiro Seki",
+        "Kazuhiro Nagata"
+      ],
+      "year": 2005,
+      "doi": "10.2355/isijinternational.45.1789",
+      "url": "https://www.jstage.jst.go.jp/article/isijinternational/45/12/45_12_1789/_article",
+      "edition": "ISIJ International 45(12)",
+      "chapter": "Abstract, pure-iron XRD fits",
+      "page": "1789–1794",
+      "license": "Bibliographic citation and selected numerical facts only. No permission to redistribute the work is assumed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "redistributable": false,
+      "supportedClaims": [
+        "纯铁 α 与 γ 两段晶格常数拟合给出 300 K 与 1200 K 的默认值。",
+        "Two pure-iron lattice fits supply the defaults at 300 and 1200 K."
+      ],
+      "dataScope": [
+        "原式 α 295–1183 K，γ 1183–1550 K。",
+        "Published fits for α at 295–1183 K and γ at 1183–1550 K."
+      ],
+      "limitations": [
+        "未套用于含碳合金或用户手动形变。",
+        "Does not parameterize carbon alloys or manual distortions."
+      ],
+      "usedIn": [
+        "crystal"
+      ]
+    },
+    {
+      "id": "ms-mass",
+      "title": "Abridged Standard Atomic Weights",
+      "authors": [
+        "Commission on Isotopic Abundances and Atomic Weights"
+      ],
+      "year": null,
+      "doi": null,
+      "url": "https://ciaaw.org/abridged-atomic-weights.htm",
+      "edition": null,
+      "chapter": "Z = 6, 26",
+      "page": null,
+      "license": "Bibliographic citation and selected numerical facts only. No permission to redistribute the work is assumed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "redistributable": false,
+      "supportedClaims": [
+        "碳与铁的简表标准原子量分别为 12.011 与 55.845。",
+        "Abridged standard atomic weights of C and Fe are 12.011 and 55.845."
+      ],
+      "dataScope": [
+        "按自然同位素组成常用值折算摩尔质量。",
+        "Conventional molar masses for terrestrial materials."
+      ],
+      "limitations": [
+        "未传播同位素丰度和晶胞参数的不确定性。",
+        "No propagation of isotopic or cell-parameter uncertainty."
+      ],
+      "usedIn": [
+        "crystal"
+      ]
+    },
+    {
+      "id": "ms-volterra",
+      "title": "Atomman tutorial 4.4. Volterra dislocation solutions",
+      "authors": [
+        "NIST Interatomic Potentials Repository"
+      ],
+      "year": null,
+      "doi": null,
+      "url": "https://www.ctcms.nist.gov/potentials/atomman/tutorial/4.4._Volterra_dislocation_solutions.html",
+      "edition": null,
+      "chapter": "Volterra dislocations, isotropic solution",
+      "page": null,
+      "license": "Bibliographic citation and selected numerical facts only. No permission to redistribute the work is assumed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "redistributable": false,
+      "supportedClaims": [
+        "远离位错芯可采用线弹性 Volterra 位移场。",
+        "Linear-elastic Volterra displacements apply away from the core."
+      ],
+      "dataScope": [
+        "无限各向同性介质的直位错。",
+        "Straight dislocations in an infinite isotropic medium."
+      ],
+      "limitations": [
+        "示例选 ν = 0.30，不刻画芯重构和迁移势垒。",
+        "ν = 0.30 is illustrative. Core reconstruction and migration barriers are excluded."
+      ],
+      "usedIn": [
+        "crystal"
+      ]
+    },
+    {
+      "id": "ms-lattice",
+      "title": "Crystallography",
+      "authors": [
+        "University of Cambridge, DoITPoMS"
+      ],
+      "year": null,
+      "doi": null,
+      "url": "https://www.doitpoms.ac.uk/tlplib/crystallography3/printall.php",
+      "edition": "Teaching and Learning Packages",
+      "chapter": "Unit cells and close packing",
+      "page": null,
+      "license": "CC BY-NC-SA 4.0 for text and most media, subject to exclusions. https://www.doitpoms.ac.uk/tlplib/terms.php. Link only. No source media redistributed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "redistributable": false,
+      "supportedClaims": [
+        "晶胞的平移基元、层序和密排。",
+        "Translational motifs, stacking and close packing."
+      ],
+      "dataScope": [
+        "理想周期晶体。",
+        "Ideal periodic lattices."
+      ],
+      "limitations": [
+        "硬球图像不确定相稳定性。",
+        "Hard spheres cannot establish phase stability."
+      ],
+      "usedIn": [
+        "crystal"
+      ]
+    },
+    {
+      "id": "ms-miller",
+      "title": "Lattice Planes and Miller Indices",
+      "authors": [
+        "University of Cambridge, DoITPoMS"
+      ],
+      "year": null,
+      "doi": null,
+      "url": "https://www.doitpoms.ac.uk/tlplib/miller_indices/printall.php",
+      "edition": "Teaching and Learning Packages",
+      "chapter": "Miller indices, directions and interplanar spacing",
+      "page": null,
+      "license": "CC BY-NC-SA 4.0 for text and most media, subject to exclusions. https://www.doitpoms.ac.uk/tlplib/terms.php. Link only. No source media redistributed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "redistributable": false,
+      "supportedClaims": [
+        "晶面指数、晶向及晶面间距的几何意义。",
+        "Geometric meanings of plane indices, crystal directions and spacing."
+      ],
+      "dataScope": [
+        "三指数直接与倒易基底。",
+        "Three-index direct and reciprocal bases."
+      ],
+      "limitations": [
+        "非立方晶胞中同指数的面法向和晶向通常不同。",
+        "Equal indices need not give parallel normals and directions in noncubic cells."
+      ],
+      "usedIn": [
+        "crystal"
+      ]
+    },
+    {
+      "id": "ms-dislocations",
+      "title": "Introduction To Dislocations",
+      "authors": [
+        "University of Cambridge, DoITPoMS"
+      ],
+      "year": null,
+      "doi": null,
+      "url": "https://www.doitpoms.ac.uk/tlplib/dislocations/printall.php",
+      "edition": "Teaching and Learning Packages",
+      "chapter": "Edge, screw and Burgers vectors",
+      "page": null,
+      "license": "CC BY-NC-SA 4.0 for text and most media, subject to exclusions. https://www.doitpoms.ac.uk/tlplib/terms.php. Link only. No source media redistributed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "redistributable": false,
+      "supportedClaims": [
+        "刃型与螺型位错的几何区别、滑移和闭合差。",
+        "Geometry of edge and screw dislocations, glide and closure failure."
+      ],
+      "dataScope": [
+        "单一直位错。",
+        "Single straight dislocations."
+      ],
+      "limitations": [
+        "不据此标定位错速度。",
+        "No calibration of dislocation velocity."
+      ],
+      "usedIn": [
+        "crystal"
+      ]
+    },
+    {
+      "id": "ms-fick",
+      "title": "Diffusion",
+      "authors": [
+        "University of Cambridge, DoITPoMS"
+      ],
+      "year": null,
+      "doi": null,
+      "url": "https://www.doitpoms.ac.uk/tlplib/diffusion/printall.php",
+      "edition": "Teaching and Learning Packages",
+      "chapter": "Fick’s laws and mechanisms",
+      "page": null,
+      "license": "CC BY-NC-SA 4.0 for text and most media, subject to exclusions. https://www.doitpoms.ac.uk/tlplib/terms.php. Link only. No source media redistributed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "redistributable": false,
+      "supportedClaims": [
+        "扩散通量沿浓度下降方向，守恒给出第二定律，原子可经空位或间隙迁移。",
+        "Down-gradient flux, conservation, vacancy and interstitial diffusion."
+      ],
+      "dataScope": [
+        "一维常扩散系数。",
+        "One-dimensional constant diffusivity."
+      ],
+      "limitations": [
+        "未考虑移动相界、浓度依赖和表面反应。",
+        "Moving interfaces, concentration dependence and surface reactions are omitted."
+      ],
+      "usedIn": [
+        "diffusion"
+      ]
+    },
+    {
+      "id": "ms-taylor",
+      "title": "Mechanisms of Plasticity",
+      "authors": [
+        "University of Cambridge, DoITPoMS"
+      ],
+      "year": null,
+      "doi": null,
+      "url": "https://www.doitpoms.ac.uk/tlplib/work_harden/printall.php",
+      "edition": "Teaching and Learning Packages",
+      "chapter": "Taylor equation and dislocation sources",
+      "page": null,
+      "license": "CC BY-NC-SA 4.0 for text and most media, subject to exclusions. https://www.doitpoms.ac.uk/tlplib/terms.php. Link only. No source media redistributed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "redistributable": false,
+      "supportedClaims": [
+        "森林位错模型给出流动切应力与位错密度平方根的关系。",
+        "Forest dislocations give a square-root dependence of flow shear stress on density."
+      ],
+      "dataScope": [
+        "均匀有效位错密度。",
+        "Homogeneous effective dislocation density."
+      ],
+      "limitations": [
+        "示例的 α、G 和 b 未作牌号标定。",
+        "α, G and b are scenario values without grade calibration."
+      ],
+      "usedIn": [
+        "grains"
+      ]
+    },
+    {
+      "id": "ms-solution",
+      "title": "Solid Solutions",
+      "authors": [
+        "University of Cambridge, DoITPoMS"
+      ],
+      "year": null,
+      "doi": null,
+      "url": "https://www.doitpoms.ac.uk/tlplib/solid-solutions/printall.php",
+      "edition": "Teaching and Learning Packages",
+      "chapter": "Ionic size and precipitates from solid solution",
+      "page": null,
+      "license": "CC BY-NC-SA 4.0 for text and most media, subject to exclusions. https://www.doitpoms.ac.uk/tlplib/terms.php. Link only. No source media redistributed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "redistributable": false,
+      "supportedClaims": [
+        "尺寸失配产生局部应变，析出物能阻碍位错。",
+        "Size mismatch produces local strain. Precipitates can impede dislocations."
+      ],
+      "dataScope": [
+        "仅取定性关系。",
+        "Qualitative mechanisms only."
+      ],
+      "limitations": [
+        "不提供失配到强度的换算。",
+        "No conversion from misfit to strength."
+      ],
+      "usedIn": [
+        "grains"
+      ]
+    },
+    {
+      "id": "ms-line",
+      "title": "Further details of work hardening",
+      "authors": [
+        "University of Cambridge, DoITPoMS"
+      ],
+      "year": null,
+      "doi": null,
+      "url": "https://www.doitpoms.ac.uk/tlplib/slip/work_hardening.php",
+      "edition": "Teaching and Learning Packages",
+      "chapter": "Dislocation energy per unit length",
+      "page": null,
+      "license": "CC BY-NC-SA 4.0 for text and most media, subject to exclusions. https://www.doitpoms.ac.uk/tlplib/terms.php. Link only. No source media redistributed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "redistributable": false,
+      "supportedClaims": [
+        "以 Gb²/2 估算单位长度能量。",
+        "Approximate energy per unit length by Gb²/2."
+      ],
+      "dataScope": [
+        "按该能量近似常线张力，另由半圆几何平衡推算临界切应力。",
+        "Use this energy as a constant tension and derive critical shear from semicircular force balance."
+      ],
+      "limitations": [
+        "忽略对数修正、共格切过和粒径分布。",
+        "Logarithmic corrections, coherent shearing and size distributions are excluded."
+      ],
+      "usedIn": [
+        "grains"
+      ]
+    },
+    {
+      "id": "ms-park",
+      "title": "Feasibility of Solid-State Steelmaking from Cast Iron — Decarburization of Rapidly Solidified Cast Iron",
+      "authors": [
+        "Ji-Ook Park",
+        "Tran Van Long",
+        "Yasushi Sasaki"
+      ],
+      "year": 2012,
+      "doi": "10.2355/tetsutohagane.98.151",
+      "url": "https://www.jstage.jst.go.jp/article/tetsutohagane/98/5/98_5_151/_article/-char/en",
+      "edition": "Tetsu-to-Hagané 98(5), 151–160",
+      "chapter": "Tables 2, 3 (A1)",
+      "page": "158",
+      "license": "Bibliographic citation and selected numerical facts only. No permission to redistribute the work is assumed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "redistributable": false,
+      "supportedClaims": [
+        "用表 3 的 A1 关系计算 γ-Fe 中碳的扩散系数。用表 2 四个反演量核对数量级。",
+        "Use A1 for carbon diffusivity in γ-Fe and check the scale against four inferred values."
+      ],
+      "dataScope": [
+        "快速凝固铸铁的脱碳层，1248、1373 K，初始含碳量 3.89、4.35 wt%。",
+        "Decarburized layers of rapidly solidified cast iron at 1248 and 1373 K for 3.89 and 4.35 wt% bulk carbon."
+      ],
+      "limitations": [
+        "表 2 是移动界面模型的反演量，实验体系与定表面浓度渗碳不同。未用四行数据调参。",
+        "Table 2 uses a moving-interface inverse model. Its experiment differs from constant-surface carburizing. No parameters fitted to these four observations."
+      ],
+      "usedIn": [
+        "diffusion"
+      ]
+    },
+    {
+      "id": "ms-cnt",
+      "title": "Thermodynamics of Materials, Lecture 32",
+      "authors": [
+        "W. Craig Carter",
+        "MIT OpenCourseWare"
+      ],
+      "year": 2002,
+      "doi": null,
+      "url": "https://ocw.mit.edu/courses/3-00-thermodynamics-of-materials-fall-2002/838bac5a48f13fa9e6a1e449553db80a_lecture_32_oneside.PDF",
+      "edition": "3.00, Fall 2002",
+      "chapter": "Spherical nucleation, Fig. 32-16",
+      "page": "12",
+      "license": "MIT OpenCourseWare, CC BY-NC-SA subject to third-party exceptions. Link only. No source slides or figures redistributed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "redistributable": false,
+      "supportedClaims": [
+        "球形晶核的表面能和体积自由能竞争决定临界尺度。",
+        "Interfacial and bulk contributions determine the critical radius of a sphere."
+      ],
+      "dataScope": [
+        "近熔点、各向同性、均匀形核。",
+        "Near melting, isotropic homogeneous nucleation."
+      ],
+      "limitations": [
+        "示例的潜热、界面能及熔点是假设值，未计算形核速率。",
+        "Latent heat, interfacial energy and melting point are assumptions. No nucleation rate is inferred."
+      ],
+      "usedIn": [
+        "grains"
+      ]
+    },
+    {
+      "id": "ms-potts",
+      "title": "Computer simulation of grain growth—I. Kinetics",
+      "authors": [
+        "M. P. Anderson",
+        "D. J. Srolovitz",
+        "G. S. Grest",
+        "P. S. Sahni"
+      ],
+      "year": 1984,
+      "doi": "10.1016/0001-6160(84)90151-2",
+      "url": "https://www.sciencedirect.com/science/article/pii/0001616084901512",
+      "edition": "Acta Metallurgica 32(5)",
+      "chapter": "Abstract, lattice Monte Carlo model",
+      "page": "783–791",
+      "license": "Bibliographic citation and selected numerical facts only. No permission to redistribute the work is assumed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "redistributable": false,
+      "supportedClaims": [
+        "可在离散点阵中通过 Monte Carlo 模拟晶粒长大。",
+        "Lattice Monte Carlo provides a model for grain growth."
+      ],
+      "dataScope": [
+        "课堂另写二维八邻域、零温接受准则。",
+        "An independent 2-D, eight-neighbour, zero-temperature teaching variant."
+      ],
+      "limitations": [
+        "与文献实现、时间标度和定量指数未对齐。",
+        "Implementation, time scale and growth exponents are not matched to the paper."
+      ],
+      "usedIn": [
+        "grains"
+      ]
+    },
+    {
+      "id": "ms-rx",
+      "title": "Computer simulation of recrystallization—I. Homogeneous nucleation and growth",
+      "authors": [
+        "D. J. Srolovitz",
+        "G. S. Grest",
+        "M. P. Anderson"
+      ],
+      "year": 1986,
+      "doi": "10.1016/0001-6160(86)90128-8",
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/0001616086901288",
+      "edition": "Acta Metallurgica 34(9)",
+      "chapter": "Abstract, site-saturated recrystallization",
+      "page": "1833–1845",
+      "license": "Bibliographic citation and selected numerical facts only. No permission to redistribute the work is assumed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "redistributable": false,
+      "supportedClaims": [
+        "离散 Monte Carlo 方法可研究再结晶中晶核的扩展和相遇。",
+        "Discrete Monte Carlo can model growth and impingement during recrystallization."
+      ],
+      "dataScope": [
+        "课堂独立实现预置新晶粒、储能驱动和不可逆更新。",
+        "The teaching variant seeds new grains and applies a stored-energy bias and irreversible growth."
+      ],
+      "limitations": [
+        "未重现实验动力学，不拟合 Avrami 指数。",
+        "No experimental kinetics or fitted Avrami exponent."
+      ],
+      "usedIn": [
+        "grains"
+      ]
+    },
+    {
+      "id": "ms-voronoi",
+      "title": "Statistics and probabilistic modeling of simulated intergranular cracks",
+      "authors": [
+        "S. R. Arwade",
+        "M. Popat"
+      ],
+      "year": 2009,
+      "doi": "10.1016/j.probengmech.2008.03.002",
+      "url": "https://www.ecs.umass.edu/arwade/crack_statistics.pdf",
+      "edition": "Probabilistic Engineering Mechanics 24, 117–127",
+      "chapter": "Grain geometry model",
+      "page": "118",
+      "license": "Bibliographic citation and selected numerical facts only. No permission to redistribute the work is assumed.",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "redistributable": false,
+      "supportedClaims": [
+        "同时形核、等速各向同性前沿的二维分区可按 Voronoi 模拟。",
+        "Simultaneous nucleation and isotropic constant growth give a 2-D Voronoi model."
+      ],
+      "dataScope": [
+        "理想二维平面或柱状晶横截面。",
+        "Ideal plane or columnar cross section."
+      ],
+      "limitations": [
+        "仅采用几何条件，未使用裂纹统计或三维反演。",
+        "Only the geometric assumptions are used. No crack data or 3-D inversion."
+      ],
+      "usedIn": [
+        "grains"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "ms-cementite",
+      "route": "crystal",
+      "name": [
+        "渗碳体晶胞与密度",
+        "Cementite cell and density"
+      ],
+      "unit": "g/cm³",
+      "level": 2,
+      "formula": "V = abc, Z = 4, ρ = 4(3MFe + MC)/(NₐV)",
+      "scope": [
+        "Pnma 满占位。体积用 cm³，摩尔质量用 g/mol。只缩放基矢，保持分数坐标。等轴长不能确定空间群或热力学稳定性。",
+        "Fully occupied Pnma, V in cm³ and molar masses in g/mol. Rescaling preserves fractional sites. Equal lengths alone establish neither the space group nor stability."
+      ],
+      "refs": [
+        "ms-wood",
+        "ms-aflow",
+        "ms-mass"
+      ],
+      "validation": [
+        "独立按等价点展开 12 Fe + 4 C。原表 154.62 Å³，乘积 154.621 Å³。默认每个碳在 0.225 nm 内邻接 6 个铁。",
+        "Independent symmetry expansion gives 12 Fe + 4 C. Published 154.62 Å³ versus product 154.621 Å³. Six Fe within 0.225 nm of each reference C."
+      ]
+    },
+    {
+      "id": "ms-density",
+      "route": "crystal",
+      "name": [
+        "晶胞计数与密度",
+        "Cell count and density"
+      ],
+      "unit": "g/cm³",
+      "level": 2,
+      "formula": "V = |a·(b×c)|, ρ = ΣnᵢMᵢ/(NₐV), Nₐ = 6.02214076 × 10²³ mol⁻¹",
+      "scope": [
+        "体积换算为 cm³，满占位。纯 α、γ 取铁的实验拟合晶格常数。其余原型假定摩尔质量 55.845 g/mol。",
+        "Convert volume to cm³ at full occupancy. Pure α and γ use measured lattice fits. Other prototypes assume a molar mass of 55.845 g/mol."
+      ],
+      "refs": [
+        "ms-lattice",
+        "ms-mass",
+        "ms-seki"
+      ],
+      "validation": [
+        "按边界权重求和。SC、BCC、FCC 常规胞及 HCP 原胞分别含 1、2、4、2 个原子，理想最近邻数为 6、8、12、12。",
+        "Boundary weights give 1, 2, 4 and 2 atoms in conventional SC, BCC and FCC cells and the primitive HCP cell. Ideal coordination is 6, 8, 12 and 12."
+      ]
+    },
+    {
+      "id": "ms-plane",
+      "route": "crystal",
+      "name": [
+        "晶面间距与晶向",
+        "Plane spacing and direction"
+      ],
+      "unit": "nm",
+      "level": 2,
+      "formula": "g = h a* + k b* + l c*, d = 1/|g|, g·[uvw] = hu + kv + lw",
+      "scope": [
+        "倒易基不含 2π。HCP 使用三指数。平面位置 q 只控制截面，不改变间距。",
+        "Reciprocal basis without 2π. HCP uses three indices. Offset q moves the section without changing its spacing."
+      ],
+      "refs": [
+        "ms-miller",
+        "ms-lattice"
+      ],
+      "validation": [
+        "核对立方 a/√(h²+k²+l²)、六方倒易度量与截面上每个顶点的面方程。",
+        "Checked against cubic a/√(h²+k²+l²), the hexagonal metric and the plane equation at every vertex."
+      ]
+    },
+    {
+      "id": "ms-burgers",
+      "route": "crystal",
+      "name": [
+        "柏氏回路闭合差",
+        "Burgers circuit closure"
+      ],
+      "unit": "a",
+      "level": 1,
+      "formula": "Δu = u(θ + 2π) − u(θ), |b| = a",
+      "scope": [
+        "绕正向位错线逆时针，用终点减起点。连续角分支。离芯线弹性，ν = 0.30。障碍物仅演示钉扎。",
+        "Counterclockwise around a positive line, end minus start, with unwrapped angle. Linear elasticity off the core, ν = 0.30. Pinning is schematic."
+      ],
+      "refs": [
+        "ms-dislocations",
+        "ms-volterra"
+      ],
+      "validation": [
+        "包围线时刃型 [100]、螺型 [001]。回路移出线后两者均闭合。",
+        "Enclosing loops give [100] for edge and [001] for screw. Both close when translated off the line."
+      ]
+    },
+    {
+      "id": "ms-defects",
+      "route": "crystal",
+      "name": [
+        "缺陷运动与晶界",
+        "Defect motion and boundary"
+      ],
+      "unit": "step",
+      "level": 1,
+      "formula": "p = i/20, θ = 8° + 28° p",
+      "scope": [
+        "原子移动按 p 插值。晶界为两块刚性晶体的示意拼接。步数不对应时间或扩散率。",
+        "Atom positions interpolate with p. Two rigid arrays illustrate a boundary. Steps have no time or diffusivity scale."
+      ],
+      "refs": [
+        "ms-fick",
+        "ms-solution",
+        "ms-dislocations"
+      ],
+      "validation": [
+        "核对空位跳迁前后原子数、间隙多出的一颗原子、置换总数和晶界两端夹角。",
+        "Counted atoms before and after a vacancy hop, an interstitial and a substitution. Checked boundary angles at both ends."
+      ]
+    },
+    {
+      "id": "ms-flux",
+      "route": "diffusion",
+      "name": [
+        "浓度、通量与守恒",
+        "Concentration, flux and conservation"
+      ],
+      "unit": "kg/(m²·s)",
+      "level": 2,
+      "formula": "c = ρ w/100, J = −D ∂c/∂x, Δcᵢ = (Jᵢ₋½ − Jᵢ₊½) Δt/Δx",
+      "scope": [
+        "一维 3 mm 薄层，ρ 假设为 7600 kg/m³，D 不随空间和时间变化。固定浓度端可交换碳。r = DΔt/Δx² ≤ 1/3。",
+        "A 3 mm one-dimensional slab with assumed ρ = 7600 kg/m³ and constant D. Fixed boundaries exchange carbon. r = DΔt/Δx² ≤ 1/3."
+      ],
+      "refs": [
+        "ms-fick"
+      ],
+      "validation": [
+        "封闭余弦解与有限层混合边界级数独立核对。固定 r = 0.25 时，20 至 160 格逐次加倍，最大误差约缩至四分之一。",
+        "Checked against closed cosine decay and the mixed-boundary finite-slab series. From 20 to 160 cells at r = 0.25, doubling resolution cuts max errors by about four."
+      ]
+    },
+    {
+      "id": "ms-diffusivity",
+      "route": "diffusion",
+      "name": [
+        "奥氏体中碳的代表扩散系数",
+        "Representative carbon diffusivity in austenite"
+      ],
+      "unit": "m²/s",
+      "level": 2,
+      "formula": "D = 10⁻⁴(0.07 + 0.06 C*) exp[−32000/(1.99 T)]",
+      "scope": [
+        "T 用 K，C* 用 wt% 数值。1183–1400 K、0–1 wt% 为教学窗口。相态需另核实，恒定代表浓度不能追踪相界。",
+        "T in K and C* in wt% units. 1183–1400 K and 0–1 wt% form a teaching window. Confirm phase stability separately. Constant C* cannot track a phase boundary."
+      ],
+      "refs": [
+        "ms-park"
+      ],
+      "validation": [
+        "四项反演 D 均被高估，平均绝对误差 1.59×10⁻¹¹ m²/s。固定 C* = 0.5 的对照误差更低。未通过材料预测验证。",
+        "All four inferred values are overpredicted. Mean absolute error is 1.59×10⁻¹¹ m²/s. Fixed C* = 0.5 has lower error. Material prediction remains unvalidated."
+      ]
+    },
+    {
+      "id": "ms-depth",
+      "route": "diffusion",
+      "name": [
+        "渗碳浓度阈值深度",
+        "Carburizing threshold depth"
+      ],
+      "unit": "mm",
+      "level": 2,
+      "formula": "x* = x₁ + (x₂−x₁)(w₁−w*)/(w₁−w₂)",
+      "scope": [
+        "从表面向内找首个跨过 w* 的区间，要求 w₀ < w* < wₛ。全厚度超过阈值时只报下限。不能换算为硬度有效层深。",
+        "First interval crossing w* from the surface, with w₀ < w* < wₛ. Report a lower bound once the whole slab exceeds the threshold. No hardness-based case depth is implied."
+      ],
+      "refs": [
+        "ms-fick",
+        "ms-park"
+      ],
+      "validation": [
+        "浅层与半无限体 erfc 解比较，另核对零时、无交点与穿透全层。未按钢种标定。",
+        "Shallow profiles compared to the semi-infinite erfc solution, including checks for zero time, absent crossings and penetration through the slab. No grade-specific calibration."
+      ]
+    },
+    {
+      "id": "ms-front",
+      "route": "grains",
+      "name": [
+        "晶粒前沿与面积",
+        "Grain fronts and area"
+      ],
+      "unit": "%",
+      "level": 1,
+      "formula": "i(x) = argminⱼ d(x,xⱼ), d ≤ n, dₑ = 2√(A/π)",
+      "scope": [
+        "96 × 96 周期平面。同时形核、各向同性、等速一格每步，等距按编号。晶核半径只判断能否长大，未标定形核率。",
+        "Periodic 96 × 96 plane with simultaneous seeds and isotropic motion at one cell per step. Lower ID breaks ties. Seed radius gates growth only. No rate calibration."
+      ],
+      "refs": [
+        "ms-voronoi",
+        "ms-cnt"
+      ],
+      "validation": [
+        "独立核对单晶核圆盘格点数、相遇后覆盖率与周期连通分量。",
+        "Checked single-seed disk counts, final coverage after impingement and periodic components."
+      ]
+    },
+    {
+      "id": "ms-coarsening",
+      "route": "grains",
+      "name": [
+        "晶界粗化",
+        "Grain coarsening"
+      ],
+      "unit": "J₀",
+      "level": 1,
+      "formula": "H/J₀ = Σ⟨ij⟩ (1 − δₛᵢₛⱼ), ΔH ≤ 0",
+      "scope": [
+        "每对八邻域异号键计一次。零温、周期边界。每轮 96² 次有放回尝试，无标定时间。",
+        "Count each unlike eight-neighbour bond once. Zero temperature and periodic boundaries. A sweep has 96² attempts with replacement and no time calibration."
+      ],
+      "refs": [
+        "ms-potts"
+      ],
+      "validation": [
+        "多种初值核对能量不升、总面积守恒、单晶不变和固定种子重放。",
+        "Checked nonincreasing energy, area conservation, invariance of a single grain and deterministic replay over multiple seeds."
+      ]
+    },
+    {
+      "id": "ms-recrystallization",
+      "route": "grains",
+      "name": [
+        "再结晶分数",
+        "Recrystallized fraction"
+      ],
+      "unit": "%",
+      "level": 1,
+      "formula": "H/J₀ = Nᵦ + h Nₒ, X = 1 − Nₒ/96²",
+      "scope": [
+        "Nᵦ 为异号键数，Nₒ 为旧格点数，h 为无量纲储能。预置新晶核，禁止反变换。",
+        "Nᵦ counts unlike bonds, Nₒ old sites and h dimensionless stored energy. Pre-seeded nuclei with no reverse transformation."
+      ],
+      "refs": [
+        "ms-rx",
+        "ms-potts"
+      ],
+      "validation": [
+        "检查新晶核面积、储能计算、能量不升与 X 不降。动力学未按实验拟合。",
+        "Checked seed area, stored energy, nonincreasing H and nondecreasing X. Kinetics have no experimental fit."
+      ]
+    },
+    {
+      "id": "ms-nucleus",
+      "route": "grains",
+      "name": [
+        "临界半径与形核能垒",
+        "Critical radius and barrier"
+      ],
+      "unit": "nm, J",
+      "level": 2,
+      "formula": "g ≈ Lᵥ ΔT/Tₘ, ΔG = 4πr²γ − 4πr³g/3, r* = 2γ/g, ΔG* = 16πγ³/(3g²)",
+      "scope": [
+        "假想单组分熔体、球形均匀形核、各向同性界面能。过冷越大，近熔点线性近似越需谨慎。",
+        "Illustrative one-component melt, homogeneous spherical nuclei and isotropic surface energy. Larger undercooling strains the near-melting linear approximation."
+      ],
+      "refs": [
+        "ms-cnt"
+      ],
+      "validation": [
+        "检查 r* 处导数变号、ΔT 倍增的反比规律及 ΔT = 0 时无有限临界值。",
+        "Checked sign change in the derivative at r*, inverse scaling as ΔT doubles and no finite critical point at ΔT = 0."
+      ]
+    },
+    {
+      "id": "ms-hall",
+      "route": "grains",
+      "name": [
+        "低碳铁素体钢的晶粒效应",
+        "Grain effect in low-carbon ferritic steel"
+      ],
+      "unit": "MPa",
+      "level": 1,
+      "formula": "σᵧ = 100 + 600/√d",
+      "scope": [
+        "Takaki 等式 (2)，d 用 µm，课堂仅在 1–100 µm 内算例。间隙元素改变斜率，二维等效圆直径只能试代。",
+        "Takaki et al., Eq. (2), d in µm. Teaching examples restricted to 1–100 µm. Interstitials affect the slope. A 2-D area diameter can only be a trial input."
+      ],
+      "refs": [
+        "ms-takaki"
+      ],
+      "validation": [
+        "d = 25 µm 手算为 220 MPa。未取独立试样验证，保留 L1 趋势。",
+        "Hand check at d = 25 µm gives 220 MPa. No independent specimen validation. Retained as an L1 trend."
+      ]
+    },
+    {
+      "id": "ms-forest",
+      "route": "grains",
+      "name": [
+        "位错森林阻力",
+        "Forest resistance"
+      ],
+      "unit": "MPa",
+      "level": 2,
+      "formula": "τ = α G b √ρ",
+      "scope": [
+        "示例 α = 0.3，G = 80 GPa，b = 0.248 nm。只给切应力尺度，未换算多晶屈服。",
+        "Illustrative α = 0.3, G = 80 GPa and b = 0.248 nm. Only a shear scale, without polycrystal yield conversion."
+      ],
+      "refs": [
+        "ms-taylor"
+      ],
+      "validation": [
+        "ρ 增至四倍时 τ 加倍，ρ = 0 时贡献为零。未按牌号标定。",
+        "Quadrupling ρ doubles τ. Zero density gives zero contribution. No grade calibration."
+      ]
+    },
+    {
+      "id": "ms-misfit",
+      "route": "grains",
+      "name": [
+        "置换原子尺寸失配",
+        "Substitutional size mismatch"
+      ],
+      "unit": "%",
+      "level": 2,
+      "formula": "δ = (rₛ − r₀)/r₀",
+      "scope": [
+        "以 124 pm 为假想基体半径。只度量尺寸差，不含浓度、弹性弛豫或溶解限。",
+        "Assumed host radius of 124 pm. Only the size difference is measured. Concentration, relaxation and solubility are excluded."
+      ],
+      "refs": [
+        "ms-solution"
+      ],
+      "validation": [
+        "等半径时为零，半径增减给相反符号。未由失配推算强度。",
+        "Zero at equal radii with opposite signs above and below. Strength is not inferred."
+      ]
+    },
+    {
+      "id": "ms-particle",
+      "route": "grains",
+      "name": [
+        "强障碍物绕过阻力",
+        "Bypass resistance of strong obstacles"
+      ],
+      "unit": "MPa",
+      "level": 2,
+      "formula": "Γ ≈ Gb²/2, τ b = 2Γ/λ",
+      "scope": [
+        "不可切过、强钉扎、半圆临界弧。示例取 G = 80 GPa、b = 0.248 nm，λ 为净间距。",
+        "Nonshearable, strongly pinning particles and a critical semicircle. Illustrative G = 80 GPa and b = 0.248 nm. λ is clear spacing."
+      ],
+      "refs": [
+        "ms-line",
+        "ms-solution"
+      ],
+      "validation": [
+        "线张力直径平衡。净间距翻倍使切应力减半。无粒径分布或实测验证。",
+        "Line-tension balance across the diameter. Doubling spacing halves shear stress. No size distribution or specimen validation."
+      ]
+    },
+    {
+      "id": "ms-heat",
+      "route": "grains",
+      "name": [
+        "热处理与组织",
+        "Heat treatment and structure"
+      ],
+      "unit": "wt%",
+      "level": 1,
+      "formula": "f₁ = (C₂ − C₀)/(C₂ − C₁)",
+      "scope": [
+        "亚稳 Fe–Fe₃C 教学相图。杠杆定律只用于平衡区。缓冷珠光体为独立参考，淬火和回火趋势取决于先前奥氏体。",
+        "Metastable Fe–Fe₃C teaching diagram. Lever rule for equilibrium only. Slow-cooled pearlite is a separate reference. Quenching and tempering depend on prior austenite."
+      ],
+      "refs": [
+        "diagram",
+        "steel",
+        "heat"
+      ],
+      "validation": [
+        "检查纯 γ、无 γ、共析等温边界和缓冷参考。未计算硬度或淬透性。",
+        "Checked all γ, no γ, the eutectoid isotherm and slow cooling. No hardness or hardenability prediction."
+      ]
+    }
+  ]
+}

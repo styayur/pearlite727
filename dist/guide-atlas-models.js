@@ -48,8 +48,8 @@ export const exercises=[
     'D ∂²c/∂x²','∂²c/∂x²','mol/m⁵','mol/(m³·s)',-2e8,2e8,1e7,1e8,q=>1e-10*q),
   model(2,'arrhenius','kinetic constants','D',row(sub('D',0),power('e',row(op('−'),frac('Q',row('R','T'))))),
     'D₀ exp(−Q/(RT))','T','K','m²/s',700,1200,5,1000,T=>1e-5*Math.exp(-80000/(R*T))),
-  model(2,'hall','hall','σ_y',row(sub('σ',0),op('+'),frac('k',root('d'))),
-    'σ₀ + k/√d','d','µm','MPa',4,100,1,25,d=>100+300/Math.sqrt(d)),
+  model(2,'hall','hall ms-takaki','σ_y',row(sub('σ',0),op('+'),frac('k',root('d'))),
+    'σ₀ + k/√d','d','µm','MPa',4,100,1,25,d=>100+600/Math.sqrt(d)),
   model(3,'phase','thermo','F',row(difference('C','P'),op('+'),1),'C − P + 1','P','','',1,3,1,3,p=>3-p),
   model(3,'balance','thermo','m_C',frac(row('m',sub('C',0)),100),
     'm C₀/100','C₀','wt% C','g',0,2,.01,.45,x=>balance(200,x)),
@@ -88,3 +88,10 @@ export const exercises=[
   model(12,'miner','fatigue','D',row(frac(sub('n',1),sub('N',1)),op('+'),frac(sub('n',2),sub('N',2))),
     'n₁/N₁ + n₂/N₂','n₁','','',0,100000,1000,20000,n=>n/100000+5000/20000)
 ];
+
+// Evidence for this plotted output under its stated assumptions. Reading
+// depth (L1–L4) is an independent UI preference.
+export function evidenceLevel(id) {
+  if(!exercises.some(m=>m.id===id))throw new RangeError('Unknown formula: '+id);
+  return ['jmak','miner','hall'].includes(id)?1:2;
+}

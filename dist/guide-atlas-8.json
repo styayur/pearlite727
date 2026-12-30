@@ -20,6 +20,14 @@
     "refs": [
       "physical",
       "steel"
+    ],
+    "study": [
+      "冲压薄板需要足够延展性，传力杆则常先检查屈服强度。比较两种碳钢时，列出成分、轧制方向、组织和热处理，避免把冷作状态的差别算给含碳量。",
+      "Forming sheet needs ductility. A load-carrying rod may be screened first for yield strength. Compare chemistry, rolling direction, structure and treatment before assigning a cold-work difference to carbon."
+    ],
+    "inquiry": [
+      "固定亚共析钢的冷却条件，先用杠杆定律估珠光体变化，再测铁素体晶粒尺度和层片间距。若两者随碳量一起变化，不能从这一组数据单独识别相量效应。",
+      "For matched cooling of hypoeutectoid steels estimate pearlite changes by the lever rule. Measure ferrite size and lamellar spacing. If they covary with carbon, the fraction effect cannot be isolated from that series."
     ]
   },
   {
@@ -44,6 +52,14 @@
       "heat",
       "jominy",
       "paper"
+    ],
+    "study": [
+      "合金化可让厚截面冷却时心部较少发生扩散型转变。但同一变化也可能使焊缝旁的热影响区在冷却后硬度过高，选材要连同连接方法一起评估。",
+      "Alloying can delay diffusional transformation in thick cores. It may also raise hardness beside a cooled weld. Evaluate joining and material choice together."
+    ],
+    "inquiry": [
+      "对照两条端淬曲线前匹配碳量、奥氏体晶粒与试验条件。再测回火后的硬度和吸收能，检验淬透性优势是否保留为服役状态的性能优势。",
+      "Match carbon, austenite grain size and test conditions before comparing end-quench traces. Measure hardness and absorbed energy after tempering to see whether the hardenability advantage survives in service condition."
     ]
   },
   {
@@ -67,6 +83,14 @@
     "refs": [
       "cast",
       "okamoto"
+    ],
+    "study": [
+      "机座关注振动衰减，受交变拉力的连接件更在意裂纹起始。比较灰铸铁和球墨铸铁时，先按石墨形状讨论两处用途，再补充基体和缺陷情况。",
+      "Machine beds need vibration damping. Cyclic tensile links are sensitive to crack initiation. Compare grey and nodular irons first by graphite shape, then by matrix and defects."
+    ],
+    "inquiry": [
+      "在相同石墨面积率下测片长、球化率和基体硬度。拉伸结果若随最大石墨片长度而变化，应检查极值统计和取样面积，平均尺寸可能遗漏主导缺陷。",
+      "At matched graphite area fraction measure flake length, nodularity and matrix hardness. If strength tracks the longest flake, examine extreme statistics and sampling area. The mean can miss a controlling defect."
     ]
   },
   {
@@ -90,6 +114,14 @@
     "refs": [
       "sea",
       "selection"
+    ],
+    "study": [
+      "钝化指薄膜降低进一步溶解速率。垫片压住的区域可能因溶液更新缓慢而偏离外部环境。考察海水构件时把自由表面与垫片下方分开记录。",
+      "Passivation means that a film slows further dissolution. Restricted exchange beneath a gasket can create a different local environment. Record exposed and gasket-covered surfaces separately on seawater parts."
+    ],
+    "inquiry": [
+      "比较点蚀倾向要统一氯离子浓度、温度、电位扫描和表面制备。短时无点蚀只约束这一组试验条件，不能排除长期沉积物下的局部腐蚀。",
+      "Control chloride, temperature, potential scan and preparation in pitting comparisons. A short pit-free test cannot rule out long-term localized attack beneath deposits."
     ]
   },
   {
@@ -113,6 +145,14 @@
     "refs": [
       "nonferrous",
       "physical"
+    ],
+    "study": [
+      "固溶处理让可溶组元进入基体，快冷保留过饱和状态。时效时溶质聚集并析出。若颗粒长大、间距增加，硬度可在达到峰值后再次下降，称为过时效。",
+      "Solution treatment dissolves solute and rapid cooling retains supersaturation. Ageing develops clusters and precipitates. Growth and wider spacing can lower hardness after a peak, called overageing."
+    ],
+    "inquiry": [
+      "取同批试样在两个温度下分时测硬度，记录峰值时间和高度。较高温度可能提前达峰，同时改变析出序列，不能只按一个时间倍率换算全曲线。",
+      "Measure hardness over time at two temperatures for one lot. Compare peak time and height. Higher temperature may move the peak and change the precipitation sequence, limiting simple time rescaling."
     ]
   },
   {
@@ -136,6 +176,14 @@
     "refs": [
       "nonferrous",
       "bearing"
+    ],
+    "study": [
+      "导电弹片同时要求电阻小和卸载后回弹。比较纯铜与合金时先核对同一温度下的电导率和屈服强度；轴套则要加入润滑剂相容性与磨损试验。",
+      "A conducting spring needs low resistance and elastic recovery. Compare conductivity and yield strength at matched temperature for copper and its alloys. Bushings require lubricant compatibility and wear tests too."
+    ],
+    "inquiry": [
+      "四端法可减小引线电阻干扰。由电阻乘截面积除长度求电阻率，统一试样方向和温度后，再把它与冷作量或析出状态联系。",
+      "A four-terminal method reduces lead resistance effects. Multiply resistance by area and divide by length for resistivity. Match direction and temperature before relating it to cold work or precipitates."
     ]
   },
   {
@@ -158,7 +206,16 @@
     "related": "hcp",
     "refs": [
       "nonferrous",
-      "selection"
+      "selection",
+      "nickel-prime"
+    ],
+    "study": [
+      "比强度是强度与密度的比值。高温合金是针对高温承载和环境稳定性设计的一类合金。轻量化拉杆可先比较比强度。高温叶片另要比较蠕变和氧化。以镍基高温合金为例，面心立方 γ 基体中可形成有序 γ′ 析出物，常含镍和铝、钛等元素，能阻碍位错运动。",
+      "Specific strength is strength divided by density. Superalloys are designed for elevated-temperature loading and environmental resistance. Screen light tension members by specific strength. Hot blades additionally face creep and oxidation. In nickel superalloys an FCC γ matrix can carry ordered γ′ precipitates, often containing nickel with aluminium or titanium, that obstruct dislocations."
+    ],
+    "inquiry": [
+      "有序相要求特定原子占据特定位置，位错切过可破坏局部有序。把 γ′ 尺寸、分数与恒温蠕变曲线配对，检查长时粗化。这里的 γ 与钢的奥氏体是不同材料中的相。",
+      "Ordered phases assign atoms to specific sites. Dislocation cutting can disrupt that order. Pair γ′ size and fraction with constant-temperature creep data to examine long-term coarsening. Here γ is distinct from austenite in steel."
     ]
   },
   {
@@ -182,6 +239,14 @@
     "refs": [
       "classes",
       "mechanics"
+    ],
+    "study": [
+      "陶瓷受压时部分裂纹趋于闭合，受拉时同一裂纹会张开。设计夹持件时注意接触边缘和弯曲产生的局部拉应力，平均压应力不足以判断破坏。",
+      "Compression tends to close some cracks that tension opens. Check edge contact and bending tension in ceramic fixtures. Average compressive stress alone cannot identify failure."
+    ],
+    "inquiry": [
+      "相同缺陷密度下，受拉体积越大，遇到严重缺陷的机会越多。比较弯曲与拉伸强度时要记录应力分布、有效体积及断裂起源。",
+      "At fixed defect density a larger tensile volume is more likely to contain a critical flaw. Compare bending and tensile strength using stress distributions, effective volume and fracture origins."
     ]
   },
   {
@@ -205,6 +270,14 @@
     "refs": [
       "classes",
       "mechanics"
+    ],
+    "study": [
+      "夹在两片法兰间并保持固定压缩量的聚合物垫片，可因应力松弛逐渐失去密封力。若施加恒定压力，则应跟踪厚度随时间的变化，即压缩蠕变。",
+      "A polymer gasket held at fixed compression can lose sealing force by stress relaxation. At fixed pressure track thickness versus time instead, a compressive creep test."
+    ],
+    "inquiry": [
+      "对不同温度测松弛模量，即固定小应变时应力与应变之比。尝试沿对数时间轴平移，若曲线形状也变化，需检查含湿量、结晶或老化。",
+      "Measure relaxation modulus as stress divided by fixed small strain at several temperatures. Shift traces along log time. Shape changes warrant checks for moisture, crystallization or ageing."
     ]
   },
   {
@@ -228,6 +301,14 @@
     "refs": [
       "mechanics",
       "classes"
+    ],
+    "study": [
+      "材料选择先把温度、空间、载荷和环境写成硬约束，再在可行方案中比较质量、维护和成本。复合拉杆还要核对连接处横向载荷，避免只按纤维纵向模量排名。",
+      "Screen by temperature, space, load and environment before comparing mass, maintenance and cost. Check transverse loading at composite joints before ranking rods by axial modulus."
+    ],
+    "inquiry": [
+      "长度固定、以伸长为限的等截面拉杆满足 A ≥ FL/(EΔL)。代入质量 ρAL，可知应优先高 E/ρ。若改为强度约束，指标就改为允许应力与密度之比。",
+      "For a uniform tie of fixed length limited by extension, A ≥ FL/(EΔL). Substitution into mass ρAL favours high E/ρ. Strength control instead favours allowable stress divided by density."
     ]
   }
 ]

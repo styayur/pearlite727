@@ -1,5 +1,15 @@
 # 版本记录
 
+## v0.15.0 · Episteme
+
+- 十二篇教材加入四层阅读、分步练习与七条学习路线。公式可追至假设、量纲、例题和适用边界。
+- 拖动 G–x、T–x 两图中的样点，比较均匀态与两相平衡。独立探索晶格、缺陷、守恒扩散、形核与晶粒演化。
+- 工件保存实际几何、余量、热历史、切屑去向、检验、配合及服役记录。可沿谱系分支复做，支持 v0.13.0、v0.14.0、v0.14.1 现场。
+- 五组数据视图列出来源、残差或算术核查。八个轮机专题可设对照并导出。使用边界见[实验说明](docs/EPISTEME.md)。
+- 发布包的脚本、数据与样式地址绑定构建提交。浏览器若仍显示旧入口，请刷新页面。保留重要现场时先导出 JSON。
+
+Episteme adds guided practice, a regular-solution laboratory, microstructure experiments, workpiece histories, measurement checks and eight marine studies. The models are intended for teaching only.
+
 ## v0.14.1 · Legibility
 
 - 手册分篇加载。搜索结果显示命中上下文，章节支持小节和公式直达。返回后可以继续试算，窄屏目录可独立收起。

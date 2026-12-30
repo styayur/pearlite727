@@ -1,0 +1,100 @@
+.ms-lab { container:ms-lab / inline-size; --ms-rust:#8b4120; --ms-sea:#175c74; color:var(--pg-ink); min-inline-size:0; }
+.ms-lab :is(canvas,table,input,select,button) {font-variant-numeric:tabular-nums}
+.ms-lab .ms-tools,.ms-lab .ms-bar {display:flex;align-items:end;gap:6px 8px;flex-wrap:wrap;margin:0 0 10px}
+.ms-lab .ms-choice {display:grid;gap:3px;color:var(--pg-muted);min-width:0;max-width:100%}
+.ms-lab .ms-choice select {color:var(--pg-ink);width:100%}
+.ms-lab .ms-tools .ms-choice {flex:1 1 155px}
+.ms-lab .ms-bar :is(button,select),.ms-lab .ms-tools :is(button,select) {font-size:.9rem;padding:5px 10px}
+.ms-lab button[aria-pressed=true],.ms-lab button.ms-go {background:var(--pg-accent);color:#fff}
+.ms-lab button[aria-pressed=true]:hover,.ms-lab button.ms-go:hover {background:#234b40}
+.ms-lab .ms-layout {display:grid;grid-template-columns:minmax(0,1.8fr) minmax(238px,1fr);gap:12px 24px;align-items:start}
+.ms-lab .ms-layout>* {min-width:0}
+.ms-lab .ms-canvas {display:block;width:100%;height:clamp(288px,38vw,427px);margin:2px 0 7px;background:#f6f6eb;touch-action:none;cursor:grab;outline-offset:1px}
+.ms-lab .ms-canvas:active {cursor:grabbing}
+.ms-lab .ms-chart .ms-canvas {height:clamp(245px,27vw,339px);cursor:crosshair;touch-action:pan-y}
+.ms-lab .ms-mini .ms-canvas {height:200px;cursor:crosshair}
+.ms-lab .ms-readings {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9.3rem,100%),1fr));gap:7px 15px;margin:9px 0 5px;padding:9px 0;border-block:1px solid var(--pg-line)}
+.ms-lab .ms-readings dt {font-size:.84rem;color:var(--pg-muted)}
+.ms-lab .ms-readings dd {font-weight:600;color:var(--pg-accent);font-size:1rem;margin:1px 0;line-height:1.35}
+.ms-lab .ms-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(208px,100%),1fr));gap:4px 22px;align-items:start}
+.ms-lab .ms-triple {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(154px,100%),1fr));gap:4px 22px}
+.ms-lab .ms-fields {display:flex;gap:7px;flex-wrap:wrap}
+.ms-lab .ms-fields label {flex:1 1 100px}
+.ms-lab .ms-fields input {font:inherit;display:block;min-height:40px;width:100%;background:#fffdf7;padding-inline:7px;border:1px solid var(--control-edge);border-radius:var(--control-radius)}
+.ms-lab .ms-axes {position:relative}
+.ms-lab .ms-overlay {position:absolute;inset:7px 7px auto auto;background:#faf9eff0;display:flex;gap:4px}
+.ms-lab .ms-overlay button {font-size:1.04rem;min-width:42px}
+.ms-lab .ms-guide,.ms-lab .ms-info,.ms-lab .ms-warning {font-size:.9rem;margin:5px 0;line-height:1.55;white-space:pre-line}
+.ms-lab .ms-guide {color:var(--pg-muted)}
+.ms-lab .ms-info {color:var(--pg-accent);font-weight:600}
+.ms-lab .ms-warning {color:#853c21}
+.ms-lab .ms-warning:not([hidden]):not(:empty){padding:6px 10px;border-left:3px solid currentColor;background:#fbefe3}
+.ms-lab .ms-readings+.ms-info {margin-block:8px}
+.ms-lab .ms-table {overflow:auto;max-height:320px}
+.ms-lab table {border-collapse:collapse;width:100%;font-size:.87rem}
+.ms-lab th,.ms-lab td {padding:5px 7px;text-align:right;border-bottom:1px solid var(--pg-line)}
+.ms-lab tr :first-child {text-align:left}
+.ms-lab thead th {position:sticky;top:0;background:var(--pg-paper);color:var(--pg-muted)}
+.ms-lab .ms-outside {margin:12px 0}
+.ms-lab .pg-links {margin-top:12px}
+.ms-lab .ms-mono {font-size:.9rem;color:var(--ms-sea)}
+.ms-lab .ms-row {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ms-lab .ms-row label {flex:1}
+.ms-lab .ms-key {display:inline-block;width:19px;height:12px;border:1px solid currentColor}
+.ms-lab .ms-bar button {min-width:40px}
+.ms-lab details {margin:10px 0;border-block-start:1px solid var(--pg-line)}
+.ms-lab details > summary {font-weight:600;color:var(--pg-accent);padding-block:10px}
+.ms-lab .ep-number {margin:5px 0}
+.ms-lab .ep-number input[type=number] {width:7.4em}
+.ms-lab .ms-triple .ep-number input[type=number] {width:min(100%,8.7em)}
+.ms-lab .ms-mechanism h3 {font-size:1.04rem;margin-block:6px}
+@media (max-width:930px){
+ .ms-lab .ms-layout {grid-template-columns:minmax(0,1fr);gap:7px}
+ .ms-lab .ms-canvas {height:clamp(268px,75vw,412px)}
+ .ms-lab .ms-readings {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 9px}
+ .ms-lab .ms-tools .ms-choice {flex-basis:130px}
+}
+@media(pointer:coarse),(max-width:600px) {
+ .ms-lab :is(button,select,input:not([type=checkbox])) {min-height:44px}
+ .ms-lab .ms-bar button,.ms-lab .ms-overlay button {min-width:44px}
+ .ms-lab .ms-bar {gap:5px}
+}
+@media (forced-colors:active) {
+ .ms-lab .ms-canvas {border:1px solid CanvasText}
+ .ms-lab button[aria-pressed=true] {border:3px solid Highlight}
+}
+@media print {
+ .ms-lab .ms-tools,.ms-lab .ms-bar,.ms-lab .ms-overlay {display:none}
+ .ms-lab .ms-layout {display:block}
+ .ms-lab .ms-table {max-height:none;overflow:visible}
+ .ms-lab .ms-canvas {break-inside:avoid;max-width:100%}
+}
+@container ms-lab (max-width:640px){
+ .ms-lab .ms-layout {grid-template-columns:minmax(0,1fr);gap:7px}
+ .ms-lab .ms-canvas {height:clamp(260px,80cqi,412px)}
+ .ms-lab .ms-readings {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 9px}
+ .ms-lab .ms-viewdeck {display:contents}
+ .ms-lab .ms-viewdeck>* {order:4}
+ .ms-lab .ms-viewdeck>.ms-axes {order:1}
+ .ms-lab .ms-viewdeck>.ms-bar {order:2;margin:0}
+ .ms-lab .ms-settings {order:3}
+ .ms-lab .ms-tools>.ms-choice:last-child {flex-basis:220px}
+}
+@container ms-lab (max-width:500px) {
+ .ms-lab .ms-tools>.ms-choice {flex-basis:100%}
+ .ms-lab .ms-tools>.ms-choice select {width:100%;font-size:.87rem}
+}
+.ms-lab .ms-poly .ms-canvas {touch-action:pan-y;cursor:crosshair;max-width:460px;margin-inline:auto}
+.ms-lab .ms-poly+.ms-bar {align-items:center;margin-top:8px;justify-content:center}
+.ms-lab .ms-mechanism {margin-top:16px;padding-top:12px;border-top:1px solid var(--pg-line)}
+.ms-lab .ms-mini .ms-canvas {cursor:crosshair;touch-action:pan-y}
+.ms-lab .ms-readings .ms-proof {
+  display:inline-block; font:inherit; text-align:start; color:inherit; background:transparent; min-height:26px;
+  border:0; padding:0; text-decoration:underline dotted; text-underline-offset:4px; white-space:normal;
+}
+.ms-lab .ms-readings .ms-proof:hover {color:var(--pg-accent);text-decoration-style:solid}
+.ms-lab .ms-readings>div {min-width:0;overflow-wrap:anywhere}
+.ms-lab .ms-table th,.ms-lab .ms-table td {white-space:nowrap}
+.ms-lab .ep-explain a {overflow-wrap:anywhere}
+.ms-lab .ep-explain summary {scroll-margin-top:80px}
+@media(pointer:coarse){.ms-lab .ms-readings .ms-proof {min-height:44px}}
