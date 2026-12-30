@@ -58,6 +58,17 @@ function annotations(g,{s,selected},map,weight=1,width=null){
 // CanvasRenderingContext2D.filter can silently do nothing in some engines.
 // Derive one display layer per live source and read only 128 rows at a time.
 const tones=new WeakMap();
+// Free backing buffers when a view is closed or replaced. An original may
+// also be its own comparison, so callers release only unshared canvases.
+export function releaseTone(canvas){
+  const tone=tones.get(canvas);
+  if(tone){tone.canvas.width=0;tones.delete(canvas)}
+}
+export function releaseCanvas(canvas){
+  if(!canvas)return;
+  releaseTone(canvas);
+  canvas.width=0;
+}
 function displayLayer(source,s){
   if(!s||!s.brightness&&s.contrast===100&&!s.mono)return source;
   const key=[s.brightness,s.contrast,s.mono].join();
@@ -93,7 +104,8 @@ export function annotatedPNG(data){
   out.width=field.width;out.height=field.height;
   paint(g,source,s,layer);
   annotations(g,{s},p=>p,clamp(field.width/1100,1,5));
-  return new Promise((resolve,reject)=>out.toBlob(blob=>blob?resolve(blob):reject(new Error('export'))));
+  return new Promise((resolve,reject)=>out.toBlob(blob=>blob?resolve(blob):reject(new Error('export'))))
+    .finally(()=>releaseCanvas(out));
 }
 
 export function createStage(canvas,readout,handlers){
@@ -245,5 +257,5 @@ export function createStage(canvas,readout,handlers){
   observer.observe(canvas);
   return {reset,schedule,zoomBy:m=>setZoom(zoom*m),actual:()=>tr&&setZoom(1/tr.fit),
     focus:point=>{if(tr){cursor=point;showCursor=true;canvas.focus();schedule()}},
-    destroy(){observer.disconnect();cancelAnimationFrame(frame)}};
+    destroy(){observer.disconnect();cancelAnimationFrame(frame);releaseCanvas(canvas)}};
 }

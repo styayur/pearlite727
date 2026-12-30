@@ -76,8 +76,15 @@ async function assemble(retry){
     add('reference',cite(p.id),[p.title,p.title],'validation',[],
       {paper:p});
   }
-  for(const t of atlasIndex){
-    const items=await loadChapter(t.id,retry);
+  // The lookup needs the whole catalogue but never its presentation CSS.
+  // Load at most four term files at once, retaining canonical order.
+  const chapters=[];
+  for(let i=0;i<atlasIndex.length;i+=4){
+    const batch=atlasIndex.slice(i,i+4);
+    chapters.push(...await Promise.all(batch.map(t=>loadChapter(t.id,retry,false))));
+  }
+  for(const [chapter,t] of atlasIndex.entries()){
+    const items=chapters[chapter];
     items.forEach(({term,refs,mechanism},i)=>{
       const route=t.id+'/topic-'+(i+1);
       const id='term/'+route;

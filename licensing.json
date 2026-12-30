@@ -151,5 +151,14 @@
       "terms": "https://www.nist.gov/open/license#data",
       "license": "NIST non-SRD · https://www.nist.gov/open/license#data"
     }
+  },
+  "projectArchives": {
+    "formats": [
+      "pearlite-project/1",
+      "pearlite-project/2",
+      "empiria-zip/1",
+      "empiria-zip/2"
+    ],
+    "terms": "Local user content retains its own rights. Catalogue records retain their listed attribution and conditions."
   }
 }

@@ -148,7 +148,8 @@ export function phaseReader(host,graph,chart,apply,lock,release) {
   const doc=host.ownerDocument;
   const panel=element(host,'section','','pd-knowledge');
   panel.hidden=true;
-  graph.after(panel);
+  const index=host.querySelector('.pd-index')??graph;
+  index.after(panel);
   const tip=element(graph,'div','','pd-hover');
   tip.hidden=true;
   tip.setAttribute('role','tooltip');

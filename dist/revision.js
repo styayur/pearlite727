@@ -1,7 +1,17 @@
+// Carry only the chosen language and this build's cache identity between
+// pages. One-use transfer tokens and unrelated query strings stay behind.
+const rev=new URL(import.meta.url).searchParams.get('rev');
+export function entryURL(path,locale,chapter=''){
+  const url=new URL(path,location.href);
+  url.searchParams.set('lang',locale==='both'?'bi':locale);
+  if(rev)url.searchParams.set('rev',rev);
+  url.hash=chapter;
+  return url;
+}
+
 // A browser can cache /, /index.html and ?lang=... separately. Leave the open
 // document and its unsaved state intact while offering the current entry URL.
 export function watchVersion(){
-  const rev=new URL(import.meta.url).searchParams.get('rev');
   if(!rev)return;
   let pending=false;
   async function check(){
@@ -28,6 +38,7 @@ export function watchVersion(){
     }catch{/* A local offline copy may have no network. Never discard it. */}
     finally{pending=false}
   }
+  window.addEventListener('online',check);
   window.addEventListener('pageshow',check);
   document.addEventListener('visibilitychange',check);
   if(document.readyState==='complete')check();

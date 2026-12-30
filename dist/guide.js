@@ -1,9 +1,9 @@
+import {entryURL} from './revision.js';
 import {loadStudy} from './lab-directory.js';
 import {catalog,knowledge} from './phase-knowledge.js';
 import {experiments} from './guide-experiments.js';
-import {names as instruments} from './instruments.js';
-import {fits} from './fits-view.js';
-import {features} from './geometry-lab.js';
+import {names as instruments,fits} from './measurement-labels.js';
+import {features} from './geometry-model.js';
 import {lines} from './phase-map.js';
 import {glossary,termMatches,discover} from './knowledge.js';
 import { topics, anchorFor, references } from './guide-content.js';
@@ -141,6 +141,11 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
   const root = node(doc, 'section', '', 'pg-guide');
   const updateLang=()=>{
     root.lang=mode==='en'?'en':'zh-CN';
+    const lab=root.querySelector('[data-research]');
+    if(lab){
+      lab.href=entryURL('./research.html',mode,lab.dataset.research);
+      lab.textContent=pair('进入研究实验室','Open research lab',true);
+    }
     win.requestAnimationFrame(reveal);
   };
   updateLang();
@@ -299,7 +304,8 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
     const research={validation:'calibration',marine:'reliability',thermodynamics:'fields',diffusion:'fields',grains:'metal',praxis:'personal',curriculum:'datasets'};
     if(Object.hasOwn(research,active)){
       const a=node(doc,'a',pair('进入研究实验室','Open research lab',true));
-      a.href='./research.html?lang='+mode+'#'+research[active];
+      a.href=entryURL('./research.html',mode,research[active]);
+      a.dataset.research=research[active];
       a.target='_blank';a.rel='noopener';a.dataset.localized='';
       group.append(' · ',a);
     }

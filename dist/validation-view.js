@@ -103,14 +103,28 @@ function inspect(parent,state,alive){
         related.append(...neighbors.map(button));display.append(related);
         display.tabIndex=-1;display.focus();
       }
+      // Keep all objects searchable and downloadable. Limit layout and tab
+      // traversal to one page instead of mounting the entire knowledge graph.
+      const corpus=all.map(n=>[n.id,...n.name,n.formula,n.paper?.doi,...(n.paper?.authors??[])].join(' ').toLowerCase());
+      const size=40;
+      function page(rows,start=0){
+        const end=Math.min(start+size,rows.length);
+        count.textContent=(rows.length?(start+1)+'–'+end:'0')+' / '+rows.length+' · '+
+          pair('选择对象查看依据与关联','Select an object to inspect its evidence');
+        results.replaceChildren(...rows.slice(start,end).map(button));
+        results.scrollTop=0;display.replaceChildren();
+        for(const [offset,label] of [[start-size,pair('上一页','Previous')],[end,pair('下一页','Next')]]){
+          if(offset<0||offset>=rows.length)continue;
+          const move=el('button',label);
+          move.onclick=()=>{page(rows,offset);results.firstElementChild?.focus()};
+          results.append(move);
+        }
+      }
       const update=()=>{
         state.search=input.value;
         state.filter=select.value;
         const words=input.value.trim().toLowerCase().split(/\s+/);
-        const rows=all.filter(n=>(select.value==='all'||select.value===n.kind)&&
-          words.every(w=>[n.id,...n.name,n.formula,n.paper?.doi,...(n.paper?.authors??[])].join(' ').toLowerCase().includes(w)));
-        count.textContent=rows.length+' / '+all.length+' · '+pair('选择对象查看依据与关联','Select an object to inspect its evidence');
-        results.replaceChildren(...rows.map(button));display.replaceChildren();
+        page(all.filter((n,i)=>(select.value==='all'||select.value===n.kind)&&words.every(w=>corpus[i].includes(w))));
       };
       group.append(select,input,results,display,download);
       select.onchange=update;input.oninput=update;

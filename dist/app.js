@@ -9,7 +9,6 @@ import { microFeatures, clearMicroCache } from './metallogenesis.js';
 import { openMicro } from './micro-view.js';
 
 import { createInventory } from './inventory.js';
-import { createPhysics } from './physics.js';
 import { createSound } from './sound.js';
 import { bindStrike } from './strike-action.js';
 import { batchOf } from './material-flow.js';
@@ -27,10 +26,16 @@ const world=new Workshop(), bench=createBench(canvas), pop=new Popover($('#menu'
 const sound=createSound(()=>world.scene);
 let processing=[];
 let alpha=1, synced=null, holdHeight=4, gripOffset=[0,0];
-let pouring;
+let pouring,physics;
 // Defer the reader graph until a lesson is requested. Keep one successful module instance.
 let readerModule;
-function readGuide(){
+function readGuide(key){
+  // Fetch the requested lesson alongside the directory. Unknown paths cannot
+  // become module URLs. The mounted figure owns retries and error reporting.
+  const chapter=String(key).split('/')[0];
+  if(!readerModule && chapter==='validation')import('./validation-view.js').catch(()=>{});
+  if(!readerModule && /^atlas-(?:[1-9]|1[0-2])$/.test(chapter))
+    import('./guide-atlas.js').catch(()=>{});
   if(!readerModule){
     performance.mark('guide-start');
     readerModule=import('./guide.js').catch(()=>import('./guide.js?retry'))
@@ -39,20 +44,8 @@ function readGuide(){
   }
   return readerModule;
 }
-performance.mark('physics-start');
-const physics=await createPhysics({
-  onDrop(){pouring?.stop();hover.hidden=true;note('碰到阻挡，已脱手')},
-  onContact(event){sound.play('contact',byId(world.scene,event?.id),event?.strength??.35)}
-});
-performance.mark('physics-ready');
-pouring=createPouring({getScene:()=>world.scene,physics,onStop(message){
-  const pose=physics.pose(world.scene.held,1);
-  if(pose)holdHeight=pose.position[1];
-  if(message)note(message);
-}});
 const thermalOf=p=>p.container?batchOf(p)?.thermal:p.thermal;
 const busyItem=p=>thermalOf(p)?.process || (isReference(p)&&p.kinetics.phase==='holding');
-bench.setPoseSource(id=>physics.pose(id,alpha));
 function sync(reset=false, geometryChanged=false) {
   if(reset || geometryChanged || synced!==world.scene) {
     physics.sync(world.scene,{reset});
@@ -157,7 +150,7 @@ function observeMicro(id) {
 }
 async function guide(key='index',p=null,sampleIndex,source,coordinate) {
   if(reading)return;
-  interrupt();
+  if(physics)interrupt();
   const camera=bench.getCamera();
   bench.setCamera(camera);
   reading=true;guideFocus=source?.closest('button,input,select')??document.activeElement;hover.hidden=true;
@@ -175,9 +168,9 @@ async function guide(key='index',p=null,sampleIndex,source,coordinate) {
     }
   }
   try {
-    const {openGuide}=await readGuide();
+    const {openGuide}=await readGuide(key);
     disposeGuide=openGuide(reader,{anchor:key,item:p,scene:world.scene,world,
-      onCommit:()=>{rebuild();redraw();micro?.update(true)},sampleIndex,coordinate,onProbe:point=>micro?.locate(point),onClose:leave});
+      onCommit:()=>{if(physics){rebuild();redraw();micro?.update(true)}},sampleIndex,coordinate,onProbe:point=>micro?.locate(point),onClose:leave});
   } catch(e) {leave();note(e.message)}
 }
 const inventory=createInventory({world,act,close,guide,notice:note,onClose:restoreInventoryOpener});
@@ -249,6 +242,39 @@ function tap(x,y) {
   } else menuAt(x,y,h);
 }
 function distance() {const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
+let last=performance.now(), elapsed=0, physicsTime=0, wasActive=false;
+installLearning((key,source)=>guide(key,null,undefined,source));
+// A direct lesson edits the real Workshop, even before Rapier is ready.
+// Bind the latest scene on the first sync. The standalone reader and Research
+// never enter this path. Do not let an unavailable lesson block the bench.
+if(location.hash.startsWith('#guide/')){
+  await guide(location.hash.slice(7));
+  if(reading)await new Promise(resolve=>{
+    const observer=new MutationObserver(check);
+    const fallback=setTimeout(done,3000);
+    function done(){
+      observer.disconnect();clearTimeout(fallback);resolve();
+    }
+    function check(){
+      if(!reading||!reader.querySelector('figure[aria-busy]'))done();
+    }
+    observer.observe(reader,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-busy']});
+    check();
+  });
+}
+const {createPhysics}=await import('./physics.js');
+performance.mark('physics-start');
+physics=await createPhysics({
+  onDrop(){pouring?.stop();hover.hidden=true;note('碰到阻挡，已脱手')},
+  onContact(event){sound.play('contact',byId(world.scene,event?.id),event?.strength??.35)}
+});
+performance.mark('physics-ready');
+bench.setPoseSource(id=>physics.pose(id,alpha));
+pouring=createPouring({getScene:()=>world.scene,physics,onStop(message){
+  const pose=physics.pose(world.scene.held,1);
+  if(pose)holdHeight=pose.position[1];
+  if(message)note(message);
+}});
 canvas.addEventListener('pointerdown',e=>{
   if(pop.open) {close();return}
   if(reading||e.button!==0)return;
@@ -349,8 +375,7 @@ window.addEventListener('pagehide',e=>{interrupt();if(!e.persisted){micro?.dispo
 window.addEventListener('pageshow',()=>{last=performance.now()});
 const deepLink=()=>{if(location.hash.startsWith('#guide/'))guide(location.hash.slice(7))};
 window.addEventListener('hashchange',deepLink);
-let last=performance.now(), elapsed=0, physicsTime=0, wasActive=false;
-installLearning((key,source)=>guide(key,null,undefined,source));
+last=performance.now();
 performance.mark('draw-start');
 redraw();canvas.dataset.ready='true';performance.mark('bench-ready');deepLink();
 function frame(now) {

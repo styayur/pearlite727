@@ -79,3 +79,45 @@ a {color:var(--accent);text-underline-offset:.2em}
 @media(max-width:600px){.rp>div:first-child svg {font-size:17px}}
 @media(forced-colors:active){.rp-box tr[aria-selected=true] button{outline:2px solid Highlight}}
 @media(max-width:600px){#projects .project-long{display:none}}
+
+/* Keep the active experiment legible. A long translation gets its own
+   row when the remaining width would truncate the native select. */
+#labs a {line-height:1.4}
+#lab-head :is(button,select) {flex-shrink:0}
+#lab-head #small-labs {flex:1 1 auto;max-width:none}
+#lab-head #locale {width:76px}
+#lab-head #projects {max-width:min(24vw,20rem)}
+#drawer-content input[type=checkbox] {flex:none}
+#drawer-content textarea {min-height:5em;resize:vertical}
+#drawer-content section {grid-template-columns:minmax(0,1fr)}
+#drawer-content .actions {min-width:0}
+#drawer-content .actions strong {overflow-wrap:anywhere}
+#dialog-risk:not([hidden]) {position:sticky;top:4rem;z-index:1}
+#lab-head a[aria-current] {text-underline-offset:.33em}
+#work .actions>label {min-width:0;max-width:100%}
+#work :where(select) {text-overflow:ellipsis}
+#work :where(pre,code) {overflow-wrap:anywhere}
+@media(max-width:520px) {
+  #lab-head #locale {width:67px}
+  #lab-head :is(select,button) {min-height:44px}
+  #lab-head #info {width:44px}
+  #lab-head #projects {max-width:none}
+}
+@media(max-width:440px) {
+  :root:is([data-lang=both],[data-lang=en]) #lab-head {flex-wrap:wrap}
+  :root:is([data-lang=both],[data-lang=en]) #small-labs {order:1;flex-basis:100%}
+  :root:is([data-lang=both],[data-lang=en]) #projects {max-width:calc(100% - 166px)}
+  :root[data-lang=both] #projects .project-long:first-child {display:inline}
+}
+@media(pointer:coarse) {
+  #work :is(select,button,summary,input[type=range]) {min-height:44px}
+  #work .rp-box button {min-width:40px}
+}
+@media print {
+  .rp-box,#work .rp-box {overflow:visible;max-height:none}
+  #work .rp-box table {white-space:normal;overflow-wrap:anywhere;font-size:10pt}
+  #work .rp-box th {position:static}
+  #work .rp-box button {display:inline;min-height:0;color:inherit;text-decoration:none}
+  #work .rp-box tr {break-inside:avoid}
+  #work .rp-box thead {display:table-header-group}
+}

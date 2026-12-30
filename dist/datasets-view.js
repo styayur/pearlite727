@@ -1,3 +1,4 @@
+import {entryURL} from './revision.js';
 import {registry,filterRecords,observations,labInput,citations} from './datasets.js';
 import {add,button,choose,link,fmt} from './research-ui.js';
 import {chart} from './research-plot.js';
@@ -77,7 +78,7 @@ export function mount(host,ctx){
     if(rows.length&&r.redistribute)button(actions,t('下载带出处的表格','Download cited data')+' · JSON',()=>download(id+'.json',JSON.stringify({registry:r,rows})));
     for(const format of ['bib','ris'])button(actions,format==='bib'?'BibTeX':'RIS',()=>download(id+'.'+format,citations(r,format)));
     if(r.download)link(actions,t('原始文件','Original file'),r.download);
-    link(actions,t('教材与验证','Methods and validation'),'./'+location.search+'#guide/validation');
+    link(actions,t('教材与验证','Methods and validation'),entryURL('./',ctx.lang,'guide/validation'));
   }
   refresh();
 }

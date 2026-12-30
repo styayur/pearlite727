@@ -25,13 +25,31 @@ function axis(values,log){
 }
 // Each sample is [x,y,optional source row]. Drawing can be decimated without
 // changing the input, tooltip, keyboard selection or quantitative analysis.
-export function chart(parent,{series,xlabel,ylabel,log=false,t,pick,domain,initial=0}){
+export function chart(parent,options){
   const root=add(parent,'figure',null,'rp');
+  // Reflow only when changing tick density. Keep the actual selection, not a
+  // transient mouse preview. The table owns the same stable show() handle.
+  let narrow=root.clientWidth>0&&root.clientWidth<500;
+  let plot=draw(root,options,narrow);
+  if(!plot)return;
+  const observer=new ResizeObserver(([entry])=>{
+    if(!root.isConnected){observer.disconnect();return}
+    const width=entry.contentRect.width;
+    if(!width||(width<500)===narrow)return;
+    narrow=width<500;
+    const focused=root.contains(document.activeElement);
+    root.replaceChildren();
+    plot=draw(root,{...options,initial:plot.pinned},narrow);
+    if(focused)root.querySelector('input').focus({preventScroll:true});
+  });
+  observer.observe(root);
+  return {show:(...args)=>plot.show(...args)};
+}
+function draw(root,{series,xlabel,ylabel,log=false,t,pick,domain,initial=0},narrow){
   const holder=add(root,'div'),legend=add(root,'figcaption');
   const all=series.flatMap(s=>s.points);
   if(!all.length)return;
   const X=axis(all.map(p=>p[0]),log),Y=axis(all.map(p=>p[1]),log);
-  const narrow=parent.clientWidth<500&&parent.clientWidth>0;
   const width=narrow?410:680,height=narrow?320:350,L=narrow?68:86,R=width-26,B=height-55,T=36;
   const px=x=>L+X.coord(x)*(R-L),py=y=>B-Y.coord(y)*(B-T);
   const svg=shape(holder,'svg',{viewBox:'0 0 '+width+' '+height,role:'img','aria-label':ylabel+' × '+xlabel});
@@ -95,5 +113,5 @@ export function chart(parent,{series,xlabel,ylabel,log=false,t,pick,domain,initi
   svg.onclick=e=>inspect(e,true);
   slider.oninput=()=>show(slider.valueAsNumber);
   show(Math.max(0,Math.min(initial,selectable.length-1)),false);
-  return {show};
+  return {show,get pinned(){return pinned}};
 }

@@ -39,3 +39,18 @@
  .db .db-grid{gap:14px}
 }
 .db .rp-box td button{min-height:26px;background:transparent;border:none;padding:0 4px;text-decoration:underline}
+@media(max-width:760px) {
+ .db aside {grid-template-columns:minmax(0,1fr) auto}
+ .db aside input[type=search] {text-overflow:ellipsis}
+ .db .db-meta {grid-template-columns:minmax(76px,26%) minmax(0,1fr)}
+ .db .db-pages {flex-wrap:wrap}
+ .db .db-pages span {font-variant-numeric:tabular-nums}
+}
+@media(max-width:560px) {
+ .db {gap:8px}
+ .db .db-title {gap:6px}
+ .db .db-detail {gap:8px}
+ .db .db-note {line-height:1.5}
+ .db .db-grid {padding-block:8px}
+ .db .db-pages button {padding-inline:6px}
+}

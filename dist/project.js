@@ -1,42 +1,63 @@
+import {pair} from './i18n.js';
 import {bytes,digest,openZip,text,zip} from './archive.js';
 
-const dbName='pearlite727.empiria',schema='pearlite-project/1',software='0.16.0';
-export const labs=['datasets','personal','metal','calibration','fields','reliability'];
-const models={datasets:'empiria-sources-1',personal:'personal-1',metal:'metallography-1',
-  calibration:'empiria-plan-1',fields:'fields-1',reliability:'marine-research-1'};
-const now=()=>new Date().toISOString();
-const limit=64*1024**2;
-const check=ok=>{if(!ok)throw Error('Invalid or unsupported experiment package')};
-export function fresh(title='Empiria'){
-  return {schema,software,id:crypto.randomUUID(),created:now(),updated:now(),title,records:{},notes:'',references:'',parent:null};
+import {schema,software,legacy,models,labs,fresh,branch,record,addExperiment,validate,hydrate,check,now,limit,serialize,encode} from './specimens.js';
+export {labs,fresh,branch,record,active,summary,addSpecimen,selectSpecimen,editSpecimen,
+  addExperiment,selectExperiment,moveExperiment,renameExperiment} from './specimens.js';
+
+const dbName='pearlite727.empiria';
+export async function capacity(project){
+  const size=bytes(serialize(project)).length;
+  let available=null;
+  try{
+    const {quota,usage}=await navigator.storage.estimate();
+    if(Number.isFinite(quota-usage))available=Math.max(0,quota-usage);
+  }catch{} // Private browsing may deny estimates. A write transaction is authoritative.
+  return {bytes:size,limit,available};
 }
-export function branch(project,title,linked=true){
-  return {...structuredClone(project),id:crypto.randomUUID(),parent:linked?project.id:null,title,created:now(),updated:now()};
-}
-export function record(project,key,state,options={}){
-  check(labs.includes(key)&&state?.model===models[key]);
-  const previous=project.records[key];
-  project.records[key]={id:previous?.id??crypto.randomUUID(),created:previous?.created??now(),
-    updated:now(),software,model:state.model,state,privateKeys:options.privateKeys??[]};
-  project.updated=now();
-}
-function validate(p){
-  check(p?.schema===schema&&p.software===software&&typeof p.id==='string'&&typeof p.title==='string'
-    &&typeof p.notes==='string'&&typeof p.references==='string'&&typeof p.updated==='string'
-    &&p.records&&typeof p.records==='object'&&!Array.isArray(p.records)&&typeof p.created==='string');
-  for(const [key,r] of Object.entries(p.records)){
-    check(labs.includes(key)&&r?.model===models[key]&&r.state?.model===r.model&&r.software===software&&typeof r.id==='string'&&r.state&&typeof r.state==='object'
-      &&!Array.isArray(r.state)&&Array.isArray(r.privateKeys)&&r.privateKeys.every(k=>typeof k==='string'));
+
+// Build the entire import in isolation. A failed or cancelled file cannot
+// replace a previous experiment or partially commit a batch.
+export async function importTables(p,files,{signal,progress=()=>{}}={}){
+  const inputs=Array.from(files);
+  check(inputs.length&&inputs.length<=120);
+  signal?.throwIfAborted();
+  const copy=hydrate(structuredClone(p));
+  const [{readTable},{guessHeader,numeric,replay,guessUnit},{setupFor,analyze}]=await Promise.all([
+    import('./tabular.js'),import('./personal-table.js'),import('./personal-model.js')]);
+  let budget=limit-bytes(encode(copy)).length;
+  for(const [i,file] of inputs.entries()){
+    try{
+      const {rows:raw,sha256,warnings,sheets}=await readTable(file,{signal,progress:v=>progress((i+v)/inputs.length)});
+      const header=guessHeader(raw),table=replay({raw,header}),{names}=table;
+      const columns=[];
+      for(const [i] of names.entries()){
+        if(table.rows.some(r=>numeric(r.cells[i])!==null))columns.push(i);
+        if(columns.length===2)break;
+      }
+      if(!columns.length)throw Error(pair('无有效读数','No numeric observations'));
+      if(columns.length===1)columns.unshift(-1);
+      const initial={...setupFor('measure',names,{repeats:false}),kind:'scatter',columns,
+        units:columns.map(c=>c===-1?'':guessUnit(names[c]))};
+      const result=analyze({...table,settings:initial});
+      if(!result.points.length)throw Error(pair('请逐表核对列','Check column mapping'));
+      const state={id:crypto.randomUUID(),created:now(),software,model:'personal-1',initial,header,
+        source:file.name,origin:'manual',sha256,warnings,sheetName:sheets[0]??'',decimal:'.',
+        parse:{encoding:'utf-8',delimiter:'',decimal:'.',sheet:0},raw,steps:[],cursor:0,report:{},
+        summary:{axes:result.axes,values:result.values,stats:result.stats,fit:result.fit,used:result.points.length,
+          invalid:result.invalid.length,excluded:result.excluded.length}};
+      addExperiment(copy,'personal',file.name.slice(0,120));
+      const e=record(copy,'personal',state,{staged:true,privateKeys:['raw','source','report','steps','sheetName']});
+      budget-=bytes(JSON.stringify(e)).length;
+      if(budget<0)throw RangeError('Project > 64 MiB');
+    }catch(error){
+      signal?.throwIfAborted();
+      throw Error(file.name+' · '+error.message);
+    }
   }
-  return p;
-}
-function encode(project){
-  const raw=JSON.stringify(validate(project),(_,v)=>{
-    if(typeof v==='number'&&!Number.isFinite(v))throw Error('Non-finite value');
-    return v;
-  });
-  if(bytes(raw).length>limit)throw Error('Project > 64 MiB');
-  return raw;
+  signal?.throwIfAborted();
+  encode(copy);
+  return copy;
 }
 async function transaction(mode,work){
   const db=await new Promise((resolve,reject)=>{
@@ -65,8 +86,8 @@ export const remove=(id,expected)=>transaction('readwrite',(index,data,abort)=>{
   };
 });
 export async function persist(project,expected){
+  const {id,title,updated}=project;
   const raw=encode(project),hash=await digest(raw);
-  const {id,title,updated}=JSON.parse(raw);
   // Hashing is asynchronous. Check before opening the write transaction,
   // then compare the complete row inside it before rotating the backup.
   const current=expected==null?null:await transaction('readonly',(_,data)=>data.get(id));
@@ -87,7 +108,9 @@ export async function persist(project,expected){
 async function read(id){
   const row=await transaction('readonly',(_,data)=>data.get(id));
   check(row&&row.hash===await digest(row.raw));
-  return {project:validate(JSON.parse(row.raw)),hash:row.hash};
+  const project=hydrate(JSON.parse(row.raw));
+  check(project.id===id.replace(/-previous$/,''));
+  return {project,hash:row.hash};
 }
 export async function restore(id,previous=false){
   if(!previous)try{return await read(id)}catch{}
@@ -122,16 +145,46 @@ async function verifyObservations(state){
 }
 const methods={datasets:'EXPERIMENTAL-DATA',personal:'LABORATORY',calibration:'CALIBRATION',
   metal:'METALLOGRAPHY',fields:'COMPUTATIONAL-MATERIALS',reliability:'MARINE-ENGINEERING'};
-export async function pack(original,{raw=false,metadata=false,annotations=false,figure}={}){
-  const p=JSON.parse(encode(original)),omissions=[];
-  if(!metadata){p.title='Empiria';p.notes='';p.references='';p.parent=null}
-  const files={},records={},credits=new Set();
-  for(const [key,r] of Object.entries(p.records)){
+// Keep the current specimen's active paths (e.g. processed/metal.json)
+// stable for the independent Python readers. Every other record gets a
+// numbered slot. No filename is derived from a specimen code or user input.
+function slots(p){
+  const out=[];
+  for(const s of p.specimens)for(const e of s.experiments)if(e.record){
+    const current=p.specimen===s.id&&s.active[e.key]===e.id;
+    const slot=current?e.key:e.key+'-'+(out.length+1);
+    out.push({s,e,key:e.key,slot});
+  }
+  return out;
+}
+function output(state){
+  return state.output??state.outputs??state.results??state.groups??state.summary??state.records??null;
+}
+export async function pack(original,{raw=false,metadata=false,annotations=false,figure,specimen}={}){
+  let scope=original;
+  if(specimen!=null){
+    check(!figure||specimen===original.specimen);
+    scope={...original,specimen,specimens:original.specimens.filter(s=>s.id===specimen),
+      notes:'',references:''};
+  }
+  const p=JSON.parse(encode(scope)),omissions=[];
+  if(!metadata){
+    p.title='Empiria';p.notes='';p.references='';p.parent=null;
+    for(const [n,s] of p.specimens.entries()){
+      s.code='S'+String(n+1).padStart(2,'0');
+      s.status=s.treatment=s.tags='';
+      for(const e of s.experiments)e.title='';
+    }
+  }
+  const files={},records={},credits=new Set(),sections=[];
+  for(const {s,e,key,slot} of slots(p)){
+    const r=e.record;
+    e.record=slot;
     const state=r.state,credit=await citation(key,state);
     if(credit)credits.add(credit);
     credits.add('https://github.com/styayur/pearlite727/blob/v'+software+'/docs/'+methods[key]+'.md');
-    if(key==='personal')await verifyObservations(state);
-    const omit=k=>{if(Object.hasOwn(state,k)){omissions.push(key+'/'+k);delete state[k]}};
+    if(key==='personal'&&!r.incomplete)await verifyObservations(state);
+    const omit=k=>{if(Object.hasOwn(state,k)){omissions.push(slot+'/'+k);delete state[k]}};
     if(!metadata)for(const k of new Set([...r.privateKeys,'metadata','notes','source','report','workpiece'])){
       if(!['images','raw','steps','initial','outputs'].includes(k))omit(k);
     }
@@ -140,15 +193,16 @@ export async function pack(original,{raw=false,metadata=false,annotations=false,
         if(settings){settings.title='';settings.annotation=''}
       }
       state.report={};state.source=credit??'';state.sheetName='';
+      if(state.summary)delete state.summary.axes;
     }
     if(key==='personal'&&!raw){omit('raw');omit('steps')}
     if(key==='metal'){
       if(!raw)omit('images');
       if(!annotations){
-        if(raw&&state.images){
+        if(raw&&state.images&&state.fields){
           state.fields=state.fields.filter(f=>state.images[f.id]).map(({id,source,sha256,type,width,height})=>
             ({id,source,sha256,type,width,height,history:[],cursor:0,analysis:null}));
-          omissions.push('metal/annotations');
+          omissions.push(slot+'/annotations');
         }else omit('fields');
         omit('metadata');
       }
@@ -156,26 +210,26 @@ export async function pack(original,{raw=false,metadata=false,annotations=false,
     const originalData=key==='metal'?'images':key==='personal'?'raw':null;
     let dataFile=null;
     if(originalData&&state[originalData]!=null){
-      dataFile='data/'+key+'.json';
+      dataFile='data/'+slot+'.json';
       files[dataFile]=JSON.stringify(state[originalData]);delete state[originalData];
     }
-    const stateFile='processed/'+key+'.json';
+    const stateFile='processed/'+slot+'.json',result='results/'+slot+'.json';
     files[stateFile]=JSON.stringify(state);
-    const outputs=state.output??state.outputs??state.results??state.groups??state.summary??state.records??null;
-    files['results/'+key+'.json']=pretty(outputs);
+    files[result]=pretty(output(state));
     const info={method:'docs/'+methods[key]+'.md',sourceSha256:state.sha256??null,
       level:key==='calibration'?'L3 fit / L2 exploration':key==='datasets'?'observations':
         key==='reliability'||key==='fields'?'L1 / L2 by output':'L2 arithmetic',
-      bounds:'See method and results/'+key+'.json',license:state.license??'Input rights remain with the source'};
-    records[key]={...r,...info,state:undefined,stateFile,dataFile,dataSha256:dataFile?await digest(files[dataFile]):null};
+      bounds:'See method and '+result,license:state.license??'Input rights remain with the source'};
+    records[slot]={...r,...info,state:undefined,stateFile,dataFile,
+      dataSha256:dataFile?await digest(files[dataFile]):null};
+    sections.push('## '+clean(s.code)+' · '+key+' · '+clean(e.title)+' · '+r.model+'\n\n'+
+      r.id+' · '+r.created+' · '+info.level+'\n\n'+info.method+' · [Results]('+result+') · [Inputs]('+stateFile+')');
   }
-  files['manifest.json']=pretty({...p,records,omissions,format:'empiria-zip/1',dataset:'episteme-data-1',metadata,raw,annotations});
+  files['manifest.json']=pretty({...p,records,omissions,format:'empiria-zip/2',dataset:'episteme-data-1',metadata,raw,annotations});
   files['models/versions.json']=pretty(Object.fromEntries(Object.entries(records).map(([k,r])=>[k,r.model])));
   files['references/sources.txt']=[...credits,p.references,'Pearlite727 v'+software+' · https://github.com/styayur/pearlite727',
     'Data terms and credit · LICENSING.md · docs/EXPERIMENTAL-DATA.md'].join('\n');
-  files['report.md']='# '+clean(p.title)+'\n\n'+clean(p.notes)+'\n\n'+Object.entries(records).map(([key,r])=>
-    '## '+key+' · '+r.model+'\n\n'+r.id+' · '+r.created+' · '+r.level+'\n\n'+
-    r.method+' · [Results](results/'+key+'.json) · [Inputs]('+r.stateFile+')').join('\n\n')+'\n';
+  files['report.md']='# '+clean(p.title)+'\n\n'+clean(p.notes)+'\n\n'+sections.join('\n\n')+'\n';
   if(figure)files['figures/view.png']=figure;
   files['README.md']='Open research.html in Pearlite727 v'+software+' and import this ZIP. Select an experiment to recompute.\n'+
     ['在项目菜单导入，选择实验重算。省略原始数据或标注时仅可复查保留的结果，参见 manifest.json。','See manifest.json for omissions that limit recalculation.'].join('\n')+'\n'+
@@ -183,17 +237,56 @@ export async function pack(original,{raw=false,metadata=false,annotations=false,
   files.SHA256SUMS=(await Promise.all(Object.entries(files).map(async ([k,v])=>(await digest(v))+'  '+k))).join('\n')+'\n';
   return zip(files);
 }
-export async function unpack(blob){
+
+async function validateState(key,state,m){
+  if(key==='personal'){
+    check(m.raw&&Array.isArray(state.raw)&&[legacy,software].includes(state.software));
+    const {endpoint}=await import('./personal-view.js');
+    await verifyObservations(state);endpoint(state);
+  }
+  if(key==='metal'){
+    const {validateProject}=await import('./metal-model.js');
+    validateProject(state);
+    check(m.annotations||state.fields.every(f=>!f.history.length&&!f.analysis));
+    for(const [id,value] of Object.entries(state.images??{})){
+      const f=state.fields.find(row=>row.id===id);
+      const raw=atob(value),bytes=new Uint8Array(raw.length);
+      for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+      check(await digest(bytes)===f.sha256);
+    }
+  }
+  if(key==='fields'){
+    const {resume}=await import('./fields-transport.js');
+    check(state.records&&Object.hasOwn(state.records,state.kind));
+    for(const [kind,row] of Object.entries(state.records)){
+      if(kind==='equilibrium'){
+        const {envelope,equilibriumAt}=await import('./fields-equilibrium.js');
+        equilibriumAt(envelope(row.parameters),row.parameters.x);
+      }else{
+        const s=resume(row.checkpoint);
+        check(s.kind===kind&&Array.isArray(row.trace)&&row.trace.length<=300&&
+          row.trace.every(r=>Array.isArray(r)&&r.length===2&&r.every(Number.isFinite)&&r[0]>=0&&r[0]<=s.time));
+        if(row.reference)check(resume(row.reference).kind===kind);
+      }
+    }
+  }
+  if(key==='reliability'){
+    const {initialize}=await import('./reliability-view.js');
+    initialize({state});
+  }
+}
+export async function unpack(blob,{signal,progress=()=>{}}={}){
   check(blob.size<=96*1024**2);
-  const archive=openZip(new Uint8Array(await blob.arrayBuffer()),{entries:64});
+  signal?.throwIfAborted();
+  const archive=openZip(new Uint8Array(await blob.arrayBuffer()),{entries:368,signal});
   const files=new Map();
-  for(const line of text(await archive.read('SHA256SUMS',8192)).trimEnd().split('\n')){
-    const m=line.match(/^([0-9a-f]{64})  ([\w./-]+)$/);
-    check(m&&/^(?:manifest\.json|models\/versions\.json|references\/sources\.txt|(?:report|README)\.md|figures\/view\.png|(?:data|processed|results)\/[a-z]+\.json)$/.test(m[2]));
-    check(m&&!files.has(m[2])&&m[2]!=='SHA256SUMS');
-    const body=await archive.read(m[2],limit);
-    check(await digest(body)===m[1]);
-    files.set(m[2],body);
+  for(const line of text(await archive.read('SHA256SUMS',65536)).trimEnd().split('\n')){
+    const match=line.match(/^([0-9a-f]{64})  ([\w./-]+)$/);
+    check(match&&!files.has(match[2])&&match[2]!=='SHA256SUMS');
+    const body=await archive.read(match[2],limit);
+    check(await digest(body)===match[1]);
+    files.set(match[2],body);
+    progress(files.size/archive.names.length*.5);
   }
   check(files.size===archive.names.length-1);
   function parse(name){
@@ -203,77 +296,64 @@ export async function unpack(blob){
       check(typeof v!=='number'||Number.isFinite(v));return v;
     });
   }
-  const m=parse('manifest.json');
-  check(m.format==='empiria-zip/1'&&m.dataset==='episteme-data-1'&&Array.isArray(m.omissions));
-  check(m.software===software&&m.schema===schema&&m.records&&typeof m.records==='object'&&!Array.isArray(m.records));
-  check([m.raw,m.metadata,m.annotations].every(b=>typeof b==='boolean'));
-  for(const file of files.keys()){
-    if(file.endsWith('.json')&&!['manifest.json','models/versions.json'].includes(file)){
-      const [dir,key]=file.slice(0,-5).split('/');
-      check(Object.hasOwn(m.records,key)&&labs.includes(key));
-      if(dir==='data')check(m.raw&&m.records[key].dataFile===file);
-      if(dir==='results')parse(file);
-    }
-  }
+  const m=parse('manifest.json'),old=m.format==='empiria-zip/1';
+  check(old?m.software===legacy&&m.schema==='pearlite-project/1':
+    m.format==='empiria-zip/2'&&m.software===software&&m.schema===schema);
+  check(m.dataset==='episteme-data-1'&&Array.isArray(m.omissions)&&m.records&&
+    typeof m.records==='object'&&!Array.isArray(m.records)&&[m.raw,m.metadata,m.annotations].every(b=>typeof b==='boolean'));
   const versions=parse('models/versions.json');
-  check(Object.keys(versions).length===Object.keys(m.records).length);
   const p={schema,software,id:m.id,title:m.title,updated:m.updated,created:m.created,
-    references:m.references,notes:m.notes,records:{}},incomplete=[];
-  for(const [key,r] of Object.entries(m.records)){
-    check(labs.includes(key)&&r.stateFile==='processed/'+key+'.json');
-    const state=parse(r.stateFile);
-    check(versions[key]===models[key]&&r.software===software&&r.model===versions[key]&&state.model===r.model);
+    references:m.references,notes:m.notes,parent:m.parent,specimens:[],specimen:m.specimen};
+  if(old){
+    const s=fresh().specimens[0];
+    p.specimens=[s];p.specimen=s.id;
+    for(const key of Object.keys(m.records))addExperiment(p,key).record=key;
+    p.updated=m.updated;
+  }else{
+    check(Array.isArray(m.specimens)&&m.specimens.length<=120);
+    p.specimens=m.specimens.map(({id,code,status,tags,treatment,parent,active,experiments})=>{
+      check(Array.isArray(experiments)&&experiments.length<=120);
+      return {id,code,status,tags,treatment,parent,active,
+        experiments:experiments.map(({id,key,parent,title,record})=>({id,key,parent,title,record}))};
+    });
+  }
+  const refs=slots(p),incomplete=[];
+  check(refs.length<=120&&Object.keys(m.records).length===refs.length&&Object.keys(versions).length===refs.length);
+  const expected=new Set(['manifest.json','models/versions.json','references/sources.txt','report.md','README.md']);
+  if(files.has('figures/view.png'))expected.add('figures/view.png');
+  let done=0;
+  for(const {e,key,slot} of refs){
+    signal?.throwIfAborted();
+    const r=m.records[slot],result='results/'+slot+'.json';
+    check(labs.includes(key)&&e.record===slot&&r?.stateFile==='processed/'+slot+'.json');
+    expected.add(r.stateFile);expected.add(result);
+    const state=parse(r.stateFile),outputs=parse(result);
+    check(JSON.stringify(output(state))===JSON.stringify(outputs));
+    check(versions[slot]===models[key]&&(!old||r.software===legacy)&&r.model===versions[slot]&&state.model===r.model);
     await citation(key,state);
-    check(files.has('results/'+key+'.json')&&!Object.hasOwn(state,key==='metal'?'images':'raw'));
+    check(!Object.hasOwn(state,'images')&&!Object.hasOwn(state,'raw'));
     if(r.dataFile){
-      check(m.raw&&['personal','metal'].includes(key)&&r.dataFile==='data/'+key+'.json'&&files.has(r.dataFile)&&
+      check(m.raw&&['personal','metal'].includes(key)&&r.dataFile==='data/'+slot+'.json'&&files.has(r.dataFile)&&
         r.dataSha256===await digest(files.get(r.dataFile)));
+      expected.add(r.dataFile);
       state[key==='metal'?'images':'raw']=parse(r.dataFile);
     }
+    e.record={id:r.id,parent:r.parent??null,software:r.software,model:r.model,privateKeys:r.privateKeys,
+      created:r.created,updated:r.updated,state};
     if((key==='personal'&&!state.raw)||(key==='metal'&&!state.fields)){
-      incomplete.push(key);continue;
+      incomplete.push(slot);
+      e.record.incomplete=true;
+      const {origin,catalogue,sha256,license}=state;
+      e.record.state={model:r.model,summary:outputs,origin,catalogue,sha256,license};
+    }else{
+      await validateState(key,state,m);
     }
-    if(key==='personal'){
-      check(m.raw&&Array.isArray(state.raw)&&state.software===software);
-      const {endpoint}=await import('./personal-view.js');
-      await verifyObservations(state);endpoint(state);
-    }
-    if(key==='metal'){
-      const {validateProject}=await import('./metal-model.js');
-      validateProject(state);
-      check(m.annotations||state.fields.every(f=>!f.history.length&&!f.analysis));
-      for(const [id,value] of Object.entries(state.images??{})){
-        const f=state.fields.find(row=>row.id===id);
-        const raw=atob(value),bytes=new Uint8Array(raw.length);
-        for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
-        check(await digest(bytes)===f.sha256);
-      }
-    }
-    if(key==='fields'){
-      const {resume}=await import('./fields-transport.js');
-      check(state.records&&Object.hasOwn(state.records,state.kind));
-      for(const [kind,row] of Object.entries(state.records)){
-        if(kind==='equilibrium'){
-          const {envelope,equilibriumAt}=await import('./fields-equilibrium.js');
-          equilibriumAt(envelope(row.parameters),row.parameters.x);
-        }else{
-          const s=resume(row.checkpoint);
-          check(s.kind===kind&&Array.isArray(row.trace)&&row.trace.length<=300&&
-            row.trace.every(r=>Array.isArray(r)&&r.length===2&&r.every(Number.isFinite)&&r[0]>=0&&r[0]<=s.time));
-          if(row.reference)check(resume(row.reference).kind===kind);
-        }
-      }
-    }
-    if(key==='reliability'){
-      const {initialize}=await import('./reliability-view.js');
-      initialize({state});
-    }
-    p.records[key]={id:r.id,software,model:r.model,privateKeys:r.privateKeys,created:r.created,updated:r.updated,state};
+    progress(.5+.5*++done/refs.length);
   }
-  validate(p);
-  const result=branch(p,p.title);
-  if(incomplete.length)result.notes+='\n'+incomplete.map(k=>k+' · '+pretty(parse('results/'+k+'.json'))).join('\n');
-  encode(result);
+  check(files.size===expected.size&&[...expected].every(k=>files.has(k)));
+  signal?.throwIfAborted();
+  const result=branch(validate(p),p.title);
+  encode(result);progress(1);
   return {project:result,incomplete};
 }
 

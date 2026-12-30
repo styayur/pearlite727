@@ -89,3 +89,34 @@
   .mt-bar,.mt-tabs,.mt-controls,.mt-tip,.mt-panel label{display:none}
   .mt-image {height:420px}
 }
+
+/* Give the file name, tool and image independent space. Put exports
+   and destructive commands below the image on phones. */
+.mt-bar .mt-other {display:contents}
+.mt-controls label {min-width:0}
+.mt-bar select,.mt-controls select {text-overflow:ellipsis}
+@media screen and (max-width:680px) {
+  .mt-lab {display:grid;grid-template-columns:minmax(0,1fr)}
+  .mt-bar {display:contents}
+  .mt-main {display:contents}
+  .mt-lab .mt-bar select {width:calc(100% - 16px);margin:6px 8px 0;grid-row:1}
+  .mt-bar .mt-other {display:flex;flex-wrap:wrap;gap:5px;order:1;padding:6px 8px}
+  .mt-inspector {order:2}
+  .mt-controls {gap:4px}
+  .mt-lab .mt-controls button {padding-inline:6px}
+  .mt-controls label {flex:1 1 100%;font-size:14px;gap:6px}
+  .mt-controls select {max-width:none;flex:1}
+  .mt-readout {font-size:13px}
+  .mt-viewer {margin-top:6px}
+  .mt-inspector .mt-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media screen and (min-width:861px) {
+  body:has(.mt-lab) {display:flex;flex-direction:column;height:100dvh}
+  body:has(.mt-lab)>* {flex:none}
+  body:has(.mt-lab) #work {flex:1;min-height:530px}
+  #work [data-lab=metal],#work .mt-lab {height:100%}
+}
+@media screen and (max-width:470px) {
+  .mt-controls :is([data-metal=back],[data-metal=undo],[data-metal=redo]) {flex:1 1 28%;text-wrap:balance}
+  .mt-controls :is([data-metal=fit],[data-metal=actual],[data-metal=in],[data-metal=out]) {flex:auto}
+}

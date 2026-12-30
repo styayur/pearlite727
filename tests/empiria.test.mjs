@@ -126,7 +126,7 @@ test('refuse tampered entries, incompatible versions, extra scripts and altered 
     const lines=await Promise.all(Object.keys(v).map(async k=>await digest(v[k])+'  '+k));
     await assert.rejects(unpack(zip({...v,SHA256SUMS:lines.join('\n')+'\n'})));
   }
-  await changed('manifest.json',parts['manifest.json'].replace('0.16.0','0.16.1'));
+  await changed('manifest.json',parts['manifest.json'].replace('0.16.1','0.17.0'));
   await changed('models/versions.json','{}');
   await changed('processed/datasets.json',parts['processed/datasets.json'].replace(r.sha256,'a'.repeat(64)));
   await changed('untrusted.js','throw Error()');

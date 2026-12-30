@@ -82,17 +82,22 @@ function apply() {
   localize(document.querySelector('title'));
   document.dispatchEvent(new Event('pearlite-language'));
 }
+const compactLanguage=()=>matchMedia('(max-width:760px)').matches?'中 / EN':'中英对照 / Bilingual';
 export function languageControl() {
   const menu=document.createElement('select');
   menu.dataset.language='';
   menu.setAttribute('aria-label','语言 / Language');
-  for(const [i,name] of ['简体中文','English',matchMedia('(max-width:480px)').matches?'中 / EN':'中英对照 / Bilingual'].entries())
+  for(const [i,name] of ['简体中文','English',compactLanguage()].entries())
     menu.add(new Option(name,modes[i]));
   menu.value=mode;
   menu.onchange=()=>setLanguage(menu.value);
   return menu;
 }
 export function installLanguage() {
+  // One listener for connected menus, including restored handbook views.
+  matchMedia('(max-width:760px)').addEventListener('change',()=>{
+    for(const item of document.querySelectorAll('select[data-language] option[value=bi]'))item.text=compactLanguage();
+  });
   let saved;
   try{saved=localStorage.getItem(key)}catch{}
   mode=language(new URL(location.href).searchParams.get('lang'),saved);

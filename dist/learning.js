@@ -1,3 +1,4 @@
+import {entryURL} from './revision.js';
 import {label,pair,mode as locale} from './i18n.js';
 
 const modeKey='pearlite727.learning';
@@ -46,9 +47,11 @@ export function installLearning(open) {
   info.setAttribute('aria-label','使用说明与版本');
   info.onclick=()=>visit('boundaries',info);
   document.body.append(info);
+  const compact=matchMedia('(max-width:480px)');
+  compact.addEventListener('change',refresh);
   function refresh() {
     document.documentElement.dataset.learning=mode;
-    lab.href='./research.html?lang='+locale+'#datasets';
+    lab.href=entryURL('./research.html',locale,'datasets');
     lab.textContent=pair('实验室','Lab',true);
     if(source)source.textContent=label('源码',true);
     nav.setAttribute('aria-label',label("学习路径"));
@@ -56,7 +59,7 @@ export function installLearning(open) {
     select.replaceChildren(...Object.entries(modes).map(([key,name])=>new Option(label(name,true),key)));
     select.value=mode;
     launch.textContent=label(({discovery:"从这里开始",laboratory:"选实验",sandbox:"手册"})[mode],true);
-    if(matchMedia('(max-width:480px)').matches)launch.textContent=label(
+    if(compact.matches)launch.textContent=label(
       ({discovery:"开始",laboratory:"选实验",sandbox:"手册"})[mode],true);
     tip.hidden=!!seen||mode!=='discovery';
     tip.textContent=label("初次见面？试着把钢冷却一度，看看里面多了什么。");

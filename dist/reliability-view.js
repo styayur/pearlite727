@@ -1,3 +1,4 @@
+import {entryURL} from './revision.js';
 import {cases,setup,calculate,inputs,choices,subjects,levels,transferRows,version,safety,references} from './reliability-model.js';
 import {drawing} from './marine-drawing.js';
 import {add,button,choose,fmt,link} from './research-ui.js';
@@ -80,11 +81,25 @@ function workpieceView(root,{t},p){
     const action=String(e?.action??'—');add(log,'li',t(action,english(action)));
   }
 }
+// Keep the native list, keyboard behaviour and accessible name. In bilingual
+// mode its closed value can take two lines, leaving room for the single arrow.
+function componentChoice(parent,title,options,value,change){
+  const menu=choose(parent,title,options,value,change);
+  const wrap=add(menu.parentNode,'span',null,'rel-choice');
+  wrap.append(menu);
+  const text=add(wrap,'span');
+  text.setAttribute('aria-hidden','true');
+  const show=()=>{text.textContent=menu.selectedOptions[0]?.text??''};
+  menu.addEventListener('input',show);
+  menu.addEventListener('change',show);
+  show();
+  return menu;
+}
 export function mount(host,ctx){
   const {t,go}=ctx,st=initialize(ctx),tr=a=>t(...a);
   const root=add(host,'section',null,'rel');
   const header=add(root,'div',null,'rel-header');
-  const select=choose(header,t('零件','Component'),cases.map((c,i)=>[c.id,'M'+(i+1)+' · '+tr(c.name)]),st.id,v=>{st.id=v;render()});
+  const select=componentChoice(header,t('零件','Component'),cases.map((c,i)=>[c.id,'M'+(i+1)+' · '+tr(c.name)]),st.id,v=>{st.id=v;render()});
   select.id='reliability-case';
   const actions=add(header,'div',null,'actions');
   const action=(parent,key,label,fn,cls)=>{
@@ -102,7 +117,7 @@ export function mount(host,ctx){
     if(study.ref)action(actions,'restore',t('恢复对照','Restore'),()=>{study.params={...study.ref};rerender('pin')});
     action(actions,'reset',t('复位工况','Reset trial'),()=>{study.params=setup(id);rerender('reset')});
     const report=action(actions,'report',t('导出报告','Export report')+' · JSON',()=>{
-      const report={software:'0.16.0',model:version,created:new Date().toISOString(),id,name:c.name,safety,
+      const report={software:'0.16.1',model:version,created:new Date().toISOString(),id,name:c.name,safety,
         origin:{conditions:'Classroom assumptions',workpiece:'Simulated history only, excluded from calculations',
           curves:'S–N and activation energy are assumptions. No fitting to the linked datasets.',
           bore:id==='liner'?choices.origin[p.origin]:null,servicePrediction:null},
@@ -139,7 +154,7 @@ export function mount(host,ctx){
         const labels={process:['工艺','Process'],environment:['服役线索','Service'],water:['密封状态','Exposure'],
           alloy:['材料','Alloy'],origin:['读数来源','Source']};
         const options=common.includes(key)?c[key].map(row=>row[0]):choices[key==='alloy'?id:key];
-        const v=choose(parent,tr(labels[key]),options.map((name,i)=>[i,tr(name)]),p[key],()=>update());
+        const v=componentChoice(parent,tr(labels[key]),options.map((name,i)=>[i,tr(name)]),p[key],()=>update());
         v.dataset.rel=key;controls.set(key,v);return;
       }
       const [zh,en,unit,min,max,step]=inputs[key];
@@ -195,8 +210,8 @@ export function mount(host,ctx){
     add(papers,'p',t('数据用于对照试验方法与适用范围。材料、环境和几何不同，不能直接代入实物。','The data illustrate methods and limits. Materials, environments and geometry differ from the component.'));
     add(papers,'p',refs.dataset.material+' · '+tr(refs.dataset.condition)+' · '+tr(refs.dataset.limitations));
     add(papers,'p',refs.knowledge+' · '+refs.source);
-    link(papers,t('原专题与机理','Original study'),'./'+location.search+'#guide/marine');
-    link(papers,t('按身份查询知识图谱','Look up IDs in knowledge index'),'./'+location.search+'#guide/validation');
+    link(papers,t('原专题与机理','Original study'),entryURL('./',ctx.lang,'guide/marine'));
+    link(papers,t('按身份查询知识图谱','Look up IDs in knowledge index'),entryURL('./',ctx.lang,'guide/validation'));
     for(const paper of refs.papers)link(papers,paper.title,paper.url);
     link(papers,refs.dataset.title+' · '+refs.dataset.material,refs.dataset.url);
     const route=(key,title,target,payload)=>action(links,key,title,()=>go(target,typeof payload==='function'?payload():payload));

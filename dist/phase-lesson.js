@@ -115,7 +115,7 @@ function section(canvas,phases,pearlite,reaction) {
 
 export function mapLesson(host,graph,choose) {
   const bar=element(host,'div','','pg-controls pd-index');
-  graph.before(bar);
+  graph.after(bar);
   const options=element(bar,'select');
   const scene=element(bar,'select');
   const panel=element(host,'div','','pd-model');

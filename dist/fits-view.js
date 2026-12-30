@@ -2,7 +2,8 @@ import {fit,chain} from './metrology.js';
 import {mountLab,choice,slider,slot,status,drawing,circle,line,fmt,tr,row,link} from './lab-kit.js';
 import {chartProbe} from './chart-probe.js';
 import {say} from './phase-dictionary.js';
-export const fits={clearance:"间隙配合",transition:"过渡配合",interference:"过盈配合"};
+import {fits} from './measurement-labels.js';
+export {fits};
 const grades=[6,7,8].map(g=>[g,'IT'+g]);
 const green='#316451',brown='#9c4f29';
 

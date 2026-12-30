@@ -11,7 +11,7 @@ root=Path(sys.argv[2])
 root.mkdir(exist_ok=True,parents=True)
 axe=sys.argv[3]
 cases=[(1920,1080,'zh'),(1536,864,'en'),(1366,768,'zh'),(1280,720,'en'),
-       (1024,768,'bi'),(768,1024,'zh'),(390,844,'en'),(360,800,'bi'),(320,700,'zh')]
+       (1024,768,'bi'),(768,1024,'zh'),(430,932,'bi'),(390,844,'en'),(360,800,'bi'),(320,700,'zh')]
 labs=['datasets','personal','calibration','metal','fields','reliability']
 rows=[];errors=[]
 
