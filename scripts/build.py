@@ -32,7 +32,8 @@ versions = json.loads(subprocess.check_output([
     "import {modelVersion} from './dist/workshop.js';"
     "console.log(JSON.stringify({materialVersion, modelVersion, phaseDataset:CONST.DATASET}));",
 ], cwd=root, text=True))
-metadata = {'version': version, 'commit': revision, 'modified': modified, **versions}
+metadata = {'version': version, 'commit': revision, 'modified': modified, **versions,
+            'evidenceDataset': json.loads((root / 'dist/evidence-data.json').read_bytes())['version']}
 instructions = f"""珠熹727 v{version} · 运行说明
 
 在线试玩 https://styayur.github.io/pearlite727/
@@ -75,7 +76,22 @@ for path in sorted(files):
     if path.endswith(('.html', '.js', '.css')):
         files[path] = re.sub(rb'((?:\./)?[\w/-]+\.css)(?=["\'])',
                              rb'\1?rev=' + revision.encode(), files[path])
-mapping = json.dumps({'imports': imports}, separators=(',', ':')).encode()
+# Some engines cache a failed dependency even when its parent is retried.
+# Give the retry graph one alternate URL for lesson-local imports only.
+# Shared runtime modules (notably language, guide and workshop) keep identity.
+local = ('marine', 'crystal', 'diffusion', 'grains', 'microstructure-', 'validation-',
+         'evidence', 'episteme-research', 'thermodynamics', 'lab-plot', 'lab-ui',
+         'textbook-', 'guide-atlas-', 'continuity-report', 'continuity-terms',
+         'continuity-research', 'continuity-panels', 'continuity-section')
+scopes = {}
+for path in sorted(files):
+    if not path.endswith('.js') or not path.startswith(local + ('knowledge-map', 'guide-atlas.', 'continuity-view')):
+        continue
+    deps = re.findall(rb'''from\s*['"](\./[\w-]+\.(?:js|json))['"]''', files[path])
+    links = {d.decode(): imports[d.decode() + '?retry'] for d in deps if d.decode()[2:].startswith(local)}
+    if links:
+        scopes[imports['./' + path + '?retry']] = links
+mapping = json.dumps({'imports': imports, 'scopes': scopes}, separators=(',', ':')).encode()
 for page in ('index.html', 'guide.html'):
     marker = b'<script type="module"'
     if files[page].count(marker) != 1:

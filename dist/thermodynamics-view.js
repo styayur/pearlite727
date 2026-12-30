@@ -44,7 +44,7 @@ export function mount(host,{snapshot}) {
     }
     controls={};
     for(const [key,name,units,step] of [
-      ['x',tr('总成分 xᵦ','Overall xᵦ'),'mol/mol',.001],
+      ['x',tr('总成分 xB','Overall xB'),'mol/mol',.001],
       ['T',tr('温度 T','Temperature T'),'K',1],
       ['omega',tr('相互作用 Ω','Interaction Ω'),'kJ/mol',.1]]){
       const scale=key==='omega'?1000:1;
@@ -63,10 +63,10 @@ export function mount(host,{snapshot}) {
       'Drag on the left for composition or on the right for composition and temperature. The fields and sliders offer the same controls. Circles mark the sample, squares the contacts.'));
     const ideal=button('理想溶液','Ideal',()=>set({omega:0}));
     const regular=button('正规溶液','Regular',()=>set({omega:24000}));
-    button('保存对照','Keep reference',()=>{stored.pin(model);comparisonText()});
+    const keep=button('保存对照','Keep reference',()=>{stored.pin(model);comparisonText()});
     const drop=button('清除对照','Clear reference',()=>{stored.clear();comparisonText()});
     button('复位','Reset',()=>set(initial));
-    button('下载曲线','Download CSV',()=>{
+    const download=button('下载曲线','Download CSV',()=>{
       const {T,omega,x}=model;
       const table=['xB_mol_per_mol,T_K,Omega_J_per_mol,Gmix_J_per_mol,Geq_J_per_mol,binodal_K,spinodal_K'];
       for(const u of [...new Set([...grid,x])].sort((a,b)=>a-b)){
@@ -75,6 +75,10 @@ export function mount(host,{snapshot}) {
       }
       saveFile('regular-solution-model.csv',table.join('\r\n'),'text/csv');
     });
+    function validate(){
+      keep.disabled=download.disabled=!!rail.querySelector('[aria-invalid=true]');
+    }
+    rail.addEventListener('input',validate);
     const study=el('details');
     study.append(el('summary',tr('由一条公切线构造相图','Build the diagram from the common tangent')),
       el('p',formula,'td-equation'),
@@ -107,11 +111,12 @@ export function mount(host,{snapshot}) {
     }
     function refresh(){
       const r=equilibrium(model),{x,T,omega,gap:g,curve:c}=r;
+      validate();
       ideal.setAttribute('aria-pressed',String(!omega));
       regular.setAttribute('aria-pressed',String(omega===24000));
       summary.replaceChildren(el('strong',r.phases.length===2?tr('两相平衡','Two phases'):tr('单相平衡','One phase')),
         el('span',pair(...states[r.regime])));
-      const ticks=[0,.25,.5,.75,1],xlabel='xᵦ · mol/mol';
+      const ticks=[0,.25,.5,.75,1],xlabel='xB · mol/mol';
       const kg=y=>unit(y,'J/mol','kJ/mol');
       const sample=u=>kg(freeEnergy(u,T,omega));
       if(omega!==lastOmega||T!==lastT){
@@ -120,7 +125,8 @@ export function mount(host,{snapshot}) {
         const series=[{name:tr('均匀态','Homogeneous'),data}];
         if(g.contacts)series.push({name:tr('公切线','Tangent'),style:'aux',data:g.contacts.map(u=>[u,kg(g.G)])});
         left.draw({x:[0,1],y:[a,b],xticks:ticks,yticks:[a,(a+b)/2,b],xlabel,ylabel:'ΔGₘ · kJ/mol',series,
-          preview:u=>'x = '+fmt(u)+' · G = '+fmt(sample(u))+' kJ/mol'});
+          preview:u=>'x = '+fmt(u)+' · Ghom = '+fmt(sample(u))+
+            ' · Geq = '+fmt(kg(equilibrium({x:u,T,omega}).G))+' kJ/mol'});
       }
       if(omega!==lastOmega){
         const series=[];
@@ -129,7 +135,12 @@ export function mount(host,{snapshot}) {
           series.push({name,style,data:curve});
         }
         right.draw({x:[0,1],y:[0,2000],xticks:ticks,yticks:[0,500,1000,1500,2000],xlabel,ylabel:'T · K',series,
-          preview:(u,v)=>'x = '+fmt(u)+' · '+Math.round(v)+' K'+(v<350?' · '+tr('操作下限 350 K','Control minimum 350 K'):'')});
+          preview:(u,v,hit)=>{
+            const y=boundaries(u,omega);
+            return 'x = '+fmt(u)+' · T = '+Math.round(v)+' K'+(hit&&y?
+              ' · Tbin = '+fmt(y.binodal,1)+' K · Tspin = '+fmt(y.spinodal,1)+' K':'')+
+              (v<350?' · '+tr('操作下限 350 K','Control minimum 350 K'):'');
+          }});
       }
       lastT=T;lastOmega=omega;
       left.mark(x,kg(c.G),g.contacts?.map(u=>[u,kg(g.G)]));
@@ -138,7 +149,7 @@ export function mount(host,{snapshot}) {
       band.setAttribute('aria-hidden','true');
       r.phases.forEach((phase,i)=>{
         const strip=el('div');strip.style.width=(100*phase.mole)+'%';band.append(strip);
-        fractions.append(el('div',(i?'Ⅱ':'Ⅰ')+' · xᵦ = '+fmt(phase.x,5)+' · '+
+        fractions.append(el('div',(i?'Ⅱ':'Ⅰ')+' · xB = '+fmt(phase.x,5)+' · '+
           tr('摩尔份额','Mole share')+' '+percent(phase.mole)+' · '+tr('质量份额','Mass share')+' '+percent(phase.weight)));
       });
       mix.replaceChildren(band,fractions,el('small',pair('分带按摩尔份额绘制。示意组织，不表示体积分数或晶粒形貌。假设 A、B 分别为 40、80 g/mol。',
@@ -149,10 +160,10 @@ export function mount(host,{snapshot}) {
       report.replaceChildren(el('p',critical+'　'+contacts),
         el('p',tr('均匀态','Uniform')+' '+energy(c.G)+'　'+tr('平衡','Equilibrium')+' '+energy(r.G)+'　'+tr('降能','Reduction')+' '+energy(r.benefit)),
         el('p','ΔμA = '+energy(r.muA)+'　ΔμB = '+energy(r.muB)+'　G″ = '+(Number.isFinite(c.curvature)?energy(c.curvature):'+∞')),
-        el('small',pair('化学势用平衡切线。G″ 取自均匀曲线。虚构体系，不能预测钢中相变。',
-          'Chemical potentials use the equilibrium tangent. G″ refers to the homogeneous curve. This fictitious system cannot predict steel transformations.')));
+        el('small',pair('Ghom 为均匀态，Geq 为平衡态。Tbin、Tspin 对应双节线和旋节线。化学势用平衡切线。G″ 取自均匀曲线。虚构体系，不能预测钢中相变。',
+          'Ghom and Geq denote uniform and equilibrium energies. Tbin and Tspin mark binodal and spinodal limits. Chemical potentials use the equilibrium tangent. G″ refers to the homogeneous curve. This fictitious system cannot predict steel transformations.')));
       const explanation=explain({level:2,formula:formula+'\nTc = Ω/(2R)　·　fⅡ = (x−xⅠ)/(xⅡ−xⅠ)',
-        inputs:'xᵦ = '+x+' · '+T+' K · Ω = '+omega+' J/mol · wᵦ = '+percent(r.wB),
+        inputs:'xB = '+x+' · '+T+' K · Ω = '+omega+' J/mol · wB = '+percent(r.wB),
         scope:pair('定压、对称、常数 Ω。杠杆式仅在两相之间使用。无弹性、动力学或磁性项。',
           'Fixed pressure, symmetric constant Ω. Apply the lever rule only between contacts. Elastic, kinetic and magnetic effects are omitted.'),
         source:'MIT 3.012 · Lecture 19, pp. 11–14',href:route,

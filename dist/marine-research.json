@@ -1,0 +1,598 @@
+{
+  "sources": [
+    {
+      "id": "sea-crank",
+      "title": "IACS UR M53 · Calculations for I.C. Engine Crankshafts",
+      "authors": [
+        "IACS"
+      ],
+      "year": 2025,
+      "chapter": "M53.2, M53.3 and Appendices I, IV and V",
+      "page": "1–2 (contents), 5 (surface treatment)",
+      "url": "https://www.classnk.or.jp/hp/pdf/info_service/iacs_ur_and_ui/ur_m53_rev.6_april_2025_ul.pdf",
+      "edition": "Rev.6 Apr 2025",
+      "doi": null,
+      "license": "Metadata, original summary and link only",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "弯扭疲劳、圆角与表面处理",
+        "Bending, torsion, fillets and surface treatment"
+      ],
+      "dataScope": [
+        "弯扭疲劳、圆角与表面处理",
+        "Bending, torsion, fillets and surface treatment"
+      ],
+      "limitations": [
+        "不支持本例假设数值或实船放行",
+        "Does not validate illustrative settings or certify a vessel."
+      ]
+    },
+    {
+      "id": "sea-liner",
+      "title": "Modeling the condensation of sulfuric acid and water on the cylinder liner of a large two-stroke marine diesel engine",
+      "authors": [
+        "Rasmus Faurskov Cordtz",
+        "Stefan Mayer",
+        "Svend S. Eskildsen",
+        "Jesper Schramm"
+      ],
+      "year": 2018,
+      "chapter": "Public abstract",
+      "page": "178–187",
+      "url": "https://orbit.dtu.dk/en/publications/modeling-the-condensation-of-sulfuric-acid-and-water-on-the-cylin/",
+      "edition": "Journal of Marine Science and Technology 23(1)",
+      "doi": "10.1007/s00773-017-0455-9",
+      "license": "Metadata, original summary and link only",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "硫酸凝结与缸套腐蚀",
+        "Sulfuric acid condensation and liner corrosion"
+      ],
+      "dataScope": [
+        "含硫重油二冲程柴油机缸壁的凝结模型",
+        "Condensation model for a two-stroke diesel burning sulfur-bearing heavy fuel oil"
+      ],
+      "limitations": [
+        "不支持本例假设数值或实船放行",
+        "Does not validate illustrative settings or certify a vessel."
+      ]
+    },
+    {
+      "id": "sea-ring",
+      "title": "Scuffing resistance testing of piston ring materials for marine two-stroke diesel engines and mapping of the operating mechanisms",
+      "authors": [
+        "P. Olander",
+        "S. Jacobson"
+      ],
+      "year": 2015,
+      "chapter": "Public abstract",
+      "page": "42–48",
+      "url": "https://www.sciencedirect.com/science/article/pii/S004316481500099X",
+      "edition": "Wear",
+      "doi": "10.1016/j.wear.2015.01.074",
+      "license": "Metadata, original summary and link only",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "润滑不足时的擦伤和多种磨损机制",
+        "Scuffing under limited lubrication and coexisting wear mechanisms"
+      ],
+      "dataScope": [
+        "船用二冲程发动机活塞环材料的实验室对比",
+        "Laboratory comparison of marine two-stroke ring materials"
+      ],
+      "limitations": [
+        "不支持本例假设数值或实船放行",
+        "Does not validate illustrative settings or certify a vessel."
+      ]
+    },
+    {
+      "id": "sea-valve",
+      "title": "Investigation of exhaust valve failure in a marine diesel engine",
+      "authors": [
+        "Taher El-Bitar",
+        "Maha El-Meligy",
+        "Mahmoud Khedr"
+      ],
+      "year": 2020,
+      "chapter": "Public abstract",
+      "page": null,
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S1350630720301321",
+      "edition": null,
+      "doi": "10.1016/j.engfailanal.2020.104574",
+      "license": "Metadata, original summary and link only",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "阀杆颈部断裂个案",
+        "A spindle fracture near the neck"
+      ],
+      "dataScope": [
+        "阀杆颈部断裂个案",
+        "A spindle fracture near the neck"
+      ],
+      "limitations": [
+        "不支持本例假设数值或实船放行",
+        "Does not validate illustrative settings or certify a vessel."
+      ]
+    },
+    {
+      "id": "sea-alloy",
+      "title": "Application of nimonic 80A to the hot forging of an exhaust valve head",
+      "authors": [
+        "Dong Kwon Kim",
+        "Dong Young Kim",
+        "Seog Hyeon Ryu",
+        "Dong Jin Kim"
+      ],
+      "year": 2001,
+      "chapter": "Abstract and introduction",
+      "page": null,
+      "url": "https://www.sciencedirect.com/science/article/pii/S0924013601007002",
+      "edition": null,
+      "doi": "10.1016/S0924-0136(01)00700-2",
+      "license": "Metadata, original summary and link only",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "排气阀头热锻及镍基合金",
+        "Hot forging a nickel-alloy valve head"
+      ],
+      "dataScope": [
+        "排气阀头热锻及镍基合金",
+        "Hot forging a nickel-alloy valve head"
+      ],
+      "limitations": [
+        "不支持本例假设数值或实船放行",
+        "Does not validate illustrative settings or certify a vessel."
+      ]
+    },
+    {
+      "id": "sea-bronze",
+      "title": "Guide to Nickel Aluminium Bronze for Engineers",
+      "authors": [
+        "Ivan Richardson"
+      ],
+      "year": 2016,
+      "chapter": "Applications and corrosion fatigue, pp. 8, 41",
+      "page": "PDF 41",
+      "url": "https://www.ultrasonic-resonators.org/misc/references/articles/Richardson__%27Guide_to_Nickel_Aluminium_Bronze_for_Engineers%27.pdf#page=41",
+      "edition": "CDA Publication 222, January 2016, edited by Carol Powell",
+      "doi": null,
+      "license": "Metadata, original summary and link only",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "铸造铜合金、螺旋桨和泵叶轮在海水中服役",
+        "Cast bronze propellers and pump impellers in seawater"
+      ],
+      "dataScope": [
+        "铸造铜合金、螺旋桨和泵叶轮在海水中服役",
+        "Cast bronze propellers and pump impellers in seawater"
+      ],
+      "limitations": [
+        "不支持本例假设数值或实船放行",
+        "Does not validate illustrative settings or certify a vessel."
+      ]
+    },
+    {
+      "id": "sea-stern",
+      "title": "Shaft alignment and after stern tube bearing lubrication",
+      "authors": [
+        "DNV"
+      ],
+      "year": null,
+      "chapter": "Shaft alignment FAQ",
+      "page": null,
+      "url": "https://www.dnv.com/software/faq/how-can-I-prevent-lubrication-problems-of-after-stern-tube-bearing-in-shaft-alignment-designs/",
+      "edition": null,
+      "doi": null,
+      "license": "Metadata, original summary and link only",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "轴系对中、运行条件与油膜分布",
+        "Alignment, running conditions and oil film distribution"
+      ],
+      "dataScope": [
+        "轴系对中、运行条件与油膜分布",
+        "Alignment, running conditions and oil film distribution"
+      ],
+      "limitations": [
+        "不支持本例假设数值或实船放行",
+        "Does not validate illustrative settings or certify a vessel."
+      ]
+    },
+    {
+      "id": "sea-boiler",
+      "title": "Finding the root cause of boiler tube failures",
+      "authors": [
+        "Babcock & Wilcox"
+      ],
+      "year": null,
+      "chapter": "Tube failure mechanisms",
+      "page": null,
+      "url": "https://www.babcock.com/home/about/resources/learning-center/finding-the-root-cause-of-boiler-tube-failure",
+      "edition": null,
+      "doi": null,
+      "license": "Metadata, original summary and link only",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "过热、沉积、氧化、腐蚀与管壁失效",
+        "Overheating, deposits, oxide and tube corrosion"
+      ],
+      "dataScope": [
+        "过热、沉积、氧化、腐蚀与管壁失效",
+        "Overheating, deposits, oxide and tube corrosion"
+      ],
+      "limitations": [
+        "不支持本例假设数值或实船放行",
+        "Does not validate illustrative settings or certify a vessel."
+      ]
+    },
+    {
+      "id": "sea-pressure",
+      "title": "16.20 Structural Mechanics",
+      "authors": [
+        "MIT"
+      ],
+      "year": null,
+      "chapter": "Stress challenge, cylindrical pressure vessel",
+      "page": "PDF 1",
+      "url": "https://web.mit.edu/16.20/homepage/1_Stress/Stress_files/StressChallengeProblemsWithSolutions.pdf#page=1",
+      "edition": null,
+      "doi": null,
+      "license": "Metadata, original summary and link only",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "薄壁圆筒环向应力",
+        "Hoop stress in a thin cylinder"
+      ],
+      "dataScope": [
+        "薄壁圆筒环向应力",
+        "Hoop stress in a thin cylinder"
+      ],
+      "limitations": [
+        "不支持本例假设数值或实船放行",
+        "Does not validate illustrative settings or certify a vessel."
+      ]
+    },
+    {
+      "id": "sea-cavitation",
+      "title": "Visual Description and Measurement of Cavitation Events",
+      "authors": [
+        "ITTC"
+      ],
+      "year": 2024,
+      "chapter": "Symbols, p. 19",
+      "page": "PDF 19",
+      "url": "https://www.ittc.info/media/11816/75-02-03-032.pdf#page=19",
+      "edition": "7.5-02-03-03.2 Rev.03",
+      "doi": null,
+      "license": "Metadata, original summary and link only",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "速度基准的空化数",
+        "Velocity-based cavitation number"
+      ],
+      "dataScope": [
+        "速度基准的空化数",
+        "Velocity-based cavitation number"
+      ],
+      "limitations": [
+        "不支持本例假设数值或实船放行",
+        "Does not validate illustrative settings or certify a vessel."
+      ]
+    },
+    {
+      "id": "sea-bend",
+      "title": "Machine Design I",
+      "authors": [
+        "MRCET"
+      ],
+      "year": null,
+      "chapter": "Shaft design",
+      "page": "PDF 185",
+      "url": "https://mrcet.com/downloads/digital_notes/ME/III%20year/Machine%20Design%20%E2%80%93%20I.pdf#page=185",
+      "edition": null,
+      "doi": null,
+      "license": "Metadata, original summary and link only",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "实心圆轴的名义弯扭应力",
+        "Nominal stresses in a solid circular shaft"
+      ],
+      "dataScope": [
+        "实心圆轴的名义弯扭应力",
+        "Nominal stresses in a solid circular shaft"
+      ],
+      "limitations": [
+        "不支持本例假设数值或实船放行",
+        "Does not validate illustrative settings or certify a vessel."
+      ]
+    },
+    {
+      "id": "sea-evidence-liner",
+      "title": "Study Of Wear In Chrome Plated Cylinder Liner In Two Stroke Marine Diesel Engine Lubricated By Hans Jensen Swirl Injection Principle",
+      "authors": [
+        "N. Jayakumar",
+        "S. Mohanamurugan",
+        "R. Rajavel"
+      ],
+      "year": 2017,
+      "chapter": "Abstract",
+      "page": "1535–1541",
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S2214785317301761",
+      "edition": "Materials Today: Proceedings 4(2), Part A",
+      "doi": "10.1016/j.matpr.2017.01.176",
+      "license": "Metadata, original summary and link only",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "灰铸铁、石墨和缸套润滑",
+        "Grey iron, graphite and liner lubrication"
+      ],
+      "dataScope": [
+        "灰铸铁、石墨和缸套润滑",
+        "Grey iron, graphite and liner lubrication"
+      ],
+      "limitations": [
+        "未引用全文或采用其磨损率",
+        "Abstract only. No wear rate inferred."
+      ]
+    },
+    {
+      "id": "sea-evidence-ring",
+      "title": "Evolution of File-to-Fit Ring End-Gap Theory Results in Changes",
+      "authors": [
+        "MAHLE Clevite Inc."
+      ],
+      "year": 2011,
+      "chapter": "Guidelines for ring end-gap",
+      "page": "1",
+      "url": "https://www.mahle-aftermarket.com/media/local-media-north-america/pdfs-%26-thumbnails/support_technical_bulletins_pdfs/tb7002.pdf#page=1",
+      "edition": "TB-7002",
+      "doi": null,
+      "license": "Metadata, original summary and link only",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "开口接触迹象",
+        "Evidence of ring-end contact"
+      ],
+      "dataScope": [
+        "开口接触迹象",
+        "Evidence of ring-end contact"
+      ],
+      "limitations": [
+        "非船用间隙规格",
+        "No marine clearance specification."
+      ]
+    },
+    {
+      "id": "sea-evidence-pump",
+      "title": "Guideline for Preventing Galvanic Corrosion in Above-Ground Dissimilar Metals Piping Systems",
+      "authors": [
+        "Electric Power Research Institute"
+      ],
+      "year": 2014,
+      "chapter": "Primer, Area Effects",
+      "page": "2-6 (PDF 26)",
+      "url": "https://restservice.epri.com/publicdownload/000000003002003191/0/Product#page=26",
+      "edition": "3002003191, May 2014",
+      "doi": null,
+      "license": "Metadata, original summary and link only",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "稳态电流平衡与平均电流密度面积效应",
+        "Steady current balance and area effect on mean current density"
+      ],
+      "dataScope": [
+        "稳态电流平衡与平均电流密度面积效应",
+        "Steady current balance and area effect on mean current density"
+      ],
+      "limitations": [
+        "仅用电荷守恒，未算电极极化、局部电流或腐蚀速率",
+        "Charge balance only. No polarization, local current or corrosion rate."
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "sea-crank",
+      "name": [
+        "曲轴名义弯曲应力",
+        "Nominal bending stress"
+      ],
+      "route": "marine",
+      "level": 2,
+      "unit": "MPa",
+      "formula": "32M/(πd³)",
+      "refs": [
+        "sea-bend",
+        "sea-crank"
+      ],
+      "scope": [
+        "实心圆截面近似，排除圆角峰值",
+        "Solid circular surrogate. Fillet peak excluded."
+      ],
+      "validation": [
+        "解析特例、量纲与趋势核查，未对实机标定",
+        "Checked limiting cases, units and trends. No vessel calibration."
+      ]
+    },
+    {
+      "id": "sea-liner",
+      "name": [
+        "缸套自由直径变化",
+        "Free change in bore"
+      ],
+      "route": "marine",
+      "level": 2,
+      "unit": "mm",
+      "formula": "αDΔT",
+      "refs": [
+        "sea-liner",
+        "expansion",
+        "sea-evidence-liner"
+      ],
+      "scope": [
+        "均温、无约束，未模拟缸孔失圆",
+        "Free uniform expansion. No ovality calculation."
+      ],
+      "validation": [
+        "解析特例、量纲与趋势核查，未对实机标定",
+        "Checked limiting cases, units and trends. No vessel calibration."
+      ]
+    },
+    {
+      "id": "sea-ring",
+      "name": [
+        "热态开口余量",
+        "Hot end gap"
+      ],
+      "route": "marine",
+      "level": 2,
+      "unit": "mm",
+      "formula": "g + πD αc ΔTc − (πD−g) αr ΔTr",
+      "refs": [
+        "sea-ring",
+        "expansion",
+        "sea-evidence-ring"
+      ],
+      "scope": [
+        "线性、忽略弹性重分布",
+        "Linearized, no redistribution of ring tension."
+      ],
+      "validation": [
+        "解析特例、量纲与趋势核查，未对实机标定",
+        "Checked limiting cases, units and trends. No vessel calibration."
+      ]
+    },
+    {
+      "id": "sea-valve",
+      "name": [
+        "阀头与阀杆热应变差",
+        "Thermal strain difference"
+      ],
+      "route": "marine",
+      "level": 2,
+      "unit": "µε",
+      "formula": "10⁶α(T₁−T₂)",
+      "refs": [
+        "sea-alloy",
+        "sea-valve",
+        "expansion"
+      ],
+      "scope": [
+        "同材质自由应变，非寿命",
+        "Same alloy, free strains only. Not life."
+      ],
+      "validation": [
+        "解析特例、量纲与趋势核查，未对实机标定",
+        "Checked limiting cases, units and trends. No vessel calibration."
+      ]
+    },
+    {
+      "id": "sea-propeller",
+      "name": [
+        "螺旋桨空化数",
+        "Propeller cavitation number"
+      ],
+      "route": "marine",
+      "level": 2,
+      "unit": "1",
+      "formula": "2(p−pᵥ)/(ρv²)",
+      "refs": [
+        "sea-bronze",
+        "sea-cavitation"
+      ],
+      "scope": [
+        "给定参考流速，非空蚀速率",
+        "Specified reference speed. No erosion rate."
+      ],
+      "validation": [
+        "解析特例、量纲与趋势核查，未对实机标定",
+        "Checked limiting cases, units and trends. No vessel calibration."
+      ]
+    },
+    {
+      "id": "sea-stern",
+      "name": [
+        "艉轴热态配合",
+        "Hot stern shaft clearance"
+      ],
+      "route": "marine",
+      "level": 2,
+      "unit": "mm",
+      "formula": "Dᵦ(1+αᵦΔTᵦ) − Dₛ(1+αₛΔTₛ)",
+      "refs": [
+        "sea-stern",
+        "expansion",
+        "torsion"
+      ],
+      "scope": [
+        "同轴自由膨胀，非油膜计算",
+        "Concentric free expansion. Not a film solution."
+      ],
+      "validation": [
+        "解析特例、量纲与趋势核查，未对实机标定",
+        "Checked limiting cases, units and trends. No vessel calibration."
+      ]
+    },
+    {
+      "id": "sea-tube",
+      "name": [
+        "炉管环向应力",
+        "Tube hoop stress"
+      ],
+      "route": "marine",
+      "level": 2,
+      "unit": "MPa",
+      "formula": "ΔpD/(2t)",
+      "refs": [
+        "sea-pressure",
+        "sea-boiler"
+      ],
+      "scope": [
+        "薄壁、远离端部、均匀剩余壁厚",
+        "Thin wall away from ends, uniform remaining thickness."
+      ],
+      "validation": [
+        "解析特例、量纲与趋势核查，未对实机标定",
+        "Checked limiting cases, units and trends. No vessel calibration."
+      ]
+    },
+    {
+      "id": "sea-pump",
+      "name": [
+        "泵叶轮局部空化参数",
+        "Impeller cavitation parameter"
+      ],
+      "route": "marine",
+      "level": 2,
+      "unit": "1",
+      "formula": "2(p−pᵥ)/(ρv²)",
+      "refs": [
+        "sea-cavitation",
+        "sea-bronze",
+        "sea-evidence-pump"
+      ],
+      "scope": [
+        "局部参考工况，不能视作泵的汽蚀余量",
+        "Local reference conditions. Not pump NPSH."
+      ],
+      "validation": [
+        "解析特例、量纲与趋势核查，未对实机标定",
+        "Checked limiting cases, units and trends. No vessel calibration."
+      ]
+    }
+  ]
+}

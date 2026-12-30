@@ -72,7 +72,11 @@ export function boundaries(x,omega) {
   check('x',x);check('omega',omega);
   if(omega<=0)return null;
   const t=omega/(2*R),m=Math.abs(1-2*x);
-  return {binodal:m===0?t:t*m/Math.atanh(m),spinodal:4*t*x*(1-x)};
+  // 1-2x rounds to 1 near a dilute endpoint. Evaluate the log ratio
+  // from the original fraction there and keep atanh near the centre.
+  const z=Math.min(x,1-x);
+  const binodal=!z?0:!m?t:m>.9?2*t*m/(Math.log1p(-z)-Math.log(z)):t*m/Math.atanh(m);
+  return {binodal,spinodal:4*t*x*(1-x)};
 }
 export function equilibrium({T,omega,x}) {
   const curve=homogeneous(x,T,omega);

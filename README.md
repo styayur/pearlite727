@@ -1,10 +1,10 @@
 # 珠熹727 · Pearlite727
 
-**v0.14.1 · Legibility**　[打开台面](https://styayur.github.io/pearlite727/) · [English](https://styayur.github.io/pearlite727/?lang=en) · [下载离线包](https://github.com/styayur/pearlite727/releases/tag/v0.14.1)
+**v0.15.0 · Episteme**　[打开台面](https://styayur.github.io/pearlite727/) · [English](https://styayur.github.io/pearlite727/?lang=en) · [下载离线包](https://github.com/styayur/pearlite727/releases/tag/v0.15.0)
 
 从一块钢开始。观察一次冷却，改变加工顺序，测量零件，再用两份实验记录解释装配结果。中文、英文或双语对照，无需账户。示意组织和教学工况不能用于工程认证。
 
-[从相界返回试算](docs/LEGIBILITY.md) · Praxis 界面示例　[在 GS 线上查看相变](docs/images/praxis-phase-diagram.png) · [比较磨削后的齿轮表层与心部](docs/images/praxis-engineering.png)
+[选一条学习路线](https://styayur.github.io/pearlite727/#guide/curriculum) · [实验说明](docs/EPISTEME.md) · [从相界返回试算](docs/LEGIBILITY.md)
 
 | 想做什么 | 从这里开始 |
 | --- | --- |
@@ -12,6 +12,9 @@
 | 阅读机理、推导和参考资料 | [学术手册第一篇](https://styayur.github.io/pearlite727/#guide/atlas-1) · [十二篇索引](docs/ACADEMIC-HANDBOOK.md) |
 | 比较处理路线，学习计量 | [材料实验](https://styayur.github.io/pearlite727/#guide/praxis) · [量具](https://styayur.github.io/pearlite727/#guide/measurement) · [配合](https://styayur.github.io/pearlite727/#guide/fits) · [几何](https://styayur.github.io/pearlite727/#guide/geometry) |
 | 制造、检验、追查失效 | [传动轴、齿轮、滑动轴承和机座](https://styayur.github.io/pearlite727/#guide/engineering) · [工件履历与报告](https://styayur.github.io/pearlite727/#guide/dossier) |
+| 从自由能画出两相区 | [自由能与相平衡](https://styayur.github.io/pearlite727/#guide/thermodynamics) · [用实测数据核查模型](https://styayur.github.io/pearlite727/#guide/validation) |
+| 看原子怎样排列和移动 | [晶胞和缺陷](https://styayur.github.io/pearlite727/#guide/crystal) · [扩散](https://styayur.github.io/pearlite727/#guide/diffusion) · [晶粒与强化](https://styayur.github.io/pearlite727/#guide/grains) |
+| 修正一根超差的轴 | [从毛坯到装配](https://styayur.github.io/pearlite727/#guide/continuity) · [轮机材料与服役](https://styayur.github.io/pearlite727/#guide/marine) |
 | 自由加工和装配 | 选「沙盒」，按 B 取材，指向物品按 E 操作，按 i 阅读说明。触屏可长按。见[操作手册](docs/PRAXIS.md)。 |
 
 **English.** Explore phases, test materials and design a manufacturing route. Copy a specimen into the [engineering lab](https://styayur.github.io/pearlite727/?lang=en#guide/engineering) or use an independent blank. Compare results, examine competing failure hypotheses and export a report. Save the bench separately to keep your work.
@@ -22,6 +25,6 @@
 
     python -m http.server 8000 --bind 127.0.0.1
 
-开发使用 Python 3 与 Node.js 22.12 或更新版本。运行 node --test tests/*.test.mjs 和 python scripts/build.py。输出位于 release/v0.14.1/。发布与验证见[贡献说明](CONTRIBUTING.md)。
+开发使用 Python 3 与 Node.js 22.12 或更新版本。运行 node --test tests/*.test.mjs 和 python scripts/build.py。输出位于 release/v0.15.0/。发布与验证见[贡献说明](CONTRIBUTING.md)。
 
 [版本记录](CHANGELOG.md) · [数据与来源](docs/DATA-POLICY.md) · [存档兼容](docs/SAVE-MIGRATION.md) · [验证](docs/VALIDATION.md) · [应用 AGPL-3.0-only](LICENSE) · [教材、数据与依赖许可](LICENSING.md)

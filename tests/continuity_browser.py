@@ -78,8 +78,10 @@ def run(browser,w,h,lang,control,zoom=1,forced=False,gray=False):
         if gray:page.add_style_tag(content='body{filter:grayscale(1)}')
         if zoom==2 and w==683: # Chromium desktop page zoom uses half the CSS viewport at twice the DPR.
             assert page.evaluate('devicePixelRatio')==2
+        expect(loc('.ct-caption')).to_contain_text('0.45 wt% C')
         snap('start')
         step('form')
+        expect(loc('.ct-caption')).to_contain_text('0.45 wt% C')
         step('harden')
         step('temper')
         step('rough')

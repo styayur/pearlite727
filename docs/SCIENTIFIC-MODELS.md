@@ -1,6 +1,17 @@
 # 工程试验的模型、证据与适用域
 
-新试验使用 `legibility-engineering-2`。输入范围、区间端点和增量由 [engineering-input.js](../dist/engineering-input.js) 唯一定义，界面、载入和重放共用校验。超界、非有限数、未知枚举、缺项、增项和非法步长均拒绝。工艺允许 0–20 步，空路线只显示起点。应用内可展开「模型、公式与边界」和原文链接。书目数据见 [engineering-references.js](../dist/engineering-references.js)，相图、旧试验和量具沿用 [数据规范](DATA-POLICY.md)。
+## 按读数判断证据
+
+在[核查页](https://styayur.github.io/pearlite727/#guide/validation)按名称、公式或 DOI 查找对象。L0 表示绘图示意，L1 表示只能解释趋势或待查机制，L2 表示可在给定假设下复算，L3 表示指定条件的实验拟合，L4 要求独立数据验证。分级针对一个输出。教材 L1–L4 表示阅读深度，含义不同。一次独立编程复算只检验实现，不会提高实验标定等级。
+
+- [自由能与平衡](THERMODYNAMICS.md)中切点和分数为 L2，组织分带为 L0。与 Fe–Fe₃C 的教学坐标分库。
+- [晶胞、扩散、形核与晶粒](MICROSTRUCTURE.md)分别说明基元、边界通量、网格误差、随机种子与迭代尺度。强化项不得直接相加。
+- [同一工件的连续制造](ENGINEERING-CASES.md)保留质量、实际几何和示值。几何及配合式可复算，组织标签和失效线索只表达方向。此路径没有求解完整热力学能量平衡或真实三维接触。
+- [轮机材料](MARINE-ENGINEERING.md)把应力、自由变形和工况指标与失效推断分开。观测拟合的样本与残差见[数据规范](DATA-POLICY.md)。
+
+## 独立路线试验
+
+四个独立案例使用 `legibility-engineering-2`。输入范围、区间端点和增量由 [engineering-input.js](../dist/engineering-input.js) 唯一定义，界面、载入和重放共用校验。超界、非有限数、未知枚举、缺项、增项和非法步长均拒绝。工艺允许 0–20 步，空路线只显示起点。应用内可展开「模型、公式与边界」和原文链接。书目数据见 [engineering-references.js](../dist/engineering-references.js)，相图、旧试验和量具沿用 [数据规范](DATA-POLICY.md)。
 
 旧试验仍按 `praxis-engineering-1` 及其原始输入重放。若加热没有达到本例的完全奥氏体化条件，旧模型可能沿用进入该步时的组织作出通过判断。报告会标明此情形。从记录分支会按新模型复查，保留历史记录和原件。
 

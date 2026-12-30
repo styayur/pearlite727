@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {topics} from '../dist/guide-content.js';
 import {sources,loadChapter,citation,bibtex} from '../dist/guide-atlas.js';
-import {exercises} from '../dist/guide-atlas-models.js';
+import {exercises,evidenceLevel} from '../dist/guide-atlas-models.js';
 import proofs from '../dist/guide-atlas-derivations.json' with {type:'json'};
 import extension from '../dist/textbook-sources.json' with {type:'json'};
 import paths from '../dist/textbook-routes.json' with {type:'json'};
@@ -58,9 +58,13 @@ test('108 original locations have independent bilingual undergraduate and resear
 test('Each original mathematical activity retains a full derivation, classification and limiting cases',()=>{
   assert.equal(Object.keys(proofs).length,25);
   for(const m of exercises){
-    for(const key of ['question','symbols','assume','derive','worked','dimensions','limits','pitfall','category'])
+    for(const key of ['question','symbols','assume','derive','worked','dimensions','limits','pitfall','category','evidence'])
       pair(proofs[m.id][key]);
   }
+  assert.deepEqual(exercises.filter(m=>evidenceLevel(m.id)===1).map(m=>m.id),['hall','jmak','miner']);
+  assert.equal(exercises.filter(m=>evidenceLevel(m.id)===2).length,22);
+  assert.throws(()=>evidenceLevel('unknown'),RangeError);
+  assert.match(proofs.arrhenius.evidence[1],/Assumed D₀ and Q/);
   const fit=exercises.find(m=>m.id==='hall');
   assert.ok(fit.refs.includes('ms-takaki'));
   assert.equal(fit.min,4);

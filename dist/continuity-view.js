@@ -9,7 +9,8 @@ import {formats,exportPart} from './continuity-report.js';
 import {t,name,warn,units,modelLimit} from './continuity-terms.js';
 import {put,group,specimen,outcome,trace,results,reference} from './continuity-panels.js';
 
-const keyOf=item=>item.id+' · '+(item.fabrication?name(item.fabrication.plan.kind):name(item.recipe.id))+
+const partName=item=>item.id+' · '+(item.fabrication?name(item.fabrication.plan.kind):name(item.recipe.id));
+const keyOf=item=>partName(item)+
   (item.recipe.carbon==null?'':' · '+fmt(item.recipe.carbon)+' wt% C');
 const defaultOp=(item,state)=>{
   if(!state)return 'form';
@@ -167,7 +168,7 @@ export function mount(host,{desk={},snapshot}={}){
     if(item)desk.selected=item.id;
     host.replaceChildren();
     const bar=put(host,'div','','ct-bar');
-    if(item)choose(bar,'item',t('现场工件','Workshop part'),items.map(i=>[i.id,keyOf(i)]),item.id,key=>{
+    if(item)choose(bar,'item',t('现场工件','Workshop part'),items.map(i=>[i.id,partName(i)]),item.id,key=>{
       prefs.id=key;desk.selected=key;redraw('item',true);
     });
     button(bar,'undo',t('撤销','Undo'),()=>commit('undo'),!world.previous);

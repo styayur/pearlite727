@@ -26,6 +26,9 @@
 .ep-chart .ep-tooltip { position:absolute; top:0; left:0; max-width:min(245px,75%); pointer-events:none; z-index:2; background:var(--pg-paper); border:1px solid var(--control-edge); border-radius:5px; padding:5px 9px; font-size:.83rem; box-shadow:0 2px 6px #212c2315; }
 .ep-chart .ep-grid text { font:13px "Segoe UI",sans-serif; fill:currentColor; }
 .ep-chart .ep-grid path { stroke:var(--pg-line); stroke-width:.8; }
+@media(max-width:375px) {
+  .ep-chart .ep-grid text {font-size:15px}
+}
 .ep-line { stroke:#226354; stroke-width:2.3; }
 .ep-line.aux { stroke:#684e89; stroke-dasharray:6 4; }
 .ep-line.alt { stroke:#954832; stroke-dasharray:10 3 2 3; }

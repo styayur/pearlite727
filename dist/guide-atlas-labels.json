@@ -1,5 +1,8 @@
 {
-  "copyMath": ["复制公式","Copy formula"],
+  "copyMath": [
+    "复制公式",
+    "Copy formula"
+  ],
   "level": [
     "阅读深度",
     "Reading depth"
@@ -107,11 +110,19 @@
     "Pitfall"
   ],
   "figure": [
-    "教学函数图，未采用实测数据",
-    "Teaching function, no measured data"
+    "函数试算，不含实测散点",
+    "Calculated function without measured points"
   ],
   "reset": [
     "恢复算例",
     "Reset example"
+  ],
+  "credibility": [
+    "输出可信度",
+    "Output evidence"
+  ],
+  "noValidation": [
+    "此图完成数值核对，未用独立实验验证。",
+    "This plot has numerical checks, without independent experimental validation."
   ]
 }

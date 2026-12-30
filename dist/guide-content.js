@@ -41,7 +41,7 @@ export const topics = [
   chapter('praxis','材料实验','学习路径','先看基线，预测会发生什么，再改变一个条件。用同一试样的起点重复实验。',
     ['试算独立于台面。要追踪一件真实的沙盒试样，返回台面后按 E 打开试样对照。'],["discover","phase-diagram","measurement","notebook"],["strength","recovery","kinetics","kinetics-paper","weld","castingProcess","tension"],'praxis'),
   chapter('engineering','制造与服役','学习路径','选一件零件，从毛坯到装配，改变一道工序，再看尺寸与工况如何决定结果。',
-    ['保留方案后可在工件履历中并列比较。模型仅供教学，不可用于船舶或机械安全认证。'],['dossier','atlas-12','fits','precision'],['limits','nist'],'engineering'),
+    ['保留方案后可在工件履历中并列比较。模型仅供教学，不可用于船舶或机械安全认证。'],['dossier','atlas-12','fits','precision','marine'],['limits','nist'],'engineering'),
   chapter('dossier','工件履历与实验报告','学习路径','选取台面工件，沿来源、工序和材料状态复核结果。保留多个方案，记录支持与反对假设的证据。',
     ['试样副本不增加台面质量。只有经确认的兼容工序才会提交到原件。导出报告前，请注明测量条件与误差。'],['engineering','notebook','craft','saving','atlas-11'],['nist'],'dossier'),
   chapter('measurement','量具与读数','学习路径','先校零，再装入工件。重复接触，检查读数的离散程度。',

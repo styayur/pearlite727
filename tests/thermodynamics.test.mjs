@@ -47,6 +47,12 @@ test('phase balance in both bases and discrete global hull with competing chords
       assert.ok(r.G<=r.curve.G+1e-9);
     }
 });
+test('dilute branches retain small fractions and pure limits',()=>{
+  for(const [x,t] of [[0,0],[1,0],[1e-17,98.3221084622],[10**-13.75,121.56187955]]){
+    assert.ok(Math.abs(boundaries(x,32000).binodal-t)<1e-8);
+  }
+  assert.ok(boundaries(Number.MIN_VALUE,32000).binodal>0);
+});
 test('unit dimensions and value-only comparison history',()=>{
   assert.equal(unit(0,'°C','K'),273.15);
   assert.equal(unit(.5,'mol/mol','mol%'),50);

@@ -1,0 +1,384 @@
+{
+  "sources": [
+    {
+      "id": "ep-spin",
+      "title": "Fundamentals of Materials Science, Thermodynamics Lecture 19",
+      "authors": [
+        "MIT OpenCourseWare"
+      ],
+      "year": 2005,
+      "doi": null,
+      "url": "https://ocw.mit.edu/courses/3-012-fundamentals-of-materials-science-fall-2005/9fa239d16926f0de29a87ed6f2e963d0_lec19t.pdf#page=11",
+      "edition": "3.012 Fall 2005",
+      "chapter": "Delineating stable and metastable phase boundaries",
+      "page": "11–14",
+      "license": "Citation and original explanation only",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "自由能曲率与旋节条件",
+        "Curvature and the spinodal condition"
+      ],
+      "dataScope": [
+        "不互溶区",
+        "Miscibility gap"
+      ],
+      "limitations": [
+        "不提供本例参数",
+        "No fit for this example"
+      ]
+    },
+    {
+      "id": "ep-gas",
+      "title": "CODATA Value: molar gas constant",
+      "authors": [
+        "NIST"
+      ],
+      "year": 2022,
+      "doi": null,
+      "url": "https://physics.nist.gov/cgi-bin/cuu/Value?r=",
+      "edition": "2022 CODATA",
+      "chapter": "Molar gas constant",
+      "page": null,
+      "license": "Citation and original explanation only",
+      "accessed": "2026-12-30",
+      "redistribute": false,
+      "supportedClaims": [
+        "气体常数 R",
+        "Gas constant R"
+      ],
+      "dataScope": [
+        "SI 单位",
+        "SI units"
+      ],
+      "limitations": [
+        "数值实现取有限精度",
+        "Finite precision in this implementation"
+      ]
+    },
+    {
+      "id": "ep-heat",
+      "title": "Thermal Expansion of a Few Steels",
+      "authors": [
+        "Wilmer Souder",
+        "Peter Hidnert"
+      ],
+      "year": 1922,
+      "doi": null,
+      "url": "https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper433vol17p611_A2b.pdf#page=6",
+      "edition": "Scientific Paper 433, vol. 17",
+      "chapter": "Table 3, parts 1 and 2",
+      "page": "616",
+      "license": "US federal publication (1922), public domain in the US. Selected numerical observations transcribed.",
+      "accessed": "2026-12-30",
+      "redistribute": true,
+      "supportedClaims": [
+        "按升温区间测量的线膨胀系数",
+        "Interval averages on heating"
+      ],
+      "dataScope": [
+        "表中试样 S546–S557、S484",
+        "S546–S557 and S484 only"
+      ],
+      "limitations": [
+        "不同成分和温区不可互换",
+        "Distinct compositions and temperature intervals"
+      ]
+    },
+    {
+      "id": "ep-sn",
+      "title": "Change of Fatigue Properties of Steel-S460NL Damaged by Various Levels of Corrosion",
+      "authors": [
+        "Seitl, Stanislav",
+        "Malikova, Lucie",
+        "Al Khazali, Mohammad Sami",
+        "Krivy, Vit",
+        "Vacek, Miroslav"
+      ],
+      "year": 2025,
+      "doi": "10.5281/zenodo.15862656",
+      "url": "https://zenodo.org/records/15862656",
+      "edition": "Zenodo 15862656",
+      "chapter": "Data_corrosion_S460.xlsx, S460",
+      "page": null,
+      "license": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · selected, converted and regrouped",
+      "accessed": "2026-12-30",
+      "redistribute": true,
+      "supportedClaims": [
+        "应力幅与循环数",
+        "Stress amplitudes and cycles"
+      ],
+      "dataScope": [
+        "S460NL，原始状态和腐蚀六天",
+        "S460NL, Pure and 6 days"
+      ],
+      "limitations": [
+        "无独立批次证明，非海水标定",
+        "Batch independence unknown. No seawater calibration."
+      ]
+    },
+    {
+      "id": "ep-am",
+      "title": "Effect of Hydrogen Embrittlement on Mechanical Properties of Additively Manufactured 316L Stainless Steel",
+      "authors": [
+        "Kresta, Michal",
+        "Konečná, Kateřina",
+        "Váňová, Petra"
+      ],
+      "year": 2026,
+      "doi": "10.5281/zenodo.19813205",
+      "url": "https://zenodo.org/records/19813205",
+      "edition": "Zenodo 19813205",
+      "chapter": "Tensile tests.xlsx and Hardness.xlsx",
+      "page": null,
+      "license": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · selected, converted and regrouped",
+      "accessed": "2026-12-30",
+      "redistribute": true,
+      "supportedClaims": [
+        "拉伸峰值与 HV1 压痕",
+        "Tensile peaks and HV1 indents"
+      ],
+      "dataScope": [
+        "增材 316L，原态及退火态",
+        "Additive 316L as built and annealed"
+      ],
+      "limitations": [
+        "同一压痕的计算不是独立试验",
+        "Recalculating an indent is not independent validation."
+      ]
+    },
+    {
+      "id": "ep-cct",
+      "title": "In Situ Observations of Continuous Cooling Transformations in Low Alloy Steels:  Supporting Data",
+      "authors": [
+        "Pickering, Ed"
+      ],
+      "year": 2020,
+      "doi": "10.5281/zenodo.3628209",
+      "url": "https://zenodo.org/records/3628209",
+      "edition": "Zenodo 3628209",
+      "chapter": "Grade3_900_DIL_output_asc_files.zip",
+      "page": null,
+      "license": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · selected, converted and regrouped",
+      "accessed": "2026-12-30",
+      "redistribute": true,
+      "supportedClaims": [
+        "冷却膨胀曲线",
+        "Cooling dilatometry"
+      ],
+      "dataScope": [
+        "Grade 3，900 °C，5 min",
+        "Grade 3, 900 °C, 5 min"
+      ],
+      "limitations": [
+        "长度变化不能唯一确定相含量",
+        "Length changes alone cannot identify phase fractions."
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "ep-g",
+      "route": "thermodynamics",
+      "name": [
+        "混合摩尔自由能",
+        "Molar Gibbs energy of mixing"
+      ],
+      "unit": "J/mol",
+      "level": 2,
+      "formula": "RT[x ln x + (1−x) ln(1−x)] + Ωx(1−x)",
+      "scope": [
+        "同晶格随机占位，Ω 不随温度改变",
+        "Random sites on one lattice, constant Ω"
+      ],
+      "refs": [
+        "thermo",
+        "ep-gas",
+        "ep-spin"
+      ],
+      "validation": [
+        "72 位十进制参考，非材料标定",
+        "72-digit reference, no material fit"
+      ]
+    },
+    {
+      "id": "ep-mu",
+      "route": "thermodynamics",
+      "name": [
+        "平衡相对化学势",
+        "Relative equilibrium chemical potentials"
+      ],
+      "unit": "J/mol",
+      "level": 2,
+      "formula": "μA = g − xg′, μB = g + (1−x)g′",
+      "scope": [
+        "均匀区用切线，共存区用公切线",
+        "Tangent in one phase, common tangent in coexistence"
+      ],
+      "refs": [
+        "thermo"
+      ],
+      "validation": [
+        "端点、斜率及截距检验",
+        "Endpoints, slopes and intercepts"
+      ]
+    },
+    {
+      "id": "ep-dome",
+      "route": "thermodynamics",
+      "name": [
+        "双节线与旋节线",
+        "Binodal and spinodal"
+      ],
+      "unit": "K",
+      "level": 2,
+      "formula": "Tb = Ωm/(2R atanh m), m = |1−2x|, Ts = 2Ωx(1−x)/R",
+      "scope": [
+        "仅在 Ω 为正时有分离区，临界点取极限",
+        "Positive Ω only. Use the limit at criticality."
+      ],
+      "refs": [
+        "thermo",
+        "ep-spin",
+        "ep-gas"
+      ],
+      "validation": [
+        "解析反解与全局支撑检验",
+        "Analytic inversion and support checks"
+      ]
+    },
+    {
+      "id": "ep-ratio",
+      "route": "thermodynamics",
+      "name": [
+        "相的摩尔份额与质量份额",
+        "Mole and mass shares"
+      ],
+      "unit": "1",
+      "level": 2,
+      "formula": "f₂ = (x−x₁)/(x₂−x₁), w₂ = f₂ M₂/M",
+      "scope": [
+        "共存区内，A、B 假想质量 40 和 80 g/mol",
+        "Within the gap, assumed A and B at 40 and 80 g/mol"
+      ],
+      "refs": [
+        "thermo"
+      ],
+      "validation": [
+        "两种基准的组分守恒",
+        "Component balance on both bases"
+      ]
+    },
+    {
+      "id": "ep-bands",
+      "route": "thermodynamics",
+      "name": [
+        "分带组织示意",
+        "Phase bands"
+      ],
+      "unit": "1",
+      "level": 0,
+      "formula": "width ∝ f",
+      "scope": [
+        "按摩尔份额，不能预测实际形貌",
+        "Mole shares only. No morphological prediction."
+      ],
+      "refs": [
+        "thermo"
+      ],
+      "validation": [
+        "总宽度归一化",
+        "Widths sum to one"
+      ]
+    },
+    {
+      "id": "ep-alpha",
+      "route": "validation",
+      "name": [
+        "区间平均线膨胀系数",
+        "Interval expansion coefficient"
+      ],
+      "unit": "µm/(m·K)",
+      "level": 3,
+      "formula": "α = a + b Tmid",
+      "scope": [
+        "限指定 NBS 试样和 25–600 °C 区间",
+        "Selected NBS specimens, 25–600 °C intervals"
+      ],
+      "refs": [
+        "ep-heat"
+      ],
+      "validation": [
+        "按试样内部留出，高镍外推误差大",
+        "Specimen holdout. Large errors on the high-Ni specimen."
+      ]
+    },
+    {
+      "id": "ep-life",
+      "route": "validation",
+      "name": [
+        "疲劳寿命的对数拟合",
+        "Log fatigue fit"
+      ],
+      "unit": "log10(cycles)",
+      "level": 3,
+      "formula": "log₁₀ N = a + b log₁₀(σa / MPa)",
+      "scope": [
+        "仅 Pure 样本应力范围，禁止外推寿命",
+        "Pure range only. Do not extrapolate life."
+      ],
+      "refs": [
+        "ep-sn"
+      ],
+      "validation": [
+        "按应力内部留出，腐蚀外推失配",
+        "Grouped stress holdout. Corrosion transfer fails."
+      ]
+    },
+    {
+      "id": "ep-hv",
+      "route": "validation",
+      "name": [
+        "维氏硬度复算",
+        "Vickers recalculation"
+      ],
+      "unit": "HV",
+      "level": 2,
+      "formula": "HV1 = 2 sin(68°)/(d/mm)²",
+      "scope": [
+        "HV1 压痕，平均对角线",
+        "HV1 indents, mean diagonal"
+      ],
+      "refs": [
+        "ep-am",
+        "astm"
+      ],
+      "validation": [
+        "同源一致性核查",
+        "Internal consistency only"
+      ]
+    },
+    {
+      "id": "ep-tensile",
+      "route": "validation",
+      "name": [
+        "拉伸峰值复核",
+        "Peak tensile stress check"
+      ],
+      "unit": "MPa",
+      "level": 2,
+      "formula": "Rm = max(F/A₀)",
+      "scope": [
+        "六张试样应力表",
+        "Six stress records"
+      ],
+      "refs": [
+        "ep-am"
+      ],
+      "validation": [
+        "与同一来源的汇总值比较",
+        "Compared with the same source summary"
+      ]
+    }
+  ]
+}

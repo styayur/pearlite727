@@ -1,6 +1,17 @@
 # 文献、证据与授权 · References
 
-学术章节、相图和工程案例共享稳定的文献标识。学术阅读器合并[通用资料库](../dist/guide-atlas-references.json)和[工程试验资料](../dist/engineering-references.js)。在任意学术篇点击 **L4 文献** 导出机器可读 JSON、全书或本篇 BibTeX，也可从正文编号跳转、复制单条引文。外部文献保留原语种著录。访问时间按 UTC 记录。
+## 全部实验的引用关系
+
+[核查页](https://styayur.github.io/pearlite727/#guide/validation)底部展开知识索引。搜索 GS、Hall、sea-pump 或 DOI，选择条目后可沿相关对象回到原章节。下载 JSON 保留稳定标识、关系和资料字段。完整图仅按需构建。[索引实现](../dist/knowledge-map.js)验证重复、孤立、断链、单位、章节、双语与定量依据。
+
+- [教材补充](../dist/textbook-sources.json)与下方书目共同解释原文、实验和公式。[热力学和实测资料](../dist/episteme-research.json)区分原始观测、二次计算和参数来源。
+- [晶体与组织](../dist/microstructure-research.json)、[连续制造](../dist/continuity-research.json)和[轮机](../dist/marine-research.json)逐项声明输出和局限。没有个人署名时用出版机构或空作者列表。未知年、版本或页码保留空值。访问日期不当作出版日期。
+- DOI 对照 Crossref 或 DataCite，并用 OpenAlex 交叉检查。数据库元数据不证明论文结论。保留卷年与网络年份差异，例如 ASM 铸铁卷为 1990、章节注册为 2014，气缸套论文 2017 年在线、2018 年卷刊。AFLOW 的 DOI 指向原型库论文，晶胞核查使用条目 PDF。ASTM E92-26 取标准机构所列版本，未复刻标准表格或完整检验程序。
+- [授权和取样边界](DATA-POLICY.md)明确能再发布的数值。其他来源默认仅引文、定位及自主总结。原题名和人名保留著录语言。
+
+## 教材引用
+
+学术章节、相图和工程案例共享稳定的文献标识。学术阅读器合并[通用资料库](../dist/guide-atlas-references.json)、[工程试验资料](../dist/engineering-references.js)和教材补充。在任意学术篇点击 **L4 文献** 导出机器可读 JSON、全书或本篇 BibTeX，也可从正文编号跳转、复制单条引文。外部文献保留原语种著录。访问时间按 UTC 记录。
 
 `id` 用于声明支持关系。`title`、`authors`、`publisher`、`year`、`edition`、`chapter`、`page` 和 `doi` 用于定位版本，`url` 与 `accessed` 记录可核验入口。`supportedClaims`、`dataScope`、`limitations` 和 `license` 分别约束支持的结论、适用资料、局限和授权。未见可靠年份、页码或 DOI 的位置保留空值。网页地址中的年份不能代替发表日期。出版权威引文未列个人作者时保留空作者列表。课程年份表示授课学期，课程讲师与单份讲义贡献者应分别看待。
 

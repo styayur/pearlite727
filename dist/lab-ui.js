@@ -66,7 +66,7 @@ export function explain({level,formula,inputs,scope,source,href,validation,repea
     ['依据','Source',source],['验证','Validation',validation],['复现','Reproduce',repeat]]){
     if(value==null||value==='')continue;
     const dd=element('dd');
-    if(zh==='依据'&&href&&/^https:\/\//.test(href)){
+    if(en==='Source'&&href&&/^https:\/\//.test(href)){
       const a=element('a',value);
       a.href=href;a.target='_blank';a.rel='noopener noreferrer';
       dd.append(a);

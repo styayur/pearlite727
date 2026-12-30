@@ -39,6 +39,10 @@
     "category": [
       "几何推论，等径球相切。",
       "Geometric result for touching equal spheres."
+    ],
+    "evidence": [
+      "等径硬球几何可直接复算，真实原子没有清晰球面。",
+      "Reproducible equal-sphere geometry. Real atoms lack a sharp spherical surface."
     ]
   },
   "density": {
@@ -81,6 +85,10 @@
     "category": [
       "晶胞质量守恒，单相满占位。",
       "Mass balance in a fully occupied single phase."
+    ],
+    "evidence": [
+      "晶胞计数和摩尔质量给理想密度。边长为试算输入，未校准孔隙和缺陷。",
+      "Cell count and molar mass give ideal density. The trial edge length excludes calibration of pores or defects."
     ]
   },
   "flux": {
@@ -123,6 +131,10 @@
     "category": [
       "唯象输运定律，有限差分近似梯度。",
       "Phenomenological transport law with a finite-difference gradient."
+    ],
+    "evidence": [
+      "线性浓度剖面的通量计算。D 与距离均为给定例值，不对应指定合金。",
+      "Flux for a linear concentration profile. D and distance are illustrative inputs without a specified alloy."
     ]
   },
   "fick": {
@@ -165,6 +177,10 @@
     "category": [
       "局部守恒加菲克定律，常 D 且无源。",
       "Local balance with Fickian flux, constant D and no sources."
+    ],
+    "evidence": [
+      "守恒方程给局部积累率。曲率与 D 为示例，不代表实测剖面。",
+      "Conservation gives a local accumulation rate. Curvature and D are illustrative, independent of measured profiles."
     ]
   },
   "arrhenius": {
@@ -207,6 +223,10 @@
     "category": [
       "热激活近似，单一机制的经验参数。",
       "Thermal activation approximation with fitted parameters for one mechanism."
+    ],
+    "evidence": [
+      "可按热激活关系复算。D₀ 与 Q 为假设值，未针对某扩散元素、基体或温区拟合。",
+      "Reproducible thermal activation law. Assumed D₀ and Q have no fit for a specific diffusant, host or temperature interval."
     ]
   },
   "hall": {
@@ -249,6 +269,10 @@
     "category": [
       "经验关系，采用文献参数。",
       "Empirical relation with published coefficients."
+    ],
+    "evidence": [
+      "只解释细化趋势。低碳铁素体钢的文献参数随溶质状态改变，不适用于任意材料。",
+      "Trend only. Published coefficients for low-carbon ferritic steel depend on solute state and cannot transfer to arbitrary materials."
     ]
   },
   "phase": {
@@ -291,6 +315,10 @@
     "category": [
       "热力学计数，平衡且无额外场。",
       "Thermodynamic count for equilibrium without extra fields."
+    ],
+    "evidence": [
+      "按定压二元体系计数，不用相量数据，更不能由此预测转变速率。",
+      "Degrees-of-freedom count for a binary at fixed pressure. It uses no phase amounts and gives no rate."
     ]
   },
   "balance": {
@@ -333,6 +361,10 @@
     "category": [
       "质量守恒，封闭系统。",
       "Conservation of mass for a closed system."
+    ],
+    "evidence": [
+      "给定批量和质量百分数即可核算，未实测熔损和成分变化。",
+      "Checkable from batch mass and mass percent. Melting losses and composition changes are unmeasured."
     ]
   },
   "lever": {
@@ -375,6 +407,10 @@
     "category": [
       "两相守恒关系，端点是教材近似值。",
       "Two-phase balance with approximate teaching endpoints."
+    ],
+    "evidence": [
+      "固定教学系线后按守恒计算。端点取值并非所选钢种的独立平衡测量。",
+      "Conservation at fixed teaching tie-line endpoints. They are not independent equilibrium measurements of a selected grade."
     ]
   },
   "nucleus": {
@@ -417,6 +453,10 @@
     "category": [
       "经典形核理论中的球形近似。",
       "Spherical approximation in classical nucleation theory."
+    ],
+    "evidence": [
+      "经典球形模型的临界点。界面能和体积驱动力为演示值，未预测实际成核数。",
+      "Critical point of a spherical model. Illustrative surface energy and driving force give no actual nucleus count."
     ]
   },
   "jmak": {
@@ -459,6 +499,10 @@
     "category": [
       "随机重叠模型的动力学关系，速率参数仅作示例。",
       "A kinetic law based on random overlap, with illustrative parameters."
+    ],
+    "evidence": [
+      "只观察曲线形状。k 和 n 为假设值，未对 MC-2-2 或其他钢种标定。",
+      "Curve shape only. Assumed k and n have no calibration for MC-2-2 or another steel."
     ]
   },
   "diffusion": {
@@ -501,6 +545,10 @@
     "category": [
       "无偏扩散的统计结果，常 D 近似。",
       "Statistical result for unbiased diffusion at constant D."
+    ],
+    "evidence": [
+      "按随机游走求统计长度。D 为教学值，未校准具体渗层深度。",
+      "Statistical length from a random walk. The example D does not calibrate an actual case depth."
     ]
   },
   "stress": {
@@ -543,6 +591,10 @@
     "category": [
       "用原面积定义的截面平均量。",
       "Section average defined on original area."
+    ],
+    "evidence": [
+      "名义截面定义。载荷与原面积为题设值，未包含缺口峰值。",
+      "Nominal section definition with given load and area, excluding notch peaks."
     ]
   },
   "strain": {
@@ -585,6 +637,10 @@
     "category": [
       "标距平均工程应变的定义。",
       "Definition of gauge-average engineering strain."
+    ],
+    "evidence": [
+      "按给定标距求平均应变。该读数不含仪器或夹具修正。",
+      "Average strain at a given gauge length without instrument or fixture corrections."
     ]
   },
   "hooke": {
@@ -627,6 +683,10 @@
     "category": [
       "小应变线弹性本构近似。",
       "Small-strain linear elastic constitutive approximation."
+    ],
+    "evidence": [
+      "按线弹性试算。E 为指定例值，未验证比例极限。",
+      "Linear elastic calculation with an assumed E. Proportional limit has not been tested."
     ]
   },
   "true": {
@@ -669,6 +729,10 @@
     "category": [
       "由体积守恒近似换算，未指定硬化曲线。",
       "Conversion under approximate volume conservation, independent of a hardening law."
+    ],
+    "evidence": [
+      "用等体积假设换算。给定应力和应变并非实测拉伸轨迹。",
+      "Constant-volume conversion. Stress and strain inputs do not trace a measured tensile curve."
     ]
   },
   "expand": {
@@ -711,6 +775,10 @@
     "category": [
       "自由均匀膨胀的一阶近似。",
       "First-order approximation for free uniform expansion."
+    ],
+    "evidence": [
+      "一阶自由热伸长计算。α 为常数例值，与验证页实测膨胀数据分开。",
+      "First-order free extension with illustrative constant α, separate from measured expansion in the validation study."
     ]
   },
   "hardness": {
@@ -753,6 +821,10 @@
     "category": [
       "标准试验的几何定义及近似换算系数。",
       "Test-specific geometry and a rounded conversion factor."
+    ],
+    "evidence": [
+      "按压痕几何换算。载荷和对角线均为示例，没有做硬度计校准。",
+      "Indent geometry conversion. Example force and diagonal do not constitute tester calibration."
     ]
   },
   "mixture": {
@@ -795,6 +867,10 @@
     "category": [
       "等应变混合定则，理想纵向上界。",
       "Equal-strain rule of mixtures, an ideal axial upper bound."
+    ],
+    "evidence": [
+      "等应变模型给出纵向模量。两组元模量为教学输入，未用层合板试验验证。",
+      "Axial modulus under equal strain. Constituent moduli are teaching inputs without laminate tests."
     ]
   },
   "rolling": {
@@ -837,6 +913,10 @@
     "category": [
       "定宽、等密度下的几何守恒近似。",
       "Geometric conservation at fixed width and density."
+    ],
+    "evidence": [
+      "按体积守恒求长度。初始尺寸为例值，宽展和损耗未经实测。",
+      "Length from conserved volume. Initial sizes are illustrative. Spread and material loss have not been measured."
     ]
   },
   "cut": {
@@ -879,6 +959,10 @@
     "category": [
       "圆周运动学，未给出推荐加工参数。",
       "Circular kinematics, independent of recommended cutting conditions."
+    ],
+    "evidence": [
+      "由直径和转速求运动学速度。没有验证刀具寿命、发热或机床能力。",
+      "Kinematic speed at given diameter and rpm, without tool-life, temperature or machine-capacity validation."
     ]
   },
   "chain": {
@@ -921,6 +1005,10 @@
     "category": [
       "共线尺寸链极值法。",
       "Worst-case bounds for a collinear chain."
+    ],
+    "evidence": [
+      "按给定上下限求极值。没有假定统计分布或实测合格率。",
+      "Extremes from specified limits, with no assumed statistical distribution or measured yield."
     ]
   },
   "fit": {
@@ -963,6 +1051,10 @@
     "category": [
       "尺寸边界计算，未计形状与温差。",
       "Size-limit calculation excluding form and temperature differences."
+    ],
+    "evidence": [
+      "由自定尺寸带求间隙边界。没有把例值指定为某个标准配合。",
+      "Clearance bounds for custom size zones. No standard fit designation is claimed."
     ]
   },
   "uncertainty": {
@@ -1005,6 +1097,10 @@
     "category": [
       "线性模型的方差传播，适用于所列不相关输入。",
       "Variance propagation for a linear model with uncorrelated inputs."
+    ],
+    "evidence": [
+      "按不相关输入传播方差。两项标准不确定度取示例值，未经实物测量评定。",
+      "Variance propagation for uncorrelated inputs. Both standard uncertainties are assumed for this exercise."
     ]
   },
   "miner": {
@@ -1047,6 +1143,10 @@
     "category": [
       "线性累积的经验假设，用于比较。",
       "Empirical linear accumulation for comparison."
+    ],
+    "evidence": [
+      "只比较线性累积趋势。恒幅寿命为假设值，未验证载荷顺序或实际寿命。",
+      "Linear accumulation trend only. Assumed constant-amplitude lives do not validate sequence effects or service life."
     ]
   }
 }

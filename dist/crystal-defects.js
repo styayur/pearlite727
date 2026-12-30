@@ -84,4 +84,3 @@ export function defectScene(id,step,{enclose=true,remove=false,screwCircuit=fals
   return {atoms,lines,core,pinned,closure:count===20?closure:null,
     screw,head:row[count]};
 }
-

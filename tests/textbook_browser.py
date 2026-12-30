@@ -127,6 +127,15 @@ def visual(p,site,lang,key,before=False):
     expect(q('article')).to_have_attribute('data-topic','atlas-2')
     expect(q('.at-unit').first).to_have_attribute('open','')
     expect(q('.tb-inquiry').first).not_to_have_attribute('open','')
+    for keyid,rank in [('hall',1),('arrhenius',2)]:
+        panel=q('[data-model='+keyid+']')
+        panel.locator('summary').click()
+        expect(panel.locator('.at-plot svg')).to_have_attribute('aria-label',re.compile('L'+str(rank)))
+        if keyid=='arrhenius':
+            assert '6.6269\u00a0×\u00a010⁻¹⁰\u00a0m²/s' in panel.locator('.at-output').text_content()
+        panel.locator('.at-plot').evaluate("e=>e.scrollIntoView({block:'start'})")
+        check(p,key+'-'+keyid,True)
+        panel.locator('summary').click()
     q('.tb-contents button').click()
     q('.tb-kind').select_option('calculation')
     q('.tb-answer input').fill('-5.00e-6')

@@ -384,6 +384,7 @@
     "doi": "10.5281/zenodo.15487157",
     "url": "https://zenodo.org/records/15487157",
     "accessed": "2026-12-30",
+    "redistribute": true,
     "license": "CC BY 4.0. Existing resampling and attribution are recorded in DATA-POLICY.md.",
     "chapter": "MC-2-2, TTT and CCT",
     "page": null,

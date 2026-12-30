@@ -47,7 +47,9 @@ export function specimen(host,item,state,station,selectStation){
       selectStation(stationFrom(g,(e.clientX-rect.left)/rect.width));
     };
   }
-  put(host,'small',legend(state));
+  const material=state?name(item.recipe.id):'';
+  const carbon=item.recipe.carbon==null?'':fmt(item.recipe.carbon)+' wt% C';
+  put(host,'small',[material,carbon,legend(state)].filter(Boolean).join(' · '),'ct-caption');
   const dl=put(host,'dl','','ct-grid ct-stockdata');
   const {grams,density}=materialBudget(item);
   row(dl,name('mass'),fmt(grams,4)+' g','mass');

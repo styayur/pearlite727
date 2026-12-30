@@ -34,9 +34,13 @@ export function plot(title,commit) {
     const px=x=>L+(x-xmin)/(xmax-xmin)*(R-L);
     const py=y=>B-(y-ymin)/(ymax-ymin)*(B-T);
     const axis=shape('g',{class:'ep-grid'});
-    axis.append(shape('text',{x:L,y:13},ylabel),shape('text',{x:R,y:250,'text-anchor':'end'},xlabel));
-    for(const x of xticks)axis.append(shape('path',{d:'M'+px(x)+' '+T+'V'+B}),
-      shape('text',{x:px(x),y:B+16,'text-anchor':'middle'},fmt(x,3)));
+    axis.append(shape('text',{x:L,y:16},ylabel),shape('text',{x:R,y:H-5,'text-anchor':'end'},xlabel));
+    for(const x of xticks){
+      const label=fmt(x,3),edge=px(x)>R-8&&label.length>=4;
+      // Keep the terminal decimal label inside the SVG at narrow widths.
+      axis.append(shape('path',{d:'M'+px(x)+' '+T+'V'+B}),
+        shape('text',{x:edge?W-3:px(x),y:B+16,'text-anchor':edge?'end':'middle'},label));
+    }
     for(const y of yticks)axis.append(shape('path',{d:'M'+L+' '+py(y)+'H'+R}),
       shape('text',{x:L-6,y:py(y)+4,'text-anchor':'end'},fmt(y,2)));
     const lines=shape('g',{fill:'none'});

@@ -88,3 +88,10 @@ export const exercises=[
   model(12,'miner','fatigue','D',row(frac(sub('n',1),sub('N',1)),op('+'),frac(sub('n',2),sub('N',2))),
     'n₁/N₁ + n₂/N₂','n₁','','',0,100000,1000,20000,n=>n/100000+5000/20000)
 ];
+
+// Evidence for this plotted output under its stated assumptions. Reading
+// depth (L1–L4) is an independent UI preference.
+export function evidenceLevel(id) {
+  if(!exercises.some(m=>m.id===id))throw new RangeError('Unknown formula: '+id);
+  return ['jmak','miner','hall'].includes(id)?1:2;
+}
