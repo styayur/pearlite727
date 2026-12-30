@@ -26,12 +26,12 @@ export function mount(host,ctx){
   if(!['fatigue','thermal'].includes(kind))kind='fatigue';
   let role=Object.hasOwn(names,saved.role)?saved.role:'shift',mode='log',view='line';
   let history=Array.isArray(saved.history)?saved.history.slice(-80):[];
-  choose(bar,t('条件标定 · L3','Conditional fit · L3'),[['fatigue',t('S460NL 腐蚀疲劳','S460NL corrosion fatigue')],['thermal',t('NBS 热膨胀','NBS thermal expansion')]],kind,v=>{kind=v;render()}).id='cal-model';
+  choose(bar,t('条件标定 · L3','Conditional fit · L3'),[['fatigue','S460NL · '+t('腐蚀疲劳','Corrosion fatigue')],['thermal','NBS · '+t('热膨胀','Thermal expansion')]],kind,v=>{kind=v;render()}).id='cal-model';
   choose(bar,t('核查组别','Evaluation set'),Object.entries(names).map(([k,a])=>[k,t(...a)]),role,v=>{role=v;render()}).id='cal-role';
   const scale=choose(bar,t('坐标','Axes'),[['log',t('双对数','Log–log')],['linear',t('线性','Linear')]],mode,v=>{mode=v;render()});
   scale.id='cal-scale';
   choose(bar,t('图形','View'),[['line',t('测点与拟合','Fit')],['residual',t('残差','Residuals')]],view,v=>{view=v;render()});
-  const exportBtn=button(bar,t('下载验证记录','Export results')+' · JSON');
+  const exportBtn=button(bar,t('导出','Export results')+' · JSON');
   function render(){
     area.replaceChildren();
     const studyData=study(kind),{points,train,domain,line,groups,cv,cvNonlinear,nonlinear,boot}=studyData;

@@ -1,0 +1,131 @@
+name: Laboratory acceptance
+on:
+  pull_request:
+    paths: ['dist/**', 'tests/**', 'scripts/**', 'package*.json', '.github/workflows/laboratory.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: laboratory-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, edge, firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Prepare test tools outside the site
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          python -m pip install playwright==1.62.0 Pillow==13.0.0 openpyxl==3.1.5
+          npm install --ignore-scripts --prefix "$RUNNER_TEMP/axe" axe-core@4.14.1
+          case "$BROWSER" in
+            chrome) python -m playwright install --with-deps chromium
+                    echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV" ;;
+            edge) if ! command -v microsoft-edge; then python -m playwright install --with-deps msedge; fi
+                  echo "PRAXIS_EDGE_PATH=$(command -v microsoft-edge)" >> "$GITHUB_ENV" ;;
+            *) python -m playwright install --with-deps "$BROWSER" ;;
+          esac
+      - name: Replay packaged experiments in isolated contexts
+        env:
+          ENGINE: ${{ matrix.browser }}
+        run: |
+          set -eu
+          python scripts/build.py
+          python -m zipfile -e release/v*/*-web.zip "$RUNNER_TEMP/site"
+          mkdir -p artifacts
+          python -m http.server 8727 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" >artifacts/http.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          url=http://127.0.0.1:8727
+          curl --retry 5 --retry-connrefused -fsS "$url/version.json"
+          python tests/empiria_browser.py "$url" artifacts/integration "$ENGINE" "$GITHUB_SHA"
+          python tests/empiria_upgrade.py "$url" artifacts/upgrade "$ENGINE"
+          python tests/consolidation_browser.py "$url" artifacts/specimens "$ENGINE"
+          python tests/empiria_visual.py "$url" artifacts/layout "$RUNNER_TEMP/axe/node_modules/axe-core/axe.min.js" "$ENGINE"
+          if [ "$ENGINE" = chrome ]; then
+            for lab in personal metal fields reliability; do
+              python "tests/${lab}_browser.py" "$url" "artifacts/$lab" chromium
+            done
+            python tests/empiria_visual.py "$url" artifacts/zoom "$RUNNER_TEMP/axe/node_modules/axe-core/axe.min.js" zoom
+          fi
+      - name: Retain generated fixtures and failure evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: laboratory-${{ matrix.browser }}
+          path: artifacts
+          retention-days: 7
+
+  stability:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.title, 'Pearlite727 v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        probe: [startup, empiria, episteme]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: matrix.probe == 'startup'
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.base.sha || 'v0.16.0' }}
+          path: baseline
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Measure without competing browser jobs on this runner
+        env:
+          PROBE: ${{ matrix.probe }}
+        run: |
+          set -eu
+          export CHROME_PATH="$(command -v google-chrome)"
+          python -m pip install playwright==1.62.0
+          mkdir -p artifacts
+          python scripts/build.py
+          python -m zipfile -e release/v*/*-web.zip "$RUNNER_TEMP/site"
+          python -m http.server 8727 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" >artifacts/site.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          url=http://127.0.0.1:8727
+          curl --retry 5 --retry-connrefused -fsS "$url/version.json" | tee artifacts/version.json
+          if [ "$PROBE" = startup ]; then
+            (cd baseline && python scripts/build.py)
+            python -m zipfile -e baseline/release/v*/*-web.zip "$RUNNER_TEMP/old"
+            python -m http.server 8726 --bind 127.0.0.1 --directory "$RUNNER_TEMP/old" >artifacts/old.log 2>&1 &
+            previous=$!
+            trap 'kill "$server" "$previous"' EXIT
+            python tests/empiria_perf.py http://127.0.0.1:8726 "$url" artifacts/transition
+            python tests/consolidation_perf.py "$RUNNER_TEMP/old" "$RUNNER_TEMP/site" artifacts/paired 5
+          else
+            python "tests/${PROBE}_soak.py" "$url" "artifacts/${PROBE}.jsonl" 360 6
+          fi
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: stability-${{ matrix.probe }}
+          path: artifacts
+          retention-days: 7

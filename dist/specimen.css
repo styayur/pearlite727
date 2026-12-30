@@ -1,0 +1,30 @@
+#sample-bar{display:flex;align-items:center;gap:10px;min-width:0;border-bottom:1px solid var(--line);padding:2px clamp(10px,2vw,34px);font-size:.94rem}
+#sample-bar button{background:none;border:0;font-weight:600;padding:4px 2px;overflow-wrap:anywhere}
+#sample-bar button:hover{text-decoration:underline}
+#specimens{flex-shrink:1;min-width:0;text-align:left}
+#active-experiment{color:var(--muted);flex:1;min-width:0;overflow-wrap:anywhere}
+#compare{flex-shrink:0;margin-left:auto}
+#drawer:has(.specimen-sheet){width:min(94vw,880px)}
+#drawer-content .specimen-sheet{display:grid;gap:12px}
+#drawer-content .specimen-sheet :where(div,section,details,label,select){min-width:0;max-width:100%}
+.specimen-sheet .columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.specimen-sheet :is(select,input:not([type=file])){width:100%}
+.specimen-sheet .actions label{flex:1 1 12em}
+.specimen-sheet .actions{align-items:end}
+.specimen-sheet .record{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:8px}
+.specimen-sheet .record button{justify-self:start;text-align:left}
+.specimen-sheet .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.specimen-sheet table{table-layout:fixed}
+.specimen-sheet :where(th,td){vertical-align:top;padding:6px;overflow-wrap:anywhere}
+.specimen-sheet tr>:first-child{text-align:left}
+.specimen-sheet thead{background:#eff3ed}
+.specimen-sheet small{font-size:.9rem;color:var(--muted)}
+#dialog-risk{scroll-margin-block-start:90px}
+@media(max-width:520px){#sample-bar{font-size:14px;gap:6px;flex-wrap:wrap}#active-experiment{flex-basis:65px}.specimen-sheet .pair{grid-template-columns:1fr}.specimen-sheet :is(td,th){padding-inline:3px}}
+@media print{#sample-bar{display:none}}
+@media(max-width:520px){
+  #sample-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:0}
+  #active-experiment{grid-column:1/-1;grid-row:2;margin-bottom:5px}
+  #active-experiment:empty{display:none}
+  #compare{grid-column:2;grid-row:1}
+}

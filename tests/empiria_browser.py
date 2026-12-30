@@ -80,7 +80,8 @@ def run(b):
     bench.goto(base,wait_until='domcontentloaded')
     bench.locator('#bench[data-ready=true]').wait_for()
     version=bench.locator('meta[name=application-version]').get_attribute('content')
-    assert version.startswith('v0.16.0'),version
+    expected=os.getenv('EXPECTED_VERSION') or json.loads((Path(__file__).resolve().parents[1]/'package.json').read_text())['version']
+    assert version.split()[0]=='v'+expected,version
     assert not any('nist-tension' in q or 'research.js' in q or 'fields-view' in q or 'guide.js' in q for q in requests)
     info['root']=version
     bench.screenshot(path=dest/'home.png')

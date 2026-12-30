@@ -1,5 +1,16 @@
 # 验收记录
 
+## v0.16.1 · Consolidation
+
+保留下方 Empiria 命令。BASE_DIST 和 CURRENT_DIST 是解压后的前后两份 Web ZIP。OLD_DIST 是 v0.16.0 的源码 dist。Python 依赖、浏览器分支和附件保留规则见 .github/workflows/laboratory.yml。窄屏实测用字体度量与可用宽度比较，Chromium 扩展切换标签页缩放。指定字体回退不等于 Windows 设备测试。
+
+    python tests/consolidation_visual.py URL artifacts/narrow
+    python tests/consolidation_browser.py URL artifacts/specimens chromium
+    python tests/consolidation_storage.py OLD_DIST artifacts/storage OLD_FULL_ZIP
+    python tests/consolidation_perf.py BASE_DIST CURRENT_DIST artifacts/paired 5
+
+另外运行 tests/personal_browser.py、tests/metal_browser.py、tests/fields_browser.py 和 tests/reliability_browser.py，参数均为 URL、输出目录和浏览器名。旧包测试从 v0.16.0 生成六实验 full.zip。对照移动、分支、精简分享、压缩包损坏、配额回滚和并发快照。统计冷暖缓存、P50、P95、长任务与请求量时需同时保留单次测量和机器负载，避免将小样本推广为设备保证。
+
 ## v0.16.0 · Empiria
 
 在源码根目录运行以下命令。URL 是解压后本地 HTTP 根地址，BASE 是旧版根地址，AXE 是本机 axe.min.js，SHA 是当前构建的完整提交。需要 Python Playwright、对应浏览器及 Node.js 22.12+。专项脚本另需 Pillow、openpyxl。升级测试只访问回环地址并注入测试用的版本变化。长测每次使用新输出文件。

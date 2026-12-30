@@ -1,6 +1,6 @@
 import {derive,measure,pathTools,record,reusable,summarize,validateProject} from './metal-model.js';
 import {decode,base64,digest,maxBytes,unpackImage} from './metal-codec.js';
-import {createStage,annotatedPNG,fmt} from './metal-stage.js';
+import {createStage,annotatedPNG,fmt,releaseCanvas,releaseTone} from './metal-stage.js';
 
 const model='metallography-1';
 const sources=['https://store.astm.org/e0112-24.html','https://doi.org/10.1109/TSMC.1979.4310076',
@@ -65,11 +65,27 @@ function trainingImage(){
   g.fillRect(60,538,200,6);g.font='21px system-ui';g.fillText('100 µm · synthetic',60,575);
   return new Promise(resolve=>c.toBlob(resolve));
 }
+// Account for the entries added to the two dictionaries without making
+// another copy of large base64 strings. Reattaching an omitted original
+// keeps its existing field, history, summary and notes.
+export function imageGrowth(file,id,images,metadata,relink){
+  const length=value=>new TextEncoder().encode(JSON.stringify(value)).length;
+  const entry=(map,value)=>{
+    const added=length({[id]:value})-2;
+    return Object.hasOwn(map,id)?added-(length({[id]:map[id]})-2):added+(Object.keys(map).length?1:0);
+  };
+  const next={...(metadata[id]??{notes:{}}),name:file.name.slice(0,1000)};
+  const bytes=4*Math.ceil(file.size/3)+entry(images,'')+entry(metadata,next);
+  // Reserve space for a new field, summary and, if needed, experiment.
+  return bytes+(relink?0:2048);
+}
 export function mount(host,ctx){
   const {t}=ctx;
-  const state=structuredClone(ctx.state??{model,fields:[],current:null,excludeEdges:true});
+  // The Research shell supplies a private working copy on every mount.
+  const state=ctx.state??{model,fields:[],current:null,excludeEdges:true};
   try{validateProject(state)}catch{throw new Error(t('无法读取金相记录，原项目未变。','Cannot read these microscopy records. Original project retained.'))}
   const {fields}=state;
+  let newMaps=(state.images==null?',"images":{}'.length:0)+(state.metadata==null?',"metadata":{}'.length:0);
   const images=state.images??={},metadata=state.metadata??={};
   const names={
     window:t('分析框','Analysis frame'),pan:t('平移','Pan'),scale:t('标定','Scale'),line:t('距离','Distance'),polyline:t('折线','Polyline'),
@@ -91,17 +107,18 @@ export function mount(host,ctx){
   root.setAttribute('aria-label',t('数字金相实验室','Metallography'));
   const upload=el(bar,'input');
   Object.assign(upload,{type:'file',multiple:true,accept:'.png,.jpg,.jpeg,.webp,.tif,.tiff',hidden:true});
-  btn(bar,'open',t('添加照片','Add images'),()=>upload.click(),'mt-primary');
+  const other=row(bar,'mt-other');
+  btn(other,'open',t('添加照片','Add images'),()=>upload.click(),'mt-primary');
   const chooser=el(bar,'select');chooser.dataset.metal='field';
   chooser.setAttribute('aria-label',t('当前视场','Field of view'));
-  const remove=btn(bar,'remove',t('移除','Remove'),removeField);
+  const remove=btn(other,'remove',t('移除','Remove'),removeField);
   const undo=btn(bar,'undo',t('撤销','Undo'),()=>step(-1));
   const redo=btn(bar,'redo',t('重做','Redo'),()=>step(1));
-  const png=btn(bar,'png',t('标注图 PNG','Annotated PNG'),async()=>{
+  const png=btn(other,'png',t('标注图 PNG','Annotated PNG'),async()=>{
     try{ctx.download('micrograph.png',await annotatedPNG(data()))}
     catch{warn(t('图像导出失败，请重试。','Image export failed. Retry.'))}
   });
-  btn(bar,'help',t('量法','Methods'),()=>help.showModal(),'mt-help').setAttribute('aria-label',t('量法','Methods')+' · '+t('金相操作说明','Microscopy help'));
+  btn(other,'help',t('量法','Methods'),()=>help.showModal(),'mt-help').setAttribute('aria-label',t('量法','Methods')+' · '+t('金相操作说明','Microscopy help'));
   const busy=row(root,'mt-progress'),progress=el(busy,'span'),stop=btn(busy,'stop',t('取消计算','Cancel'),()=>cancelWorker(true));
   const notice=el(root,'div',null,'mt-error');
   notice.setAttribute('role','alert');notice.hidden=true;
@@ -114,6 +131,7 @@ export function mount(host,ctx){
   btn(controls,'in','+',()=>stage.zoomBy(1.25)).setAttribute('aria-label',t('放大','Zoom in'));
   const finish=btn(controls,'finish',t('完成','Finish'),complete,'mt-primary');
   const back=btn(controls,'back',t('撤点','Undo point'),()=>{draft.pop();refresh()});
+  controls.append(undo,redo);
   const area=el(viewer,'div',null,'mt-image'),canvas=el(area,'canvas');
   canvas.tabIndex=0;canvas.setAttribute('aria-label',t('显微照片。方向键移光标，回车落点，Shift 加回车完成。','Micrograph. Move with arrows, Enter to mark, Shift + Enter to finish.'));
   const empty=el(area,'div',null,'mt-empty');
@@ -132,7 +150,7 @@ export function mount(host,ctx){
     t('两点可点选或拖线。多边形和折线逐点绘制，再按完成。滚轮缩放，按住 Shift 拖动平移。触屏可选平移工具。','Tap two points or drag a line. For polygons and paths, mark points then finish. Wheel zooms. Shift-drag or use Pan on touchscreens.'),
     t('画布上方向键移动 1 像素，按住 Shift 移动 10 像素。回车落点，Shift 加回车结束，Esc 撤销草稿，Home 适应。','Arrow keys move 1 px, Shift moves 10 px. Enter adds a point, Shift + Enter finishes, Esc discards a draft, Home fits.'),
     t('半自动分割使用原始像素。画面亮度、旋转与对比度只影响显示。先用分析框排除标尺和文字，再分割。','Segmentation uses source pixels. Rotation and tone affect display only. Use an analysis frame to exclude labels and scale bars before segmentation.'),
-    t('限制为每图 16 MiB、最长边 8192 px、总像素 16 M、分割 8 M。每个项目最多 24 个视场，标注图按原图方向导出。','Each image is limited to 16 MiB, 8192 px per side, 16 M pixels and 8 M for segmentation. Up to 24 fields. Annotated exports retain the source orientation.'),
+    t('限制为每图 16 MiB、最长边 8192 px、总像素 16 M、分割 8 M。每组实验最多 24 个视场，标注图按原图方向导出。','Each image is limited to 16 MiB, 8192 px per side, 16 M pixels and 8 M for segmentation. Up to 24 fields per experiment. Annotated exports retain the source orientation.'),
     t('TIFF 仅支持单页条带，灰度 8 或 16 位、RGB 8 位及独立透明通道，未压缩、PackBits 或 LZW。16 位线性映射至 8 位。','Single-page stripped TIFF only. Gray 8/16 or RGB 8 with optional unassociated alpha. Raw, PackBits or LZW. 16-bit gray is linearly mapped to 8-bit.'),
     t('本地处理。项目可含原始照片。默认报告不附原图和身份信息。标注图依然可见照片内容。','Local processing. Projects may store originals. Reports omit originals and identity by default. Annotated PNGs still show image content.')
   ])el(help,'p',p);
@@ -152,7 +170,7 @@ export function mount(host,ctx){
         scaleUmPerPixel:scale,fraction:f.analysis?.fraction??null,
         measurements:marks.map(m=>({id:m.id,tool:m.tool,...measure(m,scale)}))};
     });
-    ctx.save(state,{privateKeys:['images','metadata']});
+    ctx.save(state,{privateKeys:['images','metadata']});newMaps=0;
   }
   function fieldName(f){
     return (fields.indexOf(f)+1)+' · '+(metadata[f.id]?.name||f.sha256.slice(0,10));
@@ -227,7 +245,7 @@ export function mount(host,ctx){
       }
       fields[fields.indexOf(field)]=next;field=next;s=derived;
       if(changed){
-        view='overlay';layer=showLayers(source,analysis,view);
+        view='overlay';releaseCanvas(layer);layer=showLayers(source,analysis,view);
       }
       if(!s.marks.some(m=>m.id===selected))selected=null;
       draft=[];save();refresh();
@@ -249,7 +267,20 @@ export function mount(host,ctx){
     const cursor=field.cursor+delta;
     if(cursor>=0&&cursor<=field.history.length)update({...field,cursor});
   }
+  // Retain a single verified raw field for back-and-forth comparisons.
+  // Do not cache masks or processed canvases. The spare is limited to 8 MiB
+  // of RGBA pixels; larger fields are decoded from the preserved original.
+  let spare;
+  function releaseField(keep){
+    releaseCanvas(spare?.raw);spare=null;
+    releaseCanvas(layer);
+    if(compare!==source)releaseCanvas(compare);
+    if(keep&&source&&source.width*source.height<=2_097_152&&images[field.id]){
+      releaseTone(source);spare={id:field.id,hash:field.sha256,raw:source};
+    }else releaseCanvas(source);
+  }
   function activate(f,raw){
+    releaseField(!!f);
     cancelWorker();serial++;field=f;s=f?derive(f):null;source=raw;
     compare=null;compareId='';layer=null;analysis=null;view='overlay';selected=null;
     draft=[];pendingNote='';edge=false;tool='line';tab='measure';loupe=false;
@@ -260,7 +291,7 @@ export function mount(host,ctx){
       const next={...field};
       compute(next,()=>{
         if(field.analysis?.total!==next.analysis?.total)warn(t('重新分割的选区面积与存档不同。请核对解码环境及原图。','Recomputed mask area differs. Check source and decoder.'));
-        field.analysis=next.analysis;layer=showLayers(source,analysis,view);refresh();
+        field.analysis=next.analysis;releaseCanvas(layer);layer=showLayers(source,analysis,view);refresh();
       });
     }
   }
@@ -268,8 +299,12 @@ export function mount(host,ctx){
     if(worker||loading||!f)return;
     warn();loading=true;setBusy();
     try{
-      const raw=images[f.id]?await unpackImage(f,images[f.id]):null;
-      if(!dead){activate(f,raw);if(!initial)save()}
+      let raw=null;
+      if(images[f.id]&&spare?.id===f.id&&spare.hash===f.sha256){
+        raw=spare.raw;spare=null;
+      }else if(images[f.id])raw=await unpackImage(f,images[f.id]);
+      if(dead){releaseCanvas(raw);return}
+      activate(f,raw);if(!initial)save();
     }catch{warn(t('摘要、图像或解码尺寸不符。保留当前视场。','Digest, image or decoded dimensions differ. Current field retained.'))}
     finally{loading=false;if(!dead){setBusy();refresh()}}
   }
@@ -283,6 +318,7 @@ export function mount(host,ctx){
   async function addFiles(files,synthetic=false){
     if(loading||worker||dead)return;
     warn();loading=true;setBusy();const errors=[];
+    let remaining;
     for(const file of files){
       if(dead)break;
       try{
@@ -292,17 +328,27 @@ export function mount(host,ctx){
         if(match&&images[match.id])throw Error('duplicate');
         if(!match&&fields.length>=24)throw Error('batch');
         if(Object.values(images).reduce((s,x)=>s+x.length,0)+Math.ceil(bytes.length/3)*4>44*1024**2)throw Error('batch');
-        const {canvas:raw,type}=await decode(bytes);
         if(dead)break;
-        if(match&&(match.width!==raw.width||match.height!==raw.height))throw Error('resolution');
-        const f=match??{id:crypto.randomUUID(),width:raw.width,height:raw.height,type,sha256:hash,
+        // Read the whole project budget once per batch, before modifying
+        // the current view or allocating the next decoded canvas.
+        remaining??=ctx.remaining?.()??Infinity;
+        const id=match?.id??crypto.randomUUID();
+        const growth=newMaps+imageGrowth(file,id,images,metadata,!!match);
+        if(growth>remaining)throw Error('project');
+        const {canvas:raw,type}=await decode(bytes);
+        if(dead){releaseCanvas(raw);break}
+        if(match&&(match.width!==raw.width||match.height!==raw.height)){
+          releaseCanvas(raw);throw Error('resolution');
+        }
+        const f=match??{id,width:raw.width,height:raw.height,type,sha256:hash,
           source:synthetic?'synthetic':'user',history:[],cursor:0,analysis:null};
         if(!match)fields.push(f);
         images[f.id]=base64(bytes);metadata[f.id]??={notes:{}};
         metadata[f.id].name=file.name.slice(0,1000);
-        activate(f,raw);save();
+        activate(f,raw);save();remaining-=growth;
       }catch(e){
         const message=e.message==='duplicate'?t('相同摘要的视场已存在，未重复计数。','Field with the same hash already exists. No duplicate count.'):
+          e.message==='project'?t('项目将超过 64 MiB。已保留原记录，请在新项目中添加这张照片。','Project would exceed 64 MiB. Previous records retained. Add this image in a new project.'):
           e.message==='batch'?t('最多 24 视场、合计约 33 MiB。','24 fields and about 33 MiB total.'):
           e.message==='size'||e.message==='resolution'?t('请检查文件大小及分辨率。','Check size and resolution.'):
           t('文件损坏或格式不支持。请另存为 PNG、JPEG、WebP 或单页基线 TIFF。','Damaged or unsupported image. Save as PNG, JPEG, WebP or single-page baseline TIFF.');
@@ -316,7 +362,8 @@ export function mount(host,ctx){
   root.ondragover=e=>e.preventDefault();
   root.ondrop=e=>{e.preventDefault();addFiles([...e.dataTransfer.files])};
   const onPaste=e=>{
-    if(!e.clipboardData?.files.length||e.target.closest('input,textarea,[contenteditable]'))return;
+    if(document.querySelector('dialog[open]'))return;
+    if(!e.clipboardData?.files.length||e.target.closest?.('input,textarea,[contenteditable]'))return;
     e.preventDefault();addFiles([...e.clipboardData.files]);
   };
   document.addEventListener('paste',onPaste);
@@ -489,7 +536,8 @@ export function mount(host,ctx){
       const id=++serial;
       try{
         const other=value==='original'?source:value?await unpackImage(fields.find(f=>f.id===value),images[value]):null;
-        if(id!==serial||dead)return;
+        if(id!==serial||dead){if(other!==source)releaseCanvas(other);return}
+        if(compare!==source)releaseCanvas(compare);
         compareId=value;compare=other;stage.reset();refresh();
       }catch{warn(t('对照图无法解码。','Cannot decode comparison.'))}
     });
@@ -515,7 +563,7 @@ export function mount(host,ctx){
     if(frame.width*frame.height>8388608){note(panel,t('分割上限为 8 M 像素。请框选较小的范围。','8 M pixel mask limit. Choose a smaller frame.'));return}
     const modes=[['overlay',t('叠加','Overlay')],['original',t('原图','Source')],['gray',t('中间灰度','Processed gray')],['mask',t('黑白蒙版','Binary')]];
     choice(panel,'layer',t('图层','Layer'),modes,view,id=>{
-      view=id;layer=showLayers(source,analysis,id);stage.schedule();
+      view=id;releaseCanvas(layer);layer=showLayers(source,analysis,id);stage.schedule();
     });
     if(a){
       const result=el(panel,'div',null,'mt-result');
@@ -645,6 +693,7 @@ export function mount(host,ctx){
     if(dead)return;
     const focused=panel.contains(document.activeElement)?document.activeElement.dataset.metal:null;
     chooser.replaceChildren(...fields.map(f=>new Option(fieldName(f),f.id)));
+    chooser.title=field?fieldName(field):'';
     chooser.value=field?.id??'';chooser.hidden=remove.hidden=!field;
     bar.hidden=!field;controls.hidden=!source;canvas.hidden=!source;empty.hidden=!!source;
     readout.hidden=tip.hidden=!source;
@@ -687,7 +736,7 @@ export function mount(host,ctx){
   function destroy(){
     if(dead)return;
     dead=true;serial++;cancelWorker();stage.destroy();document.removeEventListener('paste',onPaste);
-    source=compare=analysis=layer=null;
+    releaseField(false);source=compare=analysis=layer=null;
   }
   ctx.signal?.addEventListener('abort',destroy,{once:true});
   return destroy;

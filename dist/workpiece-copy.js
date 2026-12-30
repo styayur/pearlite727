@@ -1,3 +1,4 @@
+import {entryURL} from './revision.js';
 // A short-lived same-origin channel passes one explicit snapshot to a new tab.
 // No part of the specimen or the scene is put in the URL or persistent storage.
 const name=id=>'pearlite727.copy.'+id;
@@ -9,7 +10,9 @@ export function copyForResearch(item,lang){
     if(data==='received')channel.close();
   };
   setTimeout(()=>channel.close(),60000);
-  window.open('./research.html?lang='+lang+'&copy='+id+'#reliability','_blank','noopener');
+  const url=entryURL('./research.html',lang,'reliability');
+  url.searchParams.set('copy',id);
+  window.open(url,'_blank','noopener');
 }
 export function takeCopy(id){
   if(!/^[a-f\d-]{36}$/.test(id))return;

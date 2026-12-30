@@ -90,3 +90,23 @@
  .rel .rp-box td,.rel .rp-box th {white-space:normal}
  .rel .rel-art svg {height:120px}
 }
+@media(max-width:760px) {
+ .rel-header {gap:8px}
+ .rel-header .actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .rel-header .actions button {padding-inline:5px;text-wrap:balance}
+ .rel-header label select {font-size:.94rem;font-weight:500;padding-left:6px}
+ .rel label:has(select) {overflow:visible}
+ .rel-header label {display:grid;gap:3px}
+}
+.rel-choice {display:block;min-width:0;flex:1}
+.rel-choice select {width:100%}
+.rel-choice span {display:none}
+@media(forced-colors:none) {
+  :root[data-lang=both] .rel-choice {display:grid;grid-template-columns:minmax(0,1fr);position:relative;margin-top:3px}
+  :root[data-lang=both] .rel-choice select {grid-area:1/1;margin:0;align-self:stretch;height:100%}
+  :root[data-lang=both] .rel-choice span {
+    grid-area:1/1;position:relative;pointer-events:none;display:flex;align-items:center;
+    padding:5px 3px;margin:1px 26px 1px 4px;background:#fff;color:var(--ink);
+    font-size:1rem;line-height:1.4;overflow-wrap:anywhere
+  }
+}

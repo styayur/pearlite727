@@ -35,7 +35,7 @@ versions = json.loads(subprocess.check_output([
 ], cwd=root, text=True))
 metadata = {'version': version, 'commit': revision, 'modified': modified, **versions,
             'evidenceDataset': json.loads((root / 'dist/evidence-data.json').read_bytes())['version']}
-metadata.update(projectSchema='pearlite-project/1', projectArchive='empiria-zip/1',
+metadata.update(projectSchema='pearlite-project/2', projectArchive='empiria-zip/2',
                 researchModels=['empiria-sources-1', 'empiria-plan-1', 'personal-1',
                                 'metallography-1', 'fields-1', 'marine-research-1'],
                 registrySha256=sha256((root / 'dist/dataset-registry.json').read_bytes()).hexdigest())
@@ -56,7 +56,7 @@ Use the i button for controls, licensing and model limits. The Source link on Pa
 从 #guide/curriculum 选学习路线。#guide/thermodynamics 生成教学相图，#guide/marine 进入轮机案例。
 打开 research.html 选择真实数据、个人实验、数字金相、模型标定、数值实验或轮机研究。项目菜单导出 ZIP。
 Open research.html for local data, microscopy, numerical experiments and project backups.
-See docs/EMPIRIA.md for the experiments and docs/SAVE-MIGRATION.md for older scenes.
+See docs/CONSOLIDATION.md for specimens, docs/EMPIRIA.md for the experiments and docs/SAVE-MIGRATION.md for older scenes.
 version.json 记录本包的提交与模型版本。
 """
 site = root / 'dist'

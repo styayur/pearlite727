@@ -93,3 +93,18 @@
   .fd-jump { display:block; margin-left:auto }
   .fd-rail { scroll-margin:12px }
 }
+
+/* In the bilingual phone layout put secondary actions with the readings
+   below the field. The simulation, its pause and rollback stay in view. */
+@media screen and (max-width:620px) {
+  .fd-tabs,.fd-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fd-tabs button,.fd-controls button {padding:4px 6px;text-wrap:balance}
+  .fd-tabs .fd-jump {grid-column:1/-1;justify-self:start;margin:0}
+  .fd-main {display:flex;flex-direction:column}
+  .fd-secondary {order:1;padding-block:12px;border-top:1px solid var(--line)}
+  .fd-lab .fd-summary {margin-block:7px;padding-block-end:7px}
+  .fd-tools .fd-choice {gap:3px 8px}
+}
+@media(min-width:621px) {
+  .fd-main>.fd-controls {display:inline-flex;margin:0 6px 6px 0}
+}

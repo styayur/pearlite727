@@ -66,7 +66,7 @@ export function exportReport(kind,{experiment,table,result,svg,warnings,t}) {
   const title=notes.title||t(...spec.title);
   const headers=['#',...names,t('排除','Excluded')];
   const cited=rows=>tableCSV(experiment.catalogue?[...rows,
-    ['# Source',experiment.source,experiment.license,'Pearlite727 0.16.0 · '+kind]]:rows);
+    ['# Source',experiment.source,experiment.license,'Pearlite727 0.16.1 · '+kind]]:rows);
   if(kind==='csv')return cited([headers,...rows.map(r=>[r.id,...Array.from(names,(_,i)=>r.cells[i]),r.excluded?1:0])]);
   if(kind==='raw')return cited(experiment.raw);
   if(kind==='values')return cited(processed(result,settings));
@@ -79,7 +79,7 @@ export function exportReport(kind,{experiment,table,result,svg,warnings,t}) {
     title,principle:spec.formula+'\n'+t(...spec.scope),references:references.join('\n')
   };
   add(t('来源与条件','Provenance and conditions'),[
-    'Pearlite727 v0.16.0 · '+experiment.model+' · '+experiment.id+' · '+experiment.created,
+    'Pearlite727 v0.16.1 · '+experiment.model+' · '+experiment.id+' · '+experiment.created,
     t(...sources[experiment.origin])+' · '+experiment.source,
     experiment.license||t('再分发权限未核准。','Redistribution permission not established.'),
     'SHA-256 '+(experiment.sha256||'—'),

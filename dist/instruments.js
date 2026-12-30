@@ -3,8 +3,8 @@ import {mountLab,choice,action,row,slider,slot,status,drawing,circle,line,fmt,tr
 import {chartProbe} from './chart-probe.js';
 import {say} from './phase-dictionary.js';
 
-export const names={caliper:"游标卡尺",micrometer:"外径千分尺",
- dial:"百分表",plug:"塞规",ring:"环规",cmm:"三坐标 · 定高截圆"};
+import {names} from './measurement-labels.js';
+export {names};
 const tips={
  caliper:"合拢量爪校零，夹住外圆。主尺取游标零线左侧的整毫米，加上重合格数乘 0.05 mm。",
  micrometer:"合拢测砧调零，用棘轮接触。套筒读至半毫米，再加微分筒基线格数乘 0.01 mm。",

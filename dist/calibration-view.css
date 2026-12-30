@@ -17,3 +17,11 @@
 .cal-bins meter {width:100%;accent-color:var(--accent)}
 .cal input[type=number]{width:9em}
 @media(max-width:880px){.cal .cal-grid{grid-template-columns:minmax(0,1fr)}.cal>.actions button{margin-left:0}}
+@media(max-width:560px) {
+ .cal>.actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .cal>.actions label:first-child {grid-column:1/-1}
+ .cal>.actions :is(select,button) {padding-inline:6px;font-size:.94rem}
+ .cal>.actions button {text-wrap:balance}
+ .cal .cal-grid {margin-block:10px;padding-block:10px}
+ .cal .cal-grid .rp-box :is(th,td) {padding:6px;white-space:normal}
+}

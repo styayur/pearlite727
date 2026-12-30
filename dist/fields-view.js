@@ -1,3 +1,4 @@
+import {entryURL} from './revision.js';
 // The research shell owns navigation, persistence and downloads. Each experiment
 // has a separate notebook entry and at most one animation frame in flight.
 import {plot} from './lab-plot.js';
@@ -233,8 +234,8 @@ function drawEquilibrium(host,ctx,record,save){
     'Only L or γ uses Ω and asymmetry Λ. Minimise G−mx for each phase. Only equal, globally lowest intercepts can coexist. Between contacts a and b, the right-hand share is (x−a)/(b−a).'));
   add(info,'p',t('定位三相点，再分别升降 10 K，比较可用切线与份额。这里没有铁碳数据库、磁性或间隙亚点阵。',
     'Find the triple point, then compare supports and shares 10 K above and below it. No iron–carbon database, magnetism or interstitial sublattices are used.'));
-  cite(info,t('对照对称正规溶液','Symmetric regular solution'),'./index.html#guide/thermodynamics');
-  info.append(' · ');cite(info,t('铁碳教学图','Fe–Fe₃C teaching diagram'),'./index.html#guide/phase-diagram');
+  cite(info,t('对照对称正规溶液','Symmetric regular solution'),entryURL('./index.html',ctx.lang,'guide/thermodynamics'));
+  info.append(' · ');cite(info,t('铁碳教学图','Fe–Fe₃C teaching diagram'),entryURL('./index.html',ctx.lang,'guide/phase-diagram'));
   const external=fold(main,t('查看外部预计算表','Inspect an external precomputed table'));
   add(external,'p',t('仅本地只读预览 binary-equilibrium-1 JSON。外部值未经验证，不参与上图计算。禁止上传至服务器。',
     'Read-only local preview of binary-equilibrium-1 JSON. Unverified external data are separate from the plots. No upload.'));
@@ -283,10 +284,11 @@ function drawField(host,ctx,record,save,kind){
   const cancel=action(buttons,'cancel',t('取消本轮','Cancel run'),()=>{
     pause();s=resume(rollback.s);trace=rollback.trace;({x,y}=rollback);rollback=null;locationControls();render();
   });
-  action(buttons,'reset',t('回到初场','Reset field'),()=>restart(s.p));
-  const pin=action(buttons,'pin',t('保留对照','Pin reference'),()=>{pause();reference=resume(checkpoint(s));render()});
-  const drop=action(buttons,'clear',t('清除对照','Clear reference'),()=>{reference=null;render()});
-  action(buttons,'export',t('导出场','Field CSV'),()=>{
+  const secondary=add(main,'div',null,'fd-buttons fd-controls fd-secondary');
+  action(secondary,'reset',t('回到初场','Reset field'),()=>restart(s.p));
+  const pin=action(secondary,'pin',t('保留对照','Pin reference'),()=>{pause();reference=resume(checkpoint(s));render()});
+  const drop=action(secondary,'clear',t('清除对照','Clear reference'),()=>{reference=null;render()});
+  action(secondary,'export',t('导出场','Field CSV'),()=>{
     pause();render();
     const fields=Object.keys(probe(s,0,0)),rows=[];
     const fluxUnit=heat?'W_m2':'kg_m2_s';

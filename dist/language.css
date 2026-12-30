@@ -41,14 +41,12 @@ body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidde
 .history-track figure img{width:100%;height:auto;display:block}
 .history-track figcaption{font-size:12px}
 
-#learning {position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:12px;display:flex;align-items:start;gap:4px;max-width:calc(100vw - 145px)}
+#learning {position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:12px;display:flex;flex-wrap:wrap;align-items:start;gap:6px;max-width:calc(100vw - 9.5rem)}
 #learning :is(select,button) {background:#f8faf6dc;border:1px solid var(--control-edge);color:#254d42;border-radius:var(--control-radius);padding:6px 9px;font-size:14px;min-height:40px;max-width:100%}
 #learning #first-step {position:absolute;top:calc(100% + 8px);left:0;width:max-content;max-width:min(100vw - 24px,36rem);font-size:14px;text-align:left;line-height:1.55;white-space:pre-line}
 body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidden]),#menu:not([hidden])) #learning {display:none}
 @media(max-width:480px){
- #learning select {min-width:0;flex:1 1 auto}
- #learning #learn-go {flex:none;max-width:45%;line-height:1.2;max-height:64px}
- #learning :is(button,select) {font-size:12px;min-height:44px;padding:4px}
+ #learning :is(button,select) {font-size:13px;min-height:44px;padding:5px 8px}
 }
 @media(prefers-reduced-motion:reduce){#hint {animation:none}}
 
@@ -59,27 +57,6 @@ body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidde
   --control-radius:4px;
 }
 :where(input,button,select,textarea,output,svg text,dd,td) {font-variant-numeric:tabular-nums}
-input:is([type=radio],[type=checkbox]) {accent-color:var(--accent);width:1.125rem;height:1.125rem;vertical-align:middle}
-input[type=range] {min-height:32px}
-:where(input,button,select,textarea,a,summary,[tabindex]):focus-visible {
-  outline: 2px solid var(--accent); outline-offset:3px;
-}
-:where(input,select,textarea)[aria-invalid=true] {outline:2px solid #9a3b25}
-:where(input,textarea):user-invalid {outline:2px solid #9a3b25}
-:where(button,select,input):disabled {cursor:default;color:#59665d}
-:where(#learning,.inventory,.micro-panel,#menu,.lab,.pg-guide) :is(select,button,input:not([type=range]),textarea),
-#bench-language {border-radius:var(--control-radius)}
-summary {list-style:none;cursor:pointer;padding-inline-start:1.45rem!important}
-summary::-webkit-details-marker {display:none}
-summary::marker {content:""}
-/* Anchor the mark to the first line so wrapped translations use a hanging indent. */
-summary::before {
-  content:"";display:inline-block;box-sizing:border-box;vertical-align:.12em;
-  width:.48rem;height:.48rem;margin-inline:-1.24rem .76rem;
-  border:solid currentColor;border-width:0 1.6px 1.6px 0;
-  transform:rotate(-45deg);
-}
-details[open]>summary::before {transform:rotate(45deg);vertical-align:.22em}
 #model-info,#resume-guide {
   position:fixed;z-index:2;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));
   width:44px;height:44px;border:1px solid var(--control-edge);border-radius:50%;color:var(--accent);background:var(--paper);
@@ -107,55 +84,22 @@ body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidde
 body:has(#menu:not([hidden])) > a[data-source-label] {z-index:2!important}
 body:has(>a[href="./source-info.html"]) :is(.pg-shell,.micro-panel,.inventory) {padding-bottom:calc(36px + env(safe-area-inset-bottom))}
 [data-lang] [data-language] {width:7.5rem;min-height:36px;font-size:14px}
-[data-lang=bi] [data-language] {width:10rem}
+[data-lang=bi] [data-language] {width:11rem}
 #hint {bottom:max(11%,68px)}
-@media (forced-colors:none) {
-  input[type=number] {appearance:textfield}
-  input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button {appearance:none;margin:0}
-  * {scrollbar-width:thin;scrollbar-color:var(--control-edge) transparent}
-  @supports selector(::-webkit-scrollbar) {
-    * {scrollbar-width:auto;scrollbar-color:auto}
-    ::-webkit-scrollbar {width:12px;height:12px}
-    ::-webkit-scrollbar-button {display:none;width:0;height:0}
-    ::-webkit-scrollbar-track {background:transparent}
-    ::-webkit-scrollbar-thumb {background:var(--control-edge);border:3px solid transparent;border-radius:6px;background-clip:padding-box}
-    ::-webkit-scrollbar-thumb:hover {background-color:#466c58}
-  }
-  body select:not([multiple]):not([size]) {
-    appearance:none;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='M2 2.5 7 7.5 12 2.5' fill='none' stroke='%23245e49' stroke-width='1.6'/%3E%3C/svg%3E")!important;
-    background-repeat:no-repeat!important;background-position:right 8px center!important;padding-right:28px!important;
-  }
-  input[type=range] {appearance:none;background:transparent;accent-color:var(--accent);cursor:pointer}
-  input[type=range]::-webkit-slider-runnable-track {height:4px;background:var(--control-edge);border-radius:2px}
-  input[type=range]::-moz-range-track {height:4px;background:var(--control-edge);border-radius:2px}
-  input[type=range]::-webkit-slider-thumb {appearance:none;width:16px;height:16px;border:2px solid #fff;background:var(--accent);outline:1px solid var(--accent);border-radius:50%;margin-top:-6px}
-  input[type=range]::-moz-range-thumb {width:13px;height:13px;border:2px solid #fff;background:var(--accent);outline:1px solid var(--accent);border-radius:50%}
-}
 @media(forced-colors:active) {
-  :focus-visible {outline:2px solid Highlight!important}
-  body select,input[type=number] {appearance:auto}
-  [aria-current],[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-2px}
   body .pg-list a:not([aria-current]) {border-left:0;padding-left:9px}
   body .pg-list a[aria-current] {border-color:Highlight;text-decoration:underline}
   #bench:focus-visible {outline-offset:-3px}
 }
+/* Reserve the actual language column. Native select text cannot wrap:
+   the neighbouring action moves intact to the next line instead. */
+[data-lang=bi] #learning {max-width:calc(100vw - 13rem)}
+#learning #learn-mode,#learning #learn-go {flex:none}
 @media(max-width:480px) {
-  [data-lang] #bench-language {width:98px}
+  [data-lang] #bench-language {width:100px;min-height:44px}
   [data-lang] .pg-head [data-language] {width:100%;font-size:13px}
   [data-lang] .pg-head button {font-size:13px}
-  [data-lang] #learning {max-width:calc(100vw - 130px)}
-}
-@media(max-width:390px) {
-  [data-lang=bi] #bench-language {width:86px}
-  [data-lang=bi] #learning {max-width:calc(100vw - 118px)}
-  [data-lang=bi] #learning #learn-go {max-width:max(54px,calc(100vw - 267px))}
-  [data-lang=bi][data-learning=sandbox] #learning #learn-go {min-width:80px}
-}
-@media(max-width:390px) and (forced-colors:none) {
-  [data-lang=bi] :is(#learn-mode,#bench-language) {
-    padding-right:22px!important;background-position:right 4px center!important;
-  }
+  [data-lang] #learning {max-width:calc(100vw - 132px)}
 }
 @media(pointer:coarse) {[data-lang] :is([data-language],input[type=range]) {min-height:44px}}
 @media(max-height:480px) and (min-width:620px) {

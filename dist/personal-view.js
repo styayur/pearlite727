@@ -70,7 +70,7 @@ function sourceText(e,t) {
   return [t(...sources[e.origin]),e.source,e.sheetName].filter(Boolean).join(' · ');
 }
 function create(raw,header,initial,meta={}) {
-  return {id:crypto.randomUUID(),created:now(),software:'0.16.0',model:'personal-1',
+  return {id:crypto.randomUUID(),created:now(),software:'0.16.1',model:'personal-1',
     origin:'manual',source:'',decimal:'.',...meta,raw,header,initial,steps:[],cursor:0,report:{}};
 }
 function sample(id){
@@ -106,19 +106,20 @@ export function mount(host,ctx){
     error.textContent='';
     try{await action()}catch(e){showError(e);error.scrollIntoView({block:'nearest'})}
   };
-  function save(){
-    const outputs={values:result.values,stats:result.stats,fit:result.fit,
-      used:result.points.length,invalid:result.invalid.length,excluded:result.excluded.length};
-    ctx.save({...experiment,summary:outputs},{privateKeys:['raw','source','report','steps','sheetName']});
+  function save(source=experiment,data=result){
+    const outputs={axes:data.axes,values:data.values,stats:data.stats,fit:data.fit,
+      used:data.points.length,invalid:data.invalid.length,excluded:data.excluded.length};
+    ctx.save({...source,summary:outputs},{privateKeys:['raw','source','report','steps','sheetName']});
   }
   function apply(next,{persist=true,reset=false}={}){
     const calculated=endpoint(next);
+    if(persist)save(next,calculated.result);
     experiment=next;
     ({table,settings,result}=calculated);
     if(reset){page=0;selected=0;for(const d of work.querySelectorAll('details[open]'))d.open=false}
     error.textContent='';
     render();
-    if(persist)save();
+
   }
   function step(change){
     const steps=[...experiment.steps.slice(0,experiment.cursor),{...change,at:now()}];
@@ -127,8 +128,6 @@ export function mount(host,ctx){
   }
   function setup(value){step({op:'setup',value})}
   function replace(exp){
-    if((!experiment.example||experiment.steps.length||Object.keys(experiment.report).length)&&
-      !confirm(t('替换本项目中的实验与报告？如需保留，请先另存项目。','Replace this experiment and report? Save a separate project first to keep them.')))return;
     apply(exp,{reset:true});closeImport();
   }
   function closeImport(){
