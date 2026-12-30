@@ -3,6 +3,7 @@ from base64 import b64encode
 from hashlib import sha256
 import json
 from pathlib import Path
+import posixpath
 import re
 import subprocess
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -113,7 +114,19 @@ for doc in sorted((root / 'docs').glob('*.md')):
         files['docs/' + doc.name] = body.replace(b'](../tests/', b'](' + source_base + b'tests/')
 # Keep the public data-policy URL used by earlier releases.
 files['DATA-POLICY.md'] = re.sub(rb'\]\(([A-Z0-9-]+\.md)', rb'](docs/\1', files['docs/DATA-POLICY.md'])
+files['DATA-POLICY.md'] = files['DATA-POLICY.md'].replace(b'](../', b'](./')
 files['version.json'] = (json.dumps(metadata, indent=2) + '\n').encode('utf8')
+# Check document links after moving files from dist/ and duplicating the
+# policy at the old public URL, where ../ would leave the application.
+for path in sorted(files):
+    if not path.endswith('.md'):
+        continue
+    for link in re.findall(rb'\]\(([^)\s]+)\)', files[path]):
+        if link.startswith((b'#', b'https://', b'http://', b'mailto:')):
+            continue
+        target = posixpath.normpath(posixpath.join(posixpath.dirname(path), link.decode().split('#')[0]))
+        if target not in files:
+            raise ValueError(f'Unresolved documentation link from {path} to {target}')
 with ZipFile(out / name, 'w') as archive:
     for path, data in sorted(files.items()):
         entry = ZipInfo(path, (2026, 1, 1, 0, 0, 0))
