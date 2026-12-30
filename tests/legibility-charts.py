@@ -41,7 +41,9 @@ def check(browser, name, touch):
         tip = svg.locator('..').locator('.chart-tip')
         expect(tip).to_be_visible()
         assert slider.input_value() == initial and slider.evaluate('s=>s===document.activeElement'), label
-        text = tip.inner_text()
+        # Values use non-breaking spaces to keep their units on the same
+        # line. Apply the same whitespace normalization to both readings.
+        text = ' '.join(tip.inner_text().split())
         assert text and 'NaN' not in text, text
         page.keyboard.press('Escape')
         expect(tip).to_be_hidden()
