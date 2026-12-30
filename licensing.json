@@ -5,7 +5,8 @@
     "dist/*.js",
     "dist/*.css",
     "dist/index.html",
-    "dist/dossier-text.json"
+    "dist/dossier-text.json",
+    "dist/research.html"
   ],
   "retainedMIT": [
     "dist/guide*",
@@ -20,11 +21,14 @@
     "dist/textbook-*.json",
     "dist/*-research.json",
     "dist/marine-cases.json",
-    "dist/microstructure-labels.json"
+    "dist/microstructure-labels.json",
+    "dist/dataset-registry.json"
   ],
   "excludedFromDefaults": [
     "dist/vendor/**",
-    "dist/evidence-data.json"
+    "dist/evidence-data.json",
+    "dist/charpy-data.json",
+    "dist/nist-tension.json"
   ],
   "precedence": [
     "third-party and explicit grants",
@@ -98,6 +102,54 @@
       "creator": "BerndSchuscha",
       "source": "https://doi.org/10.5281/zenodo.15487157",
       "terms": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "dist/charpy-data.json": {
+      "sources": [
+        {
+          "authors": [
+            "Lee, Isshu",
+            "W. Merickel, John",
+            "Kasala Sreenivasulu, Yugandhar",
+            "Xu, Fei",
+            "Tang, Yalei",
+            "E. Rittenhouse, Joshua",
+            "Vakanski, Aleksandar",
+            "Song, Rongjie"
+          ],
+          "title": "Dataset of Charpy V-notch impact test records of nuclear structural materials",
+          "year": 2024,
+          "doi": "10.24435/materialscloud:gh-za",
+          "url": "https://doi.org/10.24435/materialscloud:gh-za",
+          "edition": "DataCite · 10.24435/materialscloud:gh-za",
+          "license": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/"
+        }
+      ],
+      "modifications": "2026-12-30 · selected curves 1 and 2 from reference 1, columns reordered, source row numbers added",
+      "terms": "https://creativecommons.org/licenses/by/4.0/",
+      "license": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/"
+    },
+    "dist/nist-tension.json": {
+      "sources": [
+        {
+          "authors": [
+            "Jake Benzing",
+            "Newell Moser",
+            "Orion Kafka",
+            "Jordan Weaver",
+            "Nicholas Derimow",
+            "Nik Hrabe"
+          ],
+          "title": "AM Bench 2022 challenge Macroscale Tensile Tests at Different Orientations (CHAL-AMB2022-04-MaTTO)",
+          "year": 2022,
+          "doi": "10.18434/mds2-2588",
+          "url": "https://doi.org/10.18434/mds2-2588",
+          "edition": "1.1.1",
+          "license": "NIST non-SRD · https://www.nist.gov/open/license#data"
+        }
+      ],
+      "modifications": "2026-12-30 · selected 0-X.01-1, machine columns reordered, headers normalized",
+      "terms": "https://www.nist.gov/open/license#data",
+      "license": "NIST non-SRD · https://www.nist.gov/open/license#data"
     }
   }
 }

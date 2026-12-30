@@ -123,3 +123,9 @@
 .chart-figure .chart-data summary{padding:3px 0;color:var(--pg-accent,#245e49)}
 .chart-figure .chart-data pre{font-variant-numeric:tabular-nums;max-height:14em;overflow:auto;white-space:pre-wrap}
 .chart-figure .chart-tip small{font-size:.82rem;color:#52635b}
+/* WebKit includes the full native option width in the scroll bounds of the
+   second picker. Stacking the two pickers also gives bilingual labels room. */
+@media(max-width:540px){
+  .pg-phase .pd-index {display:grid;grid-template-columns:minmax(0,1fr)}
+  .pg-phase .pd-index select {width:100%;overflow:hidden;text-overflow:ellipsis}
+}

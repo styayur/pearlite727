@@ -77,3 +77,9 @@ export async function backup() {
   if(raw===null)throw Error('没有可读取的迁移副本或上一份现场');
   return decodeScene(raw);
 }
+
+// Never touch the open scene, research projects, language or reading progress.
+export const clearScenes=()=>withStore(async db=>{
+  localStorage.removeItem(saveKey);
+  await run(db,'readwrite',s=>s.clear());
+});

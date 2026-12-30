@@ -46,8 +46,8 @@ export function diagram(item,state,station=50,token='ct'){
     }
   }
   content+=line(start-12,mid,end+12,mid,'#526a63','stroke-dasharray="12 3 2 3"');
-  content+=line(start,20,end,20)+line(start,14,start,49)+line(end,14,end,49);
-  content+=text(180,15,'L '+n(length)+' mm');
+  content+=line(start,24,end,24)+line(start,14,start,49)+line(end,14,end,49);
+  content+=text(180,19,'L '+n(length)+' mm');
   if(g?.land)content+=text(26,164,'Ø '+n(g.shoulder),'start');
   if(probe){
     content+=line(x,mid-y-5,x,mid+y+5,'#993b24');

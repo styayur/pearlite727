@@ -1,4 +1,5 @@
 """Run python tests/phase_browser.py http://127.0.0.1:8000/ [chrome|firefox|webkit]."""
+import os
 import json
 import re
 import sys
@@ -272,7 +273,7 @@ def check(browser, name, mobile):
 
 
 with sync_playwright() as pw:
-    for name,engine,kwargs in [('chrome',pw.chromium,{'channel':'chrome'}),('firefox',pw.firefox,{}),('webkit',pw.webkit,{})]:
+    for name,engine,kwargs in [('chrome',pw.chromium,{'executable_path':os.environ['CHROME_PATH']} if os.getenv('CHROME_PATH') else {'channel':'chrome'}),('firefox',pw.firefox,{}),('webkit',pw.webkit,{'executable_path':os.getenv('WEBKIT_PATH')})]:
         if len(sys.argv)>2 and sys.argv[2]!=name:
             continue
         with engine.launch(**kwargs) as browser:

@@ -1,5 +1,7 @@
 // Canonical Chinese labels stay in legacy records. English is presentation only.
 export const terms = {
+  "清除浏览器现场存档":"Delete saved scenes","已清除浏览器现场存档":"Saved scenes deleted",
+  "复制到轮机研究":"Copy to marine research",
   "成形":"Forming","粗加工":"Rough machining","精加工":"Finish machining",
   "试装":"Trial assembly","服役":"Service","失效分析":"Failure analysis",
   "请在手册的连续制造中加工此件，或从取材节点建立分支。":"Use From stock to assembly to process this part, or branch from stock selection.",

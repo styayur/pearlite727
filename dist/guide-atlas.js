@@ -1,3 +1,4 @@
+import {recoveredChapters} from './lesson-retry.js';
 import {mode, pair} from './i18n.js';
 import {topics} from './guide-content.js';
 import {handbook} from './guide-en.js';
@@ -8,10 +9,12 @@ import {atlasIndex} from './guide-atlas-index.js';
 export async function loadChapter(id,retry=false) {
   if(!atlasIndex.some(row=>row.id===id))throw new RangeError('Unknown atlas chapter');
   const url=new URL('./guide-'+id+'.json',import.meta.url);
+  retry=retry||recoveredChapters.has(id);
   if(retry)url.search='retry';
   const supplement=new URL('./textbook-'+id.slice(6)+'.json'+url.search,import.meta.url);
   const [chapter,book]=await Promise.all([import(url.href,{with:{type:'json'}}),
     import(supplement.href,{with:{type:'json'}}),chapterStyles(globalThis.document,retry)]);
+  if(retry)recoveredChapters.add(id);
   return Object.assign([...chapter.default],{book:book.default});
 }
 import ui from './guide-atlas-labels.json' with {type:'json'};

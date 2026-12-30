@@ -1,0 +1,472 @@
+[
+  {
+    "title": "AM Bench 2022 challenge Macroscale Tensile Tests at Different Orientations (CHAL-AMB2022-04-MaTTO)",
+    "authors": [
+      "Jake Benzing",
+      "Newell Moser",
+      "Orion Kafka",
+      "Jordan Weaver",
+      "Nicholas Derimow",
+      "Nik Hrabe"
+    ],
+    "year": 2022,
+    "doi": "10.18434/mds2-2588",
+    "url": "https://doi.org/10.18434/mds2-2588",
+    "edition": "1.1.1",
+    "license": "NIST non-SRD · https://www.nist.gov/open/license#data",
+    "id": "tension",
+    "topic": [
+      "单轴拉伸",
+      "Uniaxial tension"
+    ],
+    "material": "IN625",
+    "provider": "NIST",
+    "condition": [
+      "室温 · X 扫描 · 0° · 0.001 s⁻¹",
+      "Room temperature · X scan · 0° · 0.001 s⁻¹"
+    ],
+    "temperature": null,
+    "units": "mm, N, s",
+    "sourceFile": "raw data/0-X.01-1/specimen.dat",
+    "sha256": "e6c8060e9601e1f13d95770655867ff529c2a7e6f0df96aa2547f1d3fc235aee",
+    "limitations": [
+      "核对引伸计与载荷。未测断后标距，不能从末点给出断后伸长率。",
+      "Check extensometer and load. The last reading cannot establish permanent elongation after fracture."
+    ],
+    "process": "All 12848 observations, columns reordered. No smoothing.",
+    "script": "scripts/empiria_data.py",
+    "sample": "0-X.01-1",
+    "composition": "Method paper, Table I · wt% Cr 20, Fe 0.8, Mo 8.8, Nb 3.8, C 0.01, Ni balance (selected)",
+    "treatment": "PBF-L, as built",
+    "geometry": "2.55 × 1.53 mm · L₀ 3 mm",
+    "instrument": "MTS 858 Mini Bionix II · 25 kN · extensometer 3 mm",
+    "missing": "No post-fracture gauge length",
+    "outliers": "All retained",
+    "uncertainty": null,
+    "redistribute": true,
+    "kind": "raw columns",
+    "archiveSha256": "9c4c9452b927fe83338b96caeb284ec77b10f39386b0047aeaa8b4b0cdd31907",
+    "download": "https://data.nist.gov/od/ds/mds2-2588/ANSWERS%20Macroscale_CHAL-AMB2022-04-MaTTO.zip"
+  },
+  {
+    "title": "Dataset of Charpy V-notch impact test records of nuclear structural materials",
+    "authors": [
+      "Lee, Isshu",
+      "W. Merickel, John",
+      "Kasala Sreenivasulu, Yugandhar",
+      "Xu, Fei",
+      "Tang, Yalei",
+      "E. Rittenhouse, Joshua",
+      "Vakanski, Aleksandar",
+      "Song, Rongjie"
+    ],
+    "year": 2024,
+    "doi": "10.24435/materialscloud:gh-za",
+    "url": "https://doi.org/10.24435/materialscloud:gh-za",
+    "edition": "DataCite · 10.24435/materialscloud:gh-za",
+    "license": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/",
+    "id": "impact",
+    "topic": [
+      "冲击与韧脆转变",
+      "Charpy transition"
+    ],
+    "material": "SA533B-1",
+    "provider": "Materials Cloud",
+    "condition": [
+      "未辐照 · 纵向与横向",
+      "Unirradiated · L and T"
+    ],
+    "temperature": [
+      -77.0871985157699,
+      286.549165120593
+    ],
+    "units": "°C, J",
+    "sourceFile": "Charpy_Impact_Test_Dataset.xlsx",
+    "sha256": "37bc6526218e2260b9d11f15d09e8ebf5d01e863242aed520d28bdb4c5cb89db",
+    "limitations": [
+      "汇编自 Server 等人的研究。USE 与 DBTT 为原表曲线汇总，不能按逐次冲击独立计数。",
+      "Compiled from Server et al. USE and DBTT are curve summaries, not independent blows."
+    ],
+    "process": "Rows 3–31, curves 1 and 2. Ref 1 · 10.2172/6609271",
+    "script": "scripts/charpy_data.py",
+    "sample": "SA533B-1 · L/T",
+    "composition": "wt% C 0.22, Si 0.22, Mn 1.27, Ni 0.59, Cr 0.11, Mo 0.57 (selected)",
+    "treatment": null,
+    "geometry": "55 × 10 × 10 mm · V 45° · 2 mm · R 0.25 mm",
+    "instrument": null,
+    "missing": null,
+    "outliers": null,
+    "uncertainty": null,
+    "redistribute": true,
+    "kind": "literature compilation",
+    "download": "https://archive.materialscloud.org/records/eny5v-www93/files/Charpy_Impact_Test_Dataset.xlsx?download=1"
+  },
+  {
+    "title": "Change of Fatigue Properties of Steel-S460NL Damaged by Various Levels of Corrosion",
+    "authors": [
+      "Seitl, Stanislav",
+      "Malikova, Lucie",
+      "Al Khazali, Mohammad Sami",
+      "Krivy, Vit",
+      "Vacek, Miroslav"
+    ],
+    "year": 2025,
+    "doi": "10.5281/zenodo.15862656",
+    "url": "https://zenodo.org/records/15862656",
+    "edition": "Zenodo 15862656",
+    "license": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · selected, converted and regrouped",
+    "id": "fatigue",
+    "topic": [
+      "疲劳 S–N",
+      "Fatigue S–N"
+    ],
+    "material": "S460NL",
+    "provider": "Zenodo",
+    "condition": [
+      "未暴露 · Pure",
+      "Unexposed · Pure"
+    ],
+    "temperature": null,
+    "units": "MPa, cycles",
+    "sourceFile": "Data_corrosion_S460.xlsx",
+    "sha256": "2c6b073b2d253ac883b84847a0eb025e88a0aad784670d73fc87f0b441880d6d",
+    "limitations": [
+      "分组小且应力分布不同，不能单独归因于腐蚀。",
+      "Small groups with different stress ranges. Corrosion is not isolated."
+    ],
+    "process": "S460 · exclude incomplete or possible runout N ≥ 10⁷, preserve original stress groups",
+    "script": "scripts/evidence_data.py",
+    "sample": "Pure",
+    "composition": null,
+    "treatment": null,
+    "geometry": null,
+    "instrument": null,
+    "missing": "Incomplete rows excluded",
+    "outliers": "Remaining values retained",
+    "uncertainty": null,
+    "redistribute": true,
+    "kind": "selected observations"
+  },
+  {
+    "title": "Change of Fatigue Properties of Steel-S460NL Damaged by Various Levels of Corrosion",
+    "authors": [
+      "Seitl, Stanislav",
+      "Malikova, Lucie",
+      "Al Khazali, Mohammad Sami",
+      "Krivy, Vit",
+      "Vacek, Miroslav"
+    ],
+    "year": 2025,
+    "doi": "10.5281/zenodo.15862656",
+    "url": "https://zenodo.org/records/15862656",
+    "edition": "Zenodo 15862656",
+    "license": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · selected, converted and regrouped",
+    "id": "corrosion",
+    "topic": [
+      "腐蚀疲劳",
+      "Corrosion fatigue"
+    ],
+    "material": "S460NL",
+    "provider": "Zenodo",
+    "condition": [
+      "暴露六天",
+      "Six days exposure"
+    ],
+    "temperature": null,
+    "units": "MPa, cycles",
+    "sourceFile": "Data_corrosion_S460.xlsx",
+    "sha256": "2c6b073b2d253ac883b84847a0eb025e88a0aad784670d73fc87f0b441880d6d",
+    "limitations": [
+      "分组小且应力分布不同，不能单独归因于腐蚀。",
+      "Small groups with different stress ranges. Corrosion is not isolated."
+    ],
+    "process": "S460 · exclude incomplete or possible runout N ≥ 10⁷, preserve original stress groups",
+    "script": "scripts/evidence_data.py",
+    "sample": "6 days",
+    "composition": null,
+    "treatment": null,
+    "geometry": null,
+    "instrument": null,
+    "missing": "Incomplete rows excluded",
+    "outliers": "Remaining values retained",
+    "uncertainty": null,
+    "redistribute": true,
+    "kind": "selected observations"
+  },
+  {
+    "title": "Datasets for Service-Like Creep-Fatigue Experiments on Grade P92 Steel",
+    "authors": [
+      "Sonntag, Nadja",
+      "Jürgens, Maria",
+      "Uhlemann, Patrick",
+      "Skrotzki, Birgit",
+      "Olbricht, Jürgen"
+    ],
+    "year": 2022,
+    "doi": "10.5281/zenodo.7198219",
+    "url": "https://doi.org/10.5281/zenodo.7198219",
+    "edition": "DataCite · 10.5281/zenodo.7198219",
+    "license": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/",
+    "id": "creep",
+    "topic": [
+      "蠕变与疲劳",
+      "Creep and fatigue"
+    ],
+    "material": "P92",
+    "provider": "Zenodo",
+    "condition": [
+      "恒温 · 0.2% 应变幅",
+      "Isothermal · 0.2% strain amplitude"
+    ],
+    "temperature": [
+      620,
+      620
+    ],
+    "units": "°C, %, min",
+    "sourceFile": "10.5281/zenodo.7198219",
+    "sha256": null,
+    "limitations": [
+      "已核对元数据，当前网络未取得原表。请从原始来源取得文件，选择时间与应变或应力列。",
+      "Metadata verified. Import time and strain or stress columns from the original source."
+    ],
+    "process": "No observations bundled",
+    "script": "dist/tabular.js",
+    "sample": "RF, SLR, SLC",
+    "composition": null,
+    "treatment": "tempered martensite-ferritic steel",
+    "geometry": null,
+    "instrument": null,
+    "missing": null,
+    "outliers": null,
+    "uncertainty": null,
+    "redistribute": false,
+    "kind": "reference only"
+  },
+  {
+    "title": "In Situ Observations of Continuous Cooling Transformations in Low Alloy Steels:  Supporting Data",
+    "authors": [
+      "Pickering, Ed"
+    ],
+    "year": 2020,
+    "doi": "10.5281/zenodo.3628209",
+    "url": "https://zenodo.org/records/3628209",
+    "edition": "Zenodo 3628209",
+    "license": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · selected, converted and regrouped",
+    "id": "cooling",
+    "topic": [
+      "连续冷却 CCT",
+      "CCT dilatometry"
+    ],
+    "material": "Grade 3",
+    "provider": "Zenodo",
+    "condition": [
+      "900 °C · 5 min · 1 / 10 / 50 K/s",
+      "900 °C · 5 min · 1 / 10 / 50 K/s"
+    ],
+    "temperature": [
+      100,
+      900
+    ],
+    "units": "s, °C, µm",
+    "sourceFile": "Grade3_900_DIL_output_asc_files.zip",
+    "sha256": "d54cbdb94c82f4f470764b06ecf340d753a58084d731b8e95a617d47ece2cf51",
+    "limitations": [
+      "首次向下穿越采样。长度变化同时受温度与转变影响。",
+      "First downward crossings. Length reflects both temperature and transformation."
+    ],
+    "process": "76 points per trace from 850 to 100 °C",
+    "script": "scripts/evidence_data.py",
+    "sample": "Grade3",
+    "composition": null,
+    "treatment": "900 °C × 5 min",
+    "geometry": null,
+    "instrument": "Dilatometer",
+    "missing": null,
+    "outliers": null,
+    "uncertainty": null,
+    "redistribute": true,
+    "kind": "selected observations"
+  },
+  {
+    "title": "BerndSchuscha/bainite-transformation-kinetics: Initial release",
+    "authors": [
+      "BerndSchuscha"
+    ],
+    "year": 2025,
+    "doi": "10.5281/zenodo.15487157",
+    "url": "https://doi.org/10.5281/zenodo.15487157",
+    "edition": "v1.0",
+    "license": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/",
+    "id": "ttt",
+    "topic": [
+      "等温转变 TTT",
+      "Isothermal transformation"
+    ],
+    "material": "MC-2-2",
+    "provider": "Zenodo",
+    "condition": [
+      "425–530 °C 等温",
+      "Isothermal 425–530 °C"
+    ],
+    "temperature": [
+      425,
+      530
+    ],
+    "units": "s, 1",
+    "sourceFile": "tests/fixtures/kinetics-mc22.json",
+    "sha256": "6a92fa76049a3f5ff0d5c523799e9b4b96825641870b26013c4ee1f3c1f2292b",
+    "limitations": [
+      "各保温曲线反映原实验，不构成完整 TTT 相界。",
+      "Individual holds do not define a complete TTT diagram."
+    ],
+    "process": "Extract time and fraction pairs, digest is of local fixture",
+    "script": "tools/build-kinetics-data.mjs",
+    "sample": "MC-2-2",
+    "composition": "wt% C 0.20, Si 1.46, Mn 0.89, Cr 1.18, Mo 0.67 (selected)",
+    "treatment": "960 °C × 1800 s",
+    "geometry": null,
+    "instrument": null,
+    "missing": null,
+    "outliers": null,
+    "uncertainty": null,
+    "redistribute": true,
+    "kind": "selected observations"
+  },
+  {
+    "title": "Thermal Expansion of a Few Steels",
+    "authors": [
+      "Wilmer Souder",
+      "Peter Hidnert"
+    ],
+    "year": 1922,
+    "doi": null,
+    "url": "https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper433vol17p611_A2b.pdf#page=6",
+    "edition": "Scientific Paper 433, vol. 17",
+    "license": "US federal publication (1922), public domain in the US. Selected numerical observations transcribed.",
+    "id": "thermal",
+    "topic": [
+      "热膨胀",
+      "Thermal expansion"
+    ],
+    "material": "NBS steels",
+    "provider": "NBS",
+    "condition": [
+      "加热 · 25–600 °C",
+      "Heating · 25–600 °C"
+    ],
+    "temperature": [
+      25,
+      600
+    ],
+    "units": "°C, µm/(m·K)",
+    "sourceFile": "NBS SP 433, p. 616",
+    "sha256": "f0f3c85db3efdc72586eb37d36b78e008292fda95bb2b52d6a9e48d1b124a131",
+    "limitations": [
+      "表中为区间均值，横坐标取温区中点。",
+      "Interval averages at temperature midpoints."
+    ],
+    "process": "Table 3 part 2, first six intervals, manual transcription",
+    "script": "scripts/evidence_data.py",
+    "sample": "S546–557, S484",
+    "composition": "S484 · Ni 34.52 wt% (NBS Table 3 part 1)",
+    "treatment": null,
+    "geometry": null,
+    "instrument": null,
+    "missing": null,
+    "outliers": null,
+    "uncertainty": null,
+    "redistribute": true,
+    "kind": "interval summaries"
+  },
+  {
+    "title": "Effect of Hydrogen Embrittlement on Mechanical Properties of Additively Manufactured 316L Stainless Steel",
+    "authors": [
+      "Kresta, Michal",
+      "Konečná, Kateřina",
+      "Váňová, Petra"
+    ],
+    "year": 2026,
+    "doi": "10.5281/zenodo.19813205",
+    "url": "https://zenodo.org/records/19813205",
+    "edition": "Zenodo 19813205",
+    "license": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · selected, converted and regrouped",
+    "id": "hardness",
+    "topic": [
+      "硬度与处理",
+      "Hardness and treatment"
+    ],
+    "material": "316L",
+    "provider": "Zenodo",
+    "condition": [
+      "增材制造 · HV 1",
+      "Additive manufacturing · HV 1"
+    ],
+    "temperature": null,
+    "units": "µm, HV 1",
+    "sourceFile": "Hardness.xlsx",
+    "sha256": "a38ef0c1809b7a7922ff82c98dcf4b252eeafa04a144a5c908c3877f2ab0ef57",
+    "limitations": [
+      "仅有平均对角线，不可当作两次独立测量。",
+      "A mean diagonal is not two independent readings."
+    ],
+    "process": "Select nonempty diagonals and HV 1 results",
+    "script": "scripts/evidence_data.py",
+    "sample": "122 indents",
+    "composition": null,
+    "treatment": "VS as built, VZS 1050 °C for 30 min, 20 °C/min, furnace cooling",
+    "geometry": null,
+    "instrument": null,
+    "missing": "Blank pairs omitted",
+    "outliers": null,
+    "uncertainty": null,
+    "redistribute": true,
+    "kind": "selected observations"
+  },
+  {
+    "title": "UHCSDB: UltraHigh Carbon Steel Micrograph DataBase",
+    "authors": [
+      "DeCost",
+      "Hecht",
+      "Francis",
+      "Webler",
+      "Picard",
+      "Holm"
+    ],
+    "year": 2017,
+    "doi": "10.1007/s40192-017-0097-0",
+    "url": "https://doi.org/10.1007/s40192-017-0097-0",
+    "edition": "UHCSDB · micrograph130",
+    "license": "Citation only · mirror rights unconfirmed",
+    "id": "metal",
+    "topic": [
+      "带标尺金相",
+      "Calibrated micrograph"
+    ],
+    "material": "UHCS",
+    "provider": "UHCSDB",
+    "condition": [
+      "二次电子 · 珠光体",
+      "Secondary electrons · pearlite"
+    ],
+    "temperature": null,
+    "units": "µm, px",
+    "sourceFile": "micrograph130.tif",
+    "sha256": "42f0c67b111f9056eae560ea592a8b68f7a94c1dcd7735a1313b1eaa7215619f",
+    "limitations": [
+      "验证用镜像不随包分发。按原图标尺核对 1 µm 对应 129 px。",
+      "Mirror excluded. Verify 129 px per 1 µm against the original scale bar."
+    ],
+    "process": "Local geometric verification only",
+    "script": "dist/metal-model.js",
+    "sample": "47",
+    "composition": null,
+    "treatment": null,
+    "geometry": null,
+    "instrument": "SEM · SE",
+    "missing": null,
+    "outliers": null,
+    "uncertainty": null,
+    "redistribute": false,
+    "kind": "reference only"
+  }
+]

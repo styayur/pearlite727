@@ -46,14 +46,15 @@ def unzip(path):
     with ZipFile(path) as z:return {p:z.read(p) for p in z.namelist()}
 
 files=unzip(old)
-assert json.loads(files['version.json'])['version']=='0.14.1'
+before=json.loads(files['version.json'])['version']
+assert before in ('0.14.1','0.15.0')
 received=[]; fail=set()
 with Static(('127.0.0.1',0),Portal) as srv,sync_playwright() as pw:
     threading.Thread(target=srv.serve_forever,daemon=True).start()
     url=f'http://127.0.0.1:{srv.server_port}/pearlite727/'
-    kind,options={'chrome':(pw.chromium,dict(channel='chrome')),
+    kind,options={'chrome':(pw.chromium,dict(executable_path=os.environ['CHROME_PATH']) if os.getenv('CHROME_PATH') else dict(channel='chrome')),
         'edge':(pw.chromium,dict(executable_path=os.environ['PRAXIS_EDGE_PATH']) if os.getenv('PRAXIS_EDGE_PATH') else dict(channel='msedge')),
-        'firefox':(pw.firefox,{}),'webkit':(pw.webkit,{})}[engine]
+        'firefox':(pw.firefox,{}),'webkit':(pw.webkit,dict(executable_path=os.getenv('WEBKIT_PATH')))}[engine]
     with kind.launch(**options) as browser:
         page=browser.new_page(viewport={'width':1280,'height':820})
         page.set_default_timeout(14000)
@@ -65,7 +66,7 @@ with Static(('127.0.0.1',0),Portal) as srv,sync_playwright() as pw:
             loc('#bench[data-ready=true]').wait_for()
             return loc('meta[name=application-version]').get_attribute('content')
         page.goto(url)
-        assert ready().startswith('v0.14.1')
+        assert ready().startswith('v'+before)
         loc('#learn-mode').select_option('laboratory')
         page.goto(url+'#guide/atlas-3')
         loc('.at-topic').first.wait_for()

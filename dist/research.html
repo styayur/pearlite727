@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="application-version" content="v0.16.0 · Empiria">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fcfbf7">
+<title>研究实验室 · Pearlite727</title>
+<link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="./research.css">
+<link rel="stylesheet" href="./lab-ui.css">
+</head>
+<body>
+<header id="lab-head">
+<a id="home" href="./" target="_blank" rel="noopener">727</a>
+<nav id="labs"></nav>
+<select id="small-labs"></select>
+<button id="projects" aria-haspopup="dialog"></button>
+<select id="locale" aria-label="语言 · Language"><option value="zh">简中</option><option value="en">EN</option><option value="both">双语</option></select>
+<button id="info" aria-haspopup="dialog">i</button>
+</header>
+<div id="risk" role="alert" hidden></div>
+<main id="work" tabindex="-1"></main>
+<dialog id="drawer" aria-labelledby="drawer-title"><header><h2 id="drawer-title"></h2><button id="dismiss">×</button></header><div id="drawer-content"></div></dialog>
+<script type="module" src="./research.js"></script>
+</body></html>

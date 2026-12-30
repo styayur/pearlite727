@@ -124,9 +124,9 @@ def run(browser,width,language,control):
         page.close()
 
 with sync_playwright() as pw:
-    kind,kwargs={'chrome':(pw.chromium,dict(channel='chrome')),
+    kind,kwargs={'chrome':(pw.chromium,dict(executable_path=os.environ['CHROME_PATH']) if os.getenv('CHROME_PATH') else dict(channel='chrome')),
         'edge':(pw.chromium,dict(executable_path=os.environ['PRAXIS_EDGE_PATH']) if os.getenv('PRAXIS_EDGE_PATH') else dict(channel='msedge')),
-        'firefox':(pw.firefox,{}),'webkit':(pw.webkit,{})}[engine]
+        'firefox':(pw.firefox,{}),'webkit':(pw.webkit,dict(executable_path=os.getenv('WEBKIT_PATH')))}[engine]
     with kind.launch(**kwargs) as browser:
         run(browser,1366,'en','mouse')
         if not rev:

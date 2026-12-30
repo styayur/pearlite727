@@ -9,6 +9,7 @@ from contextlib import nullcontext
 from datetime import datetime, timezone
 import json
 import math
+import os
 from pathlib import Path
 import sys
 from time import monotonic, sleep
@@ -146,7 +147,7 @@ def main():
         path.parent.mkdir(parents=True, exist_ok=True)
         stream = path.open('x', encoding='utf8')
     with stream as output, sync_playwright() as pw:
-        with pw.chromium.launch(channel='chrome') as browser:
+        with pw.chromium.launch(**({'executable_path':os.environ['CHROME_PATH']} if os.getenv('CHROME_PATH') else {'channel':'chrome'})) as browser:
             run(browser, args.url, output, args.seconds, args.period)
 
 

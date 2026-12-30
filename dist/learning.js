@@ -1,4 +1,4 @@
-import {label} from './i18n.js';
+import {label,pair,mode as locale} from './i18n.js';
 
 const modeKey='pearlite727.learning';
 export const modes={discovery:"探索",laboratory:"实验模式",sandbox:"沙盒"};
@@ -18,7 +18,11 @@ export function installLearning(open) {
   select.id='learn-mode';
   launch.id='learn-go';
   tip.id='first-step';
-  nav.append(select,launch,tip);
+  const lab=document.createElement('a');
+  lab.id='research-link';
+  lab.rel='noopener';
+  lab.target='_blank';
+  nav.append(select,launch,tip,lab);
   const resume=document.createElement('button');
   resume.id='resume-guide';
   resume.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 3H19V21L12 16 5 21Z"/><path d="M9 8H15"/></svg>';
@@ -44,6 +48,8 @@ export function installLearning(open) {
   document.body.append(info);
   function refresh() {
     document.documentElement.dataset.learning=mode;
+    lab.href='./research.html?lang='+locale+'#datasets';
+    lab.textContent=pair('实验室','Lab',true);
     if(source)source.textContent=label('源码',true);
     nav.setAttribute('aria-label',label("学习路径"));
     select.setAttribute('aria-label',label("学习模式"));

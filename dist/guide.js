@@ -11,7 +11,7 @@ import { constituents, presets } from './materials.js';
 import { entryChapter, specimenIntro } from './guide-context.js';
 import { isReference, fractionOf } from './kinetics.js';
 
-import {registerText,english,languageControl,mode} from './i18n.js';
+import {registerText,english,languageControl,mode,pair} from './i18n.js';
 import {handbook} from './guide-en.js';
 for(const t of topics) {
   const [title,intro,...body]=handbook[t.id];
@@ -146,7 +146,7 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
   updateLang();
   doc.addEventListener('pearlite-language',updateLang);
   root.setAttribute('aria-label', '材料手册');
-  root.innerHTML = `<div class="pg-shell"><header class="pg-head"><button type="button" data-contents>目录与搜索</button><button type="button" data-back hidden aria-label="回到上一处">返回</button>
+  root.innerHTML = `<div class="pg-shell"><header class="pg-head"><button type="button" data-contents>目录与搜索</button><button type="button" data-back hidden title="回到上一处">返回</button>
     <span>珠熹 727 · 材料手册</span><button type="button" data-close>返回现场</button></header>
     <div class="pg-body"><nav aria-label="手册目录" class="pg-nav"><label>搜索手册<input type="search" placeholder="术语或章节名"></label>
     <div class="pg-list"></div>
@@ -296,6 +296,13 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
     const group=node(doc,'div',topic.group,'pg-group');
     group.dataset.number=String(order.indexOf(topic)+1).padStart(2,'0');
     article.append(group, title, node(doc, 'p', intro || topic.intro, 'pg-intro'));
+    const research={validation:'calibration',marine:'reliability',thermodynamics:'fields',diffusion:'fields',grains:'metal',praxis:'personal',curriculum:'datasets'};
+    if(Object.hasOwn(research,active)){
+      const a=node(doc,'a',pair('进入研究实验室','Open research lab',true));
+      a.href='./research.html?lang='+mode+'#'+research[active];
+      a.target='_blank';a.rel='noopener';a.dataset.localized='';
+      group.append(' · ',a);
+    }
     if(active==='boundaries') {
       const version=doc.querySelector('meta[name=application-version]')?.content;
       const info=node(doc,'aside','','pg-context');

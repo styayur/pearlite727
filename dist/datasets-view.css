@@ -1,0 +1,41 @@
+.db{display:grid;grid-template-columns:minmax(235px,17.5vw) minmax(0,1fr);max-width:1740px;margin:auto;padding:20px clamp(14px,2vw,32px) 42px;gap:clamp(16px,2vw,32px)}
+.db aside{border-right:1px solid var(--line);padding-right:18px;min-width:0}
+.db aside>input{width:100%}
+.db aside details{border-bottom:1px solid var(--line)}
+.db aside details .actions{padding:0 0 12px;display:grid}
+.db aside :is(select,input){width:100%}
+.db-list {width:100%;margin:4px 0}
+.db-list button{background:none;border:0;border-left:3px solid transparent;border-radius:0;text-align:left;display:block;width:100%;padding:9px 11px;color:var(--ink)}
+.db-list button[aria-current]{background:#e1ede4;border-left-color:var(--accent);font-weight:600}
+.db-list button small{display:block;font-size:13px;color:var(--muted);font-weight:400;margin-top:3px}
+.db .db-detail{min-width:0;display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere}
+.db .db-title {display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.db h1{font-size:1.36rem;flex:1 1 auto}
+.db h1 small {color:var(--muted);font-weight:400;font-size:15px;margin-left:12px}
+.db .db-grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:24px;align-items:start;padding-block:12px;border-block:1px solid var(--line)}
+.db .db-grid>div{min-width:0}
+.db .rp-box {max-height:clamp(286px,48vh,540px)}
+.db .rp-box td{cursor:pointer}
+.db .rp-box td,.db .rp-box th{padding:6px 8px}
+.db .db-pages {display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;font-size:.92rem}
+.db .db-meta {display:grid;grid-template-columns: minmax(95px,17%) 1fr;margin:0;gap:7px 16px}
+.db .db-meta dt{color:var(--muted)}
+.db .db-meta dd {margin:0}
+.db .db-ref{border-top:1px solid var(--line);padding-top:12px;font-size:.93rem}
+.db .db-chart>small {display:block;color:var(--muted)}
+.db .db-note {color:var(--muted)}
+.db aside .db-select{display:none}
+.db .db-grid .rp>div:first-child svg{max-height:clamp(260px,43vh,460px)}
+@media(max-width:1160px){.db .db-grid{grid-template-columns:1fr}.db .db-grid .rp>div:first-child svg{max-height:max(260px,43vh)}}
+@media(max-width:760px){
+ .db{grid-template-columns:1fr;gap:12px;padding-top:12px}
+ .db aside{border:0;padding:0;display:grid;grid-template-columns:1fr auto;gap:6px}
+ .db aside details{border:0;grid-column:2;grid-row:1}
+ .db aside details[open]{grid-column:1/-1;grid-row:2}
+ .db aside>input{grid-column:1;grid-row:1}
+ .db aside .db-select{display:block;grid-column:1/-1}
+ .db-list{display:none}
+ .db h1{font-size:1.15rem}
+ .db .db-grid{gap:14px}
+}
+.db .rp-box td button{min-height:26px;background:transparent;border:none;padding:0 4px;text-decoration:underline}

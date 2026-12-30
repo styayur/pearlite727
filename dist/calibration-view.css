@@ -1,0 +1,19 @@
+.cal {max-width:1400px;margin:auto;padding:16px clamp(12px,2vw,34px) 48px;overflow-wrap:anywhere}
+.cal>.actions {align-items:end;gap:8px 18px}
+.cal>.actions button {margin-left:auto}
+.cal .cal-grid {display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:clamp(18px,3vw,60px);border-block:1px solid var(--line);margin-block:17px;padding-block:17px}
+.cal-grid>div {min-width:0}
+.cal-grid>div+div {display:flex;flex-direction:column;gap:9px}
+.cal h1,.cal h2 {font-size:17px;font-weight:600}
+.cal-formula {white-space:pre-line;font-variant-numeric:tabular-nums}
+.cal-read,.cal small {color:var(--muted)}
+.cal-read {min-height:3em}
+.cal .cal-data {margin-block:12px}
+.cal-data td button {background:none;border:0;min-height:28px;padding:1px 3px;text-decoration:underline}
+.cal .cal-data .rp-box {max-height:380px;margin-top:8px}
+.cal details {border-block:1px solid var(--line);margin-block:16px;padding:5px 0}
+.cal details p,.cal details .actions {margin-block:10px;max-width:80ch}
+.cal-bins>div {display:grid;grid-template-columns: minmax(110px,1fr) 2fr 4em;gap:10px;align-items:center;padding-block:5px;max-width:630px}
+.cal-bins meter {width:100%;accent-color:var(--accent)}
+.cal input[type=number]{width:9em}
+@media(max-width:880px){.cal .cal-grid{grid-template-columns:minmax(0,1fr)}.cal>.actions button{margin-left:0}}
