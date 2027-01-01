@@ -1,7 +1,7 @@
 import {pathView} from './tech-process-path.js';
 import {diameter} from './tech-geometry.js';
 import {compareRoutes,cuts,forming,mills,processPart} from './tech-process.js';
-import {holes} from './tech-process-cut.js';
+import {holes,turnReference} from './tech-process-cut.js';
 import {el,button,tr,fmt,dl} from './tech-process-labels.js';
 export {mountStructure} from './tech-structure-view.js';
 
@@ -17,6 +17,7 @@ const numbers=['travel','seconds','cutDistance','levels','bite','cuttingSpeed','
 function readout(box,t,r){
   const data=[];
   if(r.diameter!=null){
+    if(r.contacts?.length)data.push([t('切削采样 X','Cut sample X'),fmt(r.station)+' mm']);
     data.push([t('加工前后 Ø','Before → after Ø'),fmt(r.beforeDiameter)+' → '+fmt(r.diameter)+' mm']);
     if(r.allowance!=null)data.push([tr(t,'allowance'),fmt(r.allowance,5)+' mm']);
   }
@@ -222,6 +223,7 @@ export function mountProcess(root,ctx){
         try{
           stage={...part,original:g};
           cur=processPart(stage,op);
+          if(round&&inputs.cuttingSpeed!==document.activeElement)inputs.cuttingSpeed.value=fmt(cur.cuttingSpeed,4);
           pending=op;
           ctx.preview(stage.actual);
           graph.hidden=false;apply.disabled=play.disabled=false;
@@ -236,12 +238,13 @@ export function mountProcess(root,ctx){
     function update(v){
       if(round){
         const position=inner?0:((inputs.x0?.valueAsNumber??0)+(inputs.x1?.valueAsNumber??L))/2;
-        const d=diameter(g,Math.max(0,Math.min(L,position||0)));
+        const d=inputs.diameter&&!inner?turnReference(g,inputs.x0.valueAsNumber,inputs.x1.valueAsNumber):
+          diameter(g,Math.max(0,Math.min(L,position||0)));
         if(inputs.diameter&&!inner){
           if(v===inputs.depth)inputs.diameter.value=fmt(d-2*v.valueAsNumber,6);
           else inputs.depth.value=fmt((d-inputs.diameter.valueAsNumber)/2,6);
         }
-        const speedD=inner?inputs.diameter.valueAsNumber:d;
+        const speedD=inner?inputs.diameter.valueAsNumber:cur?.inner?cur.diameter:cur?.beforeDiameter??d;
         if(v===inputs.cuttingSpeed)inputs.rpm.value=fmt(1000*v.valueAsNumber/(Math.PI*speedD),4);
         else inputs.cuttingSpeed.value=fmt(Math.PI*speedD*inputs.rpm.valueAsNumber/1000,4);
       }

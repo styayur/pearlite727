@@ -46,6 +46,7 @@ const labels={
   'process-tool':['刀具与路径不匹配。核对直径、宽度或步距。','Check tool diameter, width and spacing.'],
   'process-clamp':['夹紧工件后再试。','Clamp the stock first.'],
   'process-quench':['选钢坯，加热至奥氏体区后水冷或油冷。','Use steel, austenitize, then quench in oil or water.'],
+  'process-case':['冷模锻无法追踪已有硬化层。请在表面淬火前模锻。','Closed-die cold forming cannot track a hardened skin. Shape the blank before surface hardening.'],
   'process-brittle':['不覆盖铸铁塑性成形或此高温。','This model excludes cast iron forming or this temperature.'],
   'process-temperature':['请降低温度。','Lower the temperature.'],
   'process-balance':['质量账异常，请恢复上个工序。','Mass mismatch. Restore the previous step.']

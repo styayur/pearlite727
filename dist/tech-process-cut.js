@@ -20,9 +20,18 @@ function segment(s,x0,x1){
 function trim(g,end){
   return {...g,length:end,sections:g.sections.filter(s=>s.x0<end).map(s=>segment(s,s.x0,Math.min(s.x1,end)))};
 }
+// A single radial infeed starts at the largest outside diameter inside the
+// requested window. At a shoulder, test the endpoint on the included land.
+export function turnReference(g,x0,x1){
+  let d=0;
+  for(const s of g.sections){
+    const a=Math.max(x0,s.x0),b=Math.min(x1,s.x1);
+    if(b>a)d=Math.max(d,at(s,a),at(s,b));
+  }
+  return d;
+}
 function clip(g,x0,x1,tool,inner){
-  const sections=[];
-  let travel=0,bite=0;
+  const sections=[],contacts=[];
   for(const s of g.sections){
     if(s.x0>=x1||s.x1<=x0){sections.push({...s});continue}
     const u=Math.max(x0,s.x0),v=Math.min(x1,s.x1),points=[u,v];
@@ -36,8 +45,8 @@ function clip(g,x0,x1,tool,inner){
       const left=points[i-1],right=points[i],t=segment(s,left,right);
       const m=(left+right)/2;
       if((tool(m)-at(s,m,inner))*(inner?1:-1)>eps){
-        bite=Math.max(bite,Math.abs(tool(left)-at(s,left,inner))/2,Math.abs(tool(right)-at(s,right,inner))/2);
-        travel+=right-left;
+        contacts.push({x0:left,x1:right,inner,bite:Math.abs(tool(left)-at(s,left,inner))/2,
+          bite1:Math.abs(tool(right)-at(s,right,inner))/2});
         t[inner?'b0':'d0']=tool(left);
         t[inner?'b1':'d1']=tool(right);
       }
@@ -46,7 +55,7 @@ function clip(g,x0,x1,tool,inner){
     }
     if(v<s.x1)sections.push(segment(s,v,s.x1));
   }
-  return {geometry:{...g,sections},travel,bite};
+  return {geometry:{...g,sections},contacts};
 }
 export function stockProfile(design,allowance=0){
   requireStep(!design.block&&!design.relief,'process-round');
@@ -58,34 +67,40 @@ export function stockProfile(design,allowance=0){
 }
 function canContain(g,target){
   requireStep(Math.abs(g.length-target.length)<1e-7,'process-length');
+  const contacts=[];
   for(const a of g.sections)for(const b of target.sections){
     const l=Math.max(a.x0,b.x0),r=Math.min(a.x1,b.x1);
     if(r<=l)continue;
-    for(const x of [l,r])requireStep(at(a,x)+eps>=at(b,x)&&at(a,x,true)<=at(b,x,true)+eps,'process-small');
+    for(const inner of [false,true]){
+      const gap=x=>(at(a,x,inner)-at(b,x,inner))*(inner?-1:1);
+      const u=gap(l),v=gap(r);
+      requireStep(Math.min(u,v)>=-eps,'process-small');
+      if(Math.max(u,v)>eps)contacts.push({x0:l,x1:r,inner,bite:Math.max(0,u/2),bite1:Math.max(0,v/2)});
+    }
   }
+  return contacts;
 }
 export const holes=['drill','expand','ream','bore','hone'];
 export const cuts=['turn','finish','step','groove','grind','chamfer','part','face','gear','profile',...holes];
 export const mills=['plane','slot','ledge','pocket','spot','flatGrind'];
 export function lathe(part,op){
   const g=part.actual,{type}=op,L=g.length;
-  const inner=holes.includes(type);
+  let inner=holes.includes(type);
   requireStep(!g.block&&(!g.gear||inner),'process-round');
   requireStep(op.clamped!==false,'process-clamp');
   const rpm=number(op.rpm??600,1,100000),feed=number(op.feed??(type==='finish'?.08:.2),.001,15);
   const radius=number(op.radius??.8,.01,20),rake=number(op.rake??8,-30,45);
   const clearance=number(op.clearance??7,1,30),lead=number(op.lead??90,10,120);
-  let x0=0,x1=L,bite=0,travel=0,geometry,remainder=0;
+  let x0=0,x1=L,bite=0,travel=0,geometry,remainder=0,contacts=[];
   if(type==='gear'){
     const {module,z,angle=20}=op;
     requireStep(g.sections.length===1&&g.sections[0].b0===g.sections[0].b1,'process-simple');
     geometry=gear(number(module,.05),number(z,3,400),number(angle,10,35),L,g.sections[0].b0);
-    canContain(g,geometry);
+    contacts=canContain(g,geometry);
     travel=z*L;
   }else if(type==='profile'){
     geometry=stockProfile(part.design,op.allowance??0);
-    canContain(g,geometry);
-    travel=L;
+    contacts=canContain(g,geometry);
   }else if(type==='part'||type==='face'){
     x0=type==='part'?number(op.x,.01,L):L-number(op.depth,.001,L-.01);
     const stop=type==='part'?x0+number(op.width??2,.01,L-x0):L;
@@ -96,7 +111,7 @@ export function lathe(part,op){
   }else{
     x0=number(inner?0:op.x0??0,0,L);
     x1=number(inner?op.depth??L:op.x1??L,x0+.001,L);
-    const original=diameter(g,(x0+x1)/2,inner);
+    const original=inner?diameter(g,(x0+x1)/2,true):turnReference(g,x0,x1);
     if(inner&&type!=='drill')requireStep(g.sections.every(s=>s.x0>=x1||Math.min(s.b0,s.b1)>0),'process-pilot');
     let tool;
     if(type==='chamfer'){
@@ -109,9 +124,20 @@ export function lathe(part,op){
       const target=number(op.diameter??original+(inner?2:-2)*number(op.depth,.001),.001);
       tool=()=>target;
     }
-    ({geometry,bite,travel}=clip(g,x0,x1,tool,inner));
+    ({geometry,contacts}=clip(g,x0,x1,tool,inner));
   }
-  const station=Math.min(geometry.length,(x0+x1)/2),beforeDiameter=diameter(g,station,inner);
+  // Sample in actual contact, favouring the section with the greatest radial
+  // infeed. Integral of linear diameter over each land gives spindle distance.
+  let station=Math.min(geometry.length,(x0+x1)/2),sweep=0,longest=0;
+  for(const c of contacts){
+    const peak=Math.max(c.bite,c.bite1),width=c.x1-c.x0,x=(c.x0+c.x1)/2;
+    if(peak>bite||peak===bite&&width>longest){
+      station=x;inner=c.inner;bite=peak;longest=width;
+    }
+    if(type!=='gear')travel+=width;
+    sweep+=width*diameter(c.inner?geometry:g,x,c.inner);
+  }
+  const beforeDiameter=diameter(g,station,inner);
   const after=diameter(geometry,station,inner);
   const cuttingSpeed=Math.PI*(inner?after:beforeDiameter)*rpm/1000;
   const seconds=60*travel/(feed*rpm);
@@ -120,9 +146,10 @@ export function lathe(part,op){
   const ra=point?1000*feed**2/(32*radius):null;
   const kc=op.kc==null?null:number(op.kc,1,100000);
   const force=kc&&bite&&point&&type!=='face'?kc*feed*bite:null;
-  return {geometry,x0,x1,inner,travel,bite,seconds,rpm,feed,cuttingSpeed,ra,force,
+  const cutDistance=contacts.length&&type!=='gear'?Math.PI*sweep/(1000*feed):cuttingSpeed*seconds/60;
+  return {geometry,x0,x1,inner,station,contacts,travel,bite,seconds,rpm,feed,cuttingSpeed,ra,force,
     power:force===null?null:force*cuttingSpeed/60,radius,rake,clearance,lead,beforeDiameter,
-    diameter:after,offcutVolume:remainder,cutDistance:cuttingSpeed*seconds/60,chipThickness:feed*Math.sin(Math.PI*lead/180)};
+    diameter:after,offcutVolume:remainder,cutDistance,chipThickness:feed*Math.sin(Math.PI*lead/180)};
 }
 
 // Flat end mills sweep disks along a set of parallel line segments. A cell
@@ -151,6 +178,7 @@ export function mill(part,op){
   const step=passes?(d-c)/passes:0,paths=[];
   for(let row=0;row<=passes;row++)paths.push([row%2?b:a,c+row*step,row%2?a:b]);
   let changed=0;
+  const centerCuts=[];
   for(let j=0;j<ny;j++){
     const y=(j+.5)*W/ny-W/2;
     const row=step?Math.min(passes,Math.max(0,Math.round((y-c)/step))):0;
@@ -161,6 +189,11 @@ export function mill(part,op){
       const x=(i+.5)*L/nx,k=j*nx+i;
       const distance=Math.min((x-join)**2,Math.max(0,a-x,x-b)**2+(y-line)**2);
       if(distance<=r*r+eps&&depths[k]<depth){
+        if(j===Math.floor(ny/2)){
+          const x0=i*L/nx,x1=(i+1)*L/nx,bite=depth-depths[k],prev=centerCuts.at(-1);
+          if(prev?.x1===x0&&prev.bite===bite)prev.x1=x1;
+          else centerCuts.push({x0,x1,bite,bite1:bite,inner:false});
+        }
         depths[k]=depth;changed++;
       }
     }
@@ -172,6 +205,6 @@ export function mill(part,op){
   requireStep(levels<=1000,'process-tool');
   const travel=((b-a)*(passes+1)+(d-c))*levels+depth;
   return {geometry:{...g,relief:{nx,ny,depths}},x0:Math.max(0,a-r),x1:Math.min(L,b+r),inner:false,
-    rpm,feed,paths,teeth,travel,levels,seconds:60*travel/(rpm*feed*teeth),ra:null,
+    rpm,feed,paths,teeth,travel,levels,centerCuts,seconds:60*travel/(rpm*feed*teeth),ra:null,
     tool:2*r,depth,cellWidth:L/nx,cellHeight:W/ny,cuttingSpeed:Math.PI*2*r*rpm/1000};
 }

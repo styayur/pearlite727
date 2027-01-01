@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {base,cylinder,diameter,gear,heights,properties,validateGeometry} from '../dist/tech-geometry.js';
 import {apply,makePart,material,stepped,freshProject,validateProject} from '../dist/tech-project.js';
 import {compareRoutes,processPart,sampleStructure,micrographRows,renderMicrograph,validateState} from '../dist/tech-process.js';
+import {surfaceProfile} from '../dist/tech-measure.js';
 
 const close=(a,b,eps=1e-9)=>assert.ok(Math.abs(a-b)<=eps*Math.max(1,Math.abs(b)),a+' != '+b);
 const blank=(actual=cylinder(30,80),design=stepped(),id='medium')=>makePart({actual,design,material:material(id)});
@@ -47,6 +48,56 @@ test('an intersected taper is split at the true contact station',()=>{
   const r=cut(p,'turn',{diameter:20});
   close(r.travel,25);close(diameter(p.actual,10),18);close(diameter(p.actual,40),20);
   close(diameter(p.actual,27,true),4.35);close(p.actual.sections[0].x1,15);
+});
+test('a tool passing above a smaller journal neither peels the case nor assigns a cut there',()=>{
+  const p=blank(stepped());
+  cut(p,'harden',{temperature:900,depth:1});
+  const r=cut(p,'turn',{diameter:24,x1:40,kc:2000});
+  close(r.beforeDiameter,26);close(r.diameter,24);close(r.station,35);
+  close(r.allowance,-1);assert.equal(r.outOfTolerance,true);close(r.travel,10);
+  close(r.cuttingSpeed,Math.PI*26*.6);close(r.cutDistance,Math.PI*26*10/200);
+  assert.equal(surfaceProfile(p,16).method,'unknown');
+  assert.equal(surfaceProfile(p,30).method,'turn');
+  assert.equal(surfaceProfile(p,40).method,'unknown');
+  const probe=x=>sampleStructure(p,x/80,.03);
+  close(probe(16).caseDepth,1);close(probe(16).cold,0);
+  close(probe(30).caseDepth,0);assert.ok(probe(35).cold>0);
+  close(probe(40).caseDepth,1);close(probe(40).cold,0);
+  cut(p,'turn',{depth:1.5});
+  close(probe(16).caseDepth,1);close(diameter(p.actual,16),20);close(diameter(p.actual,80),23);
+});
+test('adjacent cuts interpolate penetration on tapers without double counting the shoulder',()=>{
+  const g={length:40,sections:[{x0:0,x1:40,d0:18,d1:22,b0:0,b1:0}]},p=blank(g,g);
+  cut(p,'harden',{temperature:900,depth:1.5});
+  cut(p,'turn',{diameter:20});
+  const depth=x=>sampleStructure(p,x/40,0).caseDepth;
+  close(depth(10),1.5);close(depth(20),1.5);close(depth(30),1);close(depth(40),.5);
+  cut(p,'finish',{diameter:19.6,x0:20,x1:30});
+  close(depth(25),1.05);close(depth(30),1);
+  assert.equal(surfaceProfile(p,25).method,'finish');assert.equal(surfaceProfile(p,30).method,'turn');
+  assert.ok(sampleStructure(p,.9,0).cold>0);
+  const bad=structuredClone(p);bad.structure.caseCuts[0].bite1=-1;
+  assert.throws(()=>validateState(bad),/process-state/);
+});
+test('a profile cut records an inner-only engagement and keeps the uncut external case',()=>{
+  const p=blank(cylinder(30,80,8),cylinder(30,80,10));
+  cut(p,'harden',{temperature:900,depth:1});
+  const r=cut(p,'profile');
+  assert.equal(r.inner,true);close(r.beforeDiameter,8);close(r.diameter,10);close(r.allowance,0);
+  close(sampleStructure(p,.5,0).caseDepth,1);
+  assert.equal(surfaceProfile(p,30).method,'unknown');
+  assert.equal(surfaceProfile(p,30,{inner:true}).method,'profile');
+});
+test('a milled section follows incremental roof loss only where the cutter sweeps y=0',()=>{
+  const p=blank(base(80,40,10));
+  cut(p,'harden',{temperature:900,depth:2});
+  const probe=()=>sampleStructure(p,.5,0);
+  cut(p,'spot',{x0:40,y0:8,tool:6,depth:3});
+  close(probe().caseDepth,2);close(probe().cold,0);
+  cut(p,'spot',{x0:40,y0:0,tool:6,depth:.75});
+  close(probe().caseDepth,1.25);assert.ok(probe().cold>0);
+  cut(p,'plane',{tool:8,depth:1});
+  close(probe().caseDepth,1);close(sampleStructure(p,.1,0).caseDepth,1);
 });
 test('chamfer, groove, end face and parting account for kerf separately from reusable stock',()=>{
   const p=blank();
@@ -167,6 +218,18 @@ test('open-die contact compresses only the local window and preserves unaffected
   close(diameter(p.actual,26),30/Math.sqrt(.8));close(diameter(p.actual,70),30);
   assert.deepEqual(r.zone,{x0:20,x1:52});
   assert.ok(sampleStructure(p,.5,.1).hardness>sampleStructure(p,.1,.1).hardness);
+});
+test('affine cold forming transports hardened layers, local losses and their material coordinates',()=>{
+  const p=blank(cylinder(20,50));
+  cut(p,'harden',{temperature:900,depth:1});cut(p,'finish',{diameter:19,x1:20});
+  stay(p,'die',{temperature:20});
+  cut(p,'draw',{temperature:20,reduction:.5});
+  close(sampleStructure(p,.3,0).caseDepth,.5/Math.sqrt(2));
+  close(sampleStructure(p,.7,0).caseDepth,1/Math.sqrt(2));
+  cut(p,'forge',{temperature:20,x0:20,x1:60,reduction:.5});
+  for(const [x,d] of [[10,.5/Math.sqrt(2)],[25,.5],[35,1],[50,1/Math.sqrt(2)]]){
+    close(sampleStructure(p,x/80,0).caseDepth,d);
+  }
 });
 test('HAZ probe records an attenuated cooling history and the parting kerf remains distinct',()=>{
   const p=blank(base(80,24,6));

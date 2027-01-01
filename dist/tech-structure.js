@@ -79,9 +79,16 @@ export function structureSampler(part){
     const dx=seam?Math.abs(x-seam.seam):Infinity,haz=!!seam&&dx<=seam.haz;
     const relative=through?Math.min(depth,1-depth)*2:depth;
     const k=relative<.25?1:relative<.7?2:3;
-    const local=s.local&&x>=s.local.x0&&x<=s.local.x1;
-    const cold=local?Math.exp(-(s.local.inner?thickness-distance:distance)/.4)*s.local.strain:0;
-    const removed=(s.caseCuts??[]).reduce((sum,z)=>sum+(x>=z.x0&&x<=z.x1?z.bite:0),0);
+    // Internal shoulders use the right-hand land. Only the final end face
+    // belongs to the preceding interval. Taper infeed varies linearly.
+    const contains=z=>x>=z.x0&&(x<z.x1||x===part.actual.length&&x===z.x1);
+    const local=s.local?.zones?s.local.zones.findLast(contains):s.local&&contains(s.local)?s.local:null;
+    const cold=local?Math.exp(-(local.inner?thickness-distance:distance)/.4)*local.strain:0;
+    const removed=(s.caseCuts??[]).reduce((sum,z)=>{
+      if(!contains(z))return sum;
+      const f=z.x1===z.x0?0:(x-z.x0)/(z.x1-z.x0);
+      return sum+z.bite*(1-f)+(z.bite1??z.bite)*f;
+    },0);
     const caseDepth=Math.max(0,s.caseDepth-removed);
     const core=s.caseDepth>0&&(caseDepth===0||distance>caseDepth);
     const phase=core?initial.phase:s.phase;

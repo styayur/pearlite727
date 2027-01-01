@@ -25,7 +25,8 @@ function turning(c,part,r,op,f){
   const x=cutOff?g.length:Math.min(g.length,r.x0+f*(r.x1-r.x0));
   const toolX=at(x);
   const z=g.length>x?Math.max(0,x-1e-7):x;
-  const toolY=cutOff?y(diameter(g,z)*(1-f)+diameter(g,z,true)*f):y(diameter(g,z,r.inner));
+  const toolY=cutOff?y(diameter(g,z)*(1-f)+diameter(g,z,true)*f):y(op.diameter??diameter(g,z,r.inner));
+  const cutting=!r.contacts?.length||r.contacts.some(q=>q.inner===r.inner&&z>=q.x0&&z<=q.x1);
   // Pre-cut silhouette is visible until the tool reaches each station.
   outline(c,blank,at,y,'#e1dbc9');
   const progressX=cutOff&&f<1?560:toolX;
@@ -54,7 +55,7 @@ function turning(c,part,r,op,f){
     c.lineTo(toolX-40,toolY-38);
     c.lineTo(toolX-38*Math.tan(rake),toolY-38);
     c.closePath();c.fill();
-    if(f>0&&f<1&&r.ra!==null){
+    if(cutting&&f>0&&f<1&&r.ra!==null){
       c.strokeStyle='#b4642b';c.lineWidth=Math.min(7,1+r.chipThickness*10);c.beginPath();
       c.moveTo(toolX+2,toolY);c.bezierCurveTo(toolX-5,toolY-52,toolX+38,toolY-50,toolX+20,toolY-20);c.stroke();
     }
