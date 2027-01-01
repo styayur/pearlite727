@@ -424,8 +424,9 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
       return api.mount(figure,{desk,snapshot,chapter:active});
     });
     else if(topic.figure==='atlas')lazy(
-      (retry?import('./guide-atlas.js?retry'):import('./guide-atlas.js'))
-        .then(async api=>[api,await api.loadChapter(next,retry)]),
+      Promise.all([retry?import('./guide-atlas.js?retry'):import('./guide-atlas.js'),
+        (retry?import('./guide-atlas-content.js?retry'):import('./guide-atlas-content.js'))
+          .then(api=>api.loadChapter(next,retry))]),
       ([api,items])=>api.mountAtlas(figure,next,items,snapshot));
     else if(topic.figure==='dossier')lazy(retry?import('./dossier-view.js?retry'):import('./dossier-view.js'),api=>api.mountDossier(figure,desk));
     else if(topic.figure==='engineering')lazy(Promise.all([

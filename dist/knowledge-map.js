@@ -1,5 +1,6 @@
 // The full index is requested explicitly. It never blocks a bench or a lesson.
-import {sources,loadChapter} from './guide-atlas.js';
+import {sources} from './guide-atlas-sources.js';
+import {loadChapter} from './guide-atlas-content.js';
 import {exercises,evidenceLevel} from './guide-atlas-models.js';
 import {atlasIndex} from './guide-atlas-index.js';
 import proofs from './guide-atlas-derivations.json' with {type:'json'};

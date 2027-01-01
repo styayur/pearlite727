@@ -12,8 +12,15 @@
   // Match the module entry revision instead of trusting a bookmarked URL.
   {
     const revision=new URL(document.currentScript.previousElementSibling.src).search;
-    const modules=location.hash.startsWith('#guide/') ? ['guide.js'] :
-      ['vendor/rapier/rapier.mjs','physics.js','physics-geometry.js','physics-strike.js'];
+    const lesson=location.hash.startsWith('#guide/');
+    if(lesson){
+      // Populate the module graph now. The reader handles missing resources,
+      // retries, focus and history after the shared scene becomes available.
+      import('./guide.js').catch(()=>{});
+      import('./guide-entry.js').catch(()=>{});
+    }
+    const modules=lesson?[]:['vendor/rapier/rapier.mjs','physics.js','physics-geometry.js',
+      'physics-strike.js','bench-view.js','menus.js','micro-view.js'];
     for(const path of modules){
       const hint=document.createElement('link');
       hint.rel='modulepreload';hint.href='./'+path+revision;

@@ -47,4 +47,10 @@
   <div id="detail"></div>
 </dialog>
 <script type="module" src="./techne.js"></script>
+<script>
+  if(!location.hash||location.hash==='#design'){
+    import('./tech-geometry-view.js').catch(()=>{});
+    import('./tech-geometry-design.js').catch(()=>{});
+  }
+</script>
 </body></html>

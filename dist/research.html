@@ -30,4 +30,15 @@
 <main id="work" tabindex="-1"></main>
 <dialog id="drawer" aria-labelledby="drawer-title"><header><h2 id="drawer-title"></h2><button id="dismiss">×</button></header><div id="drawer-content"></div></dialog>
 <script type="module" src="./research.js"></script>
+<script>
+  // Normal catalogue entry starts with the first registered experiment.
+  // Copy and study handoffs choose their own destination after validation.
+  {
+    const params=new URL(location.href).searchParams;
+    if((!location.hash||location.hash==='#datasets')&&!params.has('copy')&&!params.has('study')){
+      import('./datasets-view.js').catch(()=>{});
+      import('./nist-tension.json',{with:{type:'json'}}).catch(()=>{});
+    }
+  }
+</script>
 </body></html>

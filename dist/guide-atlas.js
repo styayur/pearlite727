@@ -1,65 +1,16 @@
-import {recoveredChapters} from './lesson-retry.js';
 import {mode, pair} from './i18n.js';
 import {topics} from './guide-content.js';
 import {handbook} from './guide-en.js';
-import {atlasIndex} from './guide-atlas-index.js';
-
-// The directory is the allowlist. Each successful chapter import is cached by
-// the module loader. A rejected chapter has one alternate URL for recovery.
-export async function loadChapter(id,retry=false,display=true) {
-  if(!atlasIndex.some(row=>row.id===id))throw new RangeError('Unknown atlas chapter');
-  const url=new URL('./guide-'+id+'.json',import.meta.url);
-  retry=retry||recoveredChapters.has(id);
-  if(retry)url.search='retry';
-  // The global knowledge index uses terms and references only.
-  // Leave each chapter's practice and textbook material demand-loaded.
-  if(!display){
-    const {default:items}=await import(url.href,{with:{type:'json'}});
-    if(retry)recoveredChapters.add(id);
-    return items;
-  }
-  const supplement=new URL('./textbook-'+id.slice(6)+'.json'+url.search,import.meta.url);
-  const [chapter,book]=await Promise.all([import(url.href,{with:{type:'json'}}),
-    import(supplement.href,{with:{type:'json'}}),chapterStyles(globalThis.document,retry)]);
-  if(retry)recoveredChapters.add(id);
-  return Object.assign([...chapter.default],{book:book.default});
-}
+import {sources} from './guide-atlas-sources.js';
+export {sources};
+export {loadChapter} from './guide-atlas-content.js';
 import ui from './guide-atlas-labels.json' with {type:'json'};
-import library from './guide-atlas-references.json' with {type:'json'};
-import {engineeringReferences} from './engineering-references.js';
 import {exercises} from './guide-atlas-models.js';
 import {derivation} from './guide-atlas-plots.js';
 
-import extension from './textbook-sources.json' with {type:'json'};
 import {practice,chapterLink,listenLanguage} from './textbook-practice.js';
 
-export const sources = [...library,...engineeringReferences,...extension];
 const byId = new Map(sources.map(r => [r.id,r]));
-const style = new URL('./guide-atlas.css',import.meta.url).href;
-// A deep link is positioned on the first frame after mounting. Wait for
-// chapter metrics so a late stylesheet cannot leave that anchor off screen.
-function chapterStyles(doc,retry){
-  if(!doc)return;
-  let sheet=doc.querySelector('link[data-atlas]');
-  if(sheet?.sheet)return;
-  return new Promise((resolve,reject)=>{
-    const add=!sheet;
-    if(add){
-      sheet=doc.createElement('link');
-      sheet.rel='stylesheet';
-      const href=new URL(style);
-      if(retry)href.searchParams.set('retry','1');
-      sheet.href=href.href;
-      sheet.dataset.atlas='';
-    }
-    sheet.addEventListener('load',resolve,{once:true});
-    sheet.addEventListener('error',()=>{
-      sheet.remove();
-      reject(new Error('Chapter stylesheet unavailable'));
-    },{once:true});
-    if(add)doc.head.append(sheet);
-  });
-}
 const tr = p => pair(...p,true);
 
 export function citation(r) {
