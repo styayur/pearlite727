@@ -65,7 +65,11 @@ function coldSkin(p,op,r){
     for(const z of s.caseCuts??[]){
       const x0=Math.max(u,z.x0),x1=Math.min(v,z.x1);
       if(x1<=x0)continue;
-      const loss=x=>t*(z.bite+((z.bite1??z.bite)-z.bite)*(x-z.x0)/(z.x1-z.x0));
+      // Convex weights preserve an exact zero at a taper's contact limit.
+      const loss=x=>{
+        const u=(x-z.x0)/(z.x1-z.x0);
+        return t*((1-u)*z.bite+u*(z.bite1??z.bite));
+      };
       cuts.push({x0:map(x0),x1:map(x1),bite:loss(x0),bite1:loss(x1)});
     }
   }

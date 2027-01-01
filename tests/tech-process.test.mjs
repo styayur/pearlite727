@@ -220,6 +220,11 @@ test('open-die contact compresses only the local window and preserves unaffected
   assert.ok(sampleStructure(p,.5,.1).hardness>sampleStructure(p,.1,.1).hardness);
 });
 test('affine cold forming transports hardened layers, local losses and their material coordinates',()=>{
+  const tapered=blank({length:20,sections:[{x0:0,x1:20,d0:23.1,d1:22.4,b0:0,b1:0}]});
+  cut(tapered,'harden',{temperature:900,depth:1});cut(tapered,'turn',{diameter:23});
+  cut(tapered,'draw',{temperature:20,reduction:.5});
+  close(tapered.structure.caseCuts[0].bite1,0);
+  close(sampleStructure(tapered,.5,0).caseDepth,1/Math.sqrt(2));
   const p=blank(cylinder(20,50));
   cut(p,'harden',{temperature:900,depth:1});cut(p,'finish',{diameter:19,x1:20});
   stay(p,'die',{temperature:20});
