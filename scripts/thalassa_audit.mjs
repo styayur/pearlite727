@@ -39,6 +39,7 @@ for(const chapter of atlasIndex){
 assert.equal(preserved.length,108);
 const checks=[];
 for(const l of lessons){
+  assert.doesNotMatch(JSON.stringify(l),/[，。]\|/,l.id+' unseparated translations');
   const req=(v,msg)=>assert.ok(v,l.id+' · '+msg);
   req(labs.includes(l.lab),'route '+l.lab);
   for(const rel of l.related??[])req(ids.has(rel),'related '+rel);
