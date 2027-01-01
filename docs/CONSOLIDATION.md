@@ -4,7 +4,7 @@
 
 v0.16.1 的独立研究工作流仍可直接使用。v0.17.0 从[工坊](TECHNE.md)送来的有标记模拟截面会进入新的研究窗口。实测照片和模拟截面在对照图例中分别标明来源。若要回传结果，请保持原工坊窗口打开，并在原试样编号下确认。整批表格导入后试样身份保留。导出当前研究项目与保存工坊工程是两个独立操作。
 
-[打开研究实验室](../dist/research.html#personal)。如果这是唯一一份旧项目，请先在原版中勾选原始表格、元数据和标注并导出完整 ZIP。升级后的项目仍只保存在本机当前浏览器的同一来源。
+[打开研究实验室](https://styayur.github.io/pearlite727/research.html#personal)。如果这是唯一一份旧项目，请先在原版中勾选原始表格、元数据和标注并导出完整 ZIP。升级后的项目仍只保存在本机当前浏览器的同一来源。
 
 ## 比较热处理前后的两组读数
 
@@ -28,4 +28,4 @@ v0.16.1 的独立研究工作流仍可直接使用。v0.17.0 从[工坊](TECHNE.
 
 ## English quick start
 
-Open **Specimen** above the lab. Set the ID, treatment and tags, then save details. Add a different specimen for each physical sample. For alternative analyses of the same data, open **Experiments**, expand a record and select **Branch analysis**. Branches are related observations. Do not count them as independent repeats. **Compare** places two records side by side with their units and origins. Confirm the mappings before interpreting results. **Project** saves locally and exports either all specimens or a single one. Check the first three options for full replay. Review identifiers, headers, photo metadata and redistribution rights before sharing.
+Open **Specimen** above the lab. Set the ID, treatment and tags, then save details. Add a different specimen for each physical sample. For alternative analyses of the same data, open **Experiments**, expand a record and select **Branch analysis**. Branches are related observations. Do not count them as independent repeats. **Compare** places two records side by side with their units and origins. Confirm the mappings before interpreting results. **Project** saves locally and exports either all specimens or a single one. For full replay, include raw tables, processing steps and photos, names and metadata, and image annotations and layers. A single-specimen ZIP omits project notes and references. Review identifiers, headers, photo metadata and redistribution rights before sharing.

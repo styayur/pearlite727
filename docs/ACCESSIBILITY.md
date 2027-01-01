@@ -23,6 +23,8 @@ Tab 移动到实验选择、图、表格及操作区。已聚焦的曲线用方�
 
 ## Episteme 复验
 
+在源码根目录另开终端，运行 `python -m http.server 8000 --bind 127.0.0.1 --directory dist`。下文的 `URL` 用 `http://127.0.0.1:8000/` 替换。复查旧版时，在对应旧版站点根目录另用一个未占用的本机端口提供服务。
+
 用带 Playwright 的 Python 运行 `python tests/episteme_visual.py 旧版URL 当前URL 输出目录 axe.min.js路径`。两个地址均指向静态站点根，旧版用 v0.14.1。支持追加 `visual`、`access`、`focus`、`zoom`、`detail` 单独复查。实际缩放步骤使用临时 Chromium 配置和本地扩展，读取标签页返回的缩放值。需要本机安装 Chrome 与 Playwright Chromium，axe-core 仅供本地测试。
 
 - 同一台机器上比较九组视口。旧版无对应入口的八个新专题只保留新版实测。高 DPI 用独立浏览器上下文设定设备像素比。标签页缩放、设备像素比和 Windows 系统显示缩放分开记录。
@@ -31,8 +33,8 @@ Tab 移动到实验选择、图、表格及操作区。已聚焦的曲线用方�
 
 ## 如何复核旧入口
 
-用本地的 axe-core 脚本路径运行 tests/paideia_audit.py URL AXE 和 tests/praxis_access.py URL AXE OUTPUT。后者记录可访问树、强制配色截图、检查项及待人工判断的规则。依赖只供开发测试，网页不加载远程检查器。另在三种浏览器引擎执行 tests/praxis_browser.py 和 tests/engineering_browser.py。自动扫描、触屏仿真和可访问树不能证明真实读屏器朗读、所有颜色感知或手机硬件体验，详见验收报告。
+用本地的 axe-core 脚本路径运行 `python tests/paideia_audit.py URL AXE` 和 `python tests/praxis_access.py URL AXE OUTPUT`。用实际脚本路径和新的输出目录替换 `AXE` 和 `OUTPUT`。后者记录可访问树、强制配色截图、检查项及待人工判断的规则。依赖只供开发测试，网页不加载远程检查器。另在三种浏览器引擎执行 tests/praxis_browser.py 和 tests/engineering_browser.py。自动扫描、触屏仿真和可访问树不能证明真实读屏器朗读、所有颜色感知或手机硬件体验，详见验收报告。
 
-用装有 Playwright 的 Python 运行 `tests/legibility-visual.py URL OUTPUT`，记录桌面与双语窄屏的控件高度、页面横向溢出、强制配色、去色、错误恢复、键盘焦点和 A4 教材打印结果。复测旧版时加 `--baseline` 记录原始值。对已注入 Pages 源码链接的预览或生产站，运行 `tests/legibility-visual-source.py URL OUTPUT` 检查信息入口和源码链接的位置与焦点。两种测试都使用独立浏览器上下文。
+用装有 Playwright 的 Python 运行 `python tests/legibility-visual.py URL OUTPUT`，记录桌面与双语窄屏的控件高度、页面横向溢出、强制配色、去色、错误恢复、键盘焦点和 A4 教材打印结果。复测旧版时加 `--baseline` 记录原始值。对已注入 Pages 源码链接的预览或生产站，运行 `python tests/legibility-visual-source.py URL OUTPUT` 检查信息入口和源码链接的位置与焦点。两种测试都使用独立浏览器上下文。
 
-运行 `tests/legibility_reader.py URL OUTPUT`，用 Chrome、Edge、Firefox 和 WebKit 逐一检查键盘和触摸路径中的帮助焦点、Gibbs 检索、返回、深链接、试算恢复和异常书签。Chrome 桌面另测章节网络中断后重试和错误文件导入后改选有效文件。若 Edge 安装在自定义位置，可用环境变量 `PRAXIS_EDGE_PATH` 指定可执行文件路径。
+运行 `python tests/legibility_reader.py URL OUTPUT`，用 Chrome、Edge、Firefox 和 WebKit 逐一检查键盘和触摸路径中的帮助焦点、Gibbs 检索、返回、深链接、试算恢复和异常书签。Chrome 桌面另测章节网络中断后重试和错误文件导入后改选有效文件。若 Edge 安装在自定义位置，可用环境变量 `PRAXIS_EDGE_PATH` 指定可执行文件路径。

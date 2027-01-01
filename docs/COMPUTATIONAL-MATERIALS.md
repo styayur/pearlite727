@@ -58,7 +58,7 @@
 
 ## 独立复算与误差
 
-在源码目录执行下列命令。参考计算使用 Python 3.11+ 标准库，固定对照向量由 Node.js 22.12+ 生成。已解压项目可直接用 Python 复算。Notebook 在安装 IPython 内核的 Jupyter 环境中打开 scripts/fields_reference.ipynb。单项目参考端限制每场 1200 万次单元更新。
+在源码目录执行下列命令。参考计算使用 Python 3.11+ 标准库，固定对照向量由 Node.js 22.12+ 生成。已解压项目可直接用 Python 复算。Notebook 在安装 IPython 内核的 Jupyter 环境中打开 scripts/fields_reference.ipynb。单项目参考端限制每场 1200 万次单元更新。第三条命令只在已解压项目时运行，将 `processed/fields.json` 换成对应文件的实际路径。浏览器测试前，在源码根目录另开终端运行 `python -m http.server 8751 --bind 127.0.0.1 --directory dist`，测试结束后按 Ctrl+C 停止服务。
 
     node --test tests/fields.test.mjs
     python -I scripts/fields_reference.py artifacts/reference.json
