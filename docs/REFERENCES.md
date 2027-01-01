@@ -50,3 +50,7 @@
 ## English
 
 The merged bibliography contains factual metadata, supported claims and explicit scope limits. It records chapters and pages where verified. Missing values remain null. An open link does not confer redistribution rights. The Zenodo deposit records a dataset creator separately from the paper authors. Existing MC-2-2 observations retain their CC BY 4.0 attribution and sampling history. The adjustable plots in the academic chapters contain worked examples, independent of measured records. Only public descriptions and catalogue metadata are used for restricted standards and handbook chapters. See [the academic handbook](ACADEMIC-HANDBOOK.md) for export and review instructions.
+
+## 工程教材引文
+
+[工程课程](THALASSA.md)各节将来源与适用结论相连。出处包括署名、年份、版次、链接、可用的 DOI、范围和权利说明。官方目录只能核实标准身份和状态。合同采用的版本应单独确认，不把 ISO GPS、GB/T 与 ASME 的标注约定相互套用。见[计量](INTERCHANGEABILITY.md)和[制图](ENGINEERING-DRAWING.md)。实测数据引文和保留项见[数据规范](DATA-POLICY.md)。算法资料与对应验证见[有限元](FINITE-ELEMENTS.md)和[流体](HYDRODYNAMICS.md)。

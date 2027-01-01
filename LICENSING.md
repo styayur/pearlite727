@@ -52,3 +52,9 @@ The specimen manager and project format implementation fall under the applicatio
 Thalassa 的原创课程讲稿和书目索引沿用 MIT。图形交互、模型与编辑器按应用许可。章节中的公式推导、习题和示意图自行编写，不包含标准原文或受限制的标准表格。
 
 Credit for the VP1304 open water observations goes to **Schiffbau-Versuchsanstalt Potsdam (SVA Potsdam)** and U. H. Barkmann, [Report 3752](https://www.sva-potsdam.de/wp-content/uploads/2016/04/SVA_report_3752.pdf), pp. 2.7 and 2.11 (2011). The [PPTC data notice](https://www.sva-potsdam.de/en/potsdam-propeller-test-case-pptc/) permits use with acknowledgement. We selected numerical observations from the two gap-force corrected runs. No report pages, drawings or images are included. Keep this credit with the data. Separate rights apply to user imports.
+
+## Thalassa · Test data and code
+
+The application continues under AGPL-3.0-only, including the integrated dist/t-*.js lessons and controls. Standalone documentation, tests and verification scripts retain their existing terms. No external solver, full standard, proprietary drawing or third-party teaching figure is bundled.
+
+Credit **SVA Potsdam**, U. H. Barkmann, Potsdam Propeller Test Case (PPTC), [Report 3752](https://www.sva-potsdam.de/wp-content/uploads/2016/04/SVA_report_3752.pdf), 2011, pp. 2.7 and 2.11. The [provider](https://www.sva-potsdam.de/en/potsdam-propeller-test-case-pptc/) permits use of test data with acknowledgement. We transcribed the numerical observations in dist/t-open-water.json and derived separate interpolation errors. Retain this attribution. No additional grant over the reports, drawings or charts is implied. See [data conditions](docs/DATA-POLICY.md).

@@ -792,3 +792,23 @@ Windows Chrome 1100 × 730 在解压后的 `/pearlite727/` 子路径直接打开
 核心测试覆盖相与组织的区别、质量与碳守恒、转变比例未定、热量账本、形核种子、处理中途恢复、限定的淬火回火、压痕切分处的轮廓与质量、部件替换、存档拒绝及教程映射。运行 `npm test` 可复查全部断言。
 
 本地 31 项测试通过。静态 ZIP 已解压到新目录，在本地 HTTP 子路径直接打开相图教程并刷新。随后通过页面装配、拿起锤、导出现场 JSON，刷新、导入，再从菜单核对持有状态和柄的 ID。该流程中所有资源请求均指向本机 HTTP 服务。
+
+## Thalassa 复核与示例生成
+
+在源码根目录安装 Node 22.12+、Python 3.11+ 及测试所需的 Playwright、NumPy、SciPy、scikit-fem、ezdxf 和 PyMuPDF。在另一个终端用 `python -m http.server 8000 -b 127.0.0.1 -d dist` 启动。以下示例以本机 Chromium 为例，路径按平台设置。自动化脚本会写出合成工程包和图样。
+
+```sh
+node scripts/knowledge_audit.mjs artifacts
+node scripts/thalassa_audit.mjs artifacts
+python -I scripts/thalassa_validate.py artifacts
+node scripts/t_mech_samples.mjs artifacts/mechanics.json
+python scripts/t_mech_validate.py artifacts/mechanics.json artifacts/independent.json
+python scripts/t_marine_validate.py --out artifacts/marine
+url=http://127.0.0.1:8000
+python tests/t-draft_browser.py "$url" artifacts/drawing
+python tests/t-mech-browser.py "$url" artifacts/solids
+python tests/t-marine-browser.py "$url" artifacts/machinery chromium
+python tests/thalassa_browser.py "$url" artifacts/voyage chromium
+```
+
+敞水试验、阳极损耗和故障算例另按 Python 十进制与标量关系复查。S460NL 的预腐蚀迁移保留了比训练均值更差的失败样本。力学、轴承、轴系和流体的解析式、网格序列和工程限制请按[实验索引](THALASSA.md)分项阅读。

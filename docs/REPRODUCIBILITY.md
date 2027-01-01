@@ -47,3 +47,9 @@ ZIP 为 empiria-zip/2，项目为 pearlite-project/2。兼容旧版 /1。specime
 把网页标定结果按 validation-thermal.json 和 validation-fatigue.json 放在同一目录，也可用 --browser 传该目录。参考脚本默认使用当前试样的活动实验。请在导出前先打开需要复算的记录。两种对照都从同版观测重新分组和拟合。个人报告支持重复测量和有有效拟合的拉伸。金相几何需要标注，场实验需提供已解压的状态，具体计算量和容差见各实验说明。
 
 Jupyter 环境安装 ipykernel 和 IPython，依次执行 scripts 下的 personal_reference.ipynb、calibration_reference.ipynb、fields_reference.ipynb、metal_reference.ipynb。默认示例提供输入、计算、对照图及偏差。相同数据的另一种实现只能核查算术、分组和单位。独立试样或独立实验室的实验验证另有要求，见[冻结计划](CALIBRATION.md)。
+
+## 独立复算课程工程
+
+[综合任务](THALASSA.md)完成后选择「工程 → 记录本次计算」，再导出 ZIP。解压到空目录，核查 SHA256SUMS。只运行来自可信源码、已检查的程序。在同一目录用 `python -I replay.py`，或用 Python 3 内核执行 replay.ipynb。保留 records.json 和 workshop.zip 的相对位置。脚本不用网络或 JavaScript，独立检查质量账、分段柔度、反力、热膨胀、短轴承平衡，以及已保存的电荷和实测误差。其他站只列快照。整套有限元与船机对照程序和各自的 Notebook 在源码包 scripts 目录中。
+
+从零生成示例见[验证脚本](VALIDATION.md)。其中 drawing 目录含图纸及工件，voyage 目录有 F1 到 F8、CSV、两版传动轴、工坊包和课程工程。浏览器生成的身份与时间应当不同，请比较工况、残差、几何和关联关系。
