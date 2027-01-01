@@ -1,6 +1,6 @@
 # Technē · 装配与运动
 
-进入[装配页](../dist/techne.html#assembly)，上方工件是输入件。配对列表只显示项目中的其他工件。可以按当前件新建教学套筒或配对齿轮，也可以在任务里先制造两件。前者直接生成指定几何，后者有真实的模拟工序履历。系统记录两件的 ID、版本、输入、模型、约束和检查结果。修改任一件的几何或设计会使记录失效，须重新试装。
+进入[装配页](https://styayur.github.io/pearlite727/techne.html#assembly)，上方工件是输入件。配对列表只显示项目中的其他工件。可以按当前件新建教学套筒或配对齿轮，也可以在任务里先制造两件。前者直接生成指定几何，后者有真实的模拟工序履历。系统记录两件的 ID、版本、输入、模型、约束和检查结果。修改任一件的几何或设计会使记录失效，须重新试装。
 
 选择系统和配对件后即时试算。点击「记录装配」可以留存成功或失败状态。分解视图只分开图形，合拢可重新检查。已记录列表中的「拆卸」会解除这条装配，合拢并重新记录即可装回。暂停后可单步，旋转每步 15° 输入角。界面可调转速和方向。为看清啮合关系，会显示慢放倍率，运动读数仍按指定工况计算。离开页面后停止动画。图中几何为参考尺寸或示意，标记及箭头显示转向，实际间隙以数值为准。
 
@@ -51,7 +51,7 @@
 
 螺栓连接由两个通孔件、螺栓、垫片、螺母组成。用外径与通孔关系、夹持厚度、螺距及公称直径一致性、有效旋合长度检查能否装入。视觉螺纹仅为平面标记，未建螺旋面。预紧力估计 F = 1000T/(Kd)，扭矩单位 N·m，公称直径单位 mm。K 受润滑、支承面和螺纹摩擦显著影响。估计只在几何检查通过时给出，不能用来选择安全扭矩。参考 [NASA Fastener Design Manual 的工程资料转录](https://engineeringlibrary.org/reference/fastener-torque-nasa-design-manual) 及 [MechaniCalc Bolted Joint Analysis](https://mechanicalc.com/reference/bolted-joint-analysis)。
 
-从仓库根目录执行下列命令。URL 为本机静态站点根目录。性能脚本是 Chromium CDP 专项，统计画布绘制后的读数更新、暂停与离页停止、强制回收后的 JS 堆和画布弱引用。结果不代表 GPU 显示帧率或进程常驻内存。
+从仓库根目录执行下列命令。在源码根目录另开终端，运行 `python -m http.server 8000 --bind 127.0.0.1 --directory dist`。下文的 `URL` 用 `http://127.0.0.1:8000/` 替换。浏览器测试需要 Python Playwright 和 Chromium。已安装本机 Chromium 时，还可用环境变量 `TECH_CHROMIUM` 指向其可执行文件。性能脚本是 Chromium CDP 专项，统计画布绘制后的读数更新、暂停与离页停止、强制回收后的 JS 堆和画布弱引用。结果不代表 GPU 显示帧率或进程常驻内存。
 
 ```sh
 node --test tests/tech-measure.test.mjs tests/tech-assembly.test.mjs

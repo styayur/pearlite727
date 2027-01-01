@@ -20,4 +20,4 @@ history 保留最近 48 个操作，较早条目顺序移入 priorOperations。�
 
 ## 验收
 
-执行 node --test tests/*.test.mjs。另在仓库根目录为 dist 启动静态服务，使用已安装 Playwright 与 Chrome、Firefox、WebKit 的 Python 环境运行 tests/motion_browser.py URL 输出目录 12。测试从公开菜单进入，下载并核验 JSON、CSV、PNG 后再导入。
+在仓库根目录执行 `node --test tests/*.test.mjs`。在源码根目录另开终端，运行 `python -m http.server 8000 --bind 127.0.0.1 --directory dist`。下文的 `URL` 用 `http://127.0.0.1:8000/` 替换。使用已安装 Playwright 与 Chrome、Firefox、WebKit 的 Python 环境运行 `python tests/motion_browser.py URL artifacts/motion 12`，为每轮选择新的输出目录。测试从公开菜单进入，下载并核验 JSON、CSV、PNG 后再导入。

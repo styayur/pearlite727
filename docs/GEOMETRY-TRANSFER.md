@@ -2,7 +2,7 @@
 
 ## 操作一遍
 
-1. 在[自由台面](../dist/index.html)选一件独立、已凝固并结束热过程的材料。方向键切换工件，E 打开操作菜单。选「复制到制造工坊」。也可以从「保存与载入」导出现场，在[制造工坊的工件库](../dist/techne.html#store)选择该 JSON 文件。
+1. 在[自由台面](https://styayur.github.io/pearlite727/)选一件独立、已凝固并结束热过程的材料。方向键切换工件，E 打开操作菜单。选「复制到制造工坊」。也可以从「保存与载入」导出现场，在[制造工坊的工件库](https://styayur.github.io/pearlite727/techne.html#store)选择该 JSON 文件。
 2. 在预览中转动工件，核对长、高、宽、质量、质心、成分。质心是按质量加权的平均位置。近似转换要先核对原形、拟转入形状与误差，再勾选同意。取消或按 Escape 会保留原件。工坊以新工件身份接收。
 3. 选「加工」。方棒、板材可铣面或开槽，回转件可车削。进入「组织」选截面和深度，确认该处仍有材料，再从「研究」把模拟截面交给 Research。原始研究记录、测点与附件应随工程 ZIP 保存。
 4. 进入「工件库」，点击「预览并返回台面」。在新台面确认添加。台面原有物品留在原位。工件窗口可按形状选择工序、试填尺寸、核对预计余重、执行和撤销。关闭后可重新选中工件进入「工件预览与加工」。
@@ -51,10 +51,11 @@
 
 ## 复算与资料
 
-从源码根目录运行。参数 LEGACY.json 为 Sandbox 导出的初始三件现场，OUT 为已建立的输出目录。
+从源码根目录运行。用台面导出的初始三件现场文件替换 `LEGACY.json`，并将每处 `OUT` 替换为同一个已建立的空目录。没有旧档时，用下方注释中的 `--fresh` 命令代替第一条。它按当前版本创建新现场，不能验证旧档迁移。
 
 ```sh
 node tests/geometry-transfer-fixtures.mjs LEGACY.json OUT
+# node tests/geometry-transfer-fixtures.mjs --fresh OUT
 python -I scripts/geometry_transfer_validate.py OUT OUT
 node --test tests/geometry-transfer.test.mjs
 ```

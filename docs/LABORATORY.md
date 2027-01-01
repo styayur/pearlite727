@@ -1,6 +1,6 @@
 # 个人实验工作台
 
-在研究台进入「实验台」，或打开 `research.html#personal`。从「练习」选一个带有明确模拟标识的示例。处理自己的数据时请用「导入实验数据」。一个项目保存一份当前表及其历史。替换前需要保留旧表时，先在项目菜单建立副本。用户文件不离开浏览器。
+在研究台进入「实验台」，或打开 `research.html#personal`。从「练习」选一个带有明确模拟标识的示例。处理自己的数据时请用「导入实验数据」。一个项目可以有多个试样。先核对当前试样，再导入表格。每次导入自己的表格都会新建一项实验，旧表和处理历史仍在「实验记录」中。重复打开未改动的同一内置数据示例时，可复用已有记录。比较同一张表的不同处理方法时，选择「分析分支」。要在另一台设备上复算，请导出包含原始表格和处理步骤的项目包。用户文件不离开浏览器。
 
 ## 先追踪一次加载
 
@@ -56,7 +56,7 @@ JSON 包含原始表、处理历史、各行计算结果和 SVG。CSV 分为原�
 
 在处理历史中下载脚本和 JSON 报告。运行 `node personal-replay.mjs personal-report.json > table.json` 重放表格处理，得到当前行、排除标志、列名和拟合设置。导入任何项目都不会自动运行随附代码。仅运行自己核对过的脚本。
 
-在源码根目录运行以下命令。Python 复算只需 3.11 及以上标准库，内置对照另需 Node.js 22.12 以上。个人 JSON 报告支持重复测量和有有效拟合的拉伸。笔记本使用 Python 3 内核和 IPython，可在 Jupyter 中执行 `scripts/personal_reference.ipynb`。浏览器脚本另需 Python Playwright、openpyxl 和相应浏览器，允许用 PERSONAL_CHROME、PERSONAL_MSEDGE 等变量指定可执行文件。
+在源码根目录运行以下命令。Python 复算只需 3.11 及以上标准库，内置对照另需 Node.js 22.12 以上。个人 JSON 报告支持重复测量和有有效拟合的拉伸。笔记本使用 Python 3 内核和 IPython，可在 Jupyter 中执行 `scripts/personal_reference.ipynb`。浏览器脚本另需 Python Playwright、openpyxl 和相应浏览器，允许用 PERSONAL_CHROME、PERSONAL_MSEDGE 等变量指定可执行文件。浏览器测试前，在源码根目录另开终端运行 `python -m http.server 8751 --bind 127.0.0.1 --directory dist`，测试结束后按 Ctrl+C 停止服务。
 
     node --test tests/personal.test.mjs
     python scripts/personal_reference.py --figure comparison.svg
