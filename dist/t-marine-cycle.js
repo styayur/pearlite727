@@ -10,22 +10,22 @@ export function slider(raw={}){
   const p=inputs(engineDefaults,raw,limits);
   const {radius:r,rod:l}=p;
   requireValue(l>r,'rod');
-  const a=p.angle*rad,S=sin(a),C=cos(a),w=p.rpm*pi/30,k=r/l;
+  const a=p.angle*rad,S=p.angle%180===0?0:sin(a),C=(p.angle-90)%180===0?0:cos(a),w=p.rpm*pi/30,k=r/l;
   const D=sqrt((l-r*S)*(l+r*S)),A=r*r*S*C;
   const first=r*(1-C),second=r*k/4*(1-cos(2*a));
   const position=first+r*r*S*S/(l+D);
   const velocity=(r*S+A/D)*w/1000;
-  const acceleration=(r*C+r*r*cos(2*a)/D+A*A/D**3)*w*w/1000;
+  const acceleration=(r*C+r*r*(C*C-S*S)/D+A*A/D**3)*w*w/1000;
   const beta=Math.asin(k*S);
   const angular=r*C*w/D;
-  const angularAcc=(-r*S/D+r*C*A/D**3)*w*w;
+  const angularAcc=-r*S*(l-r)*(l+r)*w*w/D**3;
   const pinX=r*S,pinY=r*C,sliderY=pinY+D;
   const pointX=pinX*(1-p.point),pointY=pinY+p.point*D;
   return {position,velocity,acceleration,angle:p.angle,beta:beta/rad,angular,angularAcc,omega:w,k,first,second,
     inertia:-p.mass*acceleration,pinX,pinY,sliderY,pointX,pointY,
     pointVX:(1-p.point)*r*C*w/1000,pointVY:-(1-p.point)*r*S*w/1000-p.point*velocity,
     pointAX:-(1-p.point)*pinX*w*w/1000,pointAY:-(1-p.point)*pinY*w*w/1000-p.point*acceleration,
-    approx:first+second,approxV:r*w*(S+k*.5*sin(2*a))/1000,approxA:r*w*w*(C+k*cos(2*a))/1000};
+    approx:first+second,approxV:r*w*(S+k*S*C)/1000,approxA:r*w*w*(C+k*cos(2*a))/1000};
 }
 export function motionSeries(raw={},n=180){
   requireValue(Number.isInteger(n)&&n>=12&&n<=1440);
