@@ -414,3 +414,16 @@ function frame(now) {
   last=now;requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+// A one-use channel imports a separate part. Never restore or replace the
+// current scene in response to a URL. The preview owns the acceptance step.
+if(new URL(location.href).searchParams.has('copy')){
+  const url=new URL(location.href),token=url.searchParams.get('copy');
+  url.searchParams.delete('copy');history.replaceState(history.state,'',url);
+  try{
+    const {takeCopy}=await import('./workpiece-copy.js');
+    const {workpiece}=await takeCopy(token);
+    const [{toSandbox},{pair,mode}]=await Promise.all([import('./transfer-view.js'),import('./i18n.js')]);
+    toSandbox(workpiece,{world,act,rebuild:()=>{sync(true);redraw()}},pair,mode);
+  }catch(error){note(error.message)}
+}

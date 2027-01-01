@@ -186,3 +186,99 @@ export function sendToBench(project,part,t,lang){
     view.notice.textContent=reason;
   }
 }
+
+function operations(g){
+  if(g.holes||g.keyway)return ['heat'];
+  if(g.block)return ['slot','plane','flatGrind','heat'];
+  const hole=diameter(g,0,true)>0?'bore':'drill';
+  return g.gear?[hole,'heat']:['turn','finish','grind',hole,'face','heat'];
+}
+function processForm(view,part,t,applyChange){
+  const g=part.actual,inputs=el(view.body,'div',null,'gt-fields');
+  const choose=el(el(inputs,'label',t('继续加工','Continue processing')),'select');
+  choose.dataset.transfer='operation';
+  for(const type of operations(g))choose.add(new Option(tr(t,type),type));
+  const label=el(inputs,'label'),caption=el(label,'span'),num=el(label,'input');
+  num.type='number';num.step='any';num.dataset.transfer='value';
+  const expected=el(view.body,'p');expected.setAttribute('role','status');
+  let op;
+  const preview=()=>{
+    const copy=structuredClone(part);
+    const next={...op.op,[op.key]:num.valueAsNumber};
+    try{
+      const result=apply({parts:[copy],active:copy.id,assemblies:[]},'process',next);
+      benchCarrier({...applyChange.packet,part:copy,revision:copy.revision});
+      expected.textContent=t('预计余重','Estimated mass')+' '+fmt(result.mass,5)+' g · '+t('去除','Removed')+' '+fmt(result.beforeMass-result.mass,5)+' g';
+      expected.className='';confirm.disabled=false;
+    }catch(error){
+      expected.textContent=issue(t,error);expected.className='gt-loss';confirm.disabled=true;
+    }
+  };
+  function init(){
+    const type=choose.value;
+    const d=diameter(g,g.length/2);
+    const bore=Math.max(...g.sections.flatMap(s=>[s.b0,s.b1]));
+    const high=part.material.family==='aluminium'?400:part.material.family==='copper'?600:850;
+    if(type==='heat')op={op:{type,cooling:'air'},key:'temperature',value:high};
+    else if(g.block||type==='face')op={op:{type},key:'depth',value:Math.min(1,(g.block?.height??g.length)/4)};
+    else op={op:{type},key:'diameter',value:type==='drill'?d/4:type==='bore'?bore+.1:d-.5};
+    caption.textContent=tr(t,op.key)+(type==='heat'?' · °C · '+tr(t,'air'):' · mm');
+    num.value=fmt(op.value,6);preview();
+  }
+  const confirm=view.action(view.actions,'transfer-cut',t('执行工序','Apply operation'),()=>{
+    const copy=structuredClone(part);
+    apply({parts:[copy],active:copy.id,assemblies:[]},'process',{...op.op,[op.key]:num.valueAsNumber});
+    validateTransferredPart(copy);
+    return applyChange.write({...applyChange.packet,part:copy,revision:copy.revision,at:new Date().toISOString()});
+  },true);
+  choose.onchange=init;num.oninput=preview;init();
+}
+export function manageTransfer(ctx,id,t,lang){
+  const item=ctx.world.scene.items.find(p=>p.id===id);
+  if(!item)throw Error('transfer/conflict');
+  const packet=checkTransfer(item.transfer),part=validateTransferredPart(packet.part);
+  const view=modal(t,t('台面工件','Workbench part'));
+  el(view.body,'h3',item.name+' · '+id+' · r'+part.revision);
+  render(view,t,part);
+  const after=fn=>{view.dialog.addEventListener('close',fn,{once:true});return true};
+  if(ctx.world.scene.held!==id){
+    processForm(view,part,t,{packet,write:transfer=>{
+      if(!ctx.act('receivePart',{transfer,id,expected:part.revision}))return false;
+      return after(()=>manageTransfer(ctx,id,t,lang));
+    }});
+  }else el(view.body,'p',t('请先放下再加工。','Put this part down to process it.'));
+  describe(view,t,part);
+  const log=el(view.body,'details');
+  el(log,'summary',t('来源和加工记录','Source and operations'));
+  el(log,'p',packet.projectId+' · '+part.id);
+  for(const h of [...part.history].reverse()){
+    const op=h.op?.type??h.action;
+    el(log,'p','r'+h.revision+' · '+tr(t,op)+' · '+h.at+(h.state?' · '+fmt(h.state.mass,5)+' g':''));
+  }
+  if(ctx.world.previous?.items.find(p=>p.id===id)?.transfer?.revision===part.revision-1){
+    view.action(view.actions,'transfer-undo',t('撤销上步','Undo last step'),()=>{
+      ctx.world.undo();ctx.rebuild();
+      return after(()=>manageTransfer(ctx,id,t,lang));
+    });
+  }
+  offerFile(view,t,packet);
+  view.action(view.actions,'transfer-back',t('转入制造工坊','Copy to Workshop'),()=>{copyForWorkshop(item,lang);return true});
+  view.show();
+}
+export function toSandbox(packet,ctx,t,lang){
+  const {part}=checkTransfer(packet);
+  validateTransferredPart(part);benchCarrier(packet);
+  const view=modal(t,t('添加到台面','Add to Sandbox'));
+  offerFile(view,t,packet);
+  show(view,t,part,null,t('保留现场并添加','Add without replacing scene'),()=>{
+    if(!ctx.act('receivePart',{transfer:packet}))return false;
+    const id=ctx.world.scene.items.at(-1).id;
+    view.dialog.addEventListener('close',()=>manageTransfer(ctx,id,t,lang),{once:true});
+    return true;
+  });
+}
+export async function loadBenchFile(blob,ctx,t,lang){
+  if(blob.size>transferBytes+1024)throw Error(issue(t,Error('transfer/size')));
+  try{toSandbox(await readFile(await blob.text()),ctx,t,lang)}
+  catch(e){throw Error(issue(t,e))}
+}
