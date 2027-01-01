@@ -159,7 +159,9 @@ test('P0 STL count, DXF modelspace millimetres, SVG lengths and nonmanifold guar
     assert.match(svgDrawing(g),/^<svg .*width="[.0-9]+mm"/);
   }
   const pinch={...base(10,10,5),relief:{nx:2,ny:2,depths:[5,0,0,5]}};
-  assert.throws(()=>binarySTL(pinch),/mesh/);
+  assert.throws(()=>binarySTL(pinch),/disconnected/);
+  const nonManifold={...base(10,10,5),relief:{nx:2,ny:2,depths:[2,0,0,2]}};
+  assert.throws(()=>binarySTL(nonManifold),/mesh/);
 });
 
 test('P0 90° stationary starts, line-through-centre tangency and grid plateau compression',()=>{
@@ -172,4 +174,26 @@ test('P0 90° stationary starts, line-through-centre tangency and grid plateau c
   const mesh=auditMesh(geometryMesh(g));
   assert.ok(mesh.closed&&mesh.oriented&&mesh.faces<=32);
   close(mesh.volume,properties(g).volume);close(mesh.area,properties(g).area);
+});
+
+
+test('P0/P1 a through-slot cannot split one plate into multiple untracked solids',async()=>{
+  const {processPart}=await import('../dist/tech-process.js');
+  const {makePart}=await import('../dist/tech-project.js');
+  const g=base(60,24,10);
+  const split={...g,relief:{nx:3,ny:2,depths:[0,10,0,0,10,0]}};
+  assert.throws(()=>properties(split),/disconnected/);
+  assert.throws(()=>binarySTL(split),/disconnected/);
+  const part=makePart({actual:g,design:g}),initial=structuredClone(part);
+  const slot={type:'slot',tool:4,x0:0,x1:60,y0:0,depth:10};
+  assert.throws(()=>processPart(part,slot),/disconnected/);
+  assert.deepEqual(part,initial);
+  const valid=processPart(part,{...slot,depth:9});
+  assert.ok(valid.chipMass>0);
+  close(part.stockMass,part.chips+part.mass);
+  const second=makePart({actual:g,design:g});
+  processPart(second,{...slot,x0:8,x1:52});
+  assert.ok(auditMesh(geometryMesh(second.actual)).closed);
+  assert.ok(binarySTL(second.actual).byteLength>84);
+  assert.equal(heights(second.actual,30,0),null);
 });

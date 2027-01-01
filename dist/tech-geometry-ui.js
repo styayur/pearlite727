@@ -26,6 +26,7 @@ export function reason(t,e){
     intersection:['轮廓自交、折返或相切。','The contour crosses, doubles back or touches itself.'],
     profile:['旋转轮廓从左向右绘制，半径为正，首末段保留长度。','Draw the profile left to right above X, with nonvertical end segments.'],
     extrusion:['请选择矩形、圆或简单轮廓。','Select a rectangle, circle or simple contour.'],
+    disconnected:['工件会分离。请减小切深或保留连接面。','This would split the workpiece. Reduce the depth or leave a connecting face.'],
     array:['请检查孔数、孔径和分布圆。','Check count, bore and pitch circle.'],
     overlap:['孔阵列重叠或穿出外壁。','Overlapping holes or insufficient wall.'],
     gear:['检查齿数 8–240、压力角 14–30° 与齿根壁厚。','Check 8–240 teeth, 14–30° and wall at the root.'],

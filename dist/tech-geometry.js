@@ -68,6 +68,27 @@ export function heights(g,x,y){
   }
   return h<=0?null:[-height/2,h-height/2];
 }
+// A positive-height cell shares material with its axial/lateral neighbours
+// through a face. Corner contact carries no area. All columns start at the
+// same base plane, so a four-neighbour flood exactly tests this connectivity.
+function connected(relief,height,count){
+  const {nx,depths}=relief;
+  if(count===depths.length)return;
+  const seen=new Uint8Array(depths.length),queue=new Uint16Array(count);
+  let end=0;
+  function visit(i){
+    if(!seen[i]&&depths[i]<height){seen[i]=1;queue[end++]=i}
+  }
+  visit(depths.findIndex(d=>d<height));
+  for(let head=0;head<end;head++){
+    const i=queue[head],x=i%nx;
+    if(x)visit(i-1);
+    if(x+1<nx)visit(i+1);
+    if(i>=nx)visit(i-nx);
+    if(i+nx<depths.length)visit(i+nx);
+  }
+  check(end===count,'disconnected');
+}
 export function validateGeometry(g){
   check(g&&length(g.length)&&Array.isArray(g.sections)&&g.sections.length>0&&g.sections.length<=512,'sections');
   let x=0,previous;
@@ -91,12 +112,13 @@ export function validateGeometry(g){
     if(g.relief){
       const {nx,ny,depths}=g.relief;
       check([nx,ny].every(n=>Number.isInteger(n)&&n>0&&n<=128)&&Array.isArray(depths)&&depths.length===nx*ny,'grid');
-      let solid=false;
+      let solid=0;
       for(const d of depths){
         check(Number.isFinite(d)&&(d===height||length(height-d)),'depth');
-        if(d<height)solid=true;
+        if(d<height)solid++;
       }
       check(solid,'empty');
+      connected(g.relief,height,solid);
     }
   }else check(!g.relief,'grid');
   if(g.gear){
