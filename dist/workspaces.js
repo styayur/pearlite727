@@ -131,7 +131,10 @@ export function explainHere(host,station,identity,locale,focused){
   if(name||probe){
     const readout=document.createElement('p');
     readout.className='spaces-probe';
-    readout.textContent=[name,probe].filter(Boolean).join(' · ');
+    // Keep a dimension's symbol, number and unit together in narrow dialogs.
+    readout.textContent=[name,probe].filter(Boolean).join(' · ')
+      .replace(/([ØHx]) (?=[−-]?\d)/gu,'$1\u202f')
+      .replace(/(\d) (?=(?:mm|µm|μm|cm|MPa|GPa|kN|N|kg|g|°C|%)(?![a-z]))/gu,'$1\u202f');
     host.append(readout);
   }
   host.append(text,link);
