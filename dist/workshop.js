@@ -576,7 +576,7 @@ export function tick(scene,items=scene.items) {
 }
 
 export class Workshop {
-  constructor(scene=freshScene()) {this.scene=scene;this.recycled=null;this.past=[];this.future=[]}
+  constructor(scene=freshScene(),command=applyCommand) {this.command=command;this.scene=scene;this.recycled=null;this.past=[];this.future=[]}
   get previous(){return this.past.at(-1)?.scene??null}
   remember(stack){
     stack.push({scene:this.scene,recycled:this.recycled});
@@ -595,7 +595,7 @@ export class Workshop {
       this.remember(this.past);this.future.length=0;this.scene=next;this.recycled=null;
       return root.id;
     }
-    const id=applyCommand(next,action,p);
+    const id=this.command(next,action,p);
     if (!['section','time','effort','take','drop'].includes(action)) this.remember(this.past);
     if(action==='recycle') this.recycled=this.scene.items.filter(item=>item.id===id || item.parent===id);
     this.future.length=0;

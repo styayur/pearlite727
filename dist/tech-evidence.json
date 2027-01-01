@@ -1,0 +1,313 @@
+{
+  "milling": {
+    "source": "https://data.nasa.gov/dataset/milling-wear",
+    "credit": "K. Goebel and A. Agogino, Documentation for Mill Data Set, Tables 1\u20132 and Fig. 6",
+    "sha256": "de9c8685cb0e07b4f39459dc282b49192a3ad660e9577ff99b68dc9994e35d27",
+    "matrixSha256": "71486a857939d1416c86c7cf0c469d5e69c7c30495e01ec8a0e13aafd2a313cb",
+    "n": 167,
+    "valid": 146,
+    "cases": [
+      {
+        "case": 1,
+        "material": 1,
+        "depth": 1.5,
+        "feed": 0.5,
+        "n": 17,
+        "valid": 13,
+        "missing": 4,
+        "mean": 0.30846153846153845,
+        "peak": 0.5,
+        "reversals": 2
+      },
+      {
+        "case": 2,
+        "material": 1,
+        "depth": 0.75,
+        "feed": 0.5,
+        "n": 14,
+        "valid": 13,
+        "missing": 1,
+        "mean": 0.2661538461538462,
+        "peak": 0.55,
+        "reversals": 0
+      },
+      {
+        "case": 3,
+        "material": 1,
+        "depth": 0.75,
+        "feed": 0.25,
+        "n": 14,
+        "valid": 14,
+        "missing": 0,
+        "mean": 0.25,
+        "peak": 0.55,
+        "reversals": 0
+      },
+      {
+        "case": 4,
+        "material": 1,
+        "depth": 1.5,
+        "feed": 0.25,
+        "n": 7,
+        "valid": 7,
+        "missing": 0,
+        "mean": 0.28,
+        "peak": 0.49,
+        "reversals": 0
+      },
+      {
+        "case": 5,
+        "material": 2,
+        "depth": 1.5,
+        "feed": 0.5,
+        "n": 6,
+        "valid": 6,
+        "missing": 0,
+        "mean": 0.36,
+        "peak": 0.74,
+        "reversals": 0
+      },
+      {
+        "case": 6,
+        "material": 2,
+        "depth": 1.5,
+        "feed": 0.25,
+        "n": 1,
+        "valid": 1,
+        "missing": 0,
+        "mean": 0.0,
+        "peak": 0.0,
+        "reversals": 0
+      },
+      {
+        "case": 7,
+        "material": 2,
+        "depth": 0.75,
+        "feed": 0.25,
+        "n": 8,
+        "valid": 7,
+        "missing": 1,
+        "mean": 0.21142857142857144,
+        "peak": 0.46,
+        "reversals": 0
+      },
+      {
+        "case": 8,
+        "material": 2,
+        "depth": 0.75,
+        "feed": 0.5,
+        "n": 6,
+        "valid": 5,
+        "missing": 1,
+        "mean": 0.308,
+        "peak": 0.62,
+        "reversals": 0
+      },
+      {
+        "case": 9,
+        "material": 1,
+        "depth": 1.5,
+        "feed": 0.5,
+        "n": 9,
+        "valid": 9,
+        "missing": 0,
+        "mean": 0.33333333333333337,
+        "peak": 0.81,
+        "reversals": 0
+      },
+      {
+        "case": 10,
+        "material": 1,
+        "depth": 1.5,
+        "feed": 0.25,
+        "n": 10,
+        "valid": 10,
+        "missing": 0,
+        "mean": 0.302,
+        "peak": 0.7,
+        "reversals": 0
+      },
+      {
+        "case": 11,
+        "material": 1,
+        "depth": 0.75,
+        "feed": 0.25,
+        "n": 23,
+        "valid": 20,
+        "missing": 3,
+        "mean": 0.2865,
+        "peak": 0.76,
+        "reversals": 0
+      },
+      {
+        "case": 12,
+        "material": 1,
+        "depth": 0.75,
+        "feed": 0.5,
+        "n": 15,
+        "valid": 12,
+        "missing": 3,
+        "mean": 0.3125,
+        "peak": 0.65,
+        "reversals": 0
+      },
+      {
+        "case": 13,
+        "material": 2,
+        "depth": 0.75,
+        "feed": 0.25,
+        "n": 15,
+        "valid": 13,
+        "missing": 2,
+        "mean": 0.6523076923076924,
+        "peak": 1.53,
+        "reversals": 0
+      },
+      {
+        "case": 14,
+        "material": 2,
+        "depth": 0.75,
+        "feed": 0.5,
+        "n": 9,
+        "valid": 7,
+        "missing": 2,
+        "mean": 0.4857142857142857,
+        "peak": 1.14,
+        "reversals": 0
+      },
+      {
+        "case": 15,
+        "material": 2,
+        "depth": 1.5,
+        "feed": 0.25,
+        "n": 7,
+        "valid": 6,
+        "missing": 1,
+        "mean": 0.42333333333333334,
+        "peak": 0.7,
+        "reversals": 0
+      },
+      {
+        "case": 16,
+        "material": 2,
+        "depth": 1.5,
+        "feed": 0.5,
+        "n": 6,
+        "valid": 3,
+        "missing": 3,
+        "mean": 0.42,
+        "peak": 0.62,
+        "reversals": 0
+      }
+    ],
+    "reportedSpeed": 200,
+    "fromDiameter": 181.64688723056184,
+    "scope": "VB mm. No time-axis fit. Different stopping points and irregular observations."
+  },
+  "expansion": {
+    "source": "https://trc.nist.gov/cryogenics/materials/304Stainless/304Stainless_rev.htm",
+    "trained": 42,
+    "rows": [
+      {
+        "kelvin": [
+          100,
+          120
+        ],
+        "observed": 9.953533359999982,
+        "predicted": 9.429996537063554,
+        "baseline": 14.380952380952381,
+        "residual": -0.5235368229364283
+      },
+      {
+        "kelvin": [
+          120,
+          140
+        ],
+        "observed": 11.337918799999994,
+        "predicted": 9.642834074237252,
+        "baseline": 14.380952380952381,
+        "residual": -1.695084725762742
+      },
+      {
+        "kelvin": [
+          140,
+          160
+        ],
+        "observed": 12.449785200000006,
+        "predicted": 9.855671611410948,
+        "baseline": 14.380952380952381,
+        "residual": -2.5941135885890585
+      },
+      {
+        "kelvin": [
+          160,
+          180
+        ],
+        "observed": 13.322016399999976,
+        "predicted": 10.068509148584646,
+        "baseline": 14.380952380952381,
+        "residual": -3.2535072514153303
+      },
+      {
+        "kelvin": [
+          180,
+          200
+        ],
+        "observed": 13.98749624000003,
+        "predicted": 10.281346685758344,
+        "baseline": 14.380952380952381,
+        "residual": -3.706149554241687
+      },
+      {
+        "kelvin": [
+          200,
+          220
+        ],
+        "observed": 14.479108559999965,
+        "predicted": 10.494184222932041,
+        "baseline": 14.380952380952381,
+        "residual": -3.9849243370679233
+      },
+      {
+        "kelvin": [
+          220,
+          240
+        ],
+        "observed": 14.829737199999986,
+        "predicted": 10.70702176010574,
+        "baseline": 14.380952380952381,
+        "residual": -4.122715439894247
+      },
+      {
+        "kelvin": [
+          240,
+          260
+        ],
+        "observed": 15.072266000000056,
+        "predicted": 10.919859297279437,
+        "baseline": 14.380952380952381,
+        "residual": -4.152406702720619
+      },
+      {
+        "kelvin": [
+          260,
+          280
+        ],
+        "observed": 15.239578799999979,
+        "predicted": 11.132696834453133,
+        "baseline": 14.380952380952381,
+        "residual": -4.106881965546846
+      }
+    ],
+    "linear": {
+      "mae": 3.1265911542416536,
+      "rmse": 3.3529928218539427
+    },
+    "baseline": {
+      "mae": 1.4389881045502644,
+      "rmse": 1.9802875404555496
+    },
+    "better": false,
+    "scope": "NIST reference fit, 304, 100\u2013280 K. All nine intervals outside training range. Reference strain uses L293. No L4."
+  }
+}

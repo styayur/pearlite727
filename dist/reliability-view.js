@@ -117,7 +117,7 @@ export function mount(host,ctx){
     if(study.ref)action(actions,'restore',t('恢复对照','Restore'),()=>{study.params={...study.ref};rerender('pin')});
     action(actions,'reset',t('复位工况','Reset trial'),()=>{study.params=setup(id);rerender('reset')});
     const report=action(actions,'report',t('导出报告','Export report')+' · JSON',()=>{
-      const report={software:'0.16.1',model:version,created:new Date().toISOString(),id,name:c.name,safety,
+      const report={software:'0.17.0',model:version,created:new Date().toISOString(),id,name:c.name,safety,
         origin:{conditions:'Classroom assumptions',workpiece:'Simulated history only, excluded from calculations',
           curves:'S–N and activation energy are assumptions. No fitting to the linked datasets.',
           bore:id==='liner'?choices.origin[p.origin]:null,servicePrediction:null},

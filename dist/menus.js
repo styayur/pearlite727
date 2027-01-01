@@ -1,5 +1,5 @@
 import {mode as languageMode,pair} from './i18n.js';
-import {copyForResearch} from './workpiece-copy.js';
+import {copyForResearch,copyForWorkshop} from './workpiece-copy.js';
 import {eligible} from './ledger.js';
 import {routes,studies,optionsFor,formingState,thermalPath} from './processing.js';
 import {migrate,save,load,backup,clearScenes} from './browser-save.js';
@@ -301,6 +301,8 @@ export function createMenus(ctx) {
     else if(p.thermal&&!p.fixture)rows.push(['热处理','process',()=>thermalMenu(id)]);
     if(eligible(p))rows.push(['试样对照','notebook',()=>ctx.compare(p.id)]);
     if(eligible(p))rows.push(['工件履历与实验报告','dossier',()=>guide('dossier',p)]);
+    if(eligible(p)&&p.recipe&&p.thermal?.solidFraction===1&&!p.thermal.process)
+      rows.push(['复制到制造工坊','dossier',guarded(()=>copyForWorkshop(p,languageMode))]);
     if(eligible(p))rows.push(['复制到轮机研究','dossier',guarded(()=>copyForResearch(p,languageMode))]);
     if(!isReference(p)&&optionsFor(p).length)rows.push(['加工工艺','craft',()=>craft(p)]);
     if((p.thermal||isReference(p))&&!p.fixture)rows.push(['进入材料内部','metallogenesis',()=>ctx.observeMicro(id)]);

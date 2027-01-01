@@ -23,7 +23,11 @@ export function installLearning(open) {
   lab.id='research-link';
   lab.rel='noopener';
   lab.target='_blank';
-  nav.append(select,launch,tip,lab);
+  const make=document.createElement('a');
+  make.id='techne-link';
+  make.rel='noopener';
+  make.target='_blank';
+  nav.append(select,launch,make,tip,lab);
   const resume=document.createElement('button');
   resume.id='resume-guide';
   resume.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 3H19V21L12 16 5 21Z"/><path d="M9 8H15"/></svg>';
@@ -51,6 +55,8 @@ export function installLearning(open) {
   compact.addEventListener('change',refresh);
   function refresh() {
     document.documentElement.dataset.learning=mode;
+    make.href=entryURL('./techne.html',locale);
+    make.textContent=pair('工坊','Make',true);
     lab.href=entryURL('./research.html',locale,'datasets');
     lab.textContent=pair('实验室','Lab',true);
     if(source)source.textContent=label('源码',true);

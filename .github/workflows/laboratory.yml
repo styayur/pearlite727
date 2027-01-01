@@ -54,6 +54,7 @@ jobs:
           trap 'kill "$server"' EXIT
           url=http://127.0.0.1:8727
           curl --retry 5 --retry-connrefused -fsS "$url/version.json"
+          python tests/techne_browser.py "$url" artifacts/engineering "$ENGINE" "$GITHUB_SHA"
           python tests/empiria_browser.py "$url" artifacts/integration "$ENGINE" "$GITHUB_SHA"
           python tests/empiria_upgrade.py "$url" artifacts/upgrade "$ENGINE"
           python tests/consolidation_browser.py "$url" artifacts/specimens "$ENGINE"

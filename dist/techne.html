@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="application-version" content="v0.17.0 · Technē">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9f8f2">
+<title>制造工坊 · Technē · Pearlite727</title>
+<link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="./techne.css">
+<link rel="stylesheet" href="./tech-geometry-view.css">
+<link rel="stylesheet" href="./tech-process.css">
+<link rel="stylesheet" href="./tech-measure.css">
+<link rel="stylesheet" href="./tech-assembly.css">
+</head>
+<body>
+<header id="top">
+  <a class="wordmark" id="back" href="./">727</a><h1>Technē</h1>
+  <a id="lab" href="./research.html" target="_blank" rel="noopener">Research</a>
+  <div class="util">
+    <select id="mode" aria-label="层次 · Mode"></select>
+    <select id="locale" aria-label="语言 · Language"><option value="zh">简中</option><option value="en">EN</option><option value="bi">双语</option></select>
+    <button id="save">保存</button><button id="info" aria-label="说明 · Help" aria-haspopup="dialog">i</button>
+  </div>
+</header>
+<main>
+  <nav id="stations"></nav>
+  <div id="warning" role="alert" hidden></div>
+  <div id="task-progress" hidden><progress max="1"></progress><button type="button" id="stop">取消</button></div>
+  <div id="piece">
+    <label for="part" id="part-label"></label><select id="part"></select>
+    <span id="identity"></span>
+    <div id="tools"></div>
+  </div>
+  <div id="desk">
+    <section id="object">
+      <div id="viewport"></div>
+      <div id="readings" class="tech-data"></div>
+      <div id="adjacent"></div>
+    </section>
+    <section id="controls"></section>
+  </div>
+  <footer><span id="status" role="status"></span><span id="scope"></span></footer>
+</main>
+<dialog id="details" aria-labelledby="heading">
+  <div class="d-top"><h2 id="heading"></h2><button aria-label="关闭 · Close" id="dismiss">×</button></div>
+  <div id="detail"></div>
+</dialog>
+<script type="module" src="./techne.js"></script>
+</body></html>

@@ -121,3 +121,8 @@ a {color:var(--accent);text-underline-offset:.2em}
   #work .rp-box tr {break-inside:avoid}
   #work .rp-box thead {display:table-header-group}
 }
+#engineering-record{margin:.45rem 2%;padding:.36rem .65rem;background:#f0f3eb;color:#214638;max-width:96%;overflow-wrap:anywhere}
+#engineering-record summary{font-size:.94rem;cursor:pointer;min-height:32px;line-height:1.55}
+#engineering-record label{display:block;margin:.5rem 0}
+#engineering-record textarea{display:block;width:min(100%,44rem);margin-top:.3rem}
+#engineering-record input{margin:.35rem}

@@ -1,0 +1,54 @@
+export function el(root,tag,value,cls){
+  const node=document.createElement(tag);
+  if(value!=null)node.textContent=value;
+  if(cls)node.className=cls;
+  root.append(node);return node;
+}
+export const row=p=>el(p,'div',null,'tech-actions');
+export const grid=p=>el(p,'div',null,'tech-pair');
+export const note=(p,s)=>el(p,'p',s,'tech-note');
+export const fmt=(n,k=3)=>Number.isFinite(n)?String(+n.toFixed(k)):'—';
+export function btn(p,id,title,click,primary=false){
+  const b=el(p,'button',title,primary?'tech-main':'');
+  b.type='button';b.dataset.action=id;b.onclick=click;return b;
+}
+export function choose(p,label,key,choices,selected,onchange){
+  const s=el(el(p,'label',label),'select');s.dataset.field=key;
+  for(const [val,title] of choices)s.add(new Option(title,val));
+  s.value=selected;
+  if(onchange)s.onchange=()=>onchange(s.value);
+  return s;
+}
+export function field(p,label,key,value,type='number'){
+  const i=el(el(p,'label',label),'input');i.type=type;i.value=value;i.dataset.field=key;
+  if(type==='number')i.step='any';else i.maxLength=90;
+  return i;
+}
+export function table(p,head,wide=false){
+  const host=wide?el(p,'div',null,'tech-scroll'):p;
+  const a=el(host,'table'),r=el(el(a,'thead'),'tr');
+  for(const title of head)el(r,'th',title).scope='col';
+  const body=el(a,'tbody');
+  return (...args)=>{const tr=el(body,'tr');return args.map(v=>el(tr,'td',v??'—'))};
+}
+export function fold(p,title,open=false){
+  const d=el(p,'details');d.open=open;el(d,'summary',title);return d;
+}
+export function link(p,title,href){
+  const a=el(p,'a',title);a.href=href;a.target='_blank';a.rel='noopener';return a;
+}
+export function download(filename,data,mime='application/octet-stream'){
+  const a=document.createElement('a');
+  a.download=filename;a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:mime}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+export function svg(root,w,h,label){
+  const make=(tag,attrs={},text)=>{
+    const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));
+    if(text!=null)n.textContent=text;return n;
+  };
+  const v=make('svg',{viewBox:'0 0 '+w+' '+h,class:'tech-plate',role:'img','aria-label':label});
+  root.append(v);
+  return (tag,attrs,text)=>{const n=make(tag,attrs,text);v.append(n);return n};
+}
