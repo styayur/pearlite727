@@ -1,6 +1,6 @@
 # Technē · 切削与磨削
 
-[进入工坊](https://styayur.github.io/pearlite727/techne.html#process) · [成形与组织](FORMING.md) · [工艺实现](../dist/tech-process.js) · [独立复算](../scripts/tech_process_check.py)
+[进入工坊](https://styayur.github.io/pearlite727/techne.html#process) · [成形与组织](FORMING.md) · [工艺实现](../dist/tech-process.js) · 独立复算 (`scripts/tech_process_check.py`)
 
 ## 先车出一段可测的轴颈
 

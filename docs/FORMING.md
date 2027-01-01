@@ -39,4 +39,4 @@
 - [Cambridge DoITPoMS，Introduction to Deformation Processes](https://www.doitpoms.ac.uk/tlplib/metal-forming-2/printall.php) 与 [Analysis of Deformation Processes](https://www.doitpoms.ac.uk/tlplib/metal-forming-3/printall.php) 区分变形路径和载荷分析。这里采用等体积映射。
 - [TWI，Heat Affected Zone](https://www.twi-global.com/technical-knowledge/faqs/what-is-the-heat-affected-zone) 用于区分熔合区、热影响区和母材。[NIST，Additive manufacturing](https://www.nist.gov/additive-manufacturing) 用于核查逐层制造和质量评价边界。
 - [Cambridge DoITPoMS，Jominy End Quench](https://www.doitpoms.ac.uk/tlplib/jominy/printall.php) 解释冷却速率、成分和硬度分布。[Bhadeshia，Engineering Materials，例题 23–24](https://www.phase-trans.msm.cam.ac.uk/2022/EMS523U_book.pdf) 用于区分珠光体与组成相。未复用这些网页的图像、试样照片或实验曲线。
-- [独立 Python 核查](../scripts/tech_process_check.py) 采用四面对流方截面的分离变量解。每方向取 30 个正根，满足 μ tan μ = Bi，温差乘积由两组余弦展开得到。30 mm 钢件从 850 °C 水冷，三个代表位置在记录终点与解析解最大偏差约 0.86 K，预设允许偏差 3 K。此检查只验证相同边界条件下的数值实现，未验证真实工件。
+- 独立 Python 核查 (`scripts/tech_process_check.py`) 采用四面对流方截面的分离变量解。每方向取 30 个正根，满足 μ tan μ = Bi，温差乘积由两组余弦展开得到。30 mm 钢件从 850 °C 水冷，三个代表位置在记录终点与解析解最大偏差约 0.86 K，预设允许偏差 3 K。此检查只验证相同边界条件下的数值实现，未验证真实工件。

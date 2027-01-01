@@ -45,7 +45,7 @@
 - 路径长度为两轮 √(rₐ² − rᵦ²) 之和减去 a sin αw，除以基节 πm cos α 得端面接触比。齿顶干涉、负侧隙、接触比小于 1 或尺寸不兼容时停转。最少齿数估计为 ⌈2/sin²α⌉，低于此值提示根切风险。
 - 运动以两轮转角增量满足 z₁Δθ₁ + z₂Δθ₂ = 0 为约束，初始相位使主动轮齿中心对准从动轮齿槽。减速比显示 |i| = z₂/z₁。侧隙检查与理想运动分开，未求反向空行程、齿面载荷和疲劳。
 
-参考 KHK [渐开线及啮合](https://khkgears.net/new/gear_knowledge/gear_technical_reference/involute_gear_profile.html) 与 [基本尺寸](https://khkgears.net/new/gear_knowledge/gear_technical_reference/calculation_gear_dimensions.html)。用基圆放绳的切线参数式独立核对齿面，见 [Python 复算](../scripts/tech_measure_validate.py)。技术资料仅作引用，不分发厂商图纸或标准全文。
+参考 KHK [渐开线及啮合](https://khkgears.net/new/gear_knowledge/gear_technical_reference/involute_gear_profile.html) 与 [基本尺寸](https://khkgears.net/new/gear_knowledge/gear_technical_reference/calculation_gear_dimensions.html)。用基圆放绳的切线参数式独立核对齿面，见 Python 复算 (`scripts/tech_measure_validate.py`)。技术资料仅作引用，不分发厂商图纸或标准全文。
 
 ## 螺纹和验证
 

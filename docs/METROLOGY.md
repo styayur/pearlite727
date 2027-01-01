@@ -55,4 +55,4 @@
 
 参考 [NIST 不确定度](https://physics.nist.gov/cuu/Uncertainty/basic.html)、[B 类评定](https://pml.nist.gov/cuu/Uncertainty/typeb.html)、[Song 与 Vorburger 的 Surface Texture](https://www.nist.gov/system/files/documents/calibrations/asm-hb18.pdf) 和 [ISO 16610-21:2025 滤波标准目录](https://www.iso.org/standard/84786.html)。2011 版目录标为撤销。高斯核由频率响应推得，用于滤波教学，未声称符合标准全文。
 
-独立复算可运行 `python -I scripts/tech_measure_validate.py results.json`，或在末尾附加 `--project workshop.zip`。也可打开 [Notebook](../scripts/tech_measure_reference.ipynb)。ZIP 模式只读取工程 JSON，复核未失效的长度、普通内外径、配合和齿轮结果，跳过的记录 ID 会列出。继续阅读[装配方法](ASSEMBLY.md)。
+独立复算可运行 `python -I scripts/tech_measure_validate.py results.json`，或在末尾附加 `--project workshop.zip`。也可打开 Notebook (`scripts/tech_measure_reference.ipynb`)。ZIP 模式只读取工程 JSON，复核未失效的长度、普通内外径、配合和齿轮结果，跳过的记录 ID 会列出。继续阅读[装配方法](ASSEMBLY.md)。
