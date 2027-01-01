@@ -50,7 +50,12 @@ def send(n,where=None,copy=True):
     if where is None:
         # Restored prior mask must exist before taking a new reading.
         expect(q.locator('[data-reading=mask]')).to_contain_text('%')
-    q.locator('[data-metal=threshold]').click()
+        reading=q.locator('[data-reading=mask]')
+        old=reading.inner_text()
+        q.locator('[data-metal=invert]').click()
+        expect(reading).not_to_have_text(old)
+    else:
+        q.locator('[data-metal=threshold]').click()
     expect(q.locator('[data-reading=mask]')).to_contain_text('%')
     q.locator('#engineering-record summary').click()
     q.locator('#study-note').fill('simulation '+str(n))
@@ -97,6 +102,8 @@ with sync_playwright() as pw, getattr(pw,kind).launch(**options) as browser:
     assert a['summary']['specimen']==c['summary']['specimen']!=b['summary']['specimen']
     assert c['link']['previous']==a['id'] and c['summary']['parent']==a['summary']['research']
     assert a['summary']['research']!=c['summary']['research'] and c['link']['projectId']==fork['id']
+    fractions=[r['summary']['observations'][0]['values'][0]['fraction'] for r in [a,c]]
+    assert abs(sum(fractions)-1)<1e-9, fractions
     assert a['link']['stateSha256']==b['link']['stateSha256']==c['link']['stateSha256']
     p.get_by_text('Project lineage and specimens',exact=True).click()
     with p.expect_download() as saved:act('index').click()
