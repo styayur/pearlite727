@@ -159,7 +159,7 @@ export function mountAtlas(host,id,items,saved) {
     const math=el('section','','at-math');
     math.tabIndex=-1;
     math.append(el('h2',ui.math));
-    for(const m of models)math.append(derivation(m,{doc,el,button,cite},values));
+    for(const m of models)math.append(derivation(m,{doc,el,button,cite,lesson:book.proofs[m.id]},values));
     host.append(math);
     if(book)host.append(practice(book,{el,button},workbook));
     source.append(el('summary',ui.source));

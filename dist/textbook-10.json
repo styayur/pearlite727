@@ -111,5 +111,53 @@
         "A single offset cannot remove bow."
       ]
     }
-  ]
+  ],
+  "proofs": {
+    "cut": {
+      "title": [
+        "车削线速度",
+        "Turning speed"
+      ],
+      "assume": [
+        "等直径外圆 D = 30 mm，转速 n 用 r/min。切削速度 v 用 m/min。",
+        "Turn a constant diameter D = 30 mm at n revolutions per minute. Cutting speed v is in m/min."
+      ],
+      "derive": [
+        "每转切削路径的圆周分量为 πD mm。乘每分钟转数，再把毫米换成米。",
+        "The circumferential component per revolution is πD mm. Multiply by revolutions per minute and convert millimetres to metres."
+      ],
+      "worked": [
+        "1000 r/min 时 v ≈ 94.25 m/min。若每转进给 0.1 mm，轴向进给为 100 mm/min。",
+        "At 1000 r/min, v ≈ 94.25 m/min. Feed of 0.1 mm per revolution gives 100 mm/min axially."
+      ],
+      "pitfall": [
+        "线速度不能直接充当进给速度。算例不推荐实际转速。",
+        "Surface speed differs from feed rate. This example makes no operating-speed recommendation."
+      ],
+      "question": [
+        "主轴转速已知，外圆上刀尖相对表面的速度是多少？",
+        "Given spindle speed, how fast does an outside surface pass the tool?"
+      ],
+      "symbols": [
+        "D 为切削直径 mm，n 是每分钟转数 r/min，v 是圆周速度 m/min。",
+        "Cutting diameter D in mm, rotational speed n in r/min, peripheral speed v in m/min."
+      ],
+      "dimensions": [
+        "一周 πD 为 mm，乘每分钟转数后除以 1000 得 m/min。",
+        "One turn covers πD mm. Multiply by revolutions per minute and divide by 1000 for m/min."
+      ],
+      "limits": [
+        "端面车削若转速固定，接近中心时 v 趋零。恒线速控制仍受主轴转速上限约束。",
+        "During facing at fixed rpm, v approaches zero near the centre. Constant surface speed control still needs an rpm limit."
+      ],
+      "category": [
+        "圆周运动学，未给出推荐加工参数。",
+        "Circular kinematics, independent of recommended cutting conditions."
+      ],
+      "evidence": [
+        "由直径和转速求运动学速度。没有验证刀具寿命、发热或机床能力。",
+        "Kinematic speed at given diameter and rpm, without tool-life, temperature or machine-capacity validation."
+      ]
+    }
+  }
 }

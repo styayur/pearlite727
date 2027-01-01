@@ -111,5 +111,145 @@
         "Dark area alone does not give the cementite mass fraction."
       ]
     }
-  ]
+  ],
+  "proofs": {
+    "phase": {
+      "title": [
+        "定压相律",
+        "Phase rule at fixed pressure"
+      ],
+      "assume": [
+        "C 个独立组元、P 个体相处于平衡，固定压力，忽略界面和外场。F 为独立强度变量数。",
+        "For C independent components and P bulk phases at equilibrium, hold pressure fixed and neglect interfaces and external fields. F counts intensive degrees of freedom."
+      ],
+      "derive": [
+        "每相有 C − 1 个独立组成，加上温度共 P(C − 1) + 1 个变量。各组元在 P 相间有 C(P − 1) 个独立化学势相等条件。相减即得相律。",
+        "Each phase has C − 1 independent compositions. Including temperature gives P(C − 1) + 1 variables. Equality of chemical potentials imposes C(P − 1) independent constraints. Subtract to obtain the rule."
+      ],
+      "worked": [
+        "二元 C = 2，三相 P = 3，共析点 F = 0。改成两相，F = 1。",
+        "With C = 2 and P = 3 the eutectoid has F = 0. Two phases leave F = 1."
+      ],
+      "pitfall": [
+        "F 为零并不固定各相质量。反应进度未被计数。",
+        "Zero variance does not fix phase masses. Reaction progress is outside this count."
+      ],
+      "question": [
+        "三相共存时还能独立调温吗？",
+        "Can temperature vary independently while three phases coexist?"
+      ],
+      "symbols": [
+        "F 是自由度，C 是独立组元数，P 是平衡相数，均为计数。",
+        "F counts independent variables, C independent components and P equilibrium phases."
+      ],
+      "dimensions": [
+        "每项都是无量纲整数。定压留下一个温度变量。",
+        "Each term is a dimensionless count. Fixed pressure leaves one temperature variable."
+      ],
+      "limits": [
+        "定压二元单相有两自由度，三相为零。负值提示独立约束计数或共存假定需要复核。",
+        "One phase gives two degrees of freedom in a fixed-pressure binary. Three give zero. Negative variance calls for checking independence and coexistence."
+      ],
+      "category": [
+        "热力学计数，平衡且无额外场。",
+        "Thermodynamic count for equilibrium without extra fields."
+      ],
+      "evidence": [
+        "按定压二元体系计数，不用相量数据，更不能由此预测转变速率。",
+        "Degrees-of-freedom count for a binary at fixed pressure. It uses no phase amounts and gives no rate."
+      ]
+    },
+    "balance": {
+      "title": [
+        "质量与组分守恒",
+        "Mass and component balance"
+      ],
+      "assume": [
+        "封闭二元合金总质量 m = 200 g，C₀ 为碳的质量百分数。无氧化、切屑损失或外部渗入。",
+        "A closed binary alloy has mass m = 200 g and carbon mass percentage C₀. Exclude oxidation, lost chips and external additions."
+      ],
+      "derive": [
+        "质量百分数定义为 100 倍组元质量除以总质量。移项得碳质量。切分后 m = Σmᵢ 且 mC₀ = ΣmᵢCᵢ，因此新混合物按质量加权。",
+        "Mass percent is 100 times component mass divided by total mass. Rearrange for carbon mass. After partitioning, m = Σmᵢ and mC₀ = ΣmᵢCᵢ, giving mass-weighted mixing."
+      ],
+      "worked": [
+        "0.45 wt% C 对应 0.90 g 碳。均匀切成 80 g 和 120 g，两件分别含 0.36 g 和 0.54 g 碳。",
+        "At 0.45 wt% C there is 0.90 g carbon. Homogeneous portions of 80 g and 120 g carry 0.36 g and 0.54 g."
+      ],
+      "pitfall": [
+        "只有等质量混合时才能对两个浓度直接取算术平均。",
+        "A simple arithmetic mean of two concentrations assumes equal masses."
+      ],
+      "question": [
+        "封闭熔体中多少碳必须在各相之间分配？",
+        "How much carbon must be shared among phases in a closed melt?"
+      ],
+      "symbols": [
+        "m 和 m_C 分别为总质量和碳质量，单位 g。C₀ 是以 wt% C 表示的数值。",
+        "m and m_C are total and carbon masses in g. C₀ is the numerical value in wt% C."
+      ],
+      "dimensions": [
+        "质量 × 百分数/100 得质量。",
+        "Mass times the percentage divided by 100 gives mass."
+      ],
+      "limits": [
+        "零含碳量给出零碳质量。总质量加倍时碳质量也加倍。氧化脱碳需补充出入项。",
+        "Zero concentration gives zero carbon. Doubling total mass doubles carbon mass. Decarburization requires an outflow term."
+      ],
+      "category": [
+        "质量守恒，封闭系统。",
+        "Conservation of mass for a closed system."
+      ],
+      "evidence": [
+        "给定批量和质量百分数即可核算，未实测熔损和成分变化。",
+        "Checkable from batch mass and mass percent. Melting losses and composition changes are unmeasured."
+      ]
+    },
+    "lever": {
+      "title": [
+        "杠杆定律与珠光体",
+        "Lever rule and pearlite"
+      ],
+      "assume": [
+        "取 A₁ 刚上方的 α + γ 极限系线，Cα = 0.022，Cγ = 0.76，均用 wt% C。w 表示质量分数。",
+        "Use the limiting α + γ tie line just above A₁. Cα = 0.022 and Cγ = 0.76 in wt% C. Here w denotes mass fraction."
+      ],
+      "derive": [
+        "总量给出 wα + wγ = 1。碳平衡给出 C₀ = wαCα + wγCγ。消去 wα 后，分子是样点到 α 端的距离。",
+        "Total mass gives wα + wγ = 1. Carbon balance gives C₀ = wαCα + wγCγ. Eliminate wα to obtain the distance from the α end in the numerator."
+      ],
+      "worked": [
+        "C₀ = 0.45 时，wγ = 0.428/0.738 ≈ 0.580。理想缓冷刚过共析线，这部分可转化为约 58.0% 的珠光体。",
+        "At C₀ = 0.45, wγ = 0.428/0.738 ≈ 0.580. Just below A₁ on ideal slow cooling this can yield about 58.0% pearlite."
+      ],
+      "pitfall": [
+        "不要把结果看成渗碳体比例。三相线上不能用单条杠杆式求三个相量。",
+        "This is not the cementite fraction. One lever equation cannot determine three amounts on an invariant line."
+      ],
+      "question": [
+        "在先共析铁素体与奥氏体间怎样分摊质量？",
+        "How is mass divided between proeutectoid ferrite and austenite?"
+      ],
+      "symbols": [
+        "C₀、Cα、Cγ 依次为总含碳量和两个端点的含碳量，均用 wt% C。wγ 是奥氏体质量分数。",
+        "C₀, Cα and Cγ are bulk and two endpoint compositions in wt% C. wγ is the mass fraction of austenite."
+      ],
+      "dimensions": [
+        "同单位的两个成分差相除，结果无量纲。",
+        "The ratio of composition differences in the same units is dimensionless."
+      ],
+      "limits": [
+        "C₀ 取左、右端时分别得 0、1。端点重合则分母为零，跨出区间需重新判相。",
+        "The left and right endpoints give 0 and 1. Coincident endpoints give a zero denominator. Outside this interval identify the phases again."
+      ],
+      "category": [
+        "两相守恒关系，端点是教材近似值。",
+        "Two-phase balance with approximate teaching endpoints."
+      ],
+      "evidence": [
+        "固定教学系线后按守恒计算。端点取值并非所选钢种的独立平衡测量。",
+        "Conservation at fixed teaching tie-line endpoints. They are not independent equilibrium measurements of a selected grade."
+      ]
+    }
+  }
 }

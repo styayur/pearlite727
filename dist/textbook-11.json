@@ -111,5 +111,145 @@
         "Failure to establish conformity need not establish nonconformity."
       ]
     }
-  ]
+  ],
+  "proofs": {
+    "chain": {
+      "title": [
+        "尺寸链的最坏组合",
+        "Worst-case stack"
+      ],
+      "assume": [
+        "两段共线尺寸 A 与 B，间隙 g = A − B。固定 A 上限 20.10 mm，B 在 9.95 至 10.05 mm 之间。",
+        "Two collinear dimensions give gap g = A − B. Set upper A to 20.10 mm and B between 9.95 and 10.05 mm."
+      ],
+      "derive": [
+        "增环 A 越小、减环 B 越大，间隙越小。反向组合给最大间隙。因此间隙公差等于两个公差宽度之和。",
+        "Gap falls when positive link A shrinks or negative link B grows. Reverse the extremes for maximum gap. Gap tolerance equals the sum of link widths."
+      ],
+      "worked": [
+        "A 下限 19.90 mm，最小间隙 9.85 mm，最大 10.15 mm，宽度 0.30 mm。",
+        "At lower A = 19.90 mm the gap spans 9.85 to 10.15 mm, width 0.30 mm."
+      ],
+      "pitfall": [
+        "最坏组合不需要概率独立，但若两段受共同几何约束，极值可能无法同时出现。",
+        "Worst-case arithmetic does not require independence. Shared geometry can prevent simultaneous extremes."
+      ],
+      "question": [
+        "组件尺寸分别合格，累积后最小剩余空间有多少？",
+        "How little space may remain when individual dimensions meet specification?"
+      ],
+      "symbols": [
+        "A、B 为同向基准下的两段长度，g 为差值。上下限与结果均用 mm。",
+        "A and B are lengths referenced in the same direction. Their difference g and all limits use mm."
+      ],
+      "dimensions": [
+        "线性尺寸相减仍为 mm。",
+        "Subtracting lengths preserves mm."
+      ],
+      "limits": [
+        "两段公差宽度都为零时区间退化为一点。若尺寸不能独立取端点，极值包络会偏宽。",
+        "Zero tolerance widths collapse the interval. Dependent extremes may make the envelope conservative."
+      ],
+      "category": [
+        "共线尺寸链极值法。",
+        "Worst-case bounds for a collinear chain."
+      ],
+      "evidence": [
+        "按给定上下限求极值。没有假定统计分布或实测合格率。",
+        "Extremes from specified limits, with no assumed statistical distribution or measured yield."
+      ]
+    },
+    "fit": {
+      "title": [
+        "极限尺寸与配合",
+        "Limits and fits"
+      ],
+      "assume": [
+        "取自定义孔 25.000 至 25.020 mm，轴的上极限为 dₘₐₓ，轴公差宽度 0.010 mm。均为假设尺寸。",
+        "Use a custom bore of 25.000 to 25.020 mm and shaft upper limit dₘₐₓ with width 0.010 mm. These limits are hypothetical."
+      ],
+      "derive": [
+        "公称尺寸加对应偏差得极限尺寸。最小直径间隙由最小孔减最大轴，最大值由最大孔减最小轴。把 mm 差乘 1000 转为 µm。",
+        "Add the deviation to nominal size to get each limit. Subtract the largest shaft from the smallest hole for minimum clearance and use the opposite pair for maximum. Multiply mm by 1000 to obtain µm."
+      ],
+      "worked": [
+        "轴上限 24.990 mm 时最小间隙 10 µm，最大间隙 40 µm。",
+        "An upper shaft of 24.990 mm gives minimum clearance 10 µm and maximum clearance 40 µm."
+      ],
+      "pitfall": [
+        "负间隙指尺寸过盈。标准公差带还要核对标准版本、尺寸段、字母和等级。",
+        "Negative clearance denotes dimensional interference. Standard intervals require the edition, size range, letter and grade."
+      ],
+      "question": [
+        "孔轴任意互换时，最紧的一对仍有空隙吗？",
+        "Will the tightest interchanged hole and shaft still have clearance?"
+      ],
+      "symbols": [
+        "孔下限 Dₘᵢₙ 与轴上限 dₘₐₓ 用 mm，最小直径间隙 Sₘᵢₙ 用 µm。",
+        "Minimum bore Dₘᵢₙ and maximum shaft dₘₐₓ use mm. Minimum diametral clearance Sₘᵢₙ uses µm."
+      ],
+      "dimensions": [
+        "相减后为 mm，显示 µm 需乘 1000。",
+        "The difference in mm is multiplied by 1000 for µm."
+      ],
+      "limits": [
+        "极限相等时最小间隙为零。最小值为负时还需最大值才能区分过渡和过盈。",
+        "Equal limiting sizes give zero minimum clearance. A negative minimum still needs the maximum to distinguish transition from interference."
+      ],
+      "category": [
+        "尺寸边界计算，未计形状与温差。",
+        "Size-limit calculation excluding form and temperature differences."
+      ],
+      "evidence": [
+        "由自定尺寸带求间隙边界。没有把例值指定为某个标准配合。",
+        "Clearance bounds for custom size zones. No standard fit designation is claimed."
+      ]
+    },
+    "uncertainty": {
+      "title": [
+        "合成标准不确定度",
+        "Combined standard uncertainty"
+      ],
+      "assume": [
+        "测量模型 y = x₁ + x₂，两个输入互不相关、灵敏系数均为 1。标准不确定度 u₁ = 3 µm，u₂ 也用 µm。",
+        "Use y = x₁ + x₂ with uncorrelated inputs and unit sensitivities. Standard uncertainty u₁ = 3 µm and u₂ also uses µm."
+      ],
+      "derive": [
+        "和的方差为两个方差加两倍协方差。此处协方差为零，以标准不确定度平方代替对应方差，再开方得到 u_c。",
+        "The variance of a sum equals two variances plus twice the covariance. Here covariance vanishes. Insert squared standard uncertainties and take the square root."
+      ],
+      "worked": [
+        "u₂ = 4 µm 时，√(9 + 16) = 5 µm。若选覆盖因子 k = 2，扩展不确定度 U = 10 µm。",
+        "At u₂ = 4 µm, √(9 + 16) = 5 µm. Choosing coverage factor k = 2 gives expanded uncertainty U = 10 µm."
+      ],
+      "pitfall": [
+        "覆盖概率还依赖分布和自由度。读数分度值本身不能直接当作标准不确定度。",
+        "Coverage probability depends on distribution and degrees of freedom. Resolution alone is not a standard uncertainty."
+      ],
+      "question": [
+        "两个读数相加后，合成结果的分散程度如何估计？",
+        "How can the spread of a sum of readings be estimated?"
+      ],
+      "symbols": [
+        "u₁、u₂ 为输入标准不确定度，u_c 为合成标准不确定度，均用 µm。",
+        "Input standard uncertainties u₁ and u₂ and combined standard uncertainty u_c use µm."
+      ],
+      "dimensions": [
+        "方差为 µm²，相加开平方还原为 µm。",
+        "Variances in µm² sum and the square root restores µm."
+      ],
+      "limits": [
+        "一项为零时只剩另一项。若正相关且相加，忽略协方差会低估结果。",
+        "With one zero input only the other remains. Ignoring positive covariance in a sum underestimates uncertainty."
+      ],
+      "category": [
+        "线性模型的方差传播，适用于所列不相关输入。",
+        "Variance propagation for a linear model with uncorrelated inputs."
+      ],
+      "evidence": [
+        "按不相关输入传播方差。两项标准不确定度取示例值，未经实物测量评定。",
+        "Variance propagation for uncorrelated inputs. Both standard uncertainties are assumed for this exercise."
+      ]
+    }
+  }
 }

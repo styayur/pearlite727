@@ -1,5 +1,4 @@
 import ui from './guide-atlas-labels.json' with {type:'json'};
-import explanations from './guide-atlas-derivations.json' with {type:'json'};
 import {pair} from './i18n.js';
 import {evidenceLevel} from './guide-atlas-models.js';
 import {modelProbe} from './chart-probe.js';
@@ -12,7 +11,7 @@ const withUnit=(v,u)=>show(v)+(u?'\u00a0'+u:'');
 const unit=u=>u?' ('+u+')':'';
 const between=(low,high,n)=>Math.min(high,Math.max(low,n));
 
-function experiment(m,{doc,el,button},values) {
+function experiment(m,{doc,el,button,lesson},values) {
   const plot=el('div','','at-plot');
   const svg=doc.createElementNS(ns,'svg');
   const left=82,right=425,top=20,bottom=162;
@@ -89,7 +88,7 @@ function experiment(m,{doc,el,button},values) {
   }
   input.oninput=update;
   update();
-  const scope=el('p',explanations[m.id].evidence,'at-limit');
+  const scope=el('p',lesson.evidence,'at-limit');
   scope.prepend(el('strong',credibility+' · '));
   plot.append(el('span',title),frame,output,prompt,reset,scope,el('small',ui.noValidation));
   return plot;
@@ -97,7 +96,7 @@ function experiment(m,{doc,el,button},values) {
 
 export function derivation(entry,view,values) {
   const {el,button,doc,cite}=view;
-  const lesson=explanations[entry.id];
+  const {lesson}=view;
   const root=el('details','','at-derivation');
   root.dataset.model=entry.id;
   const summary=el('summary',lesson.title);
