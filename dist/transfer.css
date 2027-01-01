@@ -17,9 +17,10 @@ dialog.geometry-transfer{box-sizing:border-box;width:min(700px,calc(100vw - 20px
 .geometry-transfer button,.geometry-transfer input,.geometry-transfer select{min-height:37px;color:#23453b;font:inherit;line-height:1.32;background:#fffefa;border:1px solid #738e80;border-radius:5px;padding:6px 10px;white-space:normal;height:auto;width:auto}
 .geometry-transfer button{cursor:pointer}
 .geometry-transfer button[aria-pressed=true]{color:#194435;background:#e1eee5;border-color:#336151}
+.geometry-transfer button[aria-pressed=true]:enabled:hover{background:#174335;color:#fff}
 .geometry-transfer button.tech-main{background:#1b604c;color:white;border-color:#1b604c}
 .geometry-transfer :is(button,input,select):focus-visible{outline:3px solid #957327;outline-offset:2px}
-.geometry-transfer button:disabled{cursor:default;opacity:.53}
+.geometry-transfer button:disabled{cursor:default;opacity:1;background:#dce5df;color:#455c52;border-color:#acbeb5}
 .geometry-transfer input[type=range]{flex:1;min-width:80px;padding:0;accent-color:#1c5d4b}
 .geometry-transfer p{margin:8px 0;color:#4e625b;font:14px/1.5 system-ui,sans-serif}
 .geometry-transfer .gt-label{color:#214c3d;font-weight:600}
