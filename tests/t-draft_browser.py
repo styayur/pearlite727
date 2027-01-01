@@ -96,6 +96,7 @@ def run(page, base, dest, log, pdf, exports):
     fill('EI', 0)
     click('to-shaft')
     field('sheet').wait_for()
+    assert page.get_by_role('region',name='Engineering drawing, magnify and pan').is_visible()
     assert 'A01' in read('identity') and '-0.013' in field('sheet').text_content()
     go('fits/chain')
     assert '+0.09' in read('chain-result') and '+0.3' in read('chain-result')
@@ -116,6 +117,7 @@ def run(page, base, dest, log, pdf, exports):
     fill('samples', '25.00 25.001 25.002')
     assert read('decision')=='Accept'
     go('fits/frame')
+    assert page.get_by_role('group',name='Position',exact=True).is_visible()
     assert '34.928 / 40' in read('frame-result')
     fill('dx', 25)
     assert 'dr-danger' in field('frame-result').get_attribute('class')

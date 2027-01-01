@@ -119,6 +119,7 @@ export function showFrame(parent,ctx,f,report=true,source=null){
   const r=inspectFrame(f),entry=characteristics.find(a=>a[0]===f.kind);
   parent.replaceChildren();
   const frame=tag(el(parent,'div','','dr-frame'),'callout');
+  frame.setAttribute('role','group');
   frame.setAttribute('aria-label',t(...entry[2]));
   for(const s of frameText(f).split(' | '))el(frame,'span',s);
   el(frame,'strong',t(...entry[2]));

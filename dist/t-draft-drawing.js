@@ -132,6 +132,7 @@ export function mount(host,ctx){
   const cutText=tag(el(settings,'output'),'cut-value');
   const viewport=tag(el(left,'div','','dr-sheet'),'sheet');
   viewport.tabIndex=0;
+  viewport.setAttribute('role','region');
   viewport.setAttribute('aria-label',t('工程图，可放大和横移','Engineering drawing, magnify and pan'));
   button(settings,'magnify',t('放大','Enlarge'),e=>{
     const full=viewport.classList.toggle('dr-full');
