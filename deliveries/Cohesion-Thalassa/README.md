@@ -29,3 +29,11 @@
 | Thalassa-v0.18.0/evidence.zip | `b975d9eb8d536070b0b1abeac10c963f9f580bdaa49cd06594de24b868a6bb76` |
 
 本目录独立于正式发行附件。要复建某个版本，请从该版本正式源码包或上表中的对应提交开始。
+
+## 发布后读者附注
+
+在两次正式部署后核对了 [文档 PR #52](https://github.com/styayur/pearlite727/pull/52) 涉及的三处表述。以下说明依据 v0.18.0 代码和工程输出。归档中的历史说明保持原样。
+
+- [F3 曲轴疲劳](https://github.com/styayur/pearlite727/blob/v0.18.0/dist/t-cases.js#L38-L48) 使用峰值应力。基准输入 180 MPa、裂纹尺度 1.6 mm、几何系数 1.35，所得张开型应力强度因子为 17.2283 MPa√m。求循环范围 ΔK 还需最小应力。不能仅由该值推算剩余寿命。
+- 复现实验应列出实际使用的版本、模型和发行链接。旧工程以归档清单为准，本报告所附工程示例使用 v0.18.0。
+- 应用整体按 AGPL-3.0-only 许可。单文件使用须核对 [licensing.json](https://github.com/styayur/pearlite727/blob/v0.18.0/licensing.json) 的路径规则。`retainedMIT` 明列的教材和书目文件保留 MIT 条款。原始观测另遵守数据提供方的条件。该说明不改变任何授权。
