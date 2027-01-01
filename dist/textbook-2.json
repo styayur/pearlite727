@@ -112,5 +112,191 @@
         "Adding two increments ignores interaction."
       ]
     }
-  ]
+  ],
+  "proofs": {
+    "flux": {
+      "title": [
+        "菲克第一定律",
+        "Fick’s first law"
+      ],
+      "assume": [
+        "一维等温、无对流，浓度 c 用 mol/m³。假设扩散系数 D = 10⁻¹⁰ m²/s，厚度 Δx = 1 mm。",
+        "Assume one-dimensional isothermal transport without convection, c in mol/m³, D = 10⁻¹⁰ m²/s and thickness Δx = 1 mm."
+      ],
+      "derive": [
+        "局部线性输运假设通量 J 与浓度梯度成正比，方向相反。浓度为直线分布时，梯度就是右端减左端的浓度差 Δc 除以厚度。",
+        "A linear constitutive law takes flux J proportional and opposite to the concentration gradient. For a linear profile that gradient equals the right-minus-left difference Δc divided by thickness."
+      ],
+      "worked": [
+        "Δc = −50 mol/m³，故 J = +5 × 10⁻⁶ mol/(m²·s)，流向右端。",
+        "For Δc = −50 mol/m³, J = +5 × 10⁻⁶ mol/(m²·s), toward the right."
+      ],
+      "pitfall": [
+        "正扩散系数下，负号表示通量与浓度梯度反向。反转坐标轴时，两者的符号同时改变。曲线两端之差除以厚度只给出平均梯度。",
+        "For positive diffusivity, the minus sign means flux opposes the concentration gradient. Reversing the axis reverses both signs. Endpoint difference divided by thickness gives only a mean gradient."
+      ],
+      "question": [
+        "给出薄膜两侧浓度，怎样预测单位面积的输运速率？",
+        "What rate per unit area follows from the concentrations across a film?"
+      ],
+      "symbols": [
+        "J 是正向通量，D 为 m²/s，Δc 为末端减始端浓度，单位 mol/m³，Δx 为厚度 m。",
+        "J is flux along the positive axis. D is in m²/s, Δc is downstream minus upstream concentration in mol/m³ and Δx is thickness in m."
+      ],
+      "dimensions": [
+        "单位相乘得 m²/s × mol/m⁴ = mol/(m²·s)。",
+        "Units give m²/s × mol/m⁴ = mol/(m²·s)."
+      ],
+      "limits": [
+        "梯度为零时通量为零。对调两端符号反转。非线性剖面需局部求导。",
+        "Zero gradient gives zero flux. Reversing the endpoints reverses its sign. A nonlinear profile needs a local derivative."
+      ],
+      "category": [
+        "唯象输运定律，有限差分近似梯度。",
+        "Phenomenological transport law with a finite-difference gradient."
+      ],
+      "evidence": [
+        "线性浓度剖面的通量计算。D 与距离均为给定例值，不对应指定合金。",
+        "Flux for a linear concentration profile. D and distance are illustrative inputs without a specified alloy."
+      ]
+    },
+    "fick": {
+      "title": [
+        "菲克第二定律",
+        "Fick’s second law"
+      ],
+      "assume": [
+        "考虑截面积固定且无源的一维薄层，c 用 mol/m³，t 用 s，x 用 m，D 恒为 10⁻¹⁰ m²/s。",
+        "Consider a constant-area layer without sources in one dimension. Use c in mol/m³, t in s, x in m and constant D = 10⁻¹⁰ m²/s."
+      ],
+      "derive": [
+        "积累率等于流入减流出。除以薄层体积再取厚度趋零，得 ∂c/∂t = −∂J/∂x。代入 J = −D∂c/∂x 并提出常量 D。",
+        "Accumulation equals inflow minus outflow. Divide by slab volume and let thickness vanish to get ∂c/∂t = −∂J/∂x. Substitute J = −D∂c/∂x and factor out constant D."
+      ],
+      "worked": [
+        "局部曲率为 10⁸ mol/m⁵，浓度增加率为 0.01 mol/(m³·s)。",
+        "A local curvature of 10⁸ mol/m⁵ gives a concentration rise of 0.01 mol/(m³·s)."
+      ],
+      "pitfall": [
+        "若 D 随位置变化，必须保留乘积的空间导数。局部速率不能确定完整浓度场。",
+        "Variable D stays inside the spatial derivative. One local rate cannot specify the concentration field."
+      ],
+      "question": [
+        "浓度峰顶斜率为零，峰值还会降低吗？",
+        "Can the height of a peak fall when its slope is zero?"
+      ],
+      "symbols": [
+        "c 为浓度 mol/m³，t 为 s，x 为 m，D 为 m²/s。二阶空间导数用 mol/m⁵。",
+        "Concentration c uses mol/m³, t uses s, x uses m and D uses m²/s. Curvature uses mol/m⁵."
+      ],
+      "dimensions": [
+        "空间二阶导乘扩散系数得 mol/(m³·s)。",
+        "Diffusivity times curvature gives mol/(m³·s)."
+      ],
+      "limits": [
+        "线性剖面曲率为零。光滑峰顶若曲率为负则浓度下降。",
+        "A line has zero curvature. A smooth peak with negative curvature decreases."
+      ],
+      "category": [
+        "局部守恒加菲克定律，常 D 且无源。",
+        "Local balance with Fickian flux, constant D and no sources."
+      ],
+      "evidence": [
+        "守恒方程给局部积累率。曲率与 D 为示例，不代表实测剖面。",
+        "Conservation gives a local accumulation rate. Curvature and D are illustrative, independent of measured profiles."
+      ]
+    },
+    "arrhenius": {
+      "title": [
+        "扩散的温度关系",
+        "Temperature dependence of diffusivity"
+      ],
+      "assume": [
+        "一个主导热激活机制下，设指前因子 D₀ = 10⁻⁵ m²/s、摩尔活化能 Q = 80 kJ/mol、气体常数 R ≈ 8.31446 J/(mol·K)。",
+        "For a single dominant activated mechanism set prefactor D₀ = 10⁻⁵ m²/s, molar activation energy Q = 80 kJ/mol and R ≈ 8.31446 J/(mol·K)."
+      ],
+      "derive": [
+        "越过能垒的热激活概率含指数项。将跳距、尝试频率等合并到 D₀，取对数后 ln D 对 1/T 的斜率为 −Q/R，实验上可据此拟合。",
+        "Thermally activated jumps supply the exponential factor. Absorb jump distance and attempt frequency into D₀. Plotting ln D versus 1/T then gives slope −Q/R for fitting."
+      ],
+      "worked": [
+        "T = 1000 K 时，Q = 80000 J/mol，得 D ≈ 6.63 × 10⁻¹⁰ m²/s。",
+        "At T = 1000 K, Q = 80000 J/mol gives D ≈ 6.63 × 10⁻¹⁰ m²/s."
+      ],
+      "pitfall": [
+        "不得用摄氏度代入。相变或机制变化时参数也可能改变，算例并非实测。",
+        "Use absolute temperature. Phase or mechanism changes can alter the parameters. This is a synthetic example."
+      ],
+      "question": [
+        "相同时间里升温为什么常比延时更能促进扩散？",
+        "Why can heating accelerate transport more than a modest increase in time?"
+      ],
+      "symbols": [
+        "D、前因子 D₀ 用 m²/s，激活能 Q 用 J/mol，R 用 J/(mol·K)，T 为绝对温度 K。",
+        "D and prefactor D₀ are in m²/s, activation energy Q in J/mol, R in J/(mol·K) and absolute temperature T in K."
+      ],
+      "dimensions": [
+        "Q 与 RT 单位相同，指数无量纲。",
+        "Q and RT have identical units. The exponent is dimensionless."
+      ],
+      "limits": [
+        "正 Q 下 T 趋零时模型趋零，T 很大时趋 D₀。跨相变不能沿用同一组参数。",
+        "For positive Q the model tends to zero as T approaches zero and to D₀ at large T. A phase change can invalidate the parameters."
+      ],
+      "category": [
+        "热激活近似，单一机制的经验参数。",
+        "Thermal activation approximation with fitted parameters for one mechanism."
+      ],
+      "evidence": [
+        "可按热激活关系复算。D₀ 与 Q 为假设值，未针对某扩散元素、基体或温区拟合。",
+        "Reproducible thermal activation law. Assumed D₀ and Q have no fit for a specific diffusant, host or temperature interval."
+      ]
+    },
+    "hall": {
+      "title": [
+        "Hall–Petch 经验关系",
+        "Empirical Hall–Petch relation"
+      ],
+      "assume": [
+        "以 Takaki 等（2014）第 30 页式 (2) 的低碳铁素体钢关系作参照。σ₀ = 100 MPa，k = 600 MPa·√µm。这里仅试算 4–100 µm。",
+        "Use Takaki et al. (2014), p. 30, Eq. (2) for low-carbon ferritic steel. σ₀ = 100 MPa and k = 600 MPa·√µm. This exercise spans only 4–100 µm."
+      ],
+      "derive": [
+        "将同一成分和状态的屈服应力对 1/√d 作图。拟合直线给截距与斜率。该文还报告无间隙原子钢的斜率可低至约 150 MPa·√µm，说明溶质状态不可忽略。",
+        "Plot yield stress against 1/√d at fixed chemistry and condition. A linear fit gives the intercept and slope. The same paper reports slopes as low as about 150 MPa·√µm for interstitial-free steel, revealing sensitivity to solute state."
+      ],
+      "worked": [
+        "d = 25 µm 时，100 + 600/5 = 220 MPa。",
+        "At d = 25 µm, 100 + 600/5 = 220 MPa."
+      ],
+      "pitfall": [
+        "试算窗口并非原文的置信区间。换用米需换算 k。不能直接套用于其他钢种或与加工硬化量相加。",
+        "The slider range is not a confidence interval. Convert k when changing units. Do not transfer the fit to other steels or add work hardening without validation."
+      ],
+      "question": [
+        "把平均晶粒直径减半，屈服应力也翻倍吗？",
+        "Does halving mean grain size double yield stress?"
+      ],
+      "symbols": [
+        "σ_y 是屈服应力，σ₀ 是拟合截距，单位 MPa。d 是晶粒尺度 µm，k 的单位为 MPa·√µm。",
+        "Yield stress σ_y and intercept σ₀ use MPa. Size d uses µm and k uses MPa·√µm."
+      ],
+      "dimensions": [
+        "k 除以 √d 后与截距同为 MPa。",
+        "Dividing k by √d gives MPa, matching the intercept."
+      ],
+      "limits": [
+        "粒径很大时趋于截距。令 d 趋零会发散，不能外推到纳米晶极限。",
+        "Large sizes approach the intercept. Divergence as d approaches zero precludes extrapolation into the nanocrystalline limit."
+      ],
+      "category": [
+        "经验关系，采用文献参数。",
+        "Empirical relation with published coefficients."
+      ],
+      "evidence": [
+        "只解释细化趋势。低碳铁素体钢的文献参数随溶质状态改变，不适用于任意材料。",
+        "Trend only. Published coefficients for low-carbon ferritic steel depend on solute state and cannot transfer to arbitrary materials."
+      ]
+    }
+  }
 }

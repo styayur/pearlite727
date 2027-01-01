@@ -111,5 +111,53 @@
         "Buildability does not ensure cleanability."
       ]
     }
-  ]
+  ],
+  "proofs": {
+    "rolling": {
+      "title": [
+        "平轧的体积账本",
+        "Volume balance in flat rolling"
+      ],
+      "assume": [
+        "假设致密板料宽度不变，无氧化与切边，初始长度 L₀ = 100 mm，厚度 h₀ = 10 mm。",
+        "Take dense strip of constant width without scale or trimming. Initial length L₀ = 100 mm and thickness h₀ = 10 mm."
+      ],
+      "derive": [
+        "入口与出口体积相同，两边都写作宽度乘长度乘厚度。消去宽度，再除以出口厚度 h₁ 即得出口长度 L₁。",
+        "Write equal entry and exit volumes as width times length times thickness. Cancel width and divide by exit thickness h₁ to find final length L₁."
+      ],
+      "worked": [
+        "压到 8 mm 后，L₁ = 1000/8 = 125 mm。",
+        "After reduction to 8 mm, L₁ = 1000/8 = 125 mm."
+      ],
+      "pitfall": [
+        "若有宽展，必须代入实际出口宽度重算。该式不确定轧制力。",
+        "Include actual exit width when the strip spreads. Volume alone cannot determine rolling force."
+      ],
+      "question": [
+        "压下厚度后需要多长的出料空间？",
+        "How much runout length is needed after reducing thickness?"
+      ],
+      "symbols": [
+        "L₀、L₁ 为轧前后长度，h₀、h₁ 为入口和出口厚度，统一用 mm。",
+        "Entry and exit lengths L₀ and L₁ and thicknesses h₀ and h₁ all use mm."
+      ],
+      "dimensions": [
+        "长度乘厚度比，仍是 mm。",
+        "Length times a thickness ratio retains mm."
+      ],
+      "limits": [
+        "无压下时原长不变。令出口厚度趋零会得到无限长度，实际受轧制力、摩擦和塑性限制。",
+        "No reduction leaves length unchanged. Vanishing exit thickness implies unlimited length, excluded by force, friction and ductility limits."
+      ],
+      "category": [
+        "定宽、等密度下的几何守恒近似。",
+        "Geometric conservation at fixed width and density."
+      ],
+      "evidence": [
+        "按体积守恒求长度。初始尺寸为例值，宽展和损耗未经实测。",
+        "Length from conserved volume. Initial sizes are illustrative. Spread and material loss have not been measured."
+      ]
+    }
+  }
 }

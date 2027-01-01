@@ -106,6 +106,19 @@ def chapters(p):
         q('.tb-kind').select_option('lab')
         expect(q('.tb-answer textarea')).to_have_value('Notes '+topic+' lab')
         expect(q('.tb-solution p').first).to_be_visible()
+        # The toggle event may still be queued when tasks change.
+        assert q('.tb-kind').evaluate("""el=>{
+          const fold=()=>document.querySelector('.tb-solution');
+          for(const open of [false,true]){
+            fold().open=open;
+            for(const kind of ['graph','lab']){
+              el.value=kind;
+              el.dispatchEvent(new Event('change'));
+            }
+            if(fold().open!==open)return false;
+          }
+          return true;
+        }""")
         check(p,'tasks-'+topic)
 
 def visual(p,site,lang,key,before=False):
@@ -209,17 +222,27 @@ def restore(p,key):
 def unavailable(p):
     # A failed chapter companion or stylesheet must be retriable in the same tab.
     q=p.locator
-    p.route('**/textbook-8.json',lambda r:r.abort(),times=1)
-    ready(p,base,'en','atlas-8/practice')
-    expect(q('.pg-retry')).to_be_visible()
-    q('.pg-retry').click()
+    def retry(pattern,lang,topic):
+        # Browsers can re-request a failed resource automatically. Keep the
+        # outage active until a reader can see the recovery control.
+        target=re.compile(pattern)
+        blocked=[]
+        def outage(route):
+            blocked.append(route.request.url)
+            route.abort()
+        p.route(target,outage)
+        try:
+            ready(p,base,lang,topic)
+            expect(q('.pg-retry')).to_be_visible()
+            assert blocked,topic
+        finally:
+            p.unroute(target,outage)
+        q('.pg-retry').click()
+    retry(r'/textbook-8\.json(?:\?.*)?$','en','atlas-8/practice')
     expect(q('.tb-practice')).to_have_attribute('open','')
     expect(q('.tb-kind')).to_be_in_viewport()
     check(p,'retry-supplement')
-    p.route('**/guide-atlas.css',lambda r:r.abort(),times=1)
-    ready(p,base,'zh','atlas-7/model-hooke')
-    expect(q('.pg-retry')).to_be_visible()
-    q('.pg-retry').click()
+    retry(r'/guide-atlas\.css(?:\?.*)?$','zh','atlas-7/model-hooke')
     expect(q('[data-model=hooke]')).to_have_attribute('open','')
     expect(q('[data-model=hooke]')).to_be_in_viewport()
     check(p,'retry-styles')
@@ -242,7 +265,7 @@ def zoom(pw):
         def delay_styles(route):
             time.sleep(.25)
             route.continue_()
-        p.route('**/guide-atlas.css',delay_styles)
+        p.route(re.compile(r'/guide-atlas\.css(?:\?.*)?$'),delay_styles)
         actual=worker.evaluate("""async()=>{
           const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});
           await chrome.tabs.setZoom(tab.id,2);
@@ -267,9 +290,9 @@ def zoom(pw):
         ctx.close()
 
 with sync_playwright() as pw:
-    for key,engine,options in [('chrome',pw.chromium,dict(channel='chrome')),
+    for key,engine,options in [('chrome',pw.chromium,dict(executable_path=os.environ['CHROME_PATH']) if os.getenv('CHROME_PATH') else dict(channel='chrome')),
        ('edge',pw.chromium,dict(executable_path=edge) if edge else dict(channel='msedge')),
-       ('firefox',pw.firefox,{}),('webkit',pw.webkit,{})]:
+       ('firefox',pw.firefox,{}),('webkit',pw.webkit,dict(executable_path=os.getenv('WEBKIT_PATH')))]:
         with engine.launch(**options) as browser:
             def new(w,h):
                 p=browser.new_page(viewport=dict(width=w,height=h),has_touch=w<=390,reduced_motion='reduce')

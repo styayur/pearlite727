@@ -1,4 +1,5 @@
 import {entryURL} from './revision.js';
+import {workspaces} from './workspaces.js';
 import {loadStudy} from './lab-directory.js';
 import {catalog,knowledge} from './phase-knowledge.js';
 import {experiments} from './guide-experiments.js';
@@ -139,7 +140,9 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
   }
   const previousFocus = doc.activeElement;
   const root = node(doc, 'section', '', 'pg-guide');
+  let refreshSpaces;
   const updateLang=()=>{
+    refreshSpaces?.(mode);
     root.lang=mode==='en'?'en':'zh-CN';
     const lab=root.querySelector('[data-research]');
     if(lab){
@@ -151,15 +154,17 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
   updateLang();
   doc.addEventListener('pearlite-language',updateLang);
   root.setAttribute('aria-label', '材料手册');
-  root.innerHTML = `<div class="pg-shell"><header class="pg-head"><button type="button" data-contents>目录与搜索</button><button type="button" data-back hidden title="回到上一处">返回</button>
-    <span>珠熹 727 · 材料手册</span><button type="button" data-close>返回现场</button></header>
-    <div class="pg-body"><nav aria-label="手册目录" class="pg-nav"><label>搜索手册<input type="search" placeholder="术语或章节名"></label>
+  root.innerHTML = `<div class="pg-shell"><header class="pg-head"><button type="button" data-contents aria-label="目录与搜索" title="目录与搜索">目录与搜索</button><button type="button" data-back hidden title="回到上一处">返回</button>
+    <span>材料手册</span><button type="button" class="pg-info" aria-keyshortcuts="I" aria-label="使用说明与版本" title="使用说明与版本">i</button><button type="button" data-close aria-label="返回现场" title="返回现场">返回现场</button></header>
+    <div class="pg-body"><nav aria-label="手册目录" class="pg-nav"><label>搜索手册<input type="search" placeholder="如珠光体"></label>
     <div class="pg-list"></div>
     <div class="pg-meta"><button type="button" class="pg-about">使用说明与版本</button><a class="pg-source" href="https://github.com/styayur/pearlite727/tree/main" target="_blank" rel="noopener noreferrer">AGPL-3.0-only · <span>源码</span></a></div></nav><article class="pg-article"></article></div></div>`;
   root.querySelector('[data-close]').before(languageControl());
   host.replaceChildren(root);
   const article = root.querySelector('article');
-  const nav = root.querySelector('nav');
+  const nav = root.querySelector('.pg-nav');
+  refreshSpaces=workspaces(root.querySelector('.pg-head'),'book');
+  refreshSpaces(mode);
   const search = nav.querySelector('input');
   const list = nav.querySelector('.pg-list');
   const resize=new ResizeObserver(reveal);
@@ -178,7 +183,7 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
     const previous=trail.pop();
     if(previous)go(previous.id,true,previous);
   };
-  root.querySelector('.pg-about').onclick=()=>go('boundaries');
+  root.querySelector('.pg-info').onclick=root.querySelector('.pg-about').onclick=()=>go('boundaries');
   let releaseFigure;
   let disposed = false;
   const collapsed=new Set();
@@ -314,6 +319,7 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
       const info=node(doc,'aside','','pg-context');
       info.append(node(doc,'strong','Pearlite727 · '+version),
         node(doc,'p','按 B 取材，E 操作，i 查看说明，Esc 返回。触屏可长按物品或空处。'),
+        node(doc,'p','台面按 Ctrl / ⌘ + S 打开保存与载入，回车确认保存。工坊与实验室按此快捷键直接保存。'),
         node(doc,'p','应用采用 AGPL-3.0-only，原创教材采用 MIT。外部数据和文献按各自许可使用。'),
         chapterLink(doc,'index'),' · ',chapterLink(doc,'handling'),' · ',nav.querySelector('.pg-source').cloneNode(true));
       article.append(info);
@@ -424,8 +430,9 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
       return api.mount(figure,{desk,snapshot,chapter:active});
     });
     else if(topic.figure==='atlas')lazy(
-      (retry?import('./guide-atlas.js?retry'):import('./guide-atlas.js'))
-        .then(async api=>[api,await api.loadChapter(next,retry)]),
+      Promise.all([retry?import('./guide-atlas.js?retry'):import('./guide-atlas.js'),
+        (retry?import('./guide-atlas-content.js?retry'):import('./guide-atlas-content.js'))
+          .then(api=>api.loadChapter(next,retry))]),
       ([api,items])=>api.mountAtlas(figure,next,items,snapshot));
     else if(topic.figure==='dossier')lazy(retry?import('./dossier-view.js?retry'):import('./dossier-view.js'),api=>api.mountDossier(figure,desk));
     else if(topic.figure==='engineering')lazy(Promise.all([
@@ -489,6 +496,10 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
   function navigationKeys(e) {
     if(e.defaultPrevented)return;
     if (!root.contains(e.target) && e.target!==doc.body) return;
+    if(e.key.toLowerCase()==='i'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat&&!e.isComposing&&
+      !e.target.closest('input,textarea,select,[contenteditable]')){
+      e.preventDefault();root.querySelector('.pg-info').click();return;
+    }
     if(e.key==='Tab' && host.id==='reader') {
       const controls=[...root.querySelectorAll('button,a[href],input,select,summary,[tabindex="0"]')].filter(n=>!n.disabled && n.getClientRects().length);
       const first=controls[0],last=controls.at(-1);

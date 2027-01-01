@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
-OUT=Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'artifacts/Techne-v0.17.0/manufacturing'
+OUT=Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'artifacts/process-audit'
 OUT.mkdir(exist_ok=True,parents=True)
 # Frozen before collecting the production readings. Analytical tolerances for
 # scalar values, absolute error for cell-centre temperatures; circular milling

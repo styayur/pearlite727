@@ -7,8 +7,8 @@ const failed=new Set();
 export function mount(host,ctx){
   const {t,go,download}=ctx;
   const root=add(host,'section',null,'db'),sidebar=add(root,'aside'),body=add(root,'div',null,'db-detail');
-  const query=add(sidebar,'input');query.type='search';query.placeholder=t('材料、作者、DOI','Material, author, DOI');
-  query.setAttribute('aria-label',query.placeholder);
+  const query=add(sidebar,'input');query.type='search';query.placeholder='IN625';
+  query.setAttribute('aria-label',t('材料、作者、DOI','Material, author, DOI'));
   const filters=add(sidebar,'details');
   add(filters,'summary',t('筛选','Filters'));
   const controls=add(filters,'div',null,'actions'),filter={};
@@ -22,7 +22,7 @@ export function mount(host,ctx){
   }
   const list=add(sidebar,'div',null,'db-list'),compact=add(sidebar,'select',null,'db-select');
   compact.setAttribute('aria-label',t('选择数据集','Dataset'));
-  let id=ctx.payload?.id??ctx.state?.id??'tension',generation=0;
+  let id=ctx.payload?.id??ctx.state?.id??'tension',generation=0,displayed,release;
   function select(key){id=key;refresh()}
   compact.onchange=()=>select(compact.value);query.oninput=refresh;
 
@@ -38,12 +38,16 @@ export function mount(host,ctx){
       compact.add(new Option(r.material+' · '+title,r.id));
     }
     compact.value=id??'';compact.hidden=!id;
+    // Keep the same chart, scroll position and pinned row while refining a
+    // filter that still contains the selected dataset.
+    if(generation&&displayed===id)return;
+    release?.();release=null;displayed=id;
     body.replaceChildren();generation++;
     if(!id){add(body,'p',t('没有匹配记录，试着清除筛选。','No results. Clear filters to try again.'));return}
     const saved=generation;
     show(items.find(r=>r.id===id),saved).catch(e=>{
       if(generation!==saved||ctx.signal.aborted)return;
-      failed.add(id);
+      failed.add(id);displayed=null;
       add(body,'p',e.message,'problem');
       button(body,t('重试','Retry'),refresh);
     });
@@ -61,7 +65,10 @@ export function mount(host,ctx){
     open.dataset.openLab=id;
     if(['thermal','fatigue','corrosion'].includes(id))button(head,t('核查模型','Check model'),()=>go('calibration',{kind:id==='thermal'?'thermal':'fatigue'}));
     add(body,'p',t(...r.condition)+'　·　'+(rows.length?count+' '+t('条记录','records'):t('仅引用','Reference only'))+'　·　'+r.units,'db-note');
-    if(rows.length)selection=preview(body,r,rows,ctx);
+    if(rows.length){
+      const view=preview(body,r,rows,ctx);
+      selection=view.selection;release=view.dispose;
+    }
     add(body,'p',t(...r.limitations));
     const details=add(body,'details');
     add(details,'summary',t('试样、处理过程与来源摘要','Specimen, processing and source digests'));
@@ -81,6 +88,7 @@ export function mount(host,ctx){
     link(actions,t('教材与验证','Methods and validation'),entryURL('./',ctx.lang,'guide/validation'));
   }
   refresh();
+  return ()=>{generation++;release?.()};
 }
 function preview(parent,r,rows,ctx){
   const {t}=ctx,limits=30,all=rows.slice(1),n=all.length;
@@ -135,11 +143,12 @@ function preview(parent,r,rows,ctx){
   if(['fatigue','corrosion'].includes(id)){
     const other=id==='fatigue'?'corrosion':'fatigue';
     button(bar,t('对照暴露条件','Compare exposure'),()=>ctx.go('calibration',{kind:'fatigue'}));
-    observations(other,true).then(rows2=>{if(surface.isConnected){extra=rows2.slice(1);draw()}});
+    observations(other).then(rows2=>{if(surface.isConnected&&!ctx.signal.aborted){extra=rows2.slice(1);draw()}})
+      .catch(e=>{if(surface.isConnected&&!ctx.signal.aborted)add(left,'p',e.message,'problem')});
   }
   let extra;
   function draw(){
-    surface.replaceChildren();order=[];
+    plot?.dispose();surface.replaceChildren();order=[];
     const series=[],scatter=['fatigue','corrosion','impact','hardness'].includes(id);
     function line(name,point){
       const points=[];
@@ -157,5 +166,6 @@ function preview(parent,r,rows,ctx){
   paginate(0);draw();
   if(groups.length)add(left,'small',t('仅将首选组送入实验台，保留原表分组。','Only the first selected series goes to the lab. The source table keeps every group.'));
   if(n>1700)add(left,'small',t('预览线抽稀，读数和计算保留全部记录。','Preview line subsampled. Readout and analysis use all rows.'));
-  return ()=>groups.length?[rows[0],...all.filter(row=>String(row[2])===String(part))]:rows;
+  return {selection:()=>groups.length?[rows[0],...all.filter(row=>String(row[2])===String(part))]:rows,
+    dispose:()=>plot?.dispose()};
 }

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="application-version" content="v0.17.0 · Technē">
+<meta name="application-version" content="v0.17.1 · Cohesion">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fcfbf7">
 <title>研究实验室 · Pearlite727</title>
@@ -14,7 +14,6 @@
 </head>
 <body>
 <header id="lab-head">
-<a id="home" href="./" target="_blank" rel="noopener">727</a>
 <nav id="labs"></nav>
 <select id="small-labs"></select>
 <button id="projects" aria-haspopup="dialog"></button>
@@ -30,4 +29,15 @@
 <main id="work" tabindex="-1"></main>
 <dialog id="drawer" aria-labelledby="drawer-title"><header><h2 id="drawer-title"></h2><button id="dismiss">×</button></header><div id="drawer-content"></div></dialog>
 <script type="module" src="./research.js"></script>
+<script>
+  // Normal catalogue entry starts with the first registered experiment.
+  // Copy and study handoffs choose their own destination after validation.
+  {
+    const params=new URL(location.href).searchParams;
+    if((!location.hash||location.hash==='#datasets')&&!params.has('copy')&&!params.has('study')){
+      import('./datasets-view.js').catch(()=>{});
+      import('./nist-tension.json',{with:{type:'json'}}).catch(()=>{});
+    }
+  }
+</script>
 </body></html>

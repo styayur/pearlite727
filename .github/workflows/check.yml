@@ -26,6 +26,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm test
+      - run: python -I tests/stage_release.py
       - run: npm run build
       - name: Cross-check the thermodynamics and empirical holdouts
         run: |

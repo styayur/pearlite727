@@ -111,5 +111,99 @@
         "Low bulk density alone does not establish a high vacancy fraction."
       ]
     }
-  ]
+  ],
+  "proofs": {
+    "packing": {
+      "title": [
+        "数原子与计算密排度",
+        "Counting atoms and packing fraction"
+      ],
+      "assume": [
+        "设边长 a 的立方晶胞由相同半径 r 的硬球组成。N 是分摊到一个常规晶胞的原子数。",
+        "Take a cubic cell of edge a with hard spheres of radius r. N counts atoms assigned to one conventional cell."
+      ],
+      "derive": [
+        "八角各占 1/8。BCC 再加一个体心，N = 2，沿体对角线 4r = √3a。FCC 再加六个半面心，N = 4，沿面对角线 4r = √2a。球体积之和除以 a³ 得密排度。",
+        "Eight corners give one atom. BCC adds a centre for N = 2 with 4r = √3a along the body diagonal. FCC adds six half faces for N = 4 with 4r = √2a along a face diagonal. Divide summed sphere volume by a³."
+      ],
+      "worked": [
+        "BCC 得 π√3/8 ≈ 0.6802。切至 4 个原子，FCC 得 π/(3√2) ≈ 0.7405。",
+        "BCC gives π√3/8 ≈ 0.6802. Select four atoms for FCC to obtain π/(3√2) ≈ 0.7405."
+      ],
+      "pitfall": [
+        "角点由相邻晶胞共享，不能算作八个完整原子。两种结构间没有连续过渡线。",
+        "Corners are shared. Counting eight complete corner atoms overcounts the cell. The two structures are discrete cases."
+      ],
+      "question": [
+        "一个重复晶胞有多少空间落在原子球内？",
+        "What share of a repeating cell lies inside the atomic spheres?"
+      ],
+      "symbols": [
+        "N 为分摊后的原子数。r 为球半径，a 为立方边长，二者都用 nm。APF 是占据比例。",
+        "N is the shared atom count, r the sphere radius and a the cubic edge, both lengths in nm. APF is the occupied fraction."
+      ],
+      "dimensions": [
+        "N 与 π 无量纲，nm³ 除以 nm³。",
+        "N and π are dimensionless. Cubic nanometres cancel."
+      ],
+      "limits": [
+        "成比例放大 a 和 r 不改变结果。重叠或多种半径时要重新建模。",
+        "Scaling a and r equally changes nothing. Overlap or unequal radii require a different model."
+      ],
+      "category": [
+        "几何推论，等径球相切。",
+        "Geometric result for touching equal spheres."
+      ],
+      "evidence": [
+        "等径硬球几何可直接复算，真实原子没有清晰球面。",
+        "Reproducible equal-sphere geometry. Real atoms lack a sharp spherical surface."
+      ]
+    },
+    "density": {
+      "title": [
+        "从晶胞求理论密度",
+        "Density from a unit cell"
+      ],
+      "assume": [
+        "取理想 BCC 单质，N = 2，算例摩尔质量 M = 55.845 g/mol。阿伏伽德罗常数 N_A = 6.02214076 × 10²³ mol⁻¹。",
+        "Use an ideal BCC element with N = 2 and example molar mass M = 55.845 g/mol. The Avogadro constant N_A is 6.02214076 × 10²³ mol⁻¹."
+      ],
+      "derive": [
+        "一个原子的平均质量是 M/N_A。乘 N 得每胞质量，再除以晶胞体积。晶格常数 a 以 nm 输入，先乘 10⁻⁷ 变成 cm 再立方。",
+        "M/N_A gives mean mass per atom. Multiply by N for cell mass and divide by cell volume. Convert the lattice parameter a from nm to cm using 10⁻⁷ before cubing."
+      ],
+      "worked": [
+        "给定 a = 0.2866 nm，代入得 ρ ≈ 7.878 g/cm³。",
+        "For a = 0.2866 nm, the resulting density is about 7.878 g/cm³."
+      ],
+      "pitfall": [
+        "没有计入孔隙、空位或热膨胀。体积换算需把长度换算因子也立方。",
+        "Porosity, vacancies and thermal expansion are omitted. Cube the length conversion factor as well."
+      ],
+      "question": [
+        "怎样把原子尺度的长度和称量结果联系起来？",
+        "How can a measured lattice length be related to a mass measurement?"
+      ],
+      "symbols": [
+        "ρ 以 g/cm³ 计，a 输入 nm，N 为每胞原子数，M 为 g/mol，N_A 为每摩尔粒子数。",
+        "Use g/cm³ for density ρ, nm for input a, atoms per cell for N, g/mol for M, and particles per mole for N_A."
+      ],
+      "dimensions": [
+        "每胞质量 NM/N_A 是 g。除以换成 cm³ 的体积。",
+        "NM/N_A is the cell mass in g. Divide by the volume in cm³."
+      ],
+      "limits": [
+        "同一基元下边长加倍，密度降为八分之一。零边长无物理意义。",
+        "With fixed basis, doubling the edge gives one eighth the density. Zero edge is inadmissible."
+      ],
+      "category": [
+        "晶胞质量守恒，单相满占位。",
+        "Mass balance in a fully occupied single phase."
+      ],
+      "evidence": [
+        "晶胞计数和摩尔质量给理想密度。边长为试算输入，未校准孔隙和缺陷。",
+        "Cell count and molar mass give ideal density. The trial edge length excludes calibration of pores or defects."
+      ]
+    }
+  }
 }

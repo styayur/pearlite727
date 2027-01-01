@@ -82,7 +82,7 @@ def exercise(b,name,small):
 
 with sync_playwright() as pw:
     edge={'executable_path':os.environ['PRAXIS_EDGE_PATH']} if os.getenv('PRAXIS_EDGE_PATH') else {'channel':'msedge'}
-    for name,engine,options in [('chrome',pw.chromium,{'channel':'chrome'}),('edge',pw.chromium,edge),('firefox',pw.firefox,{}),('webkit',pw.webkit,{})]:
+    for name,engine,options in [('chrome',pw.chromium,dict(executable_path=os.environ['CHROME_PATH']) if os.getenv('CHROME_PATH') else dict(channel='chrome')),('edge',pw.chromium,edge),('firefox',pw.firefox,{}),('webkit',pw.webkit,dict(executable_path=os.getenv('WEBKIT_PATH')))]:
         if len(sys.argv)>3 and name!=sys.argv[3]:continue
         with engine.launch(**options) as b:
             for small in (False,True):exercise(b,name,small)

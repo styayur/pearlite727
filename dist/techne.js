@@ -1,27 +1,37 @@
-import {entryURL,watchVersion} from './revision.js';
-import {engineering,activePart,apply,fromBench,fork,freshProject,validateProject,materials,summary} from './tech-project.js';
+import {watchVersion} from './revision.js';
+import {workspaces,helpShortcut,explainHere} from './workspaces.js';
+import {engineering,activePart,apply,fork,freshProject,validateProject,materials,summary} from './tech-project.js';
 import {missionCommand} from './tech-missions.js';
-import {saveProject} from './tech-archive.js';
-import {mountLibrary,mountRoute,mountRecord} from './tech-library.js';
 import {el,note,btn,fmt,link,download} from './tech-ui.js';
-import {mountViewport,mountDesign} from './tech-geometry-view.js';
-import {takeCopy} from './workpiece-copy.js';
 
 const $=id=>document.getElementById(id);
 const params=new URL(location.href);
+const refreshSpaces=workspaces($('top'),'workshop');
+helpShortcut($('info'));
+let edited;
+$('info').onpointerdown=()=>{
+  edited=document.activeElement.closest('main')?document.activeElement:null;
+};
+$('info').onpointercancel=()=>{edited=null};
 const tabs={design:['设计','Design'],process:['加工','Cut'],structure:['组织','Grains'],measure:['计量','Gauge'],
   assembly:['装配','Fit'],missions:['任务','Tasks'],store:['工件库','Library'],record:['履历','History'],research:['研究','Research']};
-const stations={design:async()=>mountDesign,process:async()=>(await import('./tech-process-view.js')).mountProcess,
+const library=()=>import('./tech-library.js');
+const stations={design:async()=>(await import('./tech-geometry-design.js')).mountDesign,process:async()=>(await import('./tech-process-view.js')).mountProcess,
   structure:async()=>(await import('./tech-structure-view.js')).mountStructure,measure:async()=>(await import('./tech-measure-view.js')).mountMeasure,
   assembly:async()=>(await import('./tech-assembly-view.js')).mountAssembly,missions:async()=>(await import('./tech-mission-view.js')).mountMissions,
-  store:async()=>mountLibrary,record:async()=>mountRecord,research:async()=>(await import('./tech-exchange.js')).mountResearch};
+  store:async()=>(await library()).mountLibrary,record:async()=>(await library()).mountRecord,research:async()=>(await import('./tech-exchange.js')).mountResearch};
 const names={low:['低碳钢','Mild steel'],medium:['中碳钢','Medium carbon steel'],high:['高碳钢','High carbon steel'],
   aluminium:['铝','Aluminium'],copper:['铜','Copper'],iron:['纯铁','Iron'],bronze:['锡青铜','Tin bronze'],brass:['黄铜','Brass'],castIron:['铸铁','Cast iron']};
 let lang=params.searchParams.get('lang');
 if(!lang)try{lang=localStorage.getItem('pearlite727.lang')}catch{}
 lang=['bi','en'].includes(lang)?lang:'zh';
 const t=(zh,en)=>lang==='zh'?zh:lang==='en'?en:zh===en?zh:zh+' · '+en;
-const materialName=id=>names[id]?t(...names[id]):id;
+const materialName=(id,composition)=>{
+  const c=composition?.C;
+  if(Number.isFinite(c)&&(id==='alloy'||materials.find(m=>m.id===id)?.composition.C!==c))
+    return 'Fe–'+Number(c.toPrecision(7))+' wt% C';
+  return Object.hasOwn(names,id)?t(...names[id]):id;
+};
 let workshop=engineering(undefined,missionCommand),hash=null,dirty=false,writing=false;
 let clean,viewport,generation=0,busy,returnFocus,sample=[.5,.1],view={settings:{}};
 const currentTab=()=>Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'design';
@@ -38,7 +48,8 @@ function error(e){
 async function attempt(fn){try{return await fn()}catch(e){error(e)}}
 function detail(title,content){
   const d=$('details'),body=$('detail');
-  if(!d.open)returnFocus=document.activeElement;
+  if(!d.open)returnFocus=edited??document.activeElement;
+  edited=null;
   body.replaceChildren();$('heading').textContent=title;
   if(typeof content==='function')content(body);
   else el(body,'pre',JSON.stringify(content,null,2));
@@ -48,6 +59,8 @@ function detail(title,content){
 $('dismiss').onclick=()=>$('details').close();
 $('details').onclose=()=>returnFocus?.isConnected&&returnFocus.focus({preventScroll:true});
 $('info').onclick=()=>detail(t('制造工坊','Manufacturing workshop'),host=>{
+  const key=currentTab();
+  explainHere(host,key,[$('part').selectedOptions[0]?.textContent,t(...tabs[key])].filter(Boolean).join(' · '),lang,returnFocus);
   for(const [a,b] of [
     ['从工件库取料，或在任务里领取毛坯。设计只改图纸，加工才改变实体。','Prepare stock in Library or start a Task. Design changes the drawing. Cutting changes the workpiece.'],
     ['拖动工件旋转，方向键微调。Ctrl / ⌘ + Z 撤销，Shift + Z 配合 Ctrl / ⌘ 重做。Esc 退出详情。','Drag or use arrow keys to rotate. Ctrl / ⌘ + Z undoes, add Shift to redo. Escape closes details.'],
@@ -55,7 +68,7 @@ $('info').onclick=()=>detail(t('制造工坊','Manufacturing workshop'),host=>{
     ['尺寸以 20 °C 和 mm 为基准，质量 g，密度 g/cm³。工序、组织、检验和服役均为教学模型，不能用于生产放行。','Geometry at 20 °C in mm, mass in g and density in g/cm³. Simulations and estimates are for education only.'],
     ['在项目中保留个人信息和图片前，确认你有权使用与分享。','Check usage and sharing rights before attaching personal data or photos.']
   ])el(host,'p',t(a,b));
-  note(host,'Pearlite727 v0.17.0 · Technē · AGPL-3.0-only');
+  note(host,'Pearlite727 v0.17.1 · Cohesion · AGPL-3.0-only');
   link(host,t('源码与模型说明','Source and models'),'https://github.com/styayur/pearlite727/blob/'+(new URL(import.meta.url).searchParams.get('rev')??'main')+'/docs/TECHNE.md');
 });
 function state(){
@@ -68,6 +81,7 @@ async function save(){
   writing=true;state();
   const project=workshop.scene;
   try{
+    const {saveProject}=await import('./tech-archive.js');
     const next=await saveProject(project,hash);
     if(project.id===workshop.scene.id){
       hash=next;dirty=workshop.scene!==project;
@@ -126,8 +140,12 @@ function fixed(){
   document.documentElement.dataset.lang=lang;
   document.title=t('制造工坊','Workshop')+' · Technē · 727';
   $('locale').value=lang;
-  $('back').href=entryURL('./',lang);$('back').title=t('返回台面','Sandbox');
-  $('lab').href=entryURL('./research.html',lang);$('lab').textContent=t('研究实验室','Research');
+  refreshSpaces(lang);
+  $('mode').setAttribute('aria-label',t('层次','Mode'));
+  $('locale').setAttribute('aria-label',t('语言','Language'));
+  $('dismiss').setAttribute('aria-label',t('关闭','Close'));
+  $('info').title=t('说明与快捷键','Help and shortcuts')+' (I / Alt+I)';
+  $('info').setAttribute('aria-label',$('info').title);
   $('mode').replaceChildren();
   for(const [k,a,b] of [['explore','探索','Explore'],['learn','教学','Learn'],['free','自由','Free']])
     $('mode').add(new Option(t(a,b),k));
@@ -141,6 +159,7 @@ function fixed(){
 }
 $('locale').onchange=e=>{
   lang=e.target.value;
+  try{localStorage.setItem('pearlite727.lang',lang)}catch{}
   const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);
   fixed();draw();
 };
@@ -164,7 +183,9 @@ async function draw(){
   $('mode').value=project.mode;
   for(const item of project.parts)$('part').add(new Option(item.name,item.id));
   $('part').value=part.id;
-  $('identity').textContent=materialName(part.material.id)+' · r'+part.revision;
+  $('part').title=part.name;
+  $('part').setAttribute('aria-describedby','identity');
+  $('identity').textContent=materialName(part.material.id,part.material.composition)+' · r'+part.revision;
   $('identity').title=part.id;
   const tools=$('tools');
   btn(tools,'undo',t('撤销','Undo'),()=>historyMove('undo')).disabled=!workshop.previous;
@@ -189,27 +210,30 @@ async function draw(){
     preview:g=>viewport?.preview?.(g)};
   state();
   try{
+    // A station can change while its module graph is in flight. Never mount
+    // the obsolete canvas, listeners or geometry worker into the new station.
+    const [mount,viewApi,routes]=await Promise.all([stations[key](),
+      wide?null:import('./tech-geometry-view.js'),key==='process'?library():null]);
+    if(generation!==token)return;
     if(!wide){
-      viewport=mountViewport($('viewport'),ctx);
+      viewport=viewApi.mountViewport($('viewport'),ctx);
       const s=summary(part);
       for(const [z,n,v] of [['长度','Length',fmt(part.actual.length)+' mm'],[...(part.actual.block?['厚度','Height']:['首段外径','First OD']),fmt(s.diameter)+' mm'],
         ['实际质量','Mass',fmt(s.mass)+' g'],['去除量','Removed',fmt(s.chips)+' g']]){
-        const r=el($('readings'),'div');el(r,'small',t(z,n));el(r,'strong',v);
+        const r=el($('readings'),'div');el(r,'small',t(z,n));el(r,'strong',v,v.length>13?'long-value':'');
       }
     }
-    const mount=await stations[key]();
-    if(generation!==token)return;
     clean=mount(host,ctx);
-    if(key==='process')mountRoute(adjacent,ctx);
+    if(key==='process')routes.mountRoute(adjacent,ctx);
     if(focus)document.querySelector('[data-action="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
     if(same)scrollTo(0,scroll);else scrollTo(0,0);
     document.body.dataset.ready=key;
-  }catch(e){error(e);console.error(e)}
+  }catch(e){if(generation===token){error(e);console.error(e)}}
 }
 window.addEventListener('hashchange',draw);
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}});
 window.addEventListener('keydown',e=>{
-  if(!(e.ctrlKey||e.metaKey)||e.altKey||$('details').open)return;
+  if(!(e.ctrlKey||e.metaKey)||e.altKey||document.querySelector('dialog[open]'))return;
   const key=e.key.toLowerCase();
   if(key==='s'){e.preventDefault();attempt(save)}
   if(key==='z'&&!e.target.closest('textarea,input,[contenteditable]')){
@@ -221,10 +245,12 @@ if(params.searchParams.has('copy')){
   const token=params.searchParams.get('copy');
   params.searchParams.delete('copy');history.replaceState(null,'',params);
   attempt(async()=>{
+    const {takeCopy}=await import('./workpiece-copy.js');
     const {workpiece}=await takeCopy(token);
-    const spec=fromBench(workpiece);
-    const scope=spec.source.method==='equal-volume billet'?t('等体积圆棒','Equal-volume billet'):t('回转母线','Turned section');
-    if(confirm(t('复制台面材料到本工程？','Copy this stock into the project?')+' '+scope+' · '+fmt(spec.source.mass)+' g'))
-      if(run('create',spec))go('design');
+    const {previewBench}=await import('./transfer-view.js');
+    previewBench(workpiece,t,spec=>{
+      if(!run('create',spec))return false;
+      go('design');return true;
+    });
   });
 }

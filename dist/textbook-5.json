@@ -111,5 +111,53 @@
         "The same temperature can follow different histories."
       ]
     }
-  ]
+  ],
+  "proofs": {
+    "jmak": {
+      "title": [
+        "等温转变的 JMAK 模型",
+        "Isothermal JMAK kinetics"
+      ],
+      "assume": [
+        "恒温、单一过程、最终可完全转变。示例速率参数 k = 0.01 s⁻²，指数 n = 2，时间 t 用 s。",
+        "Assume one isothermal process capable of full transformation. Example rate parameter k = 0.01 s⁻², exponent n = 2 and t in seconds."
+      ],
+      "derive": [
+        "先不扣除重叠，设扩展转变量 Y = ktⁿ。若随机碰撞使实际增量 dX = (1 − X)dY，从 X = 0 积分得 −ln(1 − X) = Y，再解出 X。",
+        "Take extended fraction Y = ktⁿ before correcting overlaps. For random impingement assume dX = (1 − X)dY. Integrating from zero gives −ln(1 − X) = Y. Solve for X."
+      ],
+      "worked": [
+        "10 s 时 Y = 1，X ≈ 0.6321。半转变时间为 √(ln 2/0.01) ≈ 8.33 s。",
+        "At 10 s, Y = 1 and X ≈ 0.6321. Half-time is √(ln 2/0.01) ≈ 8.33 s."
+      ],
+      "pitfall": [
+        "本算例设定了完全转变的极限，未用 MC-2-2 标定。部分实测曲线在 50% 以下便进入平台，不能用这个半转变时间代替实测值。",
+        "The assumed limit is complete transformation. This exercise was never fitted to MC-2-2. Some measured traces plateau below 50%, so the example half-time cannot replace an observation."
+      ],
+      "question": [
+        "晶核长大时不断相遇，如何避免重复计算已转变的区域？",
+        "How can impinging growth be counted without duplicating transformed volume?"
+      ],
+      "symbols": [
+        "X 为已转变分数，Y 为未扣重叠的扩展体积分数。t 用 s，n 无量纲，k 用 s⁻ⁿ。",
+        "X is transformed fraction and Y is extended volume fraction before correcting for overlap. Time t uses s, n is dimensionless and k uses s⁻ⁿ."
+      ],
+      "dimensions": [
+        "指数 ktⁿ 中的秒数抵消，X 介于 0 与 1。",
+        "Seconds cancel in ktⁿ. X is bounded by zero and one."
+      ],
+      "limits": [
+        "当 t 很小时 X ≈ ktⁿ，长时间趋于 1。实验平台较低时检查转变停滞、相竞争和观测窗。",
+        "Initially X ≈ ktⁿ, then it approaches one. For a lower plateau investigate arrest, competing phases and observation window."
+      ],
+      "category": [
+        "随机重叠模型的动力学关系，速率参数仅作示例。",
+        "A kinetic law based on random overlap, with illustrative parameters."
+      ],
+      "evidence": [
+        "只观察曲线形状。k 和 n 为假设值，未对 MC-2-2 或其他钢种标定。",
+        "Curve shape only. Assumed k and n have no calibration for MC-2-2 or another steel."
+      ]
+    }
+  }
 }

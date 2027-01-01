@@ -111,5 +111,53 @@
         "Acceptable hardness does not exclude cracking."
       ]
     }
-  ]
+  ],
+  "proofs": {
+    "diffusion": {
+      "title": [
+        "扩散距离与保温时间",
+        "Diffusion distance and hold time"
+      ],
+      "assume": [
+        "无限均匀介质一维随机游走，D = 10⁻¹² m²/s，初态位置集中在原点。ℓ 为方均根位移。",
+        "Assume a one-dimensional walk in a uniform unbounded medium with D = 10⁻¹² m²/s and all walkers starting at the origin. ℓ is root-mean-square displacement."
+      ],
+      "derive": [
+        "独立无偏跳跃的位移方差相加，n 次跳跃后为 nλ²。设每次用时 τ，D = λ²/(2τ)，代入 n = t/τ，再对方差开方。",
+        "Independent unbiased jumps add variances, giving nλ² after n jumps. With step time τ and D = λ²/(2τ), substitute n = t/τ and take the square root."
+      ],
+      "worked": [
+        "1800 s 时为 60 µm。要将距离加倍，时间需增加到 7200 s。",
+        "At 1800 s the result is 60 µm. Doubling distance requires 7200 s."
+      ],
+      "pitfall": [
+        "渗层深度还取决于表面浓度和判据。该量不能直接充当渗层厚度。",
+        "Case depth also depends on surface concentration and threshold. RMS displacement cannot replace it."
+      ],
+      "question": [
+        "原子随机跳，平均位移为零，扩散到底有多远？",
+        "If random jumps give zero mean displacement, how far have atoms spread?"
+      ],
+      "symbols": [
+        "ℓ 为一维均方根位移 µm，D 为扩散系数 m²/s，t 为时间 s。",
+        "ℓ is 1D RMS displacement in µm, D is diffusivity in m²/s and t is time in s."
+      ],
+      "dimensions": [
+        "(m²/s)·s 开平方为 m，再乘 10⁶ 换成 µm。",
+        "The square root of (m²/s)·s is m, multiplied by 10⁶ for µm."
+      ],
+      "limits": [
+        "初始 ℓ = 0。若扩散距离接近工件厚度，无限介质近似需要边界检验。",
+        "Initially ℓ = 0. As the distance approaches part thickness, test for boundary effects."
+      ],
+      "category": [
+        "无偏扩散的统计结果，常 D 近似。",
+        "Statistical result for unbiased diffusion at constant D."
+      ],
+      "evidence": [
+        "按随机游走求统计长度。D 为教学值，未校准具体渗层深度。",
+        "Statistical length from a random walk. The example D does not calibrate an actual case depth."
+      ]
+    }
+  }
 }

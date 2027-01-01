@@ -2,10 +2,12 @@ import {labs,record,fresh,branch,persist,list,restore,remove,pack,unpack,migrate
 import {add,button,download,link} from './research-ui.js';
 import {setLanguage} from './i18n.js';
 import {active,limit,serialize} from './specimens.js';
-import {workbook} from './specimen-view.js';
 import {entryURL,watchVersion} from './revision.js';
+import {workspaces,helpShortcut,explainHere} from './workspaces.js';
 
 const $=s=>document.getElementById(s);
+const refreshSpaces=workspaces($('lab-head'),'research');
+helpShortcut($('info'));
 const titles={datasets:['实验数据','Data'],personal:['实验台','Laboratory'],metal:['数字金相','Metallography'],
   calibration:['模型标定','Calibration'],fields:['数值实验','Simulation'],reliability:['轮机研究','Marine']};
 const recovered=new Set();
@@ -48,6 +50,7 @@ function specimenCaption(){
   const sample=active(project),item=sample.experiments.find(e=>e.id===sample.active[current]);
   const label=t('试样','Specimen')+' · '+sample.code;
   $('specimens').textContent=label;
+  $('specimens').setAttribute('aria-describedby','active-experiment');
   $('compare').textContent=t('对照','Compare');
   $('active-experiment').textContent=[sample.treatment,item?.title||(sample.experiments.filter(e=>e.key===current).length>1?item?.id.slice(0,8):'')].filter(Boolean).join(' · ');
 }
@@ -71,9 +74,10 @@ function navigation(){
   setLanguage(lang==='both'?'bi':lang);
   document.documentElement.dataset.lang=lang;
   $('locale').value=lang;
-  $('home').title=t('打开材料台面','Open bench');
-  $('home').href=entryURL('./',lang);
-  $('home').setAttribute('aria-label','727 · '+$('home').title);
+  refreshSpaces(lang);
+  $('locale').setAttribute('aria-label',t('语言','Language'));
+  $('info').title=t('说明与快捷键','Help and shortcuts')+' (I / Alt+I)';
+  $('labs').setAttribute('aria-label',t('选择实验','Experiment'));
   $('info').setAttribute('aria-label',t('说明与快捷键','Help and shortcuts'));
   $('dismiss').setAttribute('aria-label',t('关闭','Close'));
   const nav=$('labs'),menu=$('small-labs');
@@ -88,16 +92,20 @@ function navigation(){
   menu.onchange=()=>go(menu.value);
   caption();
 }
+const loadingStyles=new Map();
 function stylesheet(key){
   const url=new URL('./'+key+'-view.css',import.meta.url);
   url.search=new URL(import.meta.url).search;
   if([...document.styleSheets].some(s=>s.href===url.href))return;
-  return new Promise((resolve,reject)=>{
+  if(loadingStyles.has(key))return loadingStyles.get(key);
+  const request=new Promise((resolve,reject)=>{
     const l=document.createElement('link');
     l.href=url;l.rel='stylesheet';l.onload=resolve;
     l.onerror=()=>{l.remove();reject(Error(key+' CSS'))};
     document.head.append(l);
-  });
+  }).finally(()=>loadingStyles.delete(key));
+  loadingStyles.set(key,request);
+  return request;
 }
 async function render(key,payload,retry=false){
   retry=retry||recovered.has(key);
@@ -170,6 +178,7 @@ $('info').onpointerdown=()=>{
 $('info').onpointercancel=()=>{pointerFocus=null};
 $('info').onclick=()=>{
   drawer(t('研究实验室','Research lab'));
+  explainHere(content,current,$('specimens').textContent+' · '+t(...titles[current]),lang,opener);
   add(content,'strong','Pearlite727 · '+document.querySelector('[name=application-version]').content);
   add(content,'p',t('选择数据，核对单位，再打开实验。保留原始值，记录假设、排除原因和处理过程。数值与图像留在浏览器，项目可导出到本机。','Choose data, check units and open a lab. Preserve observations and document exclusions and assumptions. Files stay in this browser. Export a local backup from Project.'));
   add(content,'p',t('Ctrl / ⌘ + S 保存，Esc 关闭。切换实验保留当前项目。新窗口从空项目开始，打开项目可恢复本地记录。','Ctrl / ⌘ + S saves. Esc closes this panel. Labs share a project. New windows start blank. Open a local project to resume.'));
@@ -272,9 +281,9 @@ async function manage(){
     }
   });
   for(const format of ['bib','ris'])button(actions,format==='bib'?'BibTeX':'RIS',()=>{
-    const repo='https://github.com/styayur/pearlite727/releases/tag/v0.17.0';
-    const source=format==='bib'?'@software{Pearlite727Technē, title={Pearlite727: Technē}, version={0.17.0}, url={'+repo+'}}':
-      'TY  - COMP\nTI  - Pearlite727 · Technē\nET  - 0.17.0\nUR  - '+repo+'\nER  - \n';
+    const repo='https://github.com/styayur/pearlite727/releases/tag/v0.17.1';
+    const source=format==='bib'?'@software{Pearlite727Cohesion, title={Pearlite727: Cohesion}, version={0.17.1}, url={'+repo+'}}':
+      'TY  - COMP\nTI  - Pearlite727 · Cohesion\nET  - 0.17.1\nUR  - '+repo+'\nER  - \n';
     download('Pearlite727.'+format,source);
   });
   const stored=add(content,'section');
@@ -306,8 +315,17 @@ async function manage(){
     }),'danger');
   }
 }
-function samples(tab){
+async function samples(tab){
   drawer(t('试样与实验','Specimens and experiments'));
+  const signal=AbortSignal.any([controller.signal,drawerSignal.signal]);
+  const status=add(content,'p',t('正在打开试样…','Opening specimens…'));
+  status.setAttribute('role','status');
+  let workbook;
+  try{
+    ({workbook}=await import('./specimen-view.js').catch(()=>import('./specimen-view.js?retry')));
+  }catch(e){if(!signal.aborted){status.remove();error(e)}return}
+  if(signal.aborted||!modal.open)return;
+  status.remove();
   workbook(content,{project,t,titles,current,tab,attempt,change,error,
     open(key,mutate){
       if(!leaveDraft())return;
@@ -315,7 +333,7 @@ function samples(tab){
       if(next)project=next;
       change();modal.close();go(key,undefined,true);
     },
-    signal:AbortSignal.any([controller.signal,drawerSignal.signal]),
+    signal,
     manage:attempt(manage)
   });
 }

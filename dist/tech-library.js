@@ -1,5 +1,6 @@
+import {projectIndex} from './cohesion.js';
 import {el,row,btn,grid,field,note,table,fmt,choose,fold} from './tech-ui.js';
-import {fromBench,materials,summary} from './tech-project.js';
+import {materials,summary} from './tech-project.js';
 import {cylinder,base,diameter} from './tech-geometry.js';
 import {tr} from './tech-process-labels.js';
 import {packProject,report,unpackProject,listProjects,loadProject} from './tech-archive.js';
@@ -10,7 +11,10 @@ export function mountLibrary(root,ctx){
   el(left,'h2',t('新建毛坯','Prepare stock'));
   const g=grid(left);
   const name=field(g,t('工件名','Part name'),'stock-name','A'+String(p.parts.length+1).padStart(2,'0'),'text');
-  const mat=choose(g,t('材料','Material'),'material',materials.map(m=>[m.id,ctx.materialName(m.id)]),part.material.id);
+  const custom=part.material.id==='alloy'||materials.find(m=>m.id===part.material.id)?.composition.C!==part.material.composition.C;
+  const choices=materials.map(m=>[m.id,ctx.materialName(m.id)]);
+  if(custom)choices.unshift(['current',t('当前配方','Current recipe')+' · '+ctx.materialName(part.material.id,part.material.composition)]);
+  const mat=choose(g,t('材料','Material'),'material',choices,custom?'current':part.material.id);
   const shape=choose(g,t('截面','Section'),'shape',[['round',t('圆棒','Round')],['pipe',t('管','Tube')],['block',t('板材','Plate')]],'round',refresh);
   const L=field(g,t('长度 mm','Length mm'),'length',80);
   const d=field(g,t('外径或板厚 mm','OD or thickness mm'),'diameter',30);
@@ -21,24 +25,35 @@ export function mountLibrary(root,ctx){
   const actions=row(left);
   btn(actions,'stock',t('取料并设计','Create and design'),()=>ctx.attempt(()=>{
     const actual=shape.value==='block'?base(+L.value,+w.value,+d.value):cylinder(+d.value,+L.value,shape.value==='pipe'?+b.value:0);
-    if(run('create',{name:name.value.trim(),actual,design:actual,material:materials.find(v=>v.id===mat.value)}))ctx.go('design');
+    if(run('create',{name:name.value.trim(),actual,design:actual,material:mat.value==='current'?part.material:materials.find(v=>v.id===mat.value)}))ctx.go('design');
   }),true);
   btn(actions,'copy',t('从当前工件分支','Branch current part'),()=>run('branch',{name:name.value.trim()}));
   el(left,'h3',t('台面现场','Sandbox scene'));
-  note(left,t('读取现场 JSON，选择已凝固工件。普通材料按等体积圆棒转入，受支持的回转件保留母线。原件不变。','Choose a solid workpiece from a scene JSON. Stocks become equal-volume cylinders. Supported turned profiles retain their sections. The original stays on the bench.'));
+  const transfer=row(left);
+  btn(transfer,'to-sandbox',t('预览并返回台面','Preview on Sandbox'),()=>ctx.attempt(async()=>{
+    const {sendToBench}=await import('./transfer-view.js');
+    sendToBench(p,part,t,ctx.lang);
+  }));
+  note(left,t('选择现场 JSON 或工件副本，核对尺寸和表面后再复制。原件不变。','Select a scene or workpiece JSON. Review the shape and surface before copying. The original stays in place.'));
+
   const legacy=el(el(left,'label',t('选择旧存档','Choose scene')),'input');
   legacy.type='file';legacy.accept='.json';legacy.id='scene-file';
   const imported=el(left,'div');
   legacy.onchange=()=>ctx.attempt(async()=>{
     imported.replaceChildren();
-    const f=legacy.files[0];if(!f)return;
+    const f=legacy.files[0];legacy.value='';if(!f)return;
     const {decodeScene,maxSaveBytes}=await import('./storage.js');
     if(f.size>maxSaveBytes)throw Error(t('文件超出上限','Scene too large'));
-    const scene=decodeScene(await f.text());
+    const {previewBench,previewPacketFile}=await import('./transfer-view.js');
+    const raw=await f.text(),envelope=JSON.parse(raw);
+    if(envelope?.type==='workpiece'){
+      await previewPacketFile(raw,t,spec=>run('create',spec));return;
+    }
+    const scene=decodeScene(raw);
     for(const item of scene.items){
       if(item.kind!=='stock'||item.parent||item.fixture||item.thermal?.solidFraction!==1||item.thermal.process)continue;
       const r=row(imported);
-      btn(r,'scene-copy',t('复制','Copy')+' · '+item.id+' '+item.name,()=>ctx.attempt(()=>run('create',fromBench(item))));
+      btn(r,'scene-copy',t('预览','Preview')+' · '+item.id+' '+item.name,()=>ctx.attempt(()=>previewBench(item,t,spec=>run('create',spec))));
     }
     if(!imported.childElementCount)note(imported,t('没有可用的固态毛坯','No suitable solid stock'));
   });
@@ -61,6 +76,18 @@ export function mountLibrary(root,ctx){
     const data=await unpackProject(blob,opt);
     if(confirm(t('已核对清单。创建独立工程副本？','Manifest verified. Create an independent project?')+' '+data.name))ctx.open(data);
   })};
+  const audit=fold(right,t('项目谱系与试样','Project lineage and specimens'),false);
+  note(audit,p.id+(p.parent?' ← '+p.parent:''));
+  const passport=table(audit,[t('工件','Part'),t('图纸','Drawings'),t('试样','Specimens'),t('实验','Experiments')]);
+  const index=projectIndex(p);
+  for(const [i,item] of index.workpieces.entries()){
+    const studies=index.analyses.filter(r=>item.studies.includes(r.study));
+    const cells=passport('',item.drawings.length,new Set(studies.map(r=>r.specimen).filter(Boolean)).size,
+      new Set(studies.flatMap(r=>r.experiments.map(x=>x.id)).filter(Boolean)).size);
+    btn(cells[0],'passport',p.parts[i].name+' · r'+item.revision,()=>ctx.detail(p.parts[i].name,{item,studies}));
+  }
+  btn(row(audit),'index',t('下载关联索引','Download index'),()=>ctx.download('Index-'+p.id+'.json',JSON.stringify(index,null,2),'application/json'));
+  note(audit,t('工件分支继承选定版本。实验续做会保留原档并生成新项目，索引保留两次结果。','A part branch inherits the selected revision. Continuing a study makes a new project. The index tracks both results.'));
   const saved=el(right,'div');
   el(saved,'h3',t('此浏览器中的工程','Saved in this browser'));
   const load=(id,previous=false)=>ctx.attempt(async()=>{
@@ -78,7 +105,7 @@ export function mountLibrary(root,ctx){
   const add=table(root,[t('工件','Part'),t('材料','Material'),'L mm',t('余重 g','Mass g'),t('去除 g','Removed g'),t('利用率','Yield'),t('工序','Steps'),t('计时 s','Timed s'),t('有效检验','Current checks')],true);
   for(const a of p.parts){
     const m=summary(a);
-    const cells=add('',ctx.materialName(a.material.id),fmt(a.actual.length),fmt(a.mass),fmt(a.chips),fmt(100*m.utilization,1)+'%',m.operations,fmt(m.seconds,1),a.measurements.filter(r=>!r.stale).length);
+    const cells=add('',ctx.materialName(a.material.id,a.material.composition),fmt(a.actual.length),fmt(a.mass),fmt(a.chips),fmt(100*m.utilization,1)+'%',m.operations,fmt(m.seconds,1),a.measurements.filter(r=>!r.stale).length);
     btn(cells[0],'pick',a.name,()=>{run('select',{id:a.id});ctx.go('record')});
     if(a.id===p.active)cells[0].parentElement.dataset.active='';
   }

@@ -111,5 +111,53 @@
         "High specific strength does not ensure low extension."
       ]
     }
-  ]
+  ],
+  "proofs": {
+    "mixture": {
+      "title": [
+        "连续纤维纵向刚度",
+        "Longitudinal stiffness of a fibre composite"
+      ],
+      "assume": [
+        "理想平行连续纤维与基体完全粘结，受轴向小载荷。设纤维模量 E_f = 70 GPa，基体模量 E_m = 4 GPa，纤维体积分数为 V_f。",
+        "Assume parallel continuous fibres bonded perfectly to a matrix under small axial load. Fibre modulus E_f = 70 GPa, matrix modulus E_m = 4 GPa and fibre volume fraction is V_f."
+      ],
+      "derive": [
+        "同应变时两相应力分别是各自模量乘应变。对截面合力求和再除总面积，利用均匀平行纤维的面积比等于体积比，约去应变。",
+        "Under equal strain each stress is modulus times shared strain. Sum axial forces, divide by total area, use area fractions equal to volume fractions and cancel strain."
+      ],
+      "worked": [
+        "各占一半体积，等效纵向模量为 0.5 × 70 + 0.5 × 4 = 37 GPa。",
+        "Equal volumes give an axial modulus of 0.5 × 70 + 0.5 × 4 = 37 GPa."
+      ],
+      "pitfall": [
+        "不能把质量分数代入，也不能据此预测横向强度或分层。",
+        "Do not substitute mass fraction or infer transverse strength or delamination."
+      ],
+      "question": [
+        "能否通过改变沿载荷排列的纤维量来调节轴向刚度？",
+        "Can the share of fibres along the load tune axial stiffness?"
+      ],
+      "symbols": [
+        "V_f 是纤维体积分数，E_f、E_m 与 E∥ 分别为纤维、基体和纵向等效模量，单位 GPa。",
+        "V_f is fibre volume fraction. Fibre, matrix and effective axial moduli E_f, E_m and E∥ use GPa."
+      ],
+      "dimensions": [
+        "两个体积分数无量纲且和为 1，加权后仍为 GPa。",
+        "Dimensionless volume fractions sum to one and preserve GPa."
+      ],
+      "limits": [
+        "V_f 为 0 或 1 时分别得到纯基体或纯纤维模量。短纤端部传力不足时会偏离。",
+        "At V_f of zero or one recover pure matrix or pure fibre. Incomplete transfer near short-fibre ends causes deviations."
+      ],
+      "category": [
+        "等应变混合定则，理想纵向上界。",
+        "Equal-strain rule of mixtures, an ideal axial upper bound."
+      ],
+      "evidence": [
+        "等应变模型给出纵向模量。两组元模量为教学输入，未用层合板试验验证。",
+        "Axial modulus under equal strain. Constituent moduli are teaching inputs without laminate tests."
+      ]
+    }
+  }
 }

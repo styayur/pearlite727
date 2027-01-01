@@ -109,8 +109,8 @@
 .pg-article .chart-figure:not(.pg-plot)>svg.chart-pick{width:min(100%,640px);display:block;margin:6px auto;height:auto}
 .pg-article .chart-figure:not(.pg-plot)>svg.chart-pick text {font-size:12px;fill:var(--pg-ink,#233d35)}
 .pg-article .chart-legend {display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center}
-.chart-legend span {display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.chart-legend span::before {content:"";width:1.7em;border-block-start:2px var(--pattern) var(--swatch)}
+.chart-legend span {display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.chart-legend span::before {content:"";flex:none;width:1.7em;border-block-start:2px var(--pattern) var(--swatch)}
 .chart-figure .chart-pick{cursor:crosshair}
 .chart-figure .chart-locked{cursor:default}
 .chart-figure .chart-marker{
@@ -125,7 +125,7 @@
 .chart-figure .chart-tip small{font-size:.82rem;color:#52635b}
 /* WebKit includes the full native option width in the scroll bounds of the
    second picker. Stacking the two pickers also gives bilingual labels room. */
-@media(max-width:540px){
+@media(max-width:540px),(min-width:761px) and (max-width:900px){
   .pg-phase .pd-index {display:grid;grid-template-columns:minmax(0,1fr)}
   .pg-phase .pd-index select {width:100%;overflow:hidden;text-overflow:ellipsis}
 }

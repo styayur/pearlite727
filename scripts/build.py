@@ -35,7 +35,7 @@ versions = json.loads(subprocess.check_output([
 ], cwd=root, text=True))
 metadata = {'version': version, 'commit': revision, 'modified': modified, **versions,
             'evidenceDataset': json.loads((root / 'dist/evidence-data.json').read_bytes())['version']}
-metadata.update(engineering='techne-project/1', engineeringArchive='techne-zip/1', engineeringModel='techne-1',
+metadata.update(engineering='techne-project/1', engineeringArchive='techne-zip/2', engineeringIndex='engineering-index/1', specimenLink='engineering-link/1', engineeringModel='techne-1',
                 projectSchema='pearlite-project/2', projectArchive='empiria-zip/2',
                 researchModels=['empiria-sources-1', 'empiria-plan-1', 'personal-1',
                                 'metallography-1', 'fields-1', 'marine-research-1'],
@@ -59,6 +59,7 @@ Use the i button for controls, licensing and model limits. The Source link on Pa
 Open research.html for local data, microscopy, numerical experiments and project backups.
 打开 techne.html 从毛坯开始制造。工件库导入或导出工程 ZIP。模拟数据仅供教学。
 Open techne.html for the manufacturing workshop. Use Library for local project archives.
+See docs/COHESION.md for copying workpieces, resuming a specimen and comparing branches.
 See docs/TECHNE.md for the manufacturing scope and limits.
 See docs/CONSOLIDATION.md for specimens, docs/EMPIRIA.md for the experiments and docs/SAVE-MIGRATION.md for older scenes.
 version.json 记录本包的提交与模型版本。

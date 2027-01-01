@@ -22,7 +22,6 @@ a {color:var(--accent);text-underline-offset:.2em}
 :where(summary){font-weight:600;padding-block:.5em;color:var(--accent)}
 #lab-head,#drawer>header {display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px clamp(12px,2vw,34px);background:#f6f7f1}
 #lab-head {min-height:56px}
-#home {font:italic bold 22px Georgia,serif;letter-spacing:-.03em;text-decoration:none;margin-right:1vw}
 #labs {display:flex;gap:clamp(9px,1.6vw,28px);align-self:stretch;align-items:stretch}
 #labs a {display:flex;align-items:center;min-height:36px;text-decoration:none;border-block:2px solid transparent;color:var(--ink)}
 #labs a[aria-current] {border-bottom-color:var(--accent);font-weight:650;color:var(--accent)}
@@ -53,7 +52,6 @@ a {color:var(--accent);text-underline-offset:.2em}
 @media(max-width:520px) {
   #lab-head {gap:5px;padding:7px 8px;font-size:14px}
   #lab-head :is(select,button){padding-inline:5px;min-height:40px}
-  #home {font-size:17px;margin:0}
   #locale{width:64px}
   #projects {max-width:23vw}
   #drawer-content {padding:12px}
@@ -66,7 +64,10 @@ a {color:var(--accent);text-underline-offset:.2em}
 #upgrade{position:fixed;bottom:68px;right:16px;z-index:50;max-width:90vw;background:var(--paper);color:var(--accent);padding:9px;border:1px solid var(--control-edge);border-radius:5px}
 .rp {margin:0;min-width:0}
 .rp>div:first-child svg {width:100%;max-height:max(260px,52vh);display:block;font:16px system-ui,sans-serif;cursor:crosshair;user-select:none}
-.rp figcaption,.rp figcaption span {display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.rp figcaption,.rp figcaption span {display:flex;align-items:center;gap:5px}
+.rp figcaption {flex-wrap:wrap}
+.rp figcaption span {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.rp figcaption span svg {flex:none}
 .rp figcaption {gap:5px 16px;color:var(--muted);font-size:14px}
 .rp .rp-reading {font-weight:550;margin-top:9px;font-variant-numeric:tabular-nums}
 .rp input {width:100%;margin:0;height:30px}
@@ -103,10 +104,10 @@ a {color:var(--accent);text-underline-offset:.2em}
   #lab-head #info {width:44px}
   #lab-head #projects {max-width:none}
 }
-@media(max-width:440px) {
-  :root:is([data-lang=both],[data-lang=en]) #lab-head {flex-wrap:wrap}
-  :root:is([data-lang=both],[data-lang=en]) #small-labs {order:1;flex-basis:100%}
-  :root:is([data-lang=both],[data-lang=en]) #projects {max-width:calc(100% - 166px)}
+@media(max-width:640px) {
+  #lab-head {flex-wrap:wrap}
+  #lab-head #small-labs {order:1;flex-basis:100%}
+  :root:is([data-lang=both],[data-lang=en]) #projects {max-width:calc(100% - 192px)}
   :root[data-lang=both] #projects .project-long:first-child {display:inline}
 }
 @media(pointer:coarse) {
@@ -114,6 +115,7 @@ a {color:var(--accent);text-underline-offset:.2em}
   #work .rp-box button {min-width:40px}
 }
 @media print {
+  .db input[type=search]:placeholder-shown {display:none}
   .rp-box,#work .rp-box {overflow:visible;max-height:none}
   #work .rp-box table {white-space:normal;overflow-wrap:anywhere;font-size:10pt}
   #work .rp-box th {position:static}

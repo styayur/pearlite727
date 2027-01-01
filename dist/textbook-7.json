@@ -111,5 +111,283 @@
         "Impact energy does not directly give KⅠc."
       ]
     }
-  ]
+  ],
+  "proofs": {
+    "stress": {
+      "title": [
+        "拉力与工程应力",
+        "Force and engineering stress"
+      ],
+      "assume": [
+        "直杆受轴向拉力 F，初始截面积 A₀ = 20 mm²。σ 表示工程应力。",
+        "A straight bar takes axial tension F on original area A₀ = 20 mm². σ is engineering stress."
+      ],
+      "derive": [
+        "截面内力与外力平衡。按初始面积对力取平均，单位 N/mm² 恰为 MPa。",
+        "The sectional resultant balances the applied force. Divide by original area to obtain the nominal average. One N/mm² equals one MPa."
+      ],
+      "worked": [
+        "2000 N 除以 20 mm² 得 100 MPa。",
+        "2000 N divided by 20 mm² gives 100 MPa."
+      ],
+      "pitfall": [
+        "面积换算按长度平方进行，不能用单个长度因子换算。",
+        "Square the length conversion factor when converting area."
+      ],
+      "question": [
+        "同样拉力为何在细试样上更容易造成屈服？",
+        "Why can the same force cause yield more readily in a thin specimen?"
+      ],
+      "symbols": [
+        "轴向力 F 用 N，原面积 A₀ 用 mm²，工程正应力 σ 用 MPa。",
+        "Axial force F in N, initial area A₀ in mm², engineering normal stress σ in MPa."
+      ],
+      "dimensions": [
+        "1 N/mm² = 10⁶ Pa = 1 MPa，和力除面积一致。",
+        "1 N/mm² = 10⁶ Pa = 1 MPa, consistent with force over area."
+      ],
+      "limits": [
+        "卸去外力后名义应力归零，局部仍可有残余应力。缺口处不能用平均值代表峰值。",
+        "Zero force gives zero nominal stress but residual stresses may remain. A notch peak can exceed this average."
+      ],
+      "category": [
+        "用原面积定义的截面平均量。",
+        "Section average defined on original area."
+      ],
+      "evidence": [
+        "名义截面定义。载荷与原面积为题设值，未包含缺口峰值。",
+        "Nominal section definition with given load and area, excluding notch peaks."
+      ]
+    },
+    "strain": {
+      "title": [
+        "标距与工程应变",
+        "Gauge length and engineering strain"
+      ],
+      "assume": [
+        "初始标距 L₀ = 50 mm，拉伸后标距 L 仍用 mm。ε 无量纲。",
+        "Initial gauge length L₀ = 50 mm. Measure current length L in mm. ε is dimensionless."
+      ],
+      "derive": [
+        "从当前标距减去起始标距得到伸长量。除以初始标距，可对比不同原始长度上的相对伸长。",
+        "Subtract the initial length from the current one. Normalize by initial gauge length to compare relative extension over different lengths."
+      ],
+      "worked": [
+        "伸长到 50.5 mm 时 ε = 0.5/50 = 0.01 = 1%。",
+        "At 50.5 mm, ε = 0.5/50 = 0.01 = 1%."
+      ],
+      "pitfall": [
+        "横梁位移可能包含夹具与试验机变形，不能直接当作标距伸长。",
+        "Crosshead travel can include grip and frame compliance. Use gauge extension."
+      ],
+      "question": [
+        "两根长短不同的标距都伸长 1 mm，怎样比较变形？",
+        "Two gauge lengths each extend by 1 mm. How do their deformations compare?"
+      ],
+      "symbols": [
+        "L₀ 和 L 是初始和当前标距，单位 mm。工程应变 ε 可用小数或百分数。",
+        "Initial and current gauge lengths L₀ and L use mm. Engineering strain ε can be a fraction or percent."
+      ],
+      "dimensions": [
+        "同单位长度相除，所得数值无量纲。",
+        "Equal length units cancel, giving a dimensionless ratio."
+      ],
+      "limits": [
+        "L = L₀ 时为零。局部变形集中后，改变标距也会改变平均读数。",
+        "Zero when L = L₀. After localization the average reading depends on gauge length."
+      ],
+      "category": [
+        "标距平均工程应变的定义。",
+        "Definition of gauge-average engineering strain."
+      ],
+      "evidence": [
+        "按给定标距求平均应变。该读数不含仪器或夹具修正。",
+        "Average strain at a given gauge length without instrument or fixture corrections."
+      ]
+    },
+    "hooke": {
+      "title": [
+        "单轴胡克定律",
+        "Uniaxial Hooke’s law"
+      ],
+      "assume": [
+        "小应变、线弹性单轴状态，假设杨氏模量 E = 200 GPa，忽略初始应力。",
+        "Assume small uniaxial linear elastic strain, Young’s modulus E = 200 GPa and zero initial stress."
+      ],
+      "derive": [
+        "零应变附近将应力函数取一阶近似，斜率 dσ/dε 定义为弹性模量。将微应变读数乘 10⁻⁶ 后与以 MPa 计的 E 相乘。",
+        "Linearize stress near zero strain. The slope dσ/dε defines the modulus. Multiply microstrain by 10⁻⁶ and use E in MPa."
+      ],
+      "worked": [
+        "500 µε 乘 200000 MPa 再乘 10⁻⁶，得到 100 MPa。",
+        "500 µε times 200000 MPa times 10⁻⁶ gives 100 MPa."
+      ],
+      "pitfall": [
+        "超过比例极限时应改用对应本构关系。弹性和线性并非同义。",
+        "Beyond the proportional limit use an appropriate constitutive law. Elastic response can be nonlinear."
+      ],
+      "question": [
+        "已知微小伸长，如何由弹性段斜率估算应力？",
+        "How can the elastic slope convert small strain into stress?"
+      ],
+      "symbols": [
+        "σ 为应力 MPa，杨氏模量 E 用 GPa 或 MPa，ε 为应变，1 µε = 10⁻⁶。",
+        "Stress σ uses MPa. Young’s modulus E uses GPa or MPa. Strain ε is a ratio, with 1 µε = 10⁻⁶."
+      ],
+      "dimensions": [
+        "模量换成 MPa 乘无量纲应变，结果为 MPa。",
+        "Multiply the modulus in MPa by dimensionless strain for MPa."
+      ],
+      "limits": [
+        "过零点时拉压符号反转。越过比例极限后，固定斜率不能预报继续加载。",
+        "The sign reverses across zero. A fixed slope fails beyond the proportional limit."
+      ],
+      "category": [
+        "小应变线弹性本构近似。",
+        "Small-strain linear elastic constitutive approximation."
+      ],
+      "evidence": [
+        "按线弹性试算。E 为指定例值，未验证比例极限。",
+        "Linear elastic calculation with an assumed E. Proportional limit has not been tested."
+      ]
+    },
+    "true": {
+      "title": [
+        "工程应力与真实应力",
+        "Engineering and true stress"
+      ],
+      "assume": [
+        "均匀拉伸、体积近似不变。固定名义应力 σ = 300 MPa，仅对照给定工程应变 ε 下的应力度量。",
+        "Assume uniform tension and approximately constant volume. Fix nominal stress at 300 MPa and compare measures at prescribed engineering strain ε."
+      ],
+      "derive": [
+        "A₀L₀ = AL，所以 A₀/A = L/L₀ = 1 + ε。把 F/A 写成 (F/A₀)(A₀/A)。真实应变则由逐次相对伸长 dL/L 积分得 ln(1 + ε)。",
+        "From A₀L₀ = AL, A₀/A = L/L₀ = 1 + ε. Rewrite F/A as (F/A₀)(A₀/A). Integrating incremental strain dL/L gives ln(1 + ε)."
+      ],
+      "worked": [
+        "ε = 0.10，真实应力 330 MPa，真实应变约 0.09531。",
+        "At ε = 0.10, true stress is 330 MPa and true strain about 0.09531."
+      ],
+      "pitfall": [
+        "颈缩后标距不再均匀，须测局部面积。算例没有给出材料硬化曲线。",
+        "After necking measure local area. This conversion supplies no hardening law."
+      ],
+      "question": [
+        "试样伸长同时变细，已知名义应力能否还原瞬时截面应力？",
+        "A specimen thins. Can instantaneous sectional stress be recovered from nominal stress?"
+      ],
+      "symbols": [
+        "σ 与 σₜ 分别为工程和真实应力 MPa。ε 是工程应变，真实应变为 ln(1+ε)。",
+        "Engineering stress σ and true stress σₜ use MPa. Engineering strain ε gives true strain ln(1+ε)."
+      ],
+      "dimensions": [
+        "1+ε 等于长度比，无量纲。两种应力使用相同单位。",
+        "1+ε is a dimensionless length ratio. Both stresses use the same unit."
+      ],
+      "limits": [
+        "小应变时两者近似相等。颈缩后应跟踪最小截面，并考虑局部多轴应力。",
+        "They agree for vanishing strain. After necking track the minimum section and consider multiaxial stress."
+      ],
+      "category": [
+        "由体积守恒近似换算，未指定硬化曲线。",
+        "Conversion under approximate volume conservation, independent of a hardening law."
+      ],
+      "evidence": [
+        "用等体积假设换算。给定应力和应变并非实测拉伸轨迹。",
+        "Constant-volume conversion. Stress and strain inputs do not trace a measured tensile curve."
+      ]
+    },
+    "expand": {
+      "title": [
+        "热膨胀与完全约束",
+        "Thermal expansion and full restraint"
+      ],
+      "assume": [
+        "均匀温变 ΔT，初始长度 L₀ = 100 mm，线膨胀系数 α = 12 × 10⁻⁶ K⁻¹，假设温区内恒定。",
+        "Take uniform ΔT, initial length L₀ = 100 mm and constant linear expansion coefficient α = 12 × 10⁻⁶ K⁻¹ over the interval."
+      ],
+      "derive": [
+        "从 α = (1/L)dL/dT 出发，微小变化用 L₀ 代替 L 再积分。若完全轴向约束，热应变与弹性应变之和为零，故 σ = −EαΔT。",
+        "Start from α = (1/L)dL/dT. For small changes replace L by L₀ and integrate. Full axial restraint requires elastic and thermal strains to cancel, giving σ = −EαΔT."
+      ],
+      "worked": [
+        "升高 50 K 自由伸长 0.060 mm。若 E = 200 GPa 且保持弹性，完全约束时应力为 −120 MPa。",
+        "A 50 K rise gives 0.060 mm free expansion. With E = 200 GPa and elastic restraint, stress is −120 MPa."
+      ],
+      "pitfall": [
+        "膨胀间隙、屈服和屈曲都会改变约束应力。",
+        "Gaps, yielding and buckling can alter restraint stress."
+      ],
+      "question": [
+        "长轴测量时升温，长度相对参考温度偏移多少？",
+        "How far does a warm shaft depart from its reference-temperature length?"
+      ],
+      "symbols": [
+        "α 是线膨胀系数 K⁻¹，ΔT 是温差 K，原长 L₀ 与伸长 ΔL 用 mm。",
+        "Linear expansion coefficient α in K⁻¹, temperature change ΔT in K, initial length L₀ and extension ΔL in mm."
+      ],
+      "dimensions": [
+        "K⁻¹ 与 K 相消，保留 mm。温差的摄氏度数与开尔文数相同。",
+        "K⁻¹ and K cancel, leaving mm. A temperature interval has equal numerical values in kelvin and Celsius degrees."
+      ],
+      "limits": [
+        "温差为零时伸长为零。跨越相变或有温度梯度时应分段处理。",
+        "Zero temperature change gives zero extension. Treat transformations and thermal gradients separately."
+      ],
+      "category": [
+        "自由均匀膨胀的一阶近似。",
+        "First-order approximation for free uniform expansion."
+      ],
+      "evidence": [
+        "一阶自由热伸长计算。α 为常数例值，与验证页实测膨胀数据分开。",
+        "First-order free extension with illustrative constant α, separate from measured expansion in the validation study."
+      ]
+    },
+    "hardness": {
+      "title": [
+        "维氏压痕几何",
+        "Vickers impression geometry"
+      ],
+      "assume": [
+        "假设理想金刚石棱锥对面夹角 136°，试验力 F = 98.07 N，卸载后留下正方形压痕。两条等长的对角线取平均值 d，单位 mm。",
+        "Assume a diamond pyramid with 136° between opposite faces, force F = 98.07 N and a square residual impression. Its two equal diagonals have mean length d in mm."
+      ],
+      "derive": [
+        "四个三角形的斜面面积之和为 d²/(2 sin 68°)。用 kgf 表示的力除以该面积，代入 1 kgf = 9.80665 N 后系数约为 0.1891。",
+        "The four triangular faces sum to d²/(2 sin 68°). Divide force in kgf by this area. With 1 kgf = 9.80665 N the coefficient is about 0.1891."
+      ],
+      "worked": [
+        "d = 0.300 mm 时，硬度数值约 206。",
+        "For d = 0.300 mm the hardness number is about 206."
+      ],
+      "pitfall": [
+        "HV 是约定标尺。用牛顿代入千克力版本的公式会引入约 9.81 倍误差。",
+        "HV is a conventional scale. Substituting newtons in the kgf expression introduces a factor of about 9.81."
+      ],
+      "question": [
+        "怎样把给定载荷留下的压痕换成可比较的维氏读数？",
+        "How does an impression under known force become a Vickers reading?"
+      ],
+      "symbols": [
+        "F 是试验力 N，d 为平均对角线 mm，HV 表示维氏硬度标尺。",
+        "Force F uses N and mean diagonal d uses mm. HV identifies the Vickers scale."
+      ],
+      "dimensions": [
+        "F/d² 为 N/mm²。0.1891 包含几何与从牛顿到千克力的数值换算，硬度数不得直接标作 MPa。",
+        "F/d² uses N/mm². The 0.1891 factor includes geometry and conversion from newtons to kilogram-force. Do not relabel hardness MPa."
+      ],
+      "limits": [
+        "定载荷时 d 减少 1%，读数约升 2%。过小压痕会放大读数误差。",
+        "At fixed force a 1% reduction in d raises the number by about 2%. Small marks amplify measurement errors."
+      ],
+      "category": [
+        "标准试验的几何定义及近似换算系数。",
+        "Test-specific geometry and a rounded conversion factor."
+      ],
+      "evidence": [
+        "按压痕几何换算。载荷和对角线均为示例，没有做硬度计校准。",
+        "Indent geometry conversion. Example force and diagonal do not constitute tester calibration."
+      ]
+    }
+  }
 }

@@ -1,5 +1,5 @@
 """Restore a Chrome engineering package, an old Research ZIP and old bench fixtures in fresh browser contexts."""
-import hashlib,json,os,sys,time
+import hashlib,json,os,subprocess,sys,time
 from pathlib import Path
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright,expect
@@ -50,14 +50,32 @@ with sync_playwright() as pw:
     record('v0.16.1 Research import',source=hashlib.sha256(old.read_bytes()).hexdigest())
     p.context.close()
     p=fresh('techne.html?lang=en#store')
-    for i,f in enumerate(json.loads((scenes/'fixtures.json').read_bytes())):
+    fixtures=json.loads((scenes/'fixtures.json').read_bytes())
+    assert len(fixtures)>=6
+    for i,f in enumerate(fixtures):
         path=scenes/f['file']
         assert hashlib.sha256(path.read_bytes()).hexdigest()==f['sha256']
         p.locator('#scene-file').set_input_files(path)
         action('scene-copy').first.click()
+        expect(p.locator('.geometry-transfer canvas')).to_be_visible()
+        action('transfer-accept').click()
         expect(p.locator('#part option')).to_have_count(2+i)
         expect(p.locator('#warning')).to_be_hidden()
         record('copy solid from scene',tag=f['version'],commit=f['commit'],sha256=f['sha256'])
+    # Historical unformed stock is a rectangular bar. Cut its real top face.
+    p.locator('[data-tab=process]').click()
+    expect(p.locator('[data-process=type]')).to_have_value('plane')
+    p.locator('[data-process=depth]').fill('1')
+    p.locator('[data-process=apply]').click()
+    expect(p.locator('#identity')).to_contain_text('r1')
+    p.locator('[data-tab=store]').click()
+    # Exercise the old turning check on a real Sandbox profile, generated
+    # through the corresponding scene commands from the latest fixture.
+    subprocess.run(['node',str(Path(__file__).with_name('geometry-transfer-fixtures.mjs')),str(path),str(out)],check=True)
+    p.locator('#scene-file').set_input_files(out/'shaft.json')
+    action('scene-copy').first.click()
+    action('transfer-accept').click()
+    expect(p.locator('#part option')).to_have_count(len(fixtures)+2)
     p.locator('[data-tab=process]').click()
     p.locator('[data-process=diameter]').fill('15')
     p.locator('[data-process=apply]').click()
@@ -71,7 +89,9 @@ with sync_playwright() as pw:
     with p.expect_download() as download:action('export').click()
     download.value.save_as(out/'continued.zip')
     e=read(out/'continued.zip')
-    assert len(e['parts'])==7 and all(v['source']['kind']=='sandbox' for v in e['parts'][1:])
+    assert len(e['parts'])==len(fixtures)+2 and all(v['source']['kind']=='sandbox' for v in e['parts'][1:])
+    assert e['parts'][-2]['actual']['block'] and e['parts'][-2]['chips']>0
+    assert e['parts'][-1]['actual']['sections'][0]['d0']==15
     assert e['parts'][-1]['chips']>0
     record('S20 working copy after cut and restore',chips=e['parts'][-1]['chips'],mass=e['parts'][-1]['mass'])
     p.screenshot(path=out/'restored.png')

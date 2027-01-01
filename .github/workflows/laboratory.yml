@@ -3,6 +3,11 @@ on:
   pull_request:
     paths: ['dist/**', 'tests/**', 'scripts/**', 'package*.json', '.github/workflows/laboratory.yml']
   workflow_dispatch:
+    inputs:
+      baseline:
+        description: 'Reference version for the paired startup probe'
+        required: true
+        default: 'v0.17.0'
 permissions:
   contents: read
 concurrency:
@@ -55,6 +60,10 @@ jobs:
           url=http://127.0.0.1:8727
           curl --retry 5 --retry-connrefused -fsS "$url/version.json"
           python tests/techne_browser.py "$url" artifacts/engineering "$ENGINE" "$GITHUB_SHA"
+          mkdir -p artifacts/transfer-fixtures
+          node tests/geometry-transfer-fixtures.mjs --fresh artifacts/transfer-fixtures
+          python tests/geometry-transfer-browser.py "$url" artifacts/transfer artifacts/transfer-fixtures "$ENGINE"
+          python tests/cohesion_browser.py "$url" artifacts/cohesion "$ENGINE"
           python -I scripts/tech_validation.py artifacts/engineering/complete.zip artifacts/engineering/analytical.json
           python -I scripts/tech_measure_validate.py artifacts/engineering/metrology.json --project artifacts/engineering/complete.zip
           python tests/empiria_browser.py "$url" artifacts/integration "$ENGINE" "$GITHUB_SHA"
@@ -83,7 +92,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        probe: [startup, empiria, episteme]
+        probe: [startup, empiria, episteme, cohesion]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -92,7 +101,7 @@ jobs:
         if: matrix.probe == 'startup'
         with:
           persist-credentials: false
-          ref: ${{ github.event.pull_request.base.sha || 'v0.16.0' }}
+          ref: ${{ github.event.pull_request.base.sha || inputs.baseline }}
           path: baseline
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -124,6 +133,9 @@ jobs:
             trap 'kill "$server" "$previous"' EXIT
             python tests/empiria_perf.py http://127.0.0.1:8726 "$url" artifacts/transition
             python tests/consolidation_perf.py "$RUNNER_TEMP/old" "$RUNNER_TEMP/site" artifacts/paired 5
+            python tests/cohesion_perf.py "$RUNNER_TEMP/old" "$RUNNER_TEMP/site" artifacts/entry --runs 5
+          elif [ "$PROBE" = cohesion ]; then
+            python tests/cohesion_soak.py "$RUNNER_TEMP/site" artifacts/workspaces 360 8
           else
             python "tests/${PROBE}_soak.py" "$url" "artifacts/${PROBE}.jsonl" 360 6
           fi

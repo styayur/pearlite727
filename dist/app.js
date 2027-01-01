@@ -1,12 +1,9 @@
-import {watchVersion} from './revision.js';
+import {entryURL,watchVersion} from './revision.js';
 import {installLearning} from './learning.js';
-import {installLanguage,languageControl,localize} from './i18n.js';
+import {installLanguage,languageControl,localize,mode,pair} from './i18n.js';
 import { Workshop, byId, tick } from './workshop.js';
-import { createBench } from './bench-view.js';
 import { Popover } from './popover.js';
-import { createMenus } from './menus.js';
 import { microFeatures, clearMicroCache } from './metallogenesis.js';
-import { openMicro } from './micro-view.js';
 
 import { createInventory } from './inventory.js';
 import { createSound } from './sound.js';
@@ -22,7 +19,8 @@ watchVersion();
 const switcher=languageControl();
 switcher.id='bench-language';
 document.body.append(switcher);
-const world=new Workshop(), bench=createBench(canvas), pop=new Popover($('#menu'),canvas);
+let bench,menus;
+const world=new Workshop(), pop=new Popover($('#menu'),canvas);
 const sound=createSound(()=>world.scene);
 let processing=[];
 let alpha=1, synced=null, holdHeight=4, gripOffset=[0,0];
@@ -151,8 +149,8 @@ function observeMicro(id) {
 async function guide(key='index',p=null,sampleIndex,source,coordinate) {
   if(reading)return;
   if(physics)interrupt();
-  const camera=bench.getCamera();
-  bench.setCamera(camera);
+  const camera=bench?.getCamera();
+  if(camera)bench.setCamera(camera);
   reading=true;guideFocus=source?.closest('button,input,select')??document.activeElement;hover.hidden=true;
   reader.hidden=false;pop.host.inert=true;inventory.host.inert=true;canvas.inert=true;microHost.inert=true;
   function leave() {
@@ -160,11 +158,12 @@ async function guide(key='index',p=null,sampleIndex,source,coordinate) {
     pop.host.inert=!!micro||inventory.isOpen();inventory.host.inert=false;canvas.inert=!!micro||inventory.isOpen();
     microHost.inert=inventory.isOpen();
     history.replaceState(history.state,'',location.pathname+location.search);
-    bench.setCamera(camera);last=performance.now();
+    if(camera)bench.setCamera(camera);
+    last=performance.now();
     if(!pop.open || menus.ensure()) {
       const previous=guideFocus?.isConnected && guideFocus!==document.body && !guideFocus.closest('[inert]') ? guideFocus : null;
       const fallback=micro?microHost.querySelector('header button'):inventory.isOpen()?inventory.host.querySelector('button'):canvas;
-      (previous??fallback)?.focus({preventScroll:true});
+      ($('#bench-offline a')??previous??fallback)?.focus({preventScroll:true});
     }
   }
   try {
@@ -209,11 +208,6 @@ async function compare(id) {
     openLab(world,id,leave);
   } catch(e) {if(reading)leave();note(e.message)}
 }
-const menus=createMenus({world,compare,pop,act,close,note,guide,redraw,bench,rebuild,openInventory,observeMicro,turn,lift,
-  pour:(source,target,grams)=>{
-    try {pouring.start(source,target,grams);close();note('正在对准与倾转 · Esc 停止并保留已转移物料')}
-    catch(error){pop.error(error.message)}
-  },move:id=>act('take',{id})});
 function menuAt(x,y,selection) {
   if(reading||micro||inventory.isOpen())return;
   interrupt();
@@ -262,151 +256,215 @@ if(location.hash.startsWith('#guide/')){
     check();
   });
 }
-const {createPhysics}=await import('./physics.js');
-performance.mark('physics-start');
-physics=await createPhysics({
-  onDrop(){pouring?.stop();hover.hidden=true;note('碰到阻挡，已脱手')},
-  onContact(event){sound.play('contact',byId(world.scene,event?.id),event?.strength??.35)}
-});
-performance.mark('physics-ready');
-bench.setPoseSource(id=>physics.pose(id,alpha));
-pouring=createPouring({getScene:()=>world.scene,physics,onStop(message){
-  const pose=physics.pose(world.scene.held,1);
-  if(pose)holdHeight=pose.position[1];
-  if(message)note(message);
-}});
-canvas.addEventListener('pointerdown',e=>{
-  if(pop.open) {close();return}
-  if(reading||e.button!==0)return;
-  $('#hint').hidden=true;canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
-  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(fingers.size>2){interrupt();return}
-  if(fingers.size===2) {pinchUsed=true;pinchDistance=distance();gesture=null;clearTimeout(longTimer);return}
-  gesture={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,drag:false,duringStrike:physics.striking};
-  if(e.pointerType!=='mouse')longTimer=setTimeout(()=>menuAt(e.clientX,e.clientY),480);
-});
-canvas.addEventListener('pointermove',e=>{
-  if(pop.open||reading)return;
-  if(fingers.has(e.pointerId))fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(fingers.size===2) {const d=distance();if(pinchDistance>1)bench.zoom(d/pinchDistance);pinchDistance=d;return}
-  if(gesture) {
-    if(Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>5) {gesture.drag=true;clearTimeout(longTimer);hover.hidden=true}
-    if(gesture.drag) {
-      if(world.scene.held)follow(e.clientX,e.clientY);
-      else bench.orbit(e.clientX-gesture.lastX,e.clientY-gesture.lastY);
-    }
-    gesture.lastX=e.clientX;gesture.lastY=e.clientY;
-  } else if(!pinchUsed){point(e.clientX,e.clientY);follow(e.clientX,e.clientY)}
-});
-canvas.addEventListener('pointerup',e=>{
-  clearTimeout(longTimer);fingers.delete(e.pointerId);const g=gesture;gesture=null;
-  if(!pop.open&&!reading&&g&&!g.drag&&!g.duringStrike&&!pinchUsed)tap(e.clientX,e.clientY);
-  if(!fingers.size)pinchUsed=false;
-});
-for(const event of ['pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{
-  if(fingers.has(e.pointerId))interrupt();
-});
-window.addEventListener('blur',interrupt);
-canvas.addEventListener('pointerleave',()=>{if(!pop.open&&!gesture){hover.hidden=true;bench.highlight(null);hit=null}});
-canvas.addEventListener('contextmenu',e=>{e.preventDefault();if(!pop.open&&!reading)menuAt(e.clientX,e.clientY)});
-canvas.addEventListener('wheel',e=>{e.preventDefault();if(!reading&&!pop.open){if(world.scene.held)lift(-Math.sign(e.deltaY)*.7);else bench.zoom(Math.exp(-Math.sign(e.deltaY)*.12));point(e.clientX,e.clientY)}},{passive:false});
-let helpHandled=false,helpStart=null,keyboardHelp=false;
-pop.host.addEventListener('pointermove',e=>{
-  keyboardHelp=false;
-  if(helpStart && Math.hypot(e.clientX-helpStart[0],e.clientY-helpStart[1])>6)clearTimeout(helpTimer);
-});
-pop.host.addEventListener('pointerdown',e=>{
-  clearTimeout(helpTimer);keyboardHelp=false;helpHandled=false;helpStart=[e.clientX,e.clientY];
-  const b=e.target.closest('[data-help]');
-  if(e.isPrimary && e.pointerType!=='mouse'&&b)helpTimer=setTimeout(()=>{
-    if(!reading && pop.host.contains(b)){helpHandled=true;menus.explain(b)}
-  },540);
-});
-for(const event of ['pointerup','pointercancel','pointerleave'])pop.host.addEventListener(event,()=>{helpStart=null;clearTimeout(helpTimer)});
-pop.host.addEventListener('click',e=>{
-  if(helpHandled && e.detail>0){e.preventDefault();e.stopImmediatePropagation()}
-  helpHandled=false;
-},true);
-pop.host.addEventListener('contextmenu',e=>{e.preventDefault();const b=e.target.closest('[data-help]');if(b&&!reading){helpHandled=true;menus.explain(b)}});
-window.addEventListener('keydown',e=>{
-  if(e.defaultPrevented||reading||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
-  if(e.key==='Escape') {e.preventDefault();interrupt();if(inventory.isOpen()){closeInventory();return}if(pop.open){pop.back();if(!pop.open)close()}return}
-  if(e.target.closest?.('input,textarea,select,[contenteditable=true]') && !['i','b'].includes(e.key.toLowerCase()))return;
-  if(e.target.closest?.('input[type=text],input[type=search],textarea,[contenteditable=true]'))return;
-  if(e.target.closest?.('#learning,#resume-guide,#model-info') && ['Enter',' '].includes(e.key))return;
-  const k=e.key.toLowerCase();
-  if(k==='b' && !e.repeat) {e.preventDefault();if(inventory.isOpen())closeInventory();else openInventory();return}
-  if(inventory.isOpen()) {
-    if(k==='i'){e.preventDefault();inventory.explain()}
-    return;
-  }
-  if(!pop.open && world.scene.held && ['q','r','pageup','pagedown',' '].includes(k)) {
-    e.preventDefault();
-    pouring.stop();
-    if(k===' ')act('drop',{id:world.scene.held});
-    else if(k==='pageup'||k==='pagedown')lift(k==='pageup'?.8:-.8);
-    else physics.turn(k==='q'?'y':'x',(e.shiftKey?-1:1)*Math.PI/12);
-    return;
-  }
-  if(k==='i') {
-    e.preventDefault();
-    if(pop.open) {
-      const hovered=keyboardHelp?null:[...pop.host.querySelectorAll(':hover')].at(-1);
-      menus.explain(hovered??document.activeElement);
-    } else menus.explain(null,hit);
-  } else if(k==='e'&&!pop.open) {e.preventDefault();menuAt(...pointer,keyboardSelection?hit:undefined)}
-  else if(!pop.open&&['arrowleft','arrowright'].includes(k)) {
-    e.preventDefault();const all=[null,...world.scene.items.filter(p=>!p.parent&&!p.stored)];
-    const current=all.findIndex(p=>p?.id===hit?.id),dir=k==='arrowleft'?-1:1;
-    const next=all[(current+dir+all.length)%all.length];point(innerWidth/2,innerHeight/2,next?{id:next.id}:null);
-  } else if(pop.open&&e.key==='Tab') {
-    keyboardHelp=true;
-    const nodes=[...pop.host.querySelectorAll('button,input,select')].filter(b=>!b.disabled&&b.offsetParent!==null);
-    if((e.shiftKey&&document.activeElement===nodes[0])||(!e.shiftKey&&document.activeElement===nodes.at(-1))) {
-      e.preventDefault();nodes[e.shiftKey?nodes.length-1:0]?.focus();
-    }
-  }
-});
-if(matchMedia('(pointer:coarse)').matches)$('#hint').textContent='点物品拿起 · 长按操作 · 双指缩放';
-document.addEventListener('pearlite-language',()=>pop.place());
-window.addEventListener('resize',()=>pop.place());
-document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt();last=performance.now()});
-window.addEventListener('pagehide',e=>{interrupt();if(!e.persisted){micro?.dispose();physics.dispose();bench.destroy()}});
-window.addEventListener('pageshow',()=>{last=performance.now()});
-const deepLink=()=>{if(location.hash.startsWith('#guide/'))guide(location.hash.slice(7))};
-window.addEventListener('hashchange',deepLink);
-last=performance.now();
-performance.mark('draw-start');
-redraw();canvas.dataset.ready='true';performance.mark('bench-ready');deepLink();
-function frame(now) {
-  const dt=Math.min(.08,Math.max(0,(now-last)/1000));
-  if(!reading && !inventory.isOpen() && !document.hidden) {
-    let changed=false;
-    sync();
-    const active=!micro&&(physics.active||pouring.active);
-    if(active) {
-      physicsTime+=dt;
-      while(physicsTime>=1/60) {
-        physics.step(1/60);pouring.step(1/60);sync();physicsTime-=1/60;
-      }
-      alpha=physicsTime*60;changed=true;
-    } else {physicsTime=0;alpha=1;changed=wasActive}
-    wasActive=active;
-    if(processing.length && !world.scene.paused) {
-      elapsed+=dt*1000*world.scene.speed;
-      while(elapsed>=50) {
-        elapsed-=50;
-        // Only complete melting can level a marked stock surface and change its collider.
-        const surfaces=processing.filter(p=>p.marks.length || p.plastic);
-        changed=tick(world.scene,processing)||changed;
-        if(processing.some(p=>!busyItem(p)))processing=processing.filter(busyItem);
-        physics.updateLoads();
-        if(surfaces.some(p=>!p.marks.length && !p.plastic))sync(false,true);
-      }
-    } else elapsed=0;
-    if(micro)micro.update();
-    else if(pendingDraw || changed || bench.animating()){if(pop.open)menus.ensure();redraw()}
-  } else {physicsTime=0;elapsed=0}
-  last=now;requestAnimationFrame(frame);
+// A direct lesson has its real editable scene. Delay canvas allocation,
+// menu storage and simulation dependencies until its first figure is usable.
+const modules=await Promise.all([
+  import('./physics.js'),import('./bench-view.js'),import('./menus.js'),import('./micro-view.js')
+]).catch(unavailableBench);
+const openMicro=modules?.[3].openMicro;
+if(modules)await startBench(modules);
+
+// Navigating away from a direct lesson can abort a background module load.
+// A live reader must remain usable if the same failure occurs while offline.
+// Failed imports are cached per document. Do not discard the editable scene.
+function unavailableBench(error){
+  const box=document.createElement('section'),why=document.createElement('p');
+  const retry=document.createElement('a'),save=document.createElement('button');
+  box.id='bench-offline';
+  why.setAttribute('role','alert');
+  why.textContent=pair('台面组件未载入。本页保留当前现场。','The bench could not load. This page keeps the current scene.');
+  retry.href=entryURL('./',mode);
+  retry.target='_blank';
+  retry.rel='noopener';
+  retry.textContent=pair('在新窗口重试台面','Retry the bench in a new tab');
+  save.textContent=pair('导出现场 JSON','Export scene JSON');
+  save.onclick=async()=>{
+    try{
+      const {encodeScene,download}=await import('./storage.js');
+      download('pearlite727-scene.json',encodeScene(world.scene));
+    }catch(e){note(e.message)}
+  };
+  $('#hint').hidden=true;
+  box.append(why,retry,save);
+  canvas.parentElement.append(box);
+  if(!reading)retry.focus({preventScroll:true});
+  console.warn('Bench module unavailable',error);
 }
-requestAnimationFrame(frame);
+
+async function startBench([{createPhysics},{createBench},{createMenus}]){
+  bench=createBench(canvas);
+  menus=createMenus({world,compare,pop,act,close,note,guide,redraw,bench,rebuild,openInventory,observeMicro,turn,lift,
+    pour:(source,target,grams)=>{
+      try {pouring.start(source,target,grams);close();note('正在对准与倾转 · Esc 停止并保留已转移物料')}
+      catch(error){pop.error(error.message)}
+    },move:id=>act('take',{id})});
+
+  performance.mark('physics-start');
+  physics=await createPhysics({
+    onDrop(){pouring?.stop();hover.hidden=true;note('碰到阻挡，已脱手')},
+    onContact(event){sound.play('contact',byId(world.scene,event?.id),event?.strength??.35)}
+  });
+  performance.mark('physics-ready');
+  bench.setPoseSource(id=>physics.pose(id,alpha));
+  pouring=createPouring({getScene:()=>world.scene,physics,onStop(message){
+    const pose=physics.pose(world.scene.held,1);
+    if(pose)holdHeight=pose.position[1];
+    if(message)note(message);
+  }});
+  canvas.addEventListener('pointerdown',e=>{
+    if(pop.open) {close();return}
+    if(reading||e.button!==0)return;
+    $('#hint').hidden=true;canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(fingers.size>2){interrupt();return}
+    if(fingers.size===2) {pinchUsed=true;pinchDistance=distance();gesture=null;clearTimeout(longTimer);return}
+    gesture={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,drag:false,duringStrike:physics.striking};
+    if(e.pointerType!=='mouse')longTimer=setTimeout(()=>menuAt(e.clientX,e.clientY),480);
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(pop.open||reading)return;
+    if(fingers.has(e.pointerId))fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(fingers.size===2) {const d=distance();if(pinchDistance>1)bench.zoom(d/pinchDistance);pinchDistance=d;return}
+    if(gesture) {
+      if(Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>5) {gesture.drag=true;clearTimeout(longTimer);hover.hidden=true}
+      if(gesture.drag) {
+        if(world.scene.held)follow(e.clientX,e.clientY);
+        else bench.orbit(e.clientX-gesture.lastX,e.clientY-gesture.lastY);
+      }
+      gesture.lastX=e.clientX;gesture.lastY=e.clientY;
+    } else if(!pinchUsed){point(e.clientX,e.clientY);follow(e.clientX,e.clientY)}
+  });
+  canvas.addEventListener('pointerup',e=>{
+    clearTimeout(longTimer);fingers.delete(e.pointerId);const g=gesture;gesture=null;
+    if(!pop.open&&!reading&&g&&!g.drag&&!g.duringStrike&&!pinchUsed)tap(e.clientX,e.clientY);
+    if(!fingers.size)pinchUsed=false;
+  });
+  for(const event of ['pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{
+    if(fingers.has(e.pointerId))interrupt();
+  });
+  window.addEventListener('blur',interrupt);
+  canvas.addEventListener('pointerleave',()=>{if(!pop.open&&!gesture){hover.hidden=true;bench.highlight(null);hit=null}});
+  canvas.addEventListener('contextmenu',e=>{e.preventDefault();if(!pop.open&&!reading)menuAt(e.clientX,e.clientY)});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();if(!reading&&!pop.open){if(world.scene.held)lift(-Math.sign(e.deltaY)*.7);else bench.zoom(Math.exp(-Math.sign(e.deltaY)*.12));point(e.clientX,e.clientY)}},{passive:false});
+  let helpHandled=false,helpStart=null,keyboardHelp=false;
+  pop.host.addEventListener('pointermove',e=>{
+    keyboardHelp=false;
+    if(helpStart && Math.hypot(e.clientX-helpStart[0],e.clientY-helpStart[1])>6)clearTimeout(helpTimer);
+  });
+  pop.host.addEventListener('pointerdown',e=>{
+    clearTimeout(helpTimer);keyboardHelp=false;helpHandled=false;helpStart=[e.clientX,e.clientY];
+    const b=e.target.closest('[data-help]');
+    if(e.isPrimary && e.pointerType!=='mouse'&&b)helpTimer=setTimeout(()=>{
+      if(!reading && pop.host.contains(b)){helpHandled=true;menus.explain(b)}
+    },540);
+  });
+  for(const event of ['pointerup','pointercancel','pointerleave'])pop.host.addEventListener(event,()=>{helpStart=null;clearTimeout(helpTimer)});
+  pop.host.addEventListener('click',e=>{
+    if(helpHandled && e.detail>0){e.preventDefault();e.stopImmediatePropagation()}
+    helpHandled=false;
+  },true);
+  pop.host.addEventListener('contextmenu',e=>{e.preventDefault();const b=e.target.closest('[data-help]');if(b&&!reading){helpHandled=true;menus.explain(b)}});
+  canvas.setAttribute('aria-keyshortcuts','E B I Control+S Meta+S');
+  window.addEventListener('keydown',e=>{
+    if(e.defaultPrevented||reading||e.isComposing||e.altKey||document.querySelector('dialog[open]'))return;
+    if(e.ctrlKey||e.metaKey){
+      if(!e.shiftKey&&e.key.toLowerCase()==='s'&&!micro&&!inventory.isOpen()&&!pop.open){
+        e.preventDefault();
+        if(!e.repeat){interrupt();hover.hidden=true;menus.saveMenu(true)}
+      }
+      return;
+    }
+    if(e.key==='Escape') {e.preventDefault();interrupt();if(inventory.isOpen()){closeInventory();return}if(pop.open){pop.back();if(!pop.open)close()}return}
+    if(e.target.closest?.('input,textarea,select,[contenteditable=true]') && !['i','b'].includes(e.key.toLowerCase()))return;
+    if(e.target.closest?.('input[type=text],input[type=search],textarea,[contenteditable=true]'))return;
+    if(e.target.closest?.('#learning,#resume-guide,#model-info') && ['Enter',' '].includes(e.key))return;
+    const k=e.key.toLowerCase();
+    if(k==='b' && !e.repeat) {e.preventDefault();if(inventory.isOpen())closeInventory();else openInventory();return}
+    if(inventory.isOpen()) {
+      if(k==='i'){e.preventDefault();inventory.explain()}
+      return;
+    }
+    if(!pop.open && world.scene.held && ['q','r','pageup','pagedown',' '].includes(k)) {
+      e.preventDefault();
+      pouring.stop();
+      if(k===' ')act('drop',{id:world.scene.held});
+      else if(k==='pageup'||k==='pagedown')lift(k==='pageup'?.8:-.8);
+      else physics.turn(k==='q'?'y':'x',(e.shiftKey?-1:1)*Math.PI/12);
+      return;
+    }
+    if(k==='i') {
+      e.preventDefault();
+      if(pop.open) {
+        const hovered=keyboardHelp?null:[...pop.host.querySelectorAll(':hover')].at(-1);
+        menus.explain(hovered??document.activeElement);
+      } else menus.explain(null,hit);
+    } else if(k==='e'&&!pop.open) {e.preventDefault();menuAt(...pointer,keyboardSelection?hit:undefined)}
+    else if(!pop.open&&['arrowleft','arrowright'].includes(k)) {
+      e.preventDefault();const all=[null,...world.scene.items.filter(p=>!p.parent&&!p.stored)];
+      const current=all.findIndex(p=>p?.id===hit?.id),dir=k==='arrowleft'?-1:1;
+      const next=all[(current+dir+all.length)%all.length];point(innerWidth/2,innerHeight/2,next?{id:next.id}:null);
+    } else if(pop.open&&e.key==='Tab') {
+      keyboardHelp=true;
+      const nodes=[...pop.host.querySelectorAll('button,input,select')].filter(b=>!b.disabled&&b.offsetParent!==null);
+      if((e.shiftKey&&document.activeElement===nodes[0])||(!e.shiftKey&&document.activeElement===nodes.at(-1))) {
+        e.preventDefault();nodes[e.shiftKey?nodes.length-1:0]?.focus();
+      }
+    }
+  });
+  if(matchMedia('(pointer:coarse)').matches)$('#hint').textContent='点物品拿起 · 长按操作 · 双指缩放';
+  document.addEventListener('pearlite-language',()=>pop.place());
+  window.addEventListener('resize',()=>pop.place());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt();last=performance.now()});
+  window.addEventListener('pagehide',e=>{interrupt();if(!e.persisted){micro?.dispose();physics.dispose();bench.destroy()}});
+  window.addEventListener('pageshow',()=>{last=performance.now()});
+  const deepLink=()=>{if(location.hash.startsWith('#guide/'))guide(location.hash.slice(7))};
+  window.addEventListener('hashchange',deepLink);
+  last=performance.now();
+  performance.mark('draw-start');
+  redraw();canvas.dataset.ready='true';performance.mark('bench-ready');deepLink();
+  function frame(now) {
+    const dt=Math.min(.08,Math.max(0,(now-last)/1000));
+    if(!reading && !inventory.isOpen() && !document.hidden) {
+      let changed=false;
+      sync();
+      const active=!micro&&(physics.active||pouring.active);
+      if(active) {
+        physicsTime+=dt;
+        while(physicsTime>=1/60) {
+          physics.step(1/60);pouring.step(1/60);sync();physicsTime-=1/60;
+        }
+        alpha=physicsTime*60;changed=true;
+      } else {physicsTime=0;alpha=1;changed=wasActive}
+      wasActive=active;
+      if(processing.length && !world.scene.paused) {
+        elapsed+=dt*1000*world.scene.speed;
+        while(elapsed>=50) {
+          elapsed-=50;
+          // Only complete melting can level a marked stock surface and change its collider.
+          const surfaces=processing.filter(p=>p.marks.length || p.plastic);
+          changed=tick(world.scene,processing)||changed;
+          if(processing.some(p=>!busyItem(p)))processing=processing.filter(busyItem);
+          physics.updateLoads();
+          if(surfaces.some(p=>!p.marks.length && !p.plastic))sync(false,true);
+        }
+      } else elapsed=0;
+      if(micro)micro.update();
+      else if(pendingDraw || changed || bench.animating()){if(pop.open)menus.ensure();redraw()}
+    } else {physicsTime=0;elapsed=0}
+    last=now;requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // A one-use channel imports a separate part. Never restore or replace the
+  // current scene in response to a URL. The preview owns the acceptance step.
+  if(new URL(location.href).searchParams.has('copy')){
+    const url=new URL(location.href),token=url.searchParams.get('copy');
+    url.searchParams.delete('copy');history.replaceState(history.state,'',url);
+    try{
+      const {takeCopy}=await import('./workpiece-copy.js');
+      const {workpiece}=await takeCopy(token);
+      const [{toSandbox},{pair,mode}]=await Promise.all([import('./transfer-view.js'),import('./i18n.js')]);
+      toSandbox(workpiece,{world,act,rebuild:()=>{sync(true);redraw()}},pair,mode);
+    }catch(error){note(error.message)}
+  }
+}

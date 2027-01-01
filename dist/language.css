@@ -1,7 +1,7 @@
 
 [data-language] { min-height:38px; max-width:100%; font:14px system-ui; border:1px solid var(--control-edge); background:#f8faf6; color:#315b50; border-radius:var(--control-radius); padding:4px }
 #bench-language { position:fixed; top:max(10px,env(safe-area-inset-top)); right:12px; background:#f8faf699; z-index:2; }
-body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidden]),#menu:not([hidden])) #bench-language { display:none }
+body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidden]),#menu:not([hidden]),dialog[open]) #bench-language { display:none }
 [data-lang] :is(.pg-head,.inventory header,.inventory nav,.micro-toolbar) { flex-wrap:wrap; gap:6px }
 [data-lang] :is(.pg-shell,.pg-body,.inv-panel,.inv-slot,.micro-toolbar label,.pg-head button,.micro-panel select,.pg-guide select,#menu select) {min-width:0;max-width:100%}
 [data-lang] :is(.inventory,.micro-panel,.pg-guide,#menu,button,#hover,#notice) { overflow-wrap:anywhere }
@@ -44,7 +44,7 @@ body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidde
 #learning {position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:12px;display:flex;flex-wrap:wrap;align-items:start;gap:6px;max-width:calc(100vw - 9.5rem)}
 #learning :is(select,button) {background:#f8faf6dc;border:1px solid var(--control-edge);color:#254d42;border-radius:var(--control-radius);padding:6px 9px;font-size:14px;min-height:40px;max-width:100%}
 #learning #first-step {position:absolute;top:calc(100% + 8px);left:0;width:max-content;max-width:min(100vw - 24px,36rem);font-size:14px;text-align:left;line-height:1.55;white-space:pre-line}
-body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidden]),#menu:not([hidden])) #learning {display:none}
+body:has(#reader:not([hidden]),#micro-reader:not([hidden]),#inventory:not([hidden]),#menu:not([hidden]),dialog[open]) #learning {display:none}
 @media(max-width:480px){
  #learning :is(button,select) {font-size:13px;min-height:44px;padding:5px 8px}
 }
@@ -117,12 +117,17 @@ body:has(>a[href="./source-info.html"]) :is(.pg-shell,.micro-panel,.inventory) {
 }
 #techne-link:hover,#research-link:hover {background:#e3efe8}
 #techne-link:focus-visible,#research-link:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
-@media(max-width:740px) {
-  #research-link {position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:16px;min-height:44px;padding-inline:8px;font-size:13px}
-  body:has(#resume-guide:not([hidden])) #research-link {left:68px}
-}
-@media(max-width:355px) {
-  body:has(>a[data-source-label]):has(#resume-guide:not([hidden])) #research-link {left:16px;bottom:68px}
-}
 
 #upgrade{position:fixed;bottom:68px;right:16px;z-index:50;max-width:90vw;background:var(--paper);color:var(--accent);padding:9px;border:1px solid var(--control-edge);border-radius:5px}
+@media(max-width:740px) {
+  /* The same actions stay available from 727, without covering the billet. */
+  #research-link,#techne-link {display:none}
+  #learning #learn-mode {order:-1}
+  [data-lang] #learning {max-width:calc(100vw - 132px)}
+  [data-lang] #bench-language {width:100px}
+}
+
+@media(max-width:740px) {
+  #notice {bottom:max(74px,calc(60px + env(safe-area-inset-bottom)));width:max-content;overflow-wrap:anywhere}
+  #hint {text-wrap:balance}
+}

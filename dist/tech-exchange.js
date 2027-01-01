@@ -1,3 +1,5 @@
+import {linkSample,verifyStudy,verifyResearch} from './cohesion.js';
+import {equivalent} from './tech-project.js';
 // Short lived, same-origin, in-memory exchange. Only random handoff IDs are
 // placed in URLs. Both sides require an explicit choice before attaching data.
 import {column} from './tech-structure.js';
@@ -15,29 +17,39 @@ function drop(id){
   if(!s)return;
   s.channel.close();clearTimeout(s.timer);sessions.delete(id);
 }
-function send(ctx,photo,sample){
+function send(ctx,photo,sample,resume=null){
   const {part,project,t}=ctx,token=crypto.randomUUID();
-  if(!confirm(t('将工件副本、工艺与模拟截面交给新研究窗口？不含已附的实验文件。','Send a copy with process history and simulated section to a new Research window? Attached experiment files stay here.')))return;
+  if(resume&&!confirm(t('将此份完整研究档案复制到新窗口续做？原结果保留。','Continue with a copy of this full study in a new window? The original stays here.')))return;
+  if(!resume&&!confirm(t('将工件副本、工艺与模拟截面交给新研究窗口？不含已附的实验文件。','Send a copy with process history and simulated section to a new Research window? Attached experiment files stay here.')))return;
   for(const id of sessions.keys())drop(id);
   const channel=new BroadcastChannel('pearlite727.study.'+token);
   const packet={projectId:project.id,partId:part.id,revision:part.revision,sample,
-    piece:report(project,[part]).parts[0],photo};
+    piece:report(project,[part]).parts[0],photo,resume};
   let delivered=false;
   channel.onmessage=({data})=>{
     if(data==='ready'&&!delivered){
-      delivered=true;channel.postMessage({packet});return;
+      delivered=true;
+      ctx.attempt(async()=>{
+        packet.link=await linkSample(project,part,sample,resume?.id);
+        if(sessions.has(token))channel.postMessage({packet});
+      });
+      return;
     }
     if(!delivered||data?.type!=='response')return;
     ctx.attempt(async()=>{
       const s=data.study;
       if(!s||s.projectId!==project.id||s.partId!==part.id||s.revision!==part.revision)throw Error('Reference mismatch');
+      if(!packet.link||!equivalent(sample,s.summary?.sample))throw Error('Sample mismatch');
+      await verifyStudy(project,s,packet.link);
       if(s.archive){
         if(s.archive.length>24*1024**2)throw Error('Research ZIP > 18 MiB');
         const bytes=Uint8Array.from(atob(s.archive),c=>c.charCodeAt(0));
         if(await digest(bytes)!==s.sha256)throw Error('Research ZIP · SHA-256');
         const {unpack}=await import('./project.js');
-        await unpack(new Blob([bytes]));
+        const nested=await unpack(new Blob([bytes]));
+        verifyResearch(s,nested.project,equivalent);
       }
+      if(!sessions.has(token))return;
       if(!confirm(t('将研究结果附加到此版本？','Attach these study results to this revision?')+' '+part.name+' · r'+part.revision)){
         channel.postMessage('declined');return;
       }
@@ -103,6 +115,9 @@ export function mountResearch(root,ctx){
     if(s.archive)btn(r,'study-archive',t('下载研究 ZIP','Download research ZIP'),()=>ctx.download('Research-'+s.id+'.zip',
       Uint8Array.from(atob(s.archive),c=>c.charCodeAt(0)),'application/zip'));
     if(s.revision!==part.revision){note(d,t('工件已更新。此记录仅对应原版本。','Historical record. This part has changed.'));continue}
+    if(s.archive&&s.link){
+      btn(r,'study-resume',t('从副本续做','Continue from copy'),()=>send(ctx,null,s.summary.sample,s));
+    }
     const alpha=field(grid(d),t('核对后的平均膨胀系数 µm/(m·K)','Reviewed expansion µm/(m·K)'),'alpha',part.material.alpha*1e6);
     note(d,t('请从实验报告核实材料、温区和单位。该值按用户输入记录。','Confirm material, temperature interval and units in the report. Recorded as user input.'));
     btn(row(d),'study-fork',t('用此参数建立分支','Branch with this value'),()=>{

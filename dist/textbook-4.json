@@ -111,5 +111,53 @@
         "Fracture colour is only a clue."
       ]
     }
-  ]
+  ],
+  "proofs": {
+    "nucleus": {
+      "title": [
+        "经典形核临界半径",
+        "Classical critical radius"
+      ],
+      "assume": [
+        "球形均匀晶核，界面能 γ = 0.2 J/m²，固体相对液体的单位体积自由能变化 Δgᵥ 小于零。忽略应变能。",
+        "Take a homogeneous spherical nucleus with γ = 0.2 J/m² and a negative bulk free-energy change Δgᵥ per volume. Neglect elastic strain."
+      ],
+      "derive": [
+        "半径 r 的形成代价为 ΔG = 4πr²γ + 4πr³Δgᵥ/3。令导数 4πr(2γ + rΔgᵥ) = 0，非零极大值处即临界半径。代回得势垒 16πγ³/(3Δgᵥ²)。",
+        "Formation costs ΔG = 4πr²γ + 4πr³Δgᵥ/3. Set 4πr(2γ + rΔgᵥ) = 0. The nonzero maximum gives the critical radius. Substitution gives a barrier of 16πγ³/(3Δgᵥ²)."
+      ],
+      "worked": [
+        "驱动力大小 100 MJ/m³ 时，0.4/10⁸ m = 4 nm。",
+        "A driving magnitude of 100 MJ/m³ gives 0.4/10⁸ m = 4 nm."
+      ],
+      "pitfall": [
+        "界面为连续各向同性近似。临界半径不能当作最终晶粒直径。",
+        "The model assumes a continuous isotropic interface. Critical radius does not give a final grain diameter."
+      ],
+      "question": [
+        "过冷液体中的团簇多大才能靠长大降低自由能？",
+        "How large must a cluster in undercooled liquid be for growth to lower free energy?"
+      ],
+      "symbols": [
+        "r* 为临界半径 nm，γ 为界面能 J/m²，Δgᵥ 为单位体积自由能变化 MJ/m³。",
+        "Critical radius r* uses nm, surface energy γ uses J/m² and bulk free-energy change Δgᵥ uses MJ/m³."
+      ],
+      "dimensions": [
+        "统一为焦耳后，(J/m²)/(J/m³) 得 m。换算成 nm 再乘 10⁹。",
+        "Convert energies to joules. (J/m²)/(J/m³) leaves m. Multiply by 10⁹ for nm."
+      ],
+      "limits": [
+        "驱动力趋零，临界半径增大。若小到单个原子，连续界面近似失去依据。",
+        "A vanishing driving force sends the critical radius to infinity. At atomic dimensions the continuum interface is doubtful."
+      ],
+      "category": [
+        "经典形核理论中的球形近似。",
+        "Spherical approximation in classical nucleation theory."
+      ],
+      "evidence": [
+        "经典球形模型的临界点。界面能和体积驱动力为演示值，未预测实际成核数。",
+        "Critical point of a spherical model. Illustrative surface energy and driving force give no actual nucleus count."
+      ]
+    }
+  }
 }

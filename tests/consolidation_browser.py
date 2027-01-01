@@ -63,8 +63,13 @@ def compare(page):
     page.locator('#compare').click()
     for side,filename in [('a','s1-1.csv'),('b','s3-2.csv')]:
         el=page.locator('#compare-'+side)
-        options=el.locator('option').all_text_contents()
-        el.select_option(index=next(i for i,text in enumerate(options) if filename in text))
+        # The workbook mounts asynchronously. Require all three pairs of
+        # tables and three metal experiments, plus B's empty choice.
+        options=el.locator('option')
+        expect(options).to_have_count(9+(side=='b'))
+        match=options.filter(has_text=filename)
+        expect(match).to_have_count(1)
+        el.select_option(value=match.get_attribute('value'))
     row=page.locator('#results-pair tr').filter(has_text='Mean (Y)')
     assert row.locator('td').all_text_contents()==['12','33'],row.inner_text()
 
@@ -135,6 +140,7 @@ def run(b):
     page.locator('#locale').select_option('both')
     page.wait_for_selector('#work[data-ready=metal]')
     page.locator('#specimens').tap()
+    expect(page.locator('#specimen-code')).to_have_value('Steel-3')
     capture(page,'narrow-directory')
     page.locator('[data-sheet=records]').tap()
     capture(page,'narrow-records')

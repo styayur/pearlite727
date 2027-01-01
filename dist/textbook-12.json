@@ -111,5 +111,53 @@
         "A classroom index cannot authorize continued operation."
       ]
     }
-  ]
+  ],
+  "proofs": {
+    "miner": {
+      "title": [
+        "两级循环损伤",
+        "Two-level cyclic damage"
+      ],
+      "assume": [
+        "假设两级应力的单级试验寿命 N₁ = 100000、N₂ = 20000 次。已施加循环数分别为 n₁ 和 n₂ = 5000。",
+        "Assume single-level test lives N₁ = 100000 and N₂ = 20000 cycles. Applied counts are n₁ and n₂ = 5000."
+      ],
+      "derive": [
+        "Miner 线性法假设每一级内每次循环消耗固定比例 1/Nᵢ。先在各级累加再相加，得到无量纲损伤指标 D。",
+        "Miner’s rule assumes each cycle at one level consumes a fixed fraction 1/Nᵢ. Sum within levels and then across levels to obtain dimensionless damage D."
+      ],
+      "worked": [
+        "n₁ = 20000 时，D = 0.20 + 0.25 = 0.45。",
+        "At n₁ = 20000, D = 0.20 + 0.25 = 0.45."
+      ],
+      "pitfall": [
+        "D = 1 只是模型参照点。载荷顺序、环境与寿命离散都可能改变结果，禁止据此推算安全服役期。",
+        "D = 1 is a model reference. Sequence, environment and life scatter matter. Never infer a safe service interval from this exercise."
+      ],
+      "question": [
+        "不同载荷水平下的循环次数怎样合并成一个筛查指标？",
+        "How can cycles at different load levels be condensed into a screening index?"
+      ],
+      "symbols": [
+        "nᵢ 是第 i 档已用循环数，Nᵢ 为该档恒幅寿命，D 为无量纲累积损伤。",
+        "nᵢ counts applied cycles at level i, Nᵢ is constant-amplitude life there and D is dimensionless damage."
+      ],
+      "dimensions": [
+        "各档循环数相除，累加后仍无量纲。",
+        "Each cycle ratio and the sum are dimensionless."
+      ],
+      "limits": [
+        "无载荷循环时 D = 0。达到 1 仅表示到达模型参考线，腐蚀、顺序与散差会改变实际寿命。",
+        "No applied cycles gives D = 0. One is a model reference. Corrosion, sequence and scatter alter actual life."
+      ],
+      "category": [
+        "线性累积的经验假设，用于比较。",
+        "Empirical linear accumulation for comparison."
+      ],
+      "evidence": [
+        "只比较线性累积趋势。恒幅寿命为假设值，未验证载荷顺序或实际寿命。",
+        "Linear accumulation trend only. Assumed constant-amplitude lives do not validate sequence effects or service life."
+      ]
+    }
+  }
 }

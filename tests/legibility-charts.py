@@ -229,9 +229,9 @@ def check(browser, name, touch):
 
 with sync_playwright() as pw:
     edge = os.getenv('PRAXIS_EDGE_PATH')
-    for name, engine, opts in [('chrome',pw.chromium,dict(channel='chrome')),
+    for name, engine, opts in [('chrome',pw.chromium,dict(executable_path=os.environ['CHROME_PATH']) if os.getenv('CHROME_PATH') else dict(channel='chrome')),
                                ('msedge',pw.chromium,dict(executable_path=edge) if edge else dict(channel='msedge')),
-                               ('firefox',pw.firefox,{}),('webkit',pw.webkit,{})]:
+                               ('firefox',pw.firefox,{}),('webkit',pw.webkit,dict(executable_path=os.getenv('WEBKIT_PATH')))]:
         if len(sys.argv)>3 and name!=sys.argv[3]:
             continue
         with engine.launch(**opts) as browser:

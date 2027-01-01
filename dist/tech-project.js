@@ -1,7 +1,9 @@
+import {studyState} from './cohesion.js';
+import {sampleStructure} from './tech-structure.js';
 // A command runs on Workshop's private copy. No UI or storage is touched until
 // every operation, including the last step of a route, has been accepted.
-import {Workshop} from './workshop.js';
-import {stockMass} from './contact.js';
+import {History as Workshop} from './history.js';
+import {benchSpec} from './geometry-transfer.js';
 import {presets} from './material-recipes.js';
 import {cylinder,diameter,properties,validateGeometry} from './tech-geometry.js';
 import {validateSketch} from './tech-sketch.js';
@@ -56,6 +58,12 @@ export function makePart({name='A01',design=stepped(),actual=cylinder(30,80),mat
   const p={id:uid(),name,revision:0,design:clone(design),actual:clone(actual),material:clone(mat),mass,stockMass:mass,
     chips:0,temperature:20,structure:{},surface:{},defects:[],thermal:[],strain:0,measurements:[],history:[],
     service:[],parent:null,seed,source:clone(source),...(sketch?{sketch:clone(sketch)}:{})};
+  if(source?.kind==='sandbox'&&source.thermal){
+    const thermal=source.thermal;
+    p.strain=thermal.coldWork??0;
+    p.structure.coldWork=p.strain;
+    if(['quenched','tempered'].includes(thermal.structure))p.structure.phase=thermal.structure;
+  }
   entry(p,'stock',{source:source?.kind??'user',mass});return p;
 }
 export function freshProject(name='727 · A'){
@@ -63,24 +71,25 @@ export function freshProject(name='727 · A'){
   return {schema,model,id:uid(),name,active:part.id,mode:'learn',parts:[part],assemblies:[],
     parent:null,created:time(),updated:time(),route:[],routes:[],studies:[],missions:[],reports:[],sequence:0};
 }
-export function fromBench(item){
-  check(item?.kind==='stock'&&item.recipe&&!item.parent&&!item.fixture&&item.thermal?.solidFraction===1&&
-    !item.thermal.process,['请选择已凝固的单独工件','Select solid stock at rest'].join(' · '));
-  const r=item.recipe,mat=material(r.id==='alloy'?'medium':r.id);
-  mat.density=r.density??mat.density;
-  if(finite(r.carbon))mat.composition={Fe:100-r.carbon,C:r.carbon};
-  const mass=stockMass(item),g=item.fabrication?.geometry;
-  let actual,method='equal-volume billet';
-  const len=Math.max(2,Math.min(320,item.size[0]*10));
-  if(g&&['stepped','shaft','gear','bearing','sleeve'].includes(g.kind)){
-    const bore=!!g.outer&&g.kind!=='shaft',start=g.kind==='stepped'?g.land:0;
-    const run={x0:start,x1:g.length,d0:bore?g.outer:g.d0,d1:bore?g.outer:g.d1,b0:bore?g.d0:0,b1:bore?g.d1:0};
-    actual={length:g.length,sections:start?[{x0:0,x1:start,d0:g.shoulder,d1:g.shoulder,b0:0,b1:0},run]:[run]};
-    method='continuity profile';
-  }else actual=cylinder(Math.sqrt(4000*mass/(Math.PI*mat.density*len)),len);
-  check(Math.abs(properties(actual).volume*mat.density/1000-mass)<1e-6*Math.max(mass,1),['质量不一致','Mass mismatch'].join(' · '));
-  return {name:String(item.name||item.id).slice(0,72),material:mat,design:actual,actual,
-    source:{kind:'sandbox',id:item.id,recipe:r,method,mass,thermal:item.thermal,history:item.fabrication?.steps??[],events:item.events??[]}};
+export function fromBench(item,options){
+  const spec=benchSpec(item,material,options);
+  if(spec.resume)validateTransferredPart(spec.resume);
+  return spec;
+}
+export function validateTransferredPart(part){
+  const project=freshProject();
+  project.active=part.id;project.parts=[part];validateProject(project);
+  return part;
+}
+function resumePart({resume,source}){
+  const p=clone(validateTransferredPart(resume));
+  const prior=p.id;
+  p.id=uid();p.parent={id:prior,index:p.history.length-1,revision:p.revision};
+  p.source={...clone(source),origin:clone(resume.source?.origin??resume.source)};
+  for(const h of p.history)if(h.state)h.state.id=p.id;
+  for(const m of p.measurements)m.partId=p.id;
+  entry(p,'branch',{parent:p.parent,source:'sandbox'});
+  return validateTransferredPart(p);
 }
 function checkSolid(x){
   validateMaterial(x.material);validateGeometry(x.design);validateGeometry(x.actual);
@@ -116,6 +125,10 @@ export function validateProject(project,deep=true){
   check(p.schema===schema&&p.model===model&&line(p.id)&&line(p.name)&&Number.isSafeInteger(p.sequence)&&p.sequence>=0&&line(p.updated)&&line(p.created)&&
     ['explore','learn','free'].includes(p.mode)&&array(p.parts,64)&&activePart(p)&&array(p.assemblies,128)&&
     array(p.route,80)&&array(p.routes,32)&&array(p.studies,60)&&array(p.missions,36)&&array(p.reports,128));
+  if(p.ancestors!==undefined){
+    check(array(p.ancestors,4096)&&p.ancestors.every(v=>line(v)&&v!==p.id)&&
+      new Set(p.ancestors).size===p.ancestors.length&&(p.ancestors.at(-1)??null)===p.parent);
+  }
   const ids=new Set();
   for(const part of p.parts){
     check(line(part.id)&&!ids.has(part.id)&&line(part.name)&&Number.isInteger(part.revision)&&part.revision>=0);
@@ -151,6 +164,16 @@ export function validateProject(project,deep=true){
   for(const s of p.studies)check(line(s.id)&&ids.has(s.partId)&&s.kind==='Research'&&line(s.created)&&line(s.projectName)&&
     Number.isSafeInteger(s.revision)&&s.revision>=0&&s.summary&&typeof s.summary==='object'&&
     (s.archive==null||line(s.archive,24*1024**2)&&/^[a-f0-9]{64}$/.test(s.sha256)));
+  const seen=new Set();
+  for(const study of p.studies){
+    check(!seen.has(study.id));seen.add(study.id);
+    if(study.link!==undefined){
+      const state=studyState(p,study),l=study.link;
+      check(!seen.has(l.id)&&(l.previous===null||seen.has(l.previous)&&l.previous!==study.id));
+      seen.add(l.id);
+      if(deep)check(equivalent(sampleStructure(state,l.location,l.depth),study.summary.sample));
+    }
+  }
   for(const m of p.missions){
     check(line(m.id)&&Number.isInteger(m.index)&&m.index>=0&&m.index<=5&&m.config&&array(m.ids,2)&&m.ids.length>0&&
       m.ids.every(id=>ids.has(id))&&array(m.log,32)&&m.cursor===m.log.length&&m.cursor>0&&typeof m.fault==='boolean');
@@ -183,7 +206,7 @@ export function branchAt(part,index=part.history.length-1,name=part.name+' ↗')
 export function apply(p,action,op={}){
   const item=activePart(p);
   switch(action){
-    case 'create':return add(p,makePart(op));
+    case 'create':return add(p,op.resume?resumePart(op):makePart(op));
     case 'select':check(p.parts.some(t=>t.id===op.id));p.active=op.id;return activePart(p);
     case 'mode':p.mode=op.mode;break;
     case 'rename':p.name=op.name.trim();break;
@@ -251,7 +274,9 @@ export function engineering(project=freshProject(),mission){
   });
 }
 export function fork(project,name=project.name+' ↗'){
-  const copy=clone(project);copy.parent=copy.id;copy.id=uid();copy.name=name.slice(0,120);
+  const copy=clone(project);
+  copy.ancestors=[...(project.ancestors??(project.parent?[project.parent]:[])),project.id];
+  copy.parent=copy.id;copy.id=uid();copy.name=name.slice(0,120);
   copy.created=copy.updated=time();copy.sequence=0;return validateProject(copy);
 }
 export function summary(part){

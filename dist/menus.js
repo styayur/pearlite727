@@ -1,5 +1,5 @@
 import {mode as languageMode,pair} from './i18n.js';
-import {copyForResearch,copyForWorkshop} from './workpiece-copy.js';
+import {copyForResearch} from './workpiece-copy.js';
 import {eligible} from './ledger.js';
 import {routes,studies,optionsFor,formingState,thermalPath} from './processing.js';
 import {migrate,save,load,backup,clearScenes} from './browser-save.js';
@@ -273,12 +273,23 @@ export function createMenus(ctx) {
         ['水平转动','rotate',()=>ctx.turn('y',Math.PI/6)],['翻转','rotate',()=>ctx.turn('x',Math.PI/6)],
         ['抬高','take',()=>{ctx.lift(1.5);close()}],['降低','drop',()=>{ctx.lift(-1.5);close()}]],'take',assembly)]);
       if(root.parts.length)rows.push(['锤与部件','assemble',()=>partsMenu(root),assembly]);
-      else if(!p.container && !isReference(p))rows.push(['成形与装配','shape',()=>craft(p)]);
+      else if(!p.container && !p.transfer && !isReference(p))rows.push(['成形与装配','shape',()=>craft(p)]);
       if(['hammer','punch'].includes(root.kind)) rows.push(['加工方式','plasticity',()=>list('加工方式',[
         ['局部接触','plasticity',()=>act('workMode',{id:rootId,mode:'contact'})],
         ['压扁','press',()=>act('workMode',{id:rootId,mode:'press'})],
         ['支承弯折','bend',()=>act('workMode',{id:rootId,mode:'bend'})]
       ],'plasticity',assembly)]);
+    }
+    if(p.transfer){
+      rows.unshift(['工件预览与加工','dossier',guarded(async()=>{
+        const {manageTransfer}=await import('./transfer-view.js');
+        if(ensure(context))manageTransfer(ctx,id,pair,languageMode);
+      })]);
+      rows.push(['复制到制造工坊','dossier',guarded(async()=>{
+        const {toWorkshop}=await import('./transfer-view.js');if(ensure(context))toWorkshop(p,pair,languageMode);
+      })],['收起','store',()=>act('store',{id})],['复制','copy',()=>act('copy',{id})],
+        ['回收原件（含部件）','recycle',()=>act('recycle',{id})],['台面','scene',()=>sceneMenu(true),binding()]);
+      pop.show(choices(rows),label(p),context);return;
     }
     if(p.container) {
       const batch=batchOf(p);
@@ -302,7 +313,9 @@ export function createMenus(ctx) {
     if(eligible(p))rows.push(['试样对照','notebook',()=>ctx.compare(p.id)]);
     if(eligible(p))rows.push(['工件履历与实验报告','dossier',()=>guide('dossier',p)]);
     if(eligible(p)&&p.recipe&&p.thermal?.solidFraction===1&&!p.thermal.process)
-      rows.push(['复制到制造工坊','dossier',guarded(()=>copyForWorkshop(p,languageMode))]);
+      rows.push(['复制到制造工坊','dossier',guarded(async()=>{
+        const {toWorkshop}=await import('./transfer-view.js');if(ensure(context))toWorkshop(p,pair,languageMode);
+      })]);
     if(eligible(p))rows.push(['复制到轮机研究','dossier',guarded(()=>copyForResearch(p,languageMode))]);
     if(!isReference(p)&&optionsFor(p).length)rows.push(['加工工艺','craft',()=>craft(p)]);
     if((p.thermal||isReference(p))&&!p.fixture)rows.push(['进入材料内部','metallogenesis',()=>ctx.observeMicro(id)]);
@@ -351,27 +364,43 @@ export function createMenus(ctx) {
       pop.show(c,title,binding(),'craft');
     }]),'craft',binding());
   }
+  function saveMenu(fromKeyboard=false) {
+    if(fromKeyboard)pop.start(innerWidth/2-178,innerHeight/2-162);
+    const options=choices([
+      ['保存到浏览器','save',guarded(async()=>{
+        const layer=pop.layer;
+        note('正在保存现场…');
+        await save(encodeScene(scene()));
+        if(pop.layer===layer)close();
+        note('现场已保存并验证');
+      })],
+      ['导入工件 JSON','save',guarded(()=>{
+        const file=el('input','',{type:'file',accept:'.json'});
+        file.onchange=guarded(async()=>{
+          const blob=file.files[0];if(!blob)return;
+          const {loadBenchFile}=await import('./transfer-view.js');
+          await loadBenchFile(blob,ctx,pair,languageMode);
+        });
+        file.click();
+      })],
+      ['恢复保存','load',restore(load,'已恢复现场')],
+      ['恢复副本','load',restore(backup,'已恢复上一份现场或迁移副本，请导出 JSON 备份')],
+      ['导出现场 JSON','export',guarded(()=>download('pearlite727-scene.json',encodeScene(scene())))],
+      ['导入现场 JSON','import',()=>pickFile('import',s=>done(()=>{world.restore(decodeScene(s));ctx.rebuild()},'已载入现场'))],
+      ['清除浏览器现场存档','delete',guarded(async()=>{
+        if(!confirm(pair('确认删除本浏览器的现场和副本？当前台面和研究项目保留。','Delete saved scenes and backups here? The open bench and research projects will remain.')))return;
+        await clearScenes();close();note('已清除浏览器现场存档');
+      })],
+      ['导入配方','recipe',()=>pickFile('recipe',s=>makeShape(null,decodeRecipe(s)))]
+    ]);
+    pop.show(options,'保存与载入',binding(),'save');
+    if(fromKeyboard)options.firstElementChild?.focus();
+  }
   function sceneMenu(sub=false) {
     const rows=[['物品栏 · B','inventory',ctx.openInventory],['取材','create',()=>makeShape()],['取物','retrieve',()=>selectItem('收起的物品',scene().items.filter(p=>p.stored),'retrieve',p=>act('retrieve',{id:p.id,position:ground}))],
       ['选择物品','inspect',()=>selectItem('台面上的物品',free(),'inspect',p=>objectMenu(p.id,p.id,true))],
       ['试样对照','notebook',()=>ctx.compare()],['自由实验','craft',experiments],['时间与力度','time',timeMenu],['撤销','undo',guarded(()=>done(()=>{world.undo();ctx.rebuild()},'已撤销'))],
-      ['保存与载入','save',()=>list('保存与载入',[
-        ['保存到浏览器','save',guarded(async()=>{
-          const layer=pop.layer;
-          note('正在保存现场…');
-          await save(encodeScene(scene()));
-          if(pop.layer===layer)close();
-          note('现场已保存并验证');
-        })],
-        ['恢复保存','load',restore(load,'已恢复现场')],
-        ['恢复副本','load',restore(backup,'已恢复上一份现场或迁移副本，请导出 JSON 备份')],
-        ['导出现场 JSON','export',guarded(()=>download('pearlite727-scene.json',encodeScene(scene())))],
-        ['导入现场 JSON','import',()=>pickFile('import',s=>done(()=>{world.restore(decodeScene(s));ctx.rebuild()},'已载入现场'))],
-        ['清除浏览器现场存档','delete',guarded(async()=>{
-          if(!confirm(pair('确认删除本浏览器的现场和副本？当前台面和研究项目保留。','Delete saved scenes and backups here? The open bench and research projects will remain.')))return;
-          await clearScenes();close();note('已清除浏览器现场存档');
-        })],
-        ['导入配方','recipe',()=>pickFile('recipe',s=>makeShape(null,decodeRecipe(s)))]],'save')],
+      ['保存与载入','save',()=>saveMenu()],
       ['全台视角','inspect',()=>done(()=>bench.focus(null))],['教程','guide',()=>guide('index',null)],['重新摆台','restart',()=>list('重新摆台',[['恢复初始三件材料','restart',()=>done(()=>{world.restore(freshScene());ctx.rebuild();bench.focus(null)},'已重新摆台，可撤销')]],'restart')]];
     if(world.future.length)rows.push(['重做','undo',guarded(()=>done(()=>{world.redo();ctx.rebuild()},'已重做'))]);
     rows.push(['工件履历与实验报告','dossier',()=>guide('dossier',null)]);
@@ -379,7 +408,7 @@ export function createMenus(ctx) {
     if(scene().held)rows.unshift(['放手','drop',()=>act('drop',{id:scene().held}),binding(scene().held)]);
     pop.show(choices(rows),sub?'台面':'',binding());
   }
-  return {ensure,open(hit,x,y,pos) {
+  return {ensure,saveMenu,open(hit,x,y,pos) {
     ground=pos.map(v=>Math.min(50,Math.max(-50,v)));pop.start(x,y);
     if(!hit)sceneMenu();
     else if(ensure(binding(hit.id,hit.part,hit.feature)))objectMenu(hit.id,hit.part||hit.id,false,hit.feature);

@@ -1,4 +1,5 @@
 import {entryURL} from './revision.js';
+import {workspaces} from './workspaces.js';
 import {label,pair,mode as locale} from './i18n.js';
 
 const modeKey='pearlite727.learning';
@@ -28,6 +29,7 @@ export function installLearning(open) {
   make.rel='noopener';
   make.target='_blank';
   nav.append(select,launch,make,tip,lab);
+  const refreshSpaces=workspaces(nav,'bench',source=>visit('index',source));
   const resume=document.createElement('button');
   resume.id='resume-guide';
   resume.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 3H19V21L12 16 5 21Z"/><path d="M9 8H15"/></svg>';
@@ -55,6 +57,7 @@ export function installLearning(open) {
   compact.addEventListener('change',refresh);
   function refresh() {
     document.documentElement.dataset.learning=mode;
+    refreshSpaces(locale);
     make.href=entryURL('./techne.html',locale);
     make.textContent=pair('工坊','Make',true);
     lab.href=entryURL('./research.html',locale,'datasets');

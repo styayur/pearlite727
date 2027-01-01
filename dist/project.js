@@ -172,6 +172,7 @@ export async function pack(original,{raw=false,metadata=false,annotations=false,
     p.title='Empiria';p.notes='';p.references='';p.parent=null;
     for(const [n,s] of p.specimens.entries()){
       s.code='S'+String(n+1).padStart(2,'0');
+      delete s.engineering;
       s.status=s.treatment=s.tags='';
       for(const e of s.experiments)e.title='';
     }
@@ -240,7 +241,7 @@ export async function pack(original,{raw=false,metadata=false,annotations=false,
 
 async function validateState(key,state,m){
   if(key==='personal'){
-    check(m.raw&&Array.isArray(state.raw)&&[legacy,'0.16.1',software].includes(state.software));
+    check(m.raw&&Array.isArray(state.raw)&&[legacy,'0.16.1','0.17.0',software].includes(state.software));
     const {endpoint}=await import('./personal-view.js');
     await verifyObservations(state);endpoint(state);
   }
@@ -298,7 +299,7 @@ export async function unpack(blob,{signal,progress=()=>{}}={}){
   }
   const m=parse('manifest.json'),old=m.format==='empiria-zip/1';
   check(old?m.software===legacy&&m.schema==='pearlite-project/1':
-    m.format==='empiria-zip/2'&&['0.16.1',software].includes(m.software)&&m.schema===schema);
+    m.format==='empiria-zip/2'&&['0.16.1','0.17.0',software].includes(m.software)&&m.schema===schema);
   check(m.dataset==='episteme-data-1'&&Array.isArray(m.omissions)&&m.records&&
     typeof m.records==='object'&&!Array.isArray(m.records)&&[m.raw,m.metadata,m.annotations].every(b=>typeof b==='boolean'));
   const versions=parse('models/versions.json');
@@ -311,9 +312,10 @@ export async function unpack(blob,{signal,progress=()=>{}}={}){
     p.updated=m.updated;
   }else{
     check(Array.isArray(m.specimens)&&m.specimens.length<=120);
-    p.specimens=m.specimens.map(({id,code,status,tags,treatment,parent,active,experiments})=>{
+    p.specimens=m.specimens.map(({id,code,status,tags,treatment,parent,active,experiments,engineering})=>{
       check(Array.isArray(experiments)&&experiments.length<=120);
-      return {id,code,status,tags,treatment,parent,active,
+      check(engineering===undefined||m.metadata&&m.software===software);
+      return {id,code,status,tags,treatment,parent,active,...(engineering===undefined?{}:{engineering}),
         experiments:experiments.map(({id,key,parent,title,record})=>({id,key,parent,title,record}))};
     });
   }
