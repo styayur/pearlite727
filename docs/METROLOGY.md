@@ -1,6 +1,6 @@
 # Technē · 虚拟计量室
 
-进入[制造工坊计量页](../dist/techne.html#measure)。上方切换的是工件身份。外径、孔径和台阶取当前实体 `part.actual`，默认公称值取 `part.design`。两者都用 mm，参考温度为 20 °C。测量报告标记为模拟数据。设计页与计量页都能看图纸，但改图不会替代实际加工。
+进入[制造工坊计量页](https://styayur.github.io/pearlite727/techne.html#measure)。上方切换的是工件身份。外径、孔径和台阶取当前实体 `part.actual`，默认公称值取 `part.design`。两者都用 mm，参考温度为 20 °C。测量报告标记为模拟数据。设计页与计量页都能看图纸，但改图不会替代实际加工。
 
 ## 一次可复现实验
 

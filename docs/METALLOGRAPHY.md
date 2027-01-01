@@ -1,6 +1,6 @@
 # 数字金相实验室
 
-从[金相工作台](../dist/research.html#metal)打开照片、拖放或粘贴。在没有照片时选「用几何图练习」。画面使用解码后的原图坐标，左上边缘为 (0, 0)，第一像素中心为 (0.5, 0.5)。放大、平移、顺时针旋转和并排查看不改变坐标。右侧对照图选「当前原图」时同步移动，选另一视场时独立适应窗口。
+从[金相工作台](https://styayur.github.io/pearlite727/research.html#metal)打开照片、拖放或粘贴。在没有照片时选「用几何图练习」。画面使用解码后的原图坐标，左上边缘为 (0, 0)，第一像素中心为 (0.5, 0.5)。放大、平移、顺时针旋转和并排查看不改变坐标。右侧对照图选「当前原图」时同步移动，选另一视场时独立适应窗口。
 
 ## 一次可核对的量取
 
@@ -43,7 +43,7 @@ PNG、JPEG 和静态 WebP 使用浏览器本机解码器。TIFF 自行读取单�
     python tests/metal_reference.py artifacts/geometry.json
     python tests/metal_browser.py http://127.0.0.1:8751 artifacts/metal chrome msedge firefox webkit
 
-最后两项另需 Pillow，浏览器脚本还需 Playwright。给这两项追加 `--source DIRECTORY` 可从本地受权目录读取以下文件。原始图片与标签不随包分发。参考计算与操作核对支持 L2 几何计算和像素统计，不能据此声称具有材料相识别准确率。
+前两条命令中的文件名要换成实际导出的项目包或报告。最后两项另需 Pillow，浏览器脚本还需 Playwright。浏览器测试前，在源码根目录另开终端运行 `python -m http.server 8751 --bind 127.0.0.1 --directory dist`，测试结束后按 Ctrl+C 停止服务。给这两项追加 `--source DIRECTORY` 可从本地受权目录读取以下文件。原始图片与标签不随包分发。参考计算与操作核对支持 L2 几何计算和像素统计，不能据此声称具有材料相识别准确率。
 
 | 资料 | 核对范围 |
 | --- | --- |

@@ -48,7 +48,7 @@ python tests/reliability_reference.py
 python tests/reliability_browser.py http://127.0.0.1:8751 artifacts/Empiria-v0.16.0/marine-validation chrome msedge firefox webkit
 ```
 
-桌面浏览器可通过环境变量 `MARINE_CHROME`、`MARINE_MSEDGE`、`MARINE_FIREFOX`、`MARINE_WEBKIT` 指定可执行文件。脚本假设 dist 由本机 HTTP 服务提供。独立数值对比检查解析式和迁移误差，不能替代实船试验。
+桌面浏览器可通过环境变量 `MARINE_CHROME`、`MARINE_MSEDGE`、`MARINE_FIREFOX`、`MARINE_WEBKIT` 指定可执行文件。浏览器测试前，在源码根目录另开终端运行 `python -m http.server 8751 --bind 127.0.0.1 --directory dist`，测试结束后按 Ctrl+C 停止服务。独立数值对比检查解析式和迁移误差，不能替代实船试验。
 
 ## 在原轮机专题用证据修正一次判断
 
