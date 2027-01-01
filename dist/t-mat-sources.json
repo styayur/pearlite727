@@ -1,0 +1,257 @@
+[
+  {
+    "id": "mat-materials",
+    "title": "Thermodynamics and Kinetics of Materials",
+    "author": "Samuel Allen and Thomas Eagar",
+    "year": 2006,
+    "edition": "MIT 3.205 Fall",
+    "scope": [
+      "自由能、形核、扩散",
+      "Free energy, nucleation and diffusion"
+    ],
+    "url": "https://ocw.mit.edu/courses/3-205-thermodynamics-and-kinetics-of-materials-fall-2006/",
+    "license": "MIT OCW · CC BY-NC-SA unless excepted · link only",
+    "checked": "2027-01-01"
+  },
+  {
+    "id": "mat-mat",
+    "title": "Introduction to Solid State Chemistry",
+    "author": "Donald Sadoway",
+    "year": 2010,
+    "edition": "MIT 3.091SC Fall",
+    "scope": [
+      "晶体缺陷与材料性质",
+      "Defects and materials properties"
+    ],
+    "url": "https://ocw.mit.edu/courses/3-091sc-introduction-to-solid-state-chemistry-fall-2010/",
+    "license": "MIT OCW · CC BY-NC-SA unless excepted · link only",
+    "checked": "2027-01-01"
+  },
+  {
+    "id": "mat-mech",
+    "title": "Mechanics of Materials",
+    "author": "David Roylance",
+    "year": 1999,
+    "edition": "MIT 3.11 Fall",
+    "scope": [
+      "弹性、缺口与断裂",
+      "Elasticity, notches and fracture"
+    ],
+    "url": "https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/",
+    "license": "MIT OCW · CC BY-NC-SA unless excepted · link only",
+    "checked": "2027-01-01"
+  },
+  {
+    "id": "mat-fatigueref",
+    "title": "Mechanics of Materials, 6.5 Fatigue",
+    "author": "David Roylance",
+    "year": "n.d.",
+    "edition": "Engineering LibreTexts 6.5",
+    "scope": [
+      "疲劳寿命、裂纹扩展",
+      "Fatigue life and crack propagation"
+    ],
+    "url": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Mechanics_of_Materials_(Roylance)/06%3A_Yield_and_Fracture/6.05%3A_Fatigue",
+    "license": "CC BY-NC-SA 4.0 · link only",
+    "checked": "2027-01-01"
+  },
+  {
+    "id": "mat-fnd",
+    "title": "Marine Power and Propulsion",
+    "author": "David Burke and Michael Triantafyllou",
+    "year": 2006,
+    "edition": "MIT 2.611 Fall",
+    "scope": [
+      "动力、推进与辅助系统",
+      "Power, propulsion and auxiliaries"
+    ],
+    "url": "https://ocw.mit.edu/courses/2-611-marine-power-and-propulsion-fall-2006/",
+    "license": "MIT OCW · CC BY-NC-SA unless excepted · link only",
+    "checked": "2027-01-01"
+  },
+  {
+    "id": "mat-fluids",
+    "title": "Advanced Fluid Mechanics",
+    "author": "Gareth McKinley",
+    "year": 2013,
+    "edition": "MIT 2.25 Fall",
+    "scope": [
+      "黏性、量纲分析",
+      "Viscous flow and dimensional analysis"
+    ],
+    "url": "https://ocw.mit.edu/courses/2-25-advanced-fluid-mechanics-fall-2013/",
+    "license": "MIT OCW · CC BY-NC-SA unless excepted · link only",
+    "checked": "2027-01-01"
+  },
+  {
+    "id": "mat-galvanic",
+    "title": "Kinetics of Aqueous Corrosion",
+    "author": "University of Cambridge, DoITPoMS",
+    "year": "n.d.",
+    "edition": "Teaching and Learning Package",
+    "scope": [
+      "阳极、阴极与极化",
+      "Anodes, cathodes and polarisation"
+    ],
+    "url": "https://www.doitpoms.ac.uk/tlplib/aqueous_corrosion/index.php",
+    "license": "CC BY-NC-SA 4.0 · link only",
+    "checked": "2027-01-01"
+  },
+  {
+    "id": "mat-chem",
+    "title": "Chemistry 2e, 17.6 Corrosion",
+    "author": "Paul Flowers et al.",
+    "year": 2019,
+    "edition": "OpenStax 2e",
+    "scope": [
+      "氧化还原与牺牲阳极",
+      "Redox reactions and sacrificial anodes"
+    ],
+    "url": "https://openstax.org/books/chemistry-2e/pages/17-6-corrosion",
+    "license": "OpenStax · link only",
+    "checked": "2027-01-01"
+  },
+  {
+    "id": "mat-joint",
+    "title": "Defects – hydrogen cracks in steels – identification",
+    "author": "TWI",
+    "year": "n.d.",
+    "edition": "Job Knowledge 45",
+    "scope": [
+      "裂纹位置、致裂条件",
+      "Crack sites and contributing factors"
+    ],
+    "url": "https://www.twi-global.com/technical-knowledge/job-knowledge/defects-hydrogen-cracks-in-steels-identification-045",
+    "license": "Link only · publisher rights",
+    "checked": "2027-01-01"
+  },
+  {
+    "id": "mat-asnt",
+    "title": "What is NDT?",
+    "author": "ASNT",
+    "year": "n.d.",
+    "edition": "Methods overview",
+    "scope": [
+      "无损检测方法选择",
+      "Selecting NDT methods"
+    ],
+    "url": "https://www.asnt.org/what-is-nondestructive-testing",
+    "license": "Link only · publisher rights",
+    "checked": "2027-01-01"
+  },
+  {
+    "id": "mat-jigs",
+    "title": "Locating & Clamping Principles for Jig & Fixture Design",
+    "author": "Carr Lane Manufacturing",
+    "year": "n.d.",
+    "edition": "Fixture design principles",
+    "scope": [
+      "六点定位与夹紧",
+      "Six-point location and clamping"
+    ],
+    "url": "https://www.carrlane.com/engineering-resources/fixture-design-principles/locating-clamping-principles",
+    "license": "Link only · publisher rights",
+    "checked": "2027-01-01"
+  },
+  {
+    "id": "mat-gcode",
+    "title": "G-Codes",
+    "author": "LinuxCNC project",
+    "year": "n.d.",
+    "edition": "stable · coordinate systems",
+    "scope": [
+      "坐标系、绝对与增量",
+      "Coordinate frames, absolute and incremental modes"
+    ],
+    "url": "https://linuxcnc.org/docs/stable/html/gcode/g-code.html",
+    "license": "Link only · publisher rights",
+    "checked": "2027-01-01"
+  },
+  {
+    "id": "mat-cal",
+    "title": "How can I tell if a model fits my data?",
+    "author": "NIST/SEMATECH",
+    "year": "n.d.",
+    "edition": "e-Handbook `4.4.4",
+    "scope": [
+      "残差、模型适用性",
+      "Residuals and adequacy of fit"
+    ],
+    "url": "https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd44.htm",
+    "license": "Link only · publisher rights",
+    "checked": "2027-01-01"
+  },
+  {
+    "id": "mat-pms",
+    "title": "Technical Rules and Guidance",
+    "author": "ClassNK",
+    "year": "n.d.",
+    "edition": "public index",
+    "scope": [
+      "规则检索，未转录任何验收值",
+      "Rule lookup only. No acceptance limits reproduced."
+    ],
+    "url": "https://www.classnk.or.jp/hp/en/rules/",
+    "license": "Link only · publisher rights",
+    "checked": "2027-01-01"
+  },
+  {
+    "id": "mat-3752",
+    "title": "Potsdam Propeller Test Case. Open Water Tests with the Model Propeller VP1304",
+    "author": "U. H. Barkmann, SVA Potsdam",
+    "year": 2011,
+    "edition": "Report 3752 · pp. 2.7, 2.11",
+    "scope": [
+      "模型桨敞水试验，空转转矩与间隙力修正",
+      "Model propeller tests, idle torque and gap force corrections"
+    ],
+    "url": "https://www.sva-potsdam.de/wp-content/uploads/2016/04/SVA_report_3752.pdf",
+    "license": "SVA Potsdam · free use with source credit · numerical observations only",
+    "checked": "2027-01-01"
+  },
+  {
+    "id": "mat-p92paper",
+    "title": "Experimental data from service-like creep-fatigue experiments on grade P92 steel",
+    "author": "N. Sonntag et al.",
+    "year": 2023,
+    "edition": "Data in Brief 49, 109333",
+    "scope": [
+      "620 °C、保载路径。未取曲线",
+      "620 °C dwell protocols, no curves imported"
+    ],
+    "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10319173/fullTextXML",
+    "license": "Europe PMC · metadata only",
+    "checked": "2027-01-01",
+    "doi": "10.1016/j.dib.2023.109333"
+  },
+  {
+    "id": "mat-nabdoi",
+    "title": "XPS, friction coefficient and wear volume data for nab alloy sliding against a steel ball",
+    "author": "Zhang po",
+    "year": 2026,
+    "edition": "Figshare v1",
+    "scope": [
+      "干滑动，不能移植至海水油膜",
+      "Dry sliding only, no transfer to flooded bearings"
+    ],
+    "url": "https://api.datacite.org/dois/10.6084/m9.figshare.33521866.v1",
+    "license": "DataCite CC BY 4.0, provider API license blank · no raw files distributed",
+    "checked": "2027-01-01",
+    "doi": "10.6084/m9.figshare.33521866.v1"
+  },
+  {
+    "id": "mat-s460",
+    "title": "Change of Fatigue Properties of Steel-S460NL Damaged by Various Levels of Corrosion",
+    "author": "Stanislav Seitl et al.",
+    "year": 2025,
+    "doi": "10.5281/zenodo.15862656",
+    "edition": "S460 worksheet",
+    "url": "https://doi.org/10.5281/zenodo.15862656",
+    "scope": [
+      "腐蚀前后应力幅和循环数",
+      "Stress amplitude and cycles before and after corrosion"
+    ],
+    "license": "CC BY 4.0 · selected and regrouped",
+    "checked": "2026-12-30"
+  }
+]
