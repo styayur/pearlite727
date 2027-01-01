@@ -133,7 +133,7 @@ function enginePlate(root,ctx,p,field,move){
 export function engine(host,ctx){
   const {t,state}=ctx,x=saved(state,'inputs',engineDefaults),{view,controls,lower}=layout(host);
   const form=panel(controls,ctx,x);
-  form.add('engine',t('构型','Type'),[['trunk',t('四冲程筒形活塞','Four-stroke trunk piston')],['crosshead',t('二冲程低速十字头','Low-speed two-stroke crosshead')]]);
+  form.add('engine',t('构型','Type'),[['trunk',t('四冲程','4-stroke')],['crosshead',t('二冲程','2-stroke')]]);
   form.add('radius',t('曲柄半径','Crank r')+' · mm',1,1500);
   form.add('rod',t('连杆长','Rod l')+' · mm',2,10000);
   form.add('angle',t('曲柄角','Angle')+' · °',0,720);
@@ -144,6 +144,7 @@ export function engine(host,ctx){
   const row=el(controls,'div',null,'sea-row');
   for(const [v,name] of [[0,t('曲柄销','Crankpin')],[.5,t('中点','Midpoint')],[1,t('滑块销','Slider pin')]])
     btn(row,'marine-probe-'+v,name,()=>{play.stop();form.attempt(()=>compute({...x,point:v}))});
+  const engineName=el(controls,'strong');controls.prepend(engineName);
   const scope=t('恒速刚体连杆，向下为正。行程和连杆几何等比绘制。剖面壁厚、缸径和配气相位为结构示意。','Rigid links at constant speed, positive down. Stroke and links share one scale. Walls, bore and valve timing are illustrative.');
   el(controls,'p',scope);
   btn(controls,'marine-reset',t('恢复示例尺寸','Restore example dimensions'),()=>{play.stop();form.attempt(()=>compute(engineDefaults))});
@@ -191,6 +192,7 @@ export function engine(host,ctx){
     if(key==='angle'&&Object.keys(p).every(k=>k==='angle'||p[k]===x[k])){play.draw(p.angle);return}
     summary=motionSeries(p);
     Object.assign(x,p);left.replaceChildren();charts.replaceChildren();
+    engineName.textContent=p.engine==='crosshead'?t('低速十字头式柴油机','Low-speed crosshead diesel'):t('筒形活塞式柴油机','Trunk piston diesel');
     const move=a=>play.move((x.angle>360?360:0)+a);
     plate=enginePlate(left,ctx,x,summary.field,play.move);
     const graph=trace(charts,ctx,summary.field,move),exact=t('精确','Exact'),approx=t('近似','Approx.');
