@@ -190,7 +190,7 @@ export function snapshot(ctx,name,current,outputs,units,scope,level='L2',source=
   const inputs=structuredClone(current);
   ctx.record({title:name,inputs,outputs,units,level,scope,source});
 }
-export function results(ctx,root,title,x,y,rows,scope,level='L2',source=null,key='comparison'){
+export function results(ctx,root,title,x,y,rows,scope,level='L2',source=null,key='comparison',detail=null,split=rows.length){
   const {t}=ctx,before=ctx.state[key];
   const safe=before&&typeof before==='object'&&before.outputs&&typeof before.outputs==='object'&&typeof before.label==='string';
   const outputs=Object.fromEntries(rows.map(([id,,v])=>[id,v]));
@@ -199,7 +199,8 @@ export function results(ctx,root,title,x,y,rows,scope,level='L2',source=null,key
     const saved=ctx.state[key];
     const base=saved&&typeof saved==='object'?saved.outputs:null;
     root.replaceChildren();
-    metrics(root,rows,base);
+    metrics(root,rows.slice(0,split),base);
+    if(detail){detail.querySelector('dl')?.remove();metrics(detail,rows.slice(split),base)}
     const r=el(root,'div',null,'sea-row');
     const save=btn(r,'marine-compare',t('记下本次结果','Set comparison'),()=>{
       const [k,,v,u]=rows[0];

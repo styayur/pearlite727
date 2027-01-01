@@ -40,6 +40,7 @@ export function hydraulic(raw={}){
   const x=inputs(networkDefaults,raw,bounds);
   requireValue(['parallel','series'].includes(x.branch),'branch');
   requireValue(Number.isInteger(x.bends),'bends');
+  requireValue(!x.valve||x.valve>=.0001,'valve');
   const p={...water(x.temp),rho:x.rho,roughness:x.roughness};
   const D=x.diameter/1000,B=x.branchDiameter/1000;
   const speed=x.rpm/1450,nom=x.rated/1000;
