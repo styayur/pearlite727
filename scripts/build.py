@@ -57,6 +57,8 @@ Use the i button for controls, licensing and model limits. The Source link on Pa
 从 #guide/curriculum 选学习路线。#guide/thermodynamics 生成教学相图，#guide/marine 进入轮机案例。
 打开 research.html 选择真实数据、个人实验、数字金相、模型标定、数值实验或轮机研究。项目菜单导出 ZIP。
 Open research.html for local data, microscopy, numerical experiments and project backups.
+打开 thalassa.html 学习工程课程、导入工坊副本并复算轴系调查。
+Open thalassa.html for engineering courses, labs and project replay.
 打开 techne.html 从毛坯开始制造。工件库导入或导出工程 ZIP。模拟数据仅供教学。
 Open techne.html for the manufacturing workshop. Use Library for local project archives.
 See docs/COHESION.md for copying workpieces, resuming a specimen and comparing branches.
@@ -69,9 +71,9 @@ files = {p.relative_to(site).as_posix(): p.read_bytes()
          for p in sorted(site.rglob('*')) if p.is_file()}
 # Avoid repeat HTTP requests on each chapter hash change.
 inline_icon = b'data:image/svg+xml;base64,' + b64encode(files['icon.svg'].replace(b'\r\n', b'\n'))
-for page in ('research.html', 'techne.html'):
+for page in ('research.html', 'techne.html', 'thalassa.html'):
     files[page] = files[page].replace(b'./icon.svg', inline_icon)
-for page in ('index.html', 'guide.html', 'research.html', 'techne.html'):
+for page in ('index.html', 'guide.html', 'research.html', 'techne.html', 'thalassa.html'):
     if inline_icon not in files[page]:
         raise ValueError('Update inline copy of icon.svg in ' + page)
     expected = f'<meta name="application-version" content="v{version} · '
@@ -82,13 +84,18 @@ for page in ('index.html', 'guide.html', 'research.html', 'techne.html'):
 # A fresh entry point must not mix a previous Pages cache with new code.
 # Module workers do not inherit the page's import map. A distinct worker
 # module graph pins every import; the page keeps a single copy of each module.
-worker = 'tech-geometry-worker.js'
-worker_deps = ('tech-geometry.js', 'tech-geometry-drawing.js', 'tech-geometry-mesh.js')
-for original in (worker, *worker_deps):
-    body = files[original]
-    for dep in worker_deps:
-        body = body.replace(('./'+dep).encode(), ('./worker-'+dep+'?rev='+revision).encode())
-    files[original if original == worker else 'worker-'+original] = body
+workers = {
+    'tech-geometry-worker.js': ('tech-geometry.js', 'tech-geometry-drawing.js', 'tech-geometry-mesh.js'),
+    't-mech-worker.js': ('t-mech-linear.js', 't-mech-beam.js', 't-mech-fields.js', 't-mech-solve.js')
+}
+for worker, worker_deps in workers.items():
+    if worker not in files:
+        continue
+    for original in (worker, *worker_deps):
+        body = files[original]
+        for dep in worker_deps:
+            body = body.replace(('./'+dep).encode(), ('./worker-'+dep+'?rev='+revision).encode())
+        files[original if original == worker else 'worker-'+original] = body
 imports = {}
 for path in sorted(files):
     if path.endswith(('.js', '.mjs', '.json')):
@@ -115,7 +122,7 @@ for path in sorted(files):
     if links:
         scopes[imports['./' + path + '?retry']] = links
 mapping = json.dumps({'imports': imports, 'scopes': scopes}, separators=(',', ':')).encode()
-for page in ('index.html', 'guide.html', 'research.html', 'techne.html'):
+for page in ('index.html', 'guide.html', 'research.html', 'techne.html', 'thalassa.html'):
     marker = b'<script type="module"'
     if files[page].count(marker) != 1:
         raise ValueError('Missing or duplicated module entry')
@@ -126,6 +133,8 @@ files['research.html'] = files['research.html'].replace(
     b'src="./research.js"', b'src="./research.js?rev=' + revision.encode() + b'"')
 files['techne.html'] = files['techne.html'].replace(
     b'src="./techne.js"', b'src="./techne.js?rev=' + revision.encode() + b'"')
+files['thalassa.html'] = files['thalassa.html'].replace(
+    b'src="./thalassa.js"', b'src="./thalassa.js?rev=' + revision.encode() + b'"')
 files['research.js'] = files['research.js'].replace(b'https://github.com/styayur/pearlite727/tree/main',
     b'https://github.com/styayur/pearlite727/tree/' + revision.encode())
 for item in ('LICENSE', 'LICENSES/MIT.txt', 'LICENSING.md', 'licensing.json'):

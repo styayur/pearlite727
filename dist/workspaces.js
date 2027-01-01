@@ -7,6 +7,7 @@ const pages={
   bench:['材料台面','Sandbox','./',''],
   workshop:['制造工坊','Technē','./techne.html',''],
   research:['研究实验室','Research','./research.html','datasets'],
+  thalassa:['轮机与工程','Thalassa','./thalassa.html','courses'],
   book:['材料手册','Handbook','./guide.html','guide/index']
 };
 

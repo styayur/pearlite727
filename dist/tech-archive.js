@@ -4,7 +4,7 @@ import {bytes,text,digest,zip,openZip} from './archive.js';
 import {plan} from './tech-missions.js';
 import {validateProject,model,schema,maxBytes,fork,summary,equivalent} from './tech-project.js';
 
-const format='techne-zip/2',fileMax=48*1024**2,software='0.17.1';
+const format='techne-zip/2',fileMax=48*1024**2,software='0.18.0';
 const check=(ok,reason=['工程包损坏或版本不兼容','Invalid project archive'].join(' · '))=>{if(!ok)throw Error(reason)};
 export function report(p,items=p.parts,version=software){
   const selected=new Set(items.map(a=>a.id));
@@ -70,7 +70,7 @@ export async function unpackProject(blob,{signal,progress=()=>{}}={}){
   signal?.throwIfAborted();
   const m=data['manifest.json'],p=validateProject(data['project.json']);
   const legacy=m.format==='techne-zip/1'&&m.software==='0.17.0'&&p.studies.every(s=>s.link===undefined);
-  check((legacy||m.format===format&&m.software===software)&&m.schema===schema&&m.model===model&&m.id===p.id&&m.revision===p.sequence);
+  check((legacy||m.format===format&&['0.17.1',software].includes(m.software))&&m.schema===schema&&m.model===model&&m.id===p.id&&m.revision===p.sequence);
   check(equivalent(report(p,p.parts,m.software),data['report.json']));
   for(const run of p.missions){
     const recipe=plan(run.index,run.config,run.fault);

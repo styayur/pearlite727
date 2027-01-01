@@ -3,6 +3,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -94,7 +95,9 @@ def verify(directory, commit, live, version):
             print(f'Pages matched {len(payload)+1} distinct paths and two unversioned entry requests')
             return
     # Only run the source package after checking it against the local release commit.
-    tracked = subprocess.check_output(['git', 'archive', '--format=zip', commit])
+    # ZIP timestamps in git archive are local to the packaging process.
+    zone = 'Asia/Shanghai' if version == '0.17.0' else 'UTC'
+    tracked = subprocess.check_output(['git', 'archive', '--format=zip', commit], env={**os.environ, 'TZ': zone})
     if sha256(tracked).hexdigest() != assets[source]:
         raise ValueError('Source archive differs from the selected Git commit')
     with tempfile.TemporaryDirectory() as tmp:

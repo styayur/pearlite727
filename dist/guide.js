@@ -306,6 +306,13 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
     const group=node(doc,'div',topic.group,'pg-group');
     group.dataset.number=String(order.indexOf(topic)+1).padStart(2,'0');
     article.append(group, title, node(doc, 'p', intro || topic.intro, 'pg-intro'));
+    const labs={marine:'shaft',validation:'evidence',continuity:'fits',grains:'materials',curriculum:'courses',index:'courses',thermodynamics:'read/mat-gibbs'};
+    if(Object.hasOwn(labs,active)){
+      const a=node(doc,'a',pair('工程课程与实验','Engineering courses and labs',true));
+      a.href=entryURL('./thalassa.html',mode,labs[active]);
+      a.target='_blank';a.rel='noopener';a.dataset.localized='';
+      group.append(' · ',a);
+    }
     const research={validation:'calibration',marine:'reliability',thermodynamics:'fields',diffusion:'fields',grains:'metal',praxis:'personal',curriculum:'datasets'};
     if(Object.hasOwn(research,active)){
       const a=node(doc,'a',pair('进入研究实验室','Open research lab',true));
