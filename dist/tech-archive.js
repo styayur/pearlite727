@@ -7,6 +7,14 @@ import {validateProject,model,schema,maxBytes,fork,summary,equivalent} from './t
 const format='techne-zip/2',fileMax=48*1024**2,software='0.17.1';
 const check=(ok,reason=['工程包损坏或版本不兼容','Invalid project archive'].join(' · '))=>{if(!ok)throw Error(reason)};
 export function report(p,items=p.parts,version=software){
+  const selected=new Set(items.map(a=>a.id));
+  const history=({state,...step})=>{
+    if(step.action==='assemble'&&!selected.has(step.op.mateId)){
+      const {mateId,...op}=step.op;
+      return {...step,op};
+    }
+    return step;
+  };
   return {software:version,...(version==='0.17.0'?{}:{index:projectIndex(p,items)}),model,project:p.id,name:p.name,generated:p.updated,units:{length:'mm',mass:'g',angle:'°',density:'g/cm³',temperature:'°C',areaMoments:'mm⁴'},
     sources:{stock:'user / sandbox copy',geometry:'analytical or discretised',measurements:'simulation',
       defects:'teaching estimate',micrographs:'simulation',experimental:'see study provenance'},
@@ -14,10 +22,10 @@ export function report(p,items=p.parts,version=software){
     parts:items.map(a=>({...summary(a),material:a.material,actual:a.actual,design:a.design,areaMoments:areaMoments(a.actual),
       source:a.source,parent:a.parent,structure:a.structure,surface:a.surface,defects:a.defects,
       thermal:a.thermal,seed:a.seed,measurements:a.measurements,service:a.service,
-      history:a.history.map(({state,...step})=>step)})),
-    assemblies:p.assemblies.filter(a=>items.some(i=>i.id===a.partId||i.id===a.mateId)),
+      history:a.history.map(history)})),
+    assemblies:p.assemblies.filter(a=>selected.has(a.partId)&&selected.has(a.mateId)),
     studies:p.studies.filter(s=>items.some(i=>i.id===s.partId)).map(({archive,...s})=>s),
-    missions:p.missions.filter(m=>items.some(i=>m.ids.includes(i.id)))};
+    missions:p.missions.filter(m=>m.ids.every(id=>selected.has(id)))};
 }
 const paths=['manifest.json','project.json','report.json','README.txt','reference.py','reference.ipynb'];
 export async function packProject(project,{signal,progress=()=>{}}={}){

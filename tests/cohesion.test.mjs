@@ -1,3 +1,4 @@
+import {missionCommand} from '../dist/tech-missions.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {freshProject,activePart,apply,engineering,validateProject,fork} from '../dist/tech-project.js';
@@ -90,4 +91,17 @@ test('older study kept along a fork chain, unrelated parent and cycles rejected'
   assert.throws(()=>validateProject(bad));
   second.ancestors.unshift(second.id);
   assert.throws(()=>validateProject(second));
+});
+
+test('single-workpiece JSON omits peer keys, joint and multi-part task contents',()=>{
+  const w=engineering(undefined,missionCommand);
+  w.run('mission',{index:0,fault:false,start:true,finish:true});
+  const p=w.scene,a=p.parts.find(v=>v.id===p.assemblies[0].partId);
+  const subset=report(p,[a]),full=report(p);
+  assert.equal(full.assemblies.length,1);
+  assert.equal(full.missions.length,1);
+  assert.equal(subset.assemblies.length,0);
+  assert.equal(subset.missions.length,0);
+  assert.equal(JSON.stringify(subset).includes(p.assemblies[0].mateId),false);
+  assert.equal(full.parts.find(v=>v.id===a.id).history.find(h=>h.action==='assemble').op.mateId,p.assemblies[0].mateId);
 });
