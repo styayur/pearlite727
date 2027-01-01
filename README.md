@@ -31,10 +31,10 @@
 
 ## 本地运行
 
-解压网页包，在含 index.html 的目录运行以下命令，再打开 [本地台面](http://127.0.0.1:8000/)。所有交互资源均在包内。外部文献需要联网。源码版在命令末尾加 --directory dist。
+在 [v0.17.1 发行页](https://github.com/styayur/pearlite727/releases/tag/v0.17.1)下载 `pearlite727-v0.17.1-web.zip`，完整解压。在含 `index.html` 的目录用 Python 3 运行以下命令，再打开[本地台面](http://127.0.0.1:8000/)。阅读期间保持终端开启，结束后按 Ctrl+C。交互资源随包提供，外部文献需要联网。从源码根目录启动时，在命令末尾加 `--directory dist`。
 
     python -m http.server 8000 --bind 127.0.0.1
 
-开发使用 Python 3 与 Node.js 22.12 或更新版本。运行 node --test tests/*.test.mjs 和 python scripts/build.py。输出位于 release/v0.17.1/。发布与验证见[贡献说明](CONTRIBUTING.md)。
+开发使用 Python 3 与 Node.js 22.12 或更新版本。运行 `node --test tests/*.test.mjs` 和 `python scripts/build.py`。输出位于 `release/v0.17.1/`。发布与验证见[贡献说明](CONTRIBUTING.md)。
 
 [版本记录](CHANGELOG.md) · [数据与来源](docs/DATA-POLICY.md) · [存档兼容](docs/SAVE-MIGRATION.md) · [验证](docs/VALIDATION.md) · [应用 AGPL-3.0-only](LICENSE) · [教材、数据与依赖许可](LICENSING.md)
