@@ -1,7 +1,7 @@
 // A command runs on Workshop's private copy. No UI or storage is touched until
 // every operation, including the last step of a route, has been accepted.
-import {Workshop} from './workshop.js';
-import {stockMass} from './contact.js';
+import {History as Workshop} from './history.js';
+import {benchSpec} from './geometry-transfer.js';
 import {presets} from './material-recipes.js';
 import {cylinder,diameter,properties,validateGeometry} from './tech-geometry.js';
 import {validateSketch} from './tech-sketch.js';
@@ -56,6 +56,12 @@ export function makePart({name='A01',design=stepped(),actual=cylinder(30,80),mat
   const p={id:uid(),name,revision:0,design:clone(design),actual:clone(actual),material:clone(mat),mass,stockMass:mass,
     chips:0,temperature:20,structure:{},surface:{},defects:[],thermal:[],strain:0,measurements:[],history:[],
     service:[],parent:null,seed,source:clone(source),...(sketch?{sketch:clone(sketch)}:{})};
+  if(source?.kind==='sandbox'&&source.thermal){
+    const thermal=source.thermal;
+    p.strain=thermal.coldWork??0;
+    p.structure.coldWork=p.strain;
+    if(['quenched','tempered'].includes(thermal.structure))p.structure.phase=thermal.structure;
+  }
   entry(p,'stock',{source:source?.kind??'user',mass});return p;
 }
 export function freshProject(name='727 · A'){
@@ -63,24 +69,25 @@ export function freshProject(name='727 · A'){
   return {schema,model,id:uid(),name,active:part.id,mode:'learn',parts:[part],assemblies:[],
     parent:null,created:time(),updated:time(),route:[],routes:[],studies:[],missions:[],reports:[],sequence:0};
 }
-export function fromBench(item){
-  check(item?.kind==='stock'&&item.recipe&&!item.parent&&!item.fixture&&item.thermal?.solidFraction===1&&
-    !item.thermal.process,['请选择已凝固的单独工件','Select solid stock at rest'].join(' · '));
-  const r=item.recipe,mat=material(r.id==='alloy'?'medium':r.id);
-  mat.density=r.density??mat.density;
-  if(finite(r.carbon))mat.composition={Fe:100-r.carbon,C:r.carbon};
-  const mass=stockMass(item),g=item.fabrication?.geometry;
-  let actual,method='equal-volume billet';
-  const len=Math.max(2,Math.min(320,item.size[0]*10));
-  if(g&&['stepped','shaft','gear','bearing','sleeve'].includes(g.kind)){
-    const bore=!!g.outer&&g.kind!=='shaft',start=g.kind==='stepped'?g.land:0;
-    const run={x0:start,x1:g.length,d0:bore?g.outer:g.d0,d1:bore?g.outer:g.d1,b0:bore?g.d0:0,b1:bore?g.d1:0};
-    actual={length:g.length,sections:start?[{x0:0,x1:start,d0:g.shoulder,d1:g.shoulder,b0:0,b1:0},run]:[run]};
-    method='continuity profile';
-  }else actual=cylinder(Math.sqrt(4000*mass/(Math.PI*mat.density*len)),len);
-  check(Math.abs(properties(actual).volume*mat.density/1000-mass)<1e-6*Math.max(mass,1),['质量不一致','Mass mismatch'].join(' · '));
-  return {name:String(item.name||item.id).slice(0,72),material:mat,design:actual,actual,
-    source:{kind:'sandbox',id:item.id,recipe:r,method,mass,thermal:item.thermal,history:item.fabrication?.steps??[],events:item.events??[]}};
+export function fromBench(item,options){
+  const spec=benchSpec(item,material,options);
+  if(spec.resume)validateTransferredPart(spec.resume);
+  return spec;
+}
+export function validateTransferredPart(part){
+  const project=freshProject();
+  project.active=part.id;project.parts=[part];validateProject(project);
+  return part;
+}
+function resumePart({resume,source}){
+  const p=clone(validateTransferredPart(resume));
+  const prior=p.id;
+  p.id=uid();p.parent={id:prior,index:p.history.length-1,revision:p.revision};
+  p.source={...clone(source),origin:clone(resume.source?.origin??resume.source)};
+  for(const h of p.history)if(h.state)h.state.id=p.id;
+  for(const m of p.measurements)m.partId=p.id;
+  entry(p,'branch',{parent:p.parent,source:'sandbox'});
+  return validateTransferredPart(p);
 }
 function checkSolid(x){
   validateMaterial(x.material);validateGeometry(x.design);validateGeometry(x.actual);
@@ -183,7 +190,7 @@ export function branchAt(part,index=part.history.length-1,name=part.name+' ↗')
 export function apply(p,action,op={}){
   const item=activePart(p);
   switch(action){
-    case 'create':return add(p,makePart(op));
+    case 'create':return add(p,op.resume?resumePart(op):makePart(op));
     case 'select':check(p.parts.some(t=>t.id===op.id));p.active=op.id;return activePart(p);
     case 'mode':p.mode=op.mode;break;
     case 'rename':p.name=op.name.trim();break;
