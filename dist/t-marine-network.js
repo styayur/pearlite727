@@ -99,7 +99,10 @@ export const propellerDefaults={diameter:1.25,rpm:360,speed:4,depth:3,temp:20,rh
 export function propeller(raw={}){
   const x=inputs(propellerDefaults,raw,{diameter:[.005,20],rpm:[0,50000],speed:[0,100],depth:[0,100],temp:[0,90],
     rho:[500,1800],kt:[.02,1],kq:[.005,.3],air:[20,150]});
-  const n=x.rpm/60,D=x.diameter,advance=n?x.speed/(n*D):null;
+  const n=x.rpm/60,D=x.diameter,ratio=n?x.speed/(n*D):null;
+  // Decimal inputs at J=1 can divide one ULP above the boundary.
+  const advance=Math.abs(ratio-1)<=4*Number.EPSILON?1:ratio;
+  requireValue(advance==null||Number.isFinite(advance),'advance');
   // Synthetic open-water coefficients. User may replace the bollard values.
   const coeff=J=>{
     const kt=x.kt*(1-.76*J-.17*J*J),kq=x.kq*(1-.48*J-.15*J*J);

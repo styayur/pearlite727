@@ -32,7 +32,7 @@ function journalDiagram(root,t,x,y){
   const mark=line(s,0,0,0,0,'#0b3028',1.4,'3 2'),dot=circle(s,0,0,4.2,'white','#0b3028',2);
   el(plate,'figcaption',t('间隙放大。外侧短线为压力，蓝箭头为油膜合力。','Gap enlarged. Outer ticks show pressure. The blue arrow is the film resultant.'));
   const read=el(plate,'div',null,'sea-cursor');
-  let i=y.field.findIndex(row=>row.pressure===y.pMax),j=x.axial/2;
+  let i=y.field.findIndex(row=>row.pressure===y.gridMax),j=x.axial/2;
   function show(k=i,m=j){
     const row=y.field[k],[X,Z]=polar(row.angle,R+8);
     attrs(mark,{x1:O,y1:Y,x2:X,y2:Z});attrs(dot,{cx:X,cy:Z});
@@ -114,7 +114,7 @@ export function mount(host,ctx){
     const graph=el(hero,'div');
     const curve=(k,label)=>({label,data:[...y.field,y.field[0]].map((p,i)=>[i*360/x.sectors,p[k]])});
     chart(graph,ctx,{name:'pressure',title:t('中截面表压','Mid-plane gauge pressure'),unit:'MPa',xLabel:'θ',xUnit:'°',
-      curves:[curve('pressure','p')],mark:y.field.findIndex(r=>r.pressure===y.pMax)*360/x.sectors,onpick:(_,k)=>select(k)});
+      curves:[curve('pressure','p')],mark:y.peak*180/pi,onpick:(_,k)=>select(k)});
     chart(graph,ctx,{name:'film',title:t('油膜厚度','Film thickness'),unit:'μm',xLabel:'θ',xUnit:'°',
       curves:[curve('film','h')],onpick:(_,k)=>select(k)});
     const warn=[];
@@ -127,6 +127,7 @@ export function mount(host,ctx){
     notice.textContent=warn.join(' ');
     results(ctx,values,title,x,y,[
       ['capacity',t('油膜承载','Film capacity'),y.capacity,'N'],['pMax',t('峰值表压','Peak pressure'),y.pMax,'MPa'],
+      ['peak',t('连续峰压角','Peak angle'),y.pMax?y.peak*180/pi:null,'°'],['gridMax',t('网格峰压','Grid maximum'),y.gridMax,'MPa'],
       ['hMin',t('最小膜厚','Minimum film'),y.hMin,'μm'],['ecc',t('偏心率','Eccentricity'),y.ecc,'',5],
       ['mu',t('工作黏度','Viscosity'),y.mu,'Pa·s',5],['friction',t('估计摩擦系数','Friction estimate'),y.friction,'',6],
       ['power',t('摩擦功率','Friction loss'),y.power,'W'],['rise',t('估算温升','Est. rise'),y.rise,'K'],

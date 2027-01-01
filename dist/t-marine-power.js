@@ -88,9 +88,22 @@ export function shaft(raw={}){
   // External radial force and alignment offsets do not become lumped masses.
   F[n-1]=-p.propMass*g;
   const natural=beam({x,EI,q,F,supports:supports.map(s=>({...s,y:0}))});
-  let denominator=0;
-  for(let i=0;i<n;i++)denominator+=weights[i]/g*natural.y[i]**2;
-  const critical=sqrt(2000*natural.energy/denominator)*30/pi;
+  // Beam strain energy alone misses bearing springs. For a gravity-only
+  // shape with zero seat offsets, total 2U equals gravity work. Five Gauss
+  // points integrate the squared quartic beam field exactly on each span.
+  let work=-p.propMass*g*natural.y.at(-1),inertia=p.propMass*natural.y.at(-1)**2;
+  const weights5=[.2369268850561891,.4786286704993665,.5688888888888889,.4786286704993665,.2369268850561891];
+  const roots=[-.906179845938664,-.5384693101056831,0,.5384693101056831,.906179845938664];
+  for(let i=0;i<n-1;i++){
+    const half=elems[i].dx/2;
+    for(let j=0;j<5;j++){
+      const y=beamAt(natural,i,half*(roots[j]+1),EI[i],q[i]).y;
+      const force=q[i]*half*weights5[j];
+      work+=force*y;inertia-=force*y*y/g;
+    }
+  }
+  requireValue(work>0&&inertia>0,'conditioning');
+  const critical=sqrt(1000*work/inertia)*30/pi;
   const omega=pi*p.rpm/30,T=p.torque*1000;
   const kt=1/(1000*compliance);
   const torsional=sqrt(kt*(1/p.driver+1/p.driven))/(2*pi);

@@ -65,7 +65,7 @@ export function bearing(raw={}){
   const {u,integral}=axialProfile(x.axial);
   const dry=x.mode==='dry',delta=2*pi/x.sectors;
   const C=dry?0:6*mu*omega*c*e*L**2;
-  let fx=0,fy=0,pMax=0;
+  let fx=0,fy=0,gridMax=0;
   const field=series(x.sectors,i=>{
     const a=i*delta,h=c*(1+e*cos(a));
     // Gauge pressure is clipped in the diverging half. This is not a
@@ -74,11 +74,16 @@ export function bearing(raw={}){
     const dF=-scale*integral*radius*delta*L*(i%2?4:2)/3;
     fx+=dF*cos(a);fy+=dF*sin(a);
     const pressure=scale*u[x.axial/2]*1e-6;
-    pMax=Math.max(pMax,pressure);
+    gridMax=Math.max(gridMax,pressure);
     return {angle:a,film:h*1e6,pressure};
   });
+  // Maximise sin θ / (1 + ε cos θ)³ between nodes. The physical root
+  // of 2ε cos² θ − cos θ − 3ε = 0 is written without cancellation.
+  const peakCos=-6*e/(1+sqrt(1+24*e*e));
+  const peak=C?Math.acos(peakCos):0;
+  const pMax=C?C*sin(peak)*u[x.axial/2]*1e-6/(c*(1+e*peakCos))**3:0;
   const capacity=hypot(fx,fy);
-  return {...operate(e,w),ecc:e,field,axial:u.map(v=>v/u[x.axial/2]),capacity,fx,fy,pMax,reference,
+  return {...operate(e,w),ecc:e,field,axial:u.map(v=>v/u[x.axial/2]),capacity,fx,fy,pMax,peak,gridMax,reference,
     residual:capacity-x.load,quadratureError:capacity-reference,limit,mu,U,length:L*1000,
     converged:x.mode==='balance'&&x.load<=limit,
     short:x.ratio<=.5,thin:x.clearance/x.diameter<=.01};

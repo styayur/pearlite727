@@ -152,13 +152,13 @@ export function mount(host,ctx){
     const data=series(121,i=>{const r=i/60;return [r*y.torsional*60/x.order,1/Math.hypot(1-r*r,2*r*x.damping)]});
     chart(extended,ctx,{name:'response',title:t('扭振放大倍数','Torsional amplification'),xLabel:'n',xUnit:'rpm',
       curves:[{label:'A',data}],mark:x.rpm<=data.at(-1)[0]?x.rpm:null});
-    el(notes,'p',scope+' '+t('L2 静力，L1 润滑损耗、振动及桨负载。','L2 statics. L1 losses, vibration estimates and propeller load.'));
+    el(notes,'p',scope+' '+t('L2 静力及理想振动，L1 润滑损耗和桨负载。','L2 statics and ideal modes. L1 losses and propeller load.'));
     explain(notes,t('平衡、弯曲和扭转','Equilibrium, bending and torsion'),
       'EI y⁗ = q · Rᵢ = kᵢ(δᵢ−yᵢ) · φ = Σ TL/(GJ) · P = Tω',
       fmt(y.intervals)+' '+t('个梁单元。截面以中点近似。','beam elements with midpoint sections.')+
       ' E '+fmt(y.E/1000)+' GPa · G '+fmt(y.G/1000)+' GPa · ΣF '+fmt(y.balance,6)+' N · ΣM '+fmt(y.momentResidual,5)+' N·mm','marine-shaft',t);
     explain(notes,t('临界转速和双转子','Critical speed and two rotors'),
-      'ω₁² ≈ 2U / Σ mᵢ yᵢ² · ωₜ² = kₜ(1/J₁+1/J₂) · ΔL = αLΔT',
+      'ω₁² ≈ 2U / [∫y² dm + mₚ yₚ²] · ωₜ² = kₜ(1/J₁+1/J₂) · ΔL = αLΔT',
       t('取纯重力挠曲线作试函数。扭振忽略轴身惯量。后轴承用该处热直径和弹簧反力，不迭代热平衡。阶次激励','Gravity-only shape. Torsional shaft inertia omitted. The aft film uses local hot diameter and reaction without thermal iteration. Excitation')+
       ' '+fmt(y.freq)+' Hz · A '+fmt(y.amplification)+' · α '+fmt(y.expansion*1e6)+' μm/(m·K)','marine-vibration',t);
   }

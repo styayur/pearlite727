@@ -163,7 +163,7 @@ export function panel(parent,ctx,x){
     return v;
   };
   controls.restore=()=>{
-    for(const [key,v] of fields){v.value=x[key];v.removeAttribute('aria-invalid')}
+    for(const [key,v] of fields){if(!v.disabled)v.value=x[key];v.removeAttribute('aria-invalid')}
     alert.textContent='';
   };
   controls.extra=title=>el(fold(parent,title),'div',null,'sea-fields');
@@ -268,7 +268,7 @@ export function chart(parent,ctx,{name,title,unit='',curves,xLabel='',xUnit='',d
   });
   const marker=line(s,0,16,0,177,'#ae5420',1.8,'4 3');
   const pos=v=>{
-    marker.setAttribute('visibility',Number.isFinite(v)?'visible':'hidden');
+    marker.setAttribute('visibility',Number.isFinite(v)&&v>=xmin&&v<=xmax?'visible':'hidden');
     if(Number.isFinite(v))attrs(marker,{x1:x(v),x2:x(v)});
   };
   pos(mark);

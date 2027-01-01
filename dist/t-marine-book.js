@@ -199,12 +199,12 @@ section(['相对扭转模态','Relative twist mode'],
 ['两惯量分别受大小相等、方向相反的弹簧力矩。将运动方程除以各自惯量再相减，得到相对角单自由度方程。谐波稳态幅值相对静态幅值为 A。','Equal opposite spring torques act on the inertias. Divide each equation by its inertia and subtract for the relative mode. A is the steady harmonic amplitude relative to static deflection.']),
 section(['弯曲临界转速','Bending critical speed'],
 ['不平衡离心力随轴转动。同步激励接近第一横向固有频率时可能放大挠度。实验用自重挠形试估第一阶，计算前令支座偏置为零。','Rotating imbalance can magnify deflection near the first lateral mode. The lab estimates that mode with a gravity trial shape and removes support offsets for this calculation.'],
-'ω₁² ≈ 2U / Σ(mᵢ yᵢ²) · n꜀ = 30ω₁/π',
-['U 含梁和支座应变能 J，mᵢ 为分配质量 kg，yᵢ 用 m。','U includes beam and spring energy in J, mᵢ lumped mass in kg and yᵢ in m.'],
+'ω₁² ≈ 2U / [∫y² dm + mₚ yₚ²] · n꜀ = 30ω₁/π',
+['U 含梁和支座应变能 J，mₚ 为末端桨质量 kg，yᵢ 用 m。','U includes beam and spring energy in J, mₚ propeller mass in kg and yᵢ in m.'],
 ['令同一试形的最大弹性势能与最大动能相等。形状整体放大时分子分母同倍平方增加，因此只需相对振型。','Equate peak strain and kinetic energies of a common shape. Scaling the shape squares both numerator and denominator, so only relative deflections matter.'])
 ],example(['360 rpm 的四阶激励与 57.64 Hz 扭转模态是否重合？','Does fourth order at 360 rpm coincide with a 57.64 Hz torsional mode?'],
 'fₑ = 4 × 360/60 = 24 Hz','r = 24 / 57.64 ≈ 0.416',['该阶次未重合。其他阶次需分别检查。','This order is distinct. Check other orders separately.']),
-['试形、质量集中和刚度均为近似，未包含陀螺效应、油膜动系数与船体模态。','Trial shape, mass lumping and stiffness are approximate. Gyroscopic effects, dynamic bearing coefficients and hull modes are omitted.'],
+['试形、分段刚度和桨端质量集中均为近似，未包含陀螺效应、油膜动系数与船体模态。','Trial shape, lumped propeller mass and stiffness are approximate. Gyroscopic effects, dynamic bearing coefficients and hull modes are omitted.'],
 ['高放大系数只表示对给定谐波敏感。没有谐波幅值，不能直接给出应力幅。','Large amplification means sensitivity. A stress amplitude also needs the excitation magnitude.'],
 'rotor design','shaft coupling',calc(900,'rpm',['四阶激励与 60 Hz 模态重合时是多少 rpm？','At what rpm does fourth order coincide with 60 Hz?'],['先求每秒转数。','Find revolutions per second first.'],'60 Hz / 4 × 60 = 900 rpm'));
 
@@ -379,7 +379,7 @@ rate('wear','bearing',1,['接触、摩擦、磨损与温升','Contact, friction,
 rate('shaft','shaft',2,['支反力、挠度、弯矩、扭转与自由热胀','Reactions, bending, twist and free expansion'],
   ['线弹性小挠度、三支座弹簧、分段圆轴','Linear small deflection, three spring supports and circular segments'],['均质各向同性轴','Homogeneous isotropic shaft'],ideal);
 rate('modes','shaft',2,['弯曲临界转速与扭振频率估算','Bending critical speed and torsional frequency estimates'],
-  ['自重试形、节点集中质量与双惯量扭振','Gravity trial shape, lumped mass and two-inertia torsion'],['无陀螺效应的理想轴','Ideal shaft without gyroscopic effects'],ideal);
+  ['自重试形、轴身分布质量与双惯量扭振','Gravity trial shape, distributed shaft mass and two-inertia torsion'],['无陀螺效应的理想轴','Ideal shaft without gyroscopic effects'],ideal);
 rate('motion','diesel',2,['曲柄滑块、四杆、凸轮运动','Slider crank, linkage and cam kinematics'],
   ['恒速、无间隙、平面刚体，凸轮接触保持','Uniform speed, rigid planar links, sustained cam contact'],['刚体','Rigid bodies'],ideal);
 rate('section','diesel',0,['结构剖面、配气与冷却路径','Structure, valve timing and cooling path'],
