@@ -1,7 +1,7 @@
 import {advance,createField,diagnostics,initial} from './fields-transport.js';
 import {equilibrium,slowCooled} from './science.js';
 import {grainSites} from './metallogenesis.js';
-import {diameter} from './tech-geometry.js';
+import {diameter,heights} from './tech-geometry.js';
 import {number,requireStep} from './tech-process-cut.js';
 
 export function initialStructure(part){
@@ -12,10 +12,11 @@ export function initialStructure(part){
     pearlite:family==='steel'?slowCooled(C).pearliteFraction??0:0,grainCount:62};
 }
 // Empiria's passive heat equation is solved on a representative square,
-/* not on a reconstructed continuum field. Each sample records three depths. */
+// not on a reconstructed continuum field. Each sample records three depths.
 export function coolingTrace(part,peak,cooling){
   const g=part.actual,x=g.length/2,n=16;
-  const width=g.block?g.block.height:diameter(g,x)-diameter(g,x,true);
+  const bore=diameter(g,x,true);
+  const width=g.block?g.block.height:(diameter(g,x)-bore)/(bore?2:1);
   const h={water:6500,oil:1500,air:80,furnace:15}[cooling];
   requireStep(Number.isFinite(h),'process-cooling');
   const state=createField('heat',{...initial.heat,n,h,shape:'uniform',high:peak+273.15,
@@ -55,60 +56,92 @@ export function heat(part,op){
   return {temperature:peak,cooling,trace,balance,span,phase:s.phase,equilibrium:eq?.regionId??null,
     austenite,beforeHardness:before,hardness:s.hardness,caseDepth:s.caseDepth};
 }
-export function sampleStructure(part,location=.5,depth=.1){
-  number(location,0,1);number(depth,0,1);
-  const g=part.actual,x=location*g.length,s={...initialStructure(part),...part.structure};
-  const D=diameter(g,x),b=diameter(g,x,true);
-  const distance=(D-b)*depth/(b?4:2);
-  const seam=s.weld;
-  const dx=seam?Math.abs(x-seam.seam):Infinity;
-  const haz=!!seam&&dx<=seam.haz;
-  const last=part.thermal.at(-1);
-  const trace=last?.trace;
-  const recent=trace?.at(-1),k=depth<.25?1:depth<.7?2:3;
-  const local=s.local&&x>=s.local.x0&&x<=s.local.x1;
-  const cold=local?Math.exp(-(s.local.inner?(D-b)/2-distance:distance)/.4)*(s.local?.strain??0):0;
-  const removed=(s.caseCuts??[]).reduce((sum,z)=>sum+(x>=z.x0&&x<=z.x1?z.bite:0),0);
-  const caseDepth=Math.max(0,s.caseDepth-removed);
-  const core=s.caseDepth>0&&(caseDepth===0||distance>caseDepth);
-  const phase=core?initialStructure(part).phase:s.phase;
-  const localPeak=haz?20+(seam.temperature-20)*Math.exp(-((dx/seam.haz)**2)-depth):null;
-  let phaseHardness=core?1:s.hardness;
-  if(!core&&phase==='quenched'&&!s.caseDepth&&recent){
-    const dT=recent[k]-recent[1],delta=Math.max(1,trace[0][1]-recent[1]);
-    phaseHardness=1+(phaseHardness-1)*(1-Math.max(0,dT)/delta);
+// The axial section is the outer half of a solid bar or the full tube wall.
+// A plate is sliced at transverse coordinate Y=0, including the weld bead.
+export function column(g,location){
+  const x=number(location,0,1)*g.length;
+  if(g.block){
+    const bounds=heights(g,x,0);
+    return bounds?{x,top:bounds[1],bottom:bounds[0],thickness:bounds[1]-bounds[0],through:true}:null;
   }
-  return {...s,caseDepth,location,x,depth,distance,phase,haz,cold,localPeak,temperature:part.temperature,
-    sampledTemperature:recent?recent[k]:null,hardness:phaseHardness+cold,defects:[...part.defects]};
+  const top=diameter(g,x)/2,bottom=diameter(g,x,true)/2;
+  return {x,top,bottom,thickness:top-bottom,through:bottom>0};
+}
+export function structureSampler(part){
+  const initial=initialStructure(part),s={...initial,...part.structure},seam=s.weld;
+  const trace=part.thermal.findLast(entry=>entry.trace.length)?.trace;
+  const recent=trace?.at(-1);
+  return function sample(location=.5,depth=.1){
+    const section=column(part.actual,location);
+    requireStep(section,'process-void');
+    const {x,thickness,through}=section;
+    const distance=thickness*number(depth,0,1);
+    const dx=seam?Math.abs(x-seam.seam):Infinity,haz=!!seam&&dx<=seam.haz;
+    const relative=through?Math.min(depth,1-depth)*2:depth;
+    const k=relative<.25?1:relative<.7?2:3;
+    const local=s.local&&x>=s.local.x0&&x<=s.local.x1;
+    const cold=local?Math.exp(-(s.local.inner?thickness-distance:distance)/.4)*s.local.strain:0;
+    const removed=(s.caseCuts??[]).reduce((sum,z)=>sum+(x>=z.x0&&x<=z.x1?z.bite:0),0);
+    const caseDepth=Math.max(0,s.caseDepth-removed);
+    const core=s.caseDepth>0&&(caseDepth===0||distance>caseDepth);
+    const phase=core?initial.phase:s.phase;
+    const localPeak=haz?20+(seam.temperature-20)*Math.exp(-((dx/seam.haz)**2)-depth):null;
+    let phaseHardness=core?1:s.hardness;
+    if(!core&&phase==='quenched'&&!s.caseDepth&&recent){
+      const dT=recent[k]-recent[1],delta=Math.max(1,trace[0][1]-recent[1]);
+      phaseHardness=1+(phaseHardness-1)*(1-Math.max(0,dT)/delta);
+    }
+    return {...s,caseDepth,location,x,depth,distance,phase,haz,cold,localPeak,temperature:part.temperature,
+      sampledTemperature:recent?recent[k]:null,hardness:phaseHardness+cold,defects:[...part.defects]};
+  };
+}
+export function sampleStructure(part,location=.5,depth=.1){
+  return structureSampler(part)(location,depth);
 }
 
-// Draw a deterministic labelled field. The mark is rasterized in the PNG.
-export function renderMicrograph(canvas,part,location=.5,depth=.1){
+// Rasterize to a private buffer first. Cancellation leaves the previous
+// labelled image untouched. Cache only the 1-D squared distance contributions.
+export function* micrographRows(canvas,part,location=.5,depth=.1){
   const s=sampleStructure(part,location,depth),ctx=canvas.getContext('2d');
-  const w=canvas.width,h=canvas.height,W=w,H=h-Math.max(20,Math.round(h*.08));
-  requireStep(w>=32&&h>=32&&w*h<=4194304,'process-range');
+  const w=canvas.width,h=canvas.height,H=h-Math.max(22,Math.round(h*.09));
+  requireStep(w>=32&&h>=32&&w<=4096&&h<=4096&&w*h<=4194304,'process-range');
   const sites=grainSites(part.seed,Math.round(s.grainCount*(s.haz?.6:1)));
   const stretch=1+Math.min(2,s.coldWork+s.cold),offset=1.4*location+.31*depth;
-  const image=ctx.createImageData(W,H),data=image.data;
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    let best=Infinity,second=Infinity,site;
-    const u=x/W,v=y/H;
-    for(const p of sites){
-      let dx=Math.abs(u-(p.x+offset)%1),dy=Math.abs(v-(p.y+depth)%1);
-      dx=Math.min(dx,1-dx)/stretch;dy=Math.min(dy,1-dy);
-      const dist=dx*dx+dy*dy;
-      if(dist<best){second=best;best=dist;site=p}
-      else if(dist<second)second=dist;
+  const image=ctx.createImageData(w,H),data=image.data,n=sites.length;
+  const weights=new Float64Array(w*n),dy=new Float64Array(n);
+  for(const p of sites){
+    const u=(p.x+offset)%1;
+    for(let x=0;x<w;x++){
+      const d=Math.abs(x/w-u);
+      weights[x*n+p.id]=(Math.min(d,1-d)/stretch)**2;
     }
-    const [a,b]=site.direction;
-    const line=Math.sin((a*u+b*v)*420);
-    const needle=['quenched','tempered'].includes(s.phase);
-    let tone=needle?(line>.35?90:165):site.rank<s.pearlite?(line>.16?78:180):221;
-    if(s.phase==='graphite'&&Math.abs(a*(u-.5)+b*(v-.5))%0.083<.007)tone=32;
-    if(Math.sqrt(second)-Math.sqrt(best)<.003)tone=56;
-    if(s.porosity>0&&best<s.porosity/(Math.PI*sites.length*stretch))tone=18;
-    const i=(y*w+x)*4;
-    data[i]=tone*site.tone;data[i+1]=tone*site.tone;data[i+2]=tone*site.tone*.94;data[i+3]=255;
+  }
+  const needle=['quenched','tempered'].includes(s.phase);
+  const pore=s.porosity/(Math.PI*n*stretch);
+  for(let y=0;y<H;y++){
+    const v=y/H;
+    for(const p of sites){
+      const d=Math.abs(v-(p.y+depth)%1);
+      dy[p.id]=Math.min(d,1-d)**2;
+    }
+    for(let x=0;x<w;x++){
+      let best=Infinity,second=Infinity,nearest=0;
+      for(let j=0;j<n;j++){
+        const dist=weights[x*n+j]+dy[j];
+        if(dist<best){second=best;best=dist;nearest=j}
+        else if(dist<second)second=dist;
+      }
+      const site=sites[nearest],u=x/w;
+      const [a,b]=site.direction,line=Math.sin((a*u+b*v)*365);
+      let tone=needle?(line>.35?90:165):site.rank<s.pearlite?(line>.16?78:180):221;
+      if(s.phase==='tempered')tone+=25;
+      if(s.phase==='graphite'&&Math.abs(a*(u-.5)+b*(v-.5))%0.083<.007)tone=32;
+      if(Math.sqrt(second)-Math.sqrt(best)<.003)tone=56;
+      if(best<pore)tone=18;
+      const i=(y*w+x)*4;
+      data[i]=tone*site.tone;data[i+1]=tone*site.tone;data[i+2]=tone*site.tone*.94;data[i+3]=255;
+    }
+    if(y%16===15)yield (y+1)/H;
   }
   ctx.putImageData(image,0,0);
   ctx.fillStyle='#243632';ctx.fillRect(0,H,w,h-H);
@@ -116,4 +149,10 @@ export function renderMicrograph(canvas,part,location=.5,depth=.1){
   ctx.textBaseline='middle';ctx.fillStyle='#ffffff';
   ctx.fillText('模拟金相 · SIMULATION   x/L '+location.toFixed(2)+'   d '+depth.toFixed(2),7,(H+h)/2,w-14);
   return s;
+}
+export function renderMicrograph(...args){
+  const rows=micrographRows(...args);
+  let result;
+  do result=rows.next();while(!result.done);
+  return result.value;
 }

@@ -4,7 +4,7 @@ import {cuts,lathe,mills,mill,number,requireStep} from './tech-process-cut.js';
 import {forming,deform,cast,deposit,weld} from './tech-process-form.js';
 import {initialStructure,heat} from './tech-structure.js';
 export {compareRoutes} from './tech-process-form.js';
-export {renderMicrograph,sampleStructure} from './tech-structure.js';
+export {renderMicrograph,micrographRows,sampleStructure} from './tech-structure.js';
 export {cuts,mills,forming};
 
 function present(part){

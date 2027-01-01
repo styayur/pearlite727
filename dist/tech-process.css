@@ -1,0 +1,30 @@
+.tp-root { min-width:0; line-height:1.48; font-variant-numeric:tabular-nums; container-type:inline-size }
+.tp-root :is(input,select,div,canvas,figure,dl,dd,p,progress) { min-width:0; max-width:100%; box-sizing:border-box }
+.tp-root :is(input:not([type=checkbox]),select,canvas) { width:100% }
+.tp-root .tech-pair { align-items:end; grid-template-columns:repeat(auto-fit,minmax(min(127px,100%),1fr)) }
+.tp-root .tp-check { display:flex; flex-direction:row-reverse; align-items:center; justify-content:flex-end; min-height:40px; gap:9px }
+.tp-root .tp-check input { flex:none; width:20px; height:20px }
+.tp-root canvas { display:block; height:auto; border-radius:4px }
+.tp-section { cursor:crosshair; margin:5px 0 }
+.tp-wide { grid-column:1/-1 }
+.tp-root .tech-risk:empty { display:none }
+.tp-pairs { display:grid; grid-template-columns:minmax(0,1.17fr) minmax(0,1fr); gap:4px 9px; margin-block:10px }
+.tp-root dt { color:var(--muted) }
+.tp-pairs dd { text-align:right; font-weight:520 }
+.tp-pairs dt,.tp-pairs dd { font-size:.92rem; overflow-wrap:anywhere; margin:0 }
+.tp-root p { margin-block:.55rem }
+.tp-study dt { margin-top:.6rem; font-weight:620 }
+.tp-study dd { margin:0 }
+.tp-chart { margin-top:.5rem }
+.tp-root :is(figcaption,small) { font-size:.89rem; color:var(--muted); display:block; margin-block:5px }
+.tp-images { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr)); gap:8px; margin-bottom:8px }
+.tp-root figure { margin:0 }
+.tp-root progress { width:100% }
+.tp-root output { font-weight:580 }
+@container (max-width:300px) {
+  .tp-root label,.tp-root button { white-space:normal; overflow-wrap:anywhere }
+  .tp-root .tech-pair { gap:8px }
+}
+@media (pointer:coarse) {
+  .tp-root :is(button,select,input:not([type=checkbox])) { min-height:44px }
+}
