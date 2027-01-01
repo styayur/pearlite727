@@ -1,12 +1,13 @@
+import {projectIndex,verifyStudy,verifyResearch} from './cohesion.js';
 import {areaMoments} from './tech-section.js';
 import {bytes,text,digest,zip,openZip} from './archive.js';
 import {plan} from './tech-missions.js';
 import {validateProject,model,schema,maxBytes,fork,summary,equivalent} from './tech-project.js';
 
-const format='techne-zip/1',fileMax=48*1024**2,software='0.17.0';
+const format='techne-zip/2',fileMax=48*1024**2,software='0.17.1';
 const check=(ok,reason=['工程包损坏或版本不兼容','Invalid project archive'].join(' · '))=>{if(!ok)throw Error(reason)};
-export function report(p,items=p.parts){
-  return {software,model,project:p.id,name:p.name,generated:p.updated,units:{length:'mm',mass:'g',angle:'°',density:'g/cm³',temperature:'°C',areaMoments:'mm⁴'},
+export function report(p,items=p.parts,version=software){
+  return {software:version,...(version==='0.17.0'?{}:{index:projectIndex(p,items)}),model,project:p.id,name:p.name,generated:p.updated,units:{length:'mm',mass:'g',angle:'°',density:'g/cm³',temperature:'°C',areaMoments:'mm⁴'},
     sources:{stock:'user / sandbox copy',geometry:'analytical or discretised',measurements:'simulation',
       defects:'teaching estimate',micrographs:'simulation',experimental:'see study provenance'},
     warning:'Teaching models only. No certification, lifetime or machine settings.',
@@ -22,6 +23,7 @@ const paths=['manifest.json','project.json','report.json','README.txt','referenc
 export async function packProject(project,{signal,progress=()=>{}}={}){
   const p=validateProject(project);
   signal?.throwIfAborted();
+  for(const s of p.studies)if(s.link)await verifyStudy(p,s);
   const files={'manifest.json':JSON.stringify({format,schema,software,model,id:p.id,revision:p.sequence}),
     'project.json':JSON.stringify(p),'report.json':JSON.stringify(report(p)),
     'README.txt':'Pearlite727 Technē · open techne.html → Library → Import ZIP. A new copy is created.\n'+
@@ -59,8 +61,9 @@ export async function unpackProject(blob,{signal,progress=()=>{}}={}){
   }
   signal?.throwIfAborted();
   const m=data['manifest.json'],p=validateProject(data['project.json']);
-  check(m.format===format&&m.schema===schema&&m.software===software&&m.model===model&&m.id===p.id&&m.revision===p.sequence);
-  check(equivalent(report(p),data['report.json']));
+  const legacy=m.format==='techne-zip/1'&&m.software==='0.17.0'&&p.studies.every(s=>s.link===undefined);
+  check((legacy||m.format===format&&m.software===software)&&m.schema===schema&&m.model===model&&m.id===p.id&&m.revision===p.sequence);
+  check(equivalent(report(p,p.parts,m.software),data['report.json']));
   for(const run of p.missions){
     const recipe=plan(run.index,run.config,run.fault);
     check(run.cursor<=recipe.steps.length&&!!run.result===(run.cursor===recipe.steps.length));
@@ -69,12 +72,15 @@ export async function unpackProject(blob,{signal,progress=()=>{}}={}){
       check(step.action===want.action&&step.id===run.ids[want.which]&&equivalent(step.op,want.op));
     }
   }
-  for(const study of p.studies)if(study.archive){
+  for(const study of p.studies){
+    if(study.link)await verifyStudy(p,study);
+    if(!study.archive)continue;
     signal?.throwIfAborted();
     const embedded=Uint8Array.from(atob(study.archive),c=>c.charCodeAt(0));
     check(await digest(embedded)===study.sha256);
     const {unpack}=await import('./project.js');
-    await unpack(new Blob([embedded]),{signal});
+    const nested=await unpack(new Blob([embedded]),{signal});
+    if(study.link)verifyResearch(study,nested.project,equivalent);
   }
   return p;
 }

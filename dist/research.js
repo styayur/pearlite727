@@ -279,9 +279,9 @@ async function manage(){
     }
   });
   for(const format of ['bib','ris'])button(actions,format==='bib'?'BibTeX':'RIS',()=>{
-    const repo='https://github.com/styayur/pearlite727/releases/tag/v0.17.0';
-    const source=format==='bib'?'@software{Pearlite727Technē, title={Pearlite727: Technē}, version={0.17.0}, url={'+repo+'}}':
-      'TY  - COMP\nTI  - Pearlite727 · Technē\nET  - 0.17.0\nUR  - '+repo+'\nER  - \n';
+    const repo='https://github.com/styayur/pearlite727/releases/tag/v0.17.1';
+    const source=format==='bib'?'@software{Pearlite727Cohesion, title={Pearlite727: Cohesion}, version={0.17.1}, url={'+repo+'}}':
+      'TY  - COMP\nTI  - Pearlite727 · Cohesion\nET  - 0.17.1\nUR  - '+repo+'\nER  - \n';
     download('Pearlite727.'+format,source);
   });
   const stored=add(content,'section');

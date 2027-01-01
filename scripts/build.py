@@ -35,7 +35,7 @@ versions = json.loads(subprocess.check_output([
 ], cwd=root, text=True))
 metadata = {'version': version, 'commit': revision, 'modified': modified, **versions,
             'evidenceDataset': json.loads((root / 'dist/evidence-data.json').read_bytes())['version']}
-metadata.update(engineering='techne-project/1', engineeringArchive='techne-zip/1', engineeringModel='techne-1',
+metadata.update(engineering='techne-project/1', engineeringArchive='techne-zip/2', engineeringIndex='engineering-index/1', specimenLink='engineering-link/1', engineeringModel='techne-1',
                 projectSchema='pearlite-project/2', projectArchive='empiria-zip/2',
                 researchModels=['empiria-sources-1', 'empiria-plan-1', 'personal-1',
                                 'metallography-1', 'fields-1', 'marine-research-1'],

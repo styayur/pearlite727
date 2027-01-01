@@ -1,3 +1,5 @@
+import {studyState} from './cohesion.js';
+import {sampleStructure} from './tech-structure.js';
 // A command runs on Workshop's private copy. No UI or storage is touched until
 // every operation, including the last step of a route, has been accepted.
 import {History as Workshop} from './history.js';
@@ -158,6 +160,16 @@ export function validateProject(project,deep=true){
   for(const s of p.studies)check(line(s.id)&&ids.has(s.partId)&&s.kind==='Research'&&line(s.created)&&line(s.projectName)&&
     Number.isSafeInteger(s.revision)&&s.revision>=0&&s.summary&&typeof s.summary==='object'&&
     (s.archive==null||line(s.archive,24*1024**2)&&/^[a-f0-9]{64}$/.test(s.sha256)));
+  const seen=new Set();
+  for(const study of p.studies){
+    check(!seen.has(study.id));seen.add(study.id);
+    if(study.link!==undefined){
+      const state=studyState(p,study),l=study.link;
+      check(!seen.has(l.id)&&(l.previous===null||seen.has(l.previous)&&l.previous!==study.id));
+      seen.add(l.id);
+      if(deep)check(equivalent(sampleStructure(state,l.location,l.depth),study.summary.sample));
+    }
+  }
   for(const m of p.missions){
     check(line(m.id)&&Number.isInteger(m.index)&&m.index>=0&&m.index<=5&&m.config&&array(m.ids,2)&&m.ids.length>0&&
       m.ids.every(id=>ids.has(id))&&array(m.log,32)&&m.cursor===m.log.length&&m.cursor>0&&typeof m.fault==='boolean');

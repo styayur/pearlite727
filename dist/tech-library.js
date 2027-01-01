@@ -1,3 +1,4 @@
+import {projectIndex} from './cohesion.js';
 import {el,row,btn,grid,field,note,table,fmt,choose,fold} from './tech-ui.js';
 import {materials,summary} from './tech-project.js';
 import {cylinder,base,diameter} from './tech-geometry.js';
@@ -72,6 +73,18 @@ export function mountLibrary(root,ctx){
     const data=await unpackProject(blob,opt);
     if(confirm(t('已核对清单。创建独立工程副本？','Manifest verified. Create an independent project?')+' '+data.name))ctx.open(data);
   })};
+  const audit=fold(right,t('项目谱系与试样','Project lineage and specimens'),false);
+  note(audit,p.id+(p.parent?' ← '+p.parent:''));
+  const passport=table(audit,[t('工件','Part'),t('图纸','Drawings'),t('试样','Specimens'),t('实验','Experiments')]);
+  const index=projectIndex(p);
+  for(const [i,item] of index.workpieces.entries()){
+    const studies=index.analyses.filter(r=>item.studies.includes(r.study));
+    const cells=passport('',item.drawings.length,new Set(studies.map(r=>r.specimen)).size,
+      new Set(studies.flatMap(r=>r.experiments.map(x=>x.id))).size);
+    btn(cells[0],'passport',p.parts[i].name+' · r'+item.revision,()=>ctx.detail(p.parts[i].name,{item,studies}));
+  }
+  btn(row(audit),'index',t('下载关联索引','Download index'),()=>ctx.download('Index-'+p.id+'.json',JSON.stringify(index,null,2),'application/json'));
+  note(audit,t('工件分支继承选定版本。实验续做会保留原档并生成新项目，索引保留两次结果。','A part branch inherits the selected revision. Continuing a study makes a new project. The index tracks both results.'));
   const saved=el(right,'div');
   el(saved,'h3',t('此浏览器中的工程','Saved in this browser'));
   const load=(id,previous=false)=>ctx.attempt(async()=>{

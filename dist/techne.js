@@ -63,7 +63,7 @@ $('info').onclick=()=>detail(t('制造工坊','Manufacturing workshop'),host=>{
     ['尺寸以 20 °C 和 mm 为基准，质量 g，密度 g/cm³。工序、组织、检验和服役均为教学模型，不能用于生产放行。','Geometry at 20 °C in mm, mass in g and density in g/cm³. Simulations and estimates are for education only.'],
     ['在项目中保留个人信息和图片前，确认你有权使用与分享。','Check usage and sharing rights before attaching personal data or photos.']
   ])el(host,'p',t(a,b));
-  note(host,'Pearlite727 v0.17.0 · Technē · AGPL-3.0-only');
+  note(host,'Pearlite727 v0.17.1 · Cohesion · AGPL-3.0-only');
   link(host,t('源码与模型说明','Source and models'),'https://github.com/styayur/pearlite727/blob/'+(new URL(import.meta.url).searchParams.get('rev')??'main')+'/docs/TECHNE.md');
 });
 function state(){

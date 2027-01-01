@@ -1,8 +1,9 @@
+import {validateLink} from './cohesion.js';
 import {bytes} from './archive.js';
 import {pair} from './i18n.js';
 // There is a single owner for each record. The non-enumerable project.records
 // view keeps the six labs compatible without persisting any table or photo twice.
-export const schema='pearlite-project/2',software='0.17.0',legacy='0.16.0';
+export const schema='pearlite-project/2',software='0.17.1',legacy='0.16.0';
 export const models={datasets:'empiria-sources-1',personal:'personal-1',metal:'metallography-1',
   calibration:'empiria-plan-1',fields:'fields-1',reliability:'marine-research-1'};
 export const labs=Object.keys(models);
@@ -76,6 +77,7 @@ export function addSpecimen(p,code,{from=null,linked=true,...values}={}){
   room(p,src?.experiments.length??0);
   const s={...fields,id:uuid(),parent:linked?from:null,experiments:[],active:{}};
   if(src){
+    if(linked&&src.engineering)s.engineering=structuredClone(src.engineering);
     for(const e of src.experiments){
       const next=experiment(e.key,e.title,e,linked);
       s.experiments.push(next);
@@ -174,7 +176,7 @@ export function record(p,key,state,options={}){
 function validateRecord(key,r){
   check(plain(r)&&identified(r.id)&&(r.parent==null||identified(r.parent))&&
     line(r.created)&&line(r.updated)&&r.model===models[key]&&plain(r.state)&&r.state.model===r.model&&
-    [legacy,'0.16.1',software].includes(r.software)&&Array.isArray(r.privateKeys)&&r.privateKeys.every(line)&&
+    [legacy,'0.16.1','0.17.0',software].includes(r.software)&&Array.isArray(r.privateKeys)&&r.privateKeys.every(line)&&
     (r.incomplete==null||r.incomplete===true&&['personal','metal'].includes(key)));
 }
 export function validate(p){
@@ -186,6 +188,7 @@ export function validate(p){
   let count=0;
   for(const s of p.specimens){
     unique(s.id);
+    if(s.engineering!==undefined)validateLink(s.engineering);
     check([s.code,s.tags,s.status,s.treatment].every(line)&&s.code&&s.code===s.code.trim()&&!codes.has(s.code)&&
       (s.parent==null||identified(s.parent))&&Array.isArray(s.experiments)&&plain(s.active));
     codes.add(s.code);
@@ -210,7 +213,7 @@ export function hydrate(p){
     }
     next.updated=p.updated;p=next;
   }
-  if(p?.schema===schema&&p.software==='0.16.1')p={...p,software};
+  if(p?.schema===schema&&['0.16.1','0.17.0'].includes(p.software))p={...p,software};
   check(!Object.hasOwn(p,'records'));
   return view(validate(p));
 }

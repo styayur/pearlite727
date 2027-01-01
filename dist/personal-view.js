@@ -70,7 +70,7 @@ function sourceText(e,t) {
   return [t(...sources[e.origin]),e.source,e.sheetName].filter(Boolean).join(' · ');
 }
 function create(raw,header,initial,meta={}) {
-  return {id:crypto.randomUUID(),created:now(),software:'0.17.0',model:'personal-1',
+  return {id:crypto.randomUUID(),created:now(),software:'0.17.1',model:'personal-1',
     origin:'manual',source:'',decimal:'.',...meta,raw,header,initial,steps:[],cursor:0,report:{}};
 }
 function sample(id){
