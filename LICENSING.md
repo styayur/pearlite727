@@ -55,6 +55,6 @@ Credit for the VP1304 open water observations goes to **Schiffbau-Versuchsanstal
 
 ## Thalassa · Test data and code
 
-The application continues under AGPL-3.0-only, including the integrated dist/t-*.js lessons and controls. Standalone documentation, tests and verification scripts retain their existing terms. No external solver, full standard, proprietary drawing or third-party teaching figure is bundled.
+The application continues under AGPL-3.0-only. For individual files, check the [path rules](licensing.json). The original lessons and bibliography entries listed under `retainedMIT` keep their MIT terms, even where a broader application pattern also matches. Standalone documentation, tests and verification scripts retain their existing terms. No external solver, full standard, proprietary drawing or third-party teaching figure is bundled.
 
 Credit **SVA Potsdam**, U. H. Barkmann, Potsdam Propeller Test Case (PPTC), [Report 3752](https://www.sva-potsdam.de/wp-content/uploads/2016/04/SVA_report_3752.pdf), 2011, pp. 2.7 and 2.11. The [provider](https://www.sva-potsdam.de/en/potsdam-propeller-test-case-pptc/) permits use of test data with acknowledgement. We transcribed the numerical observations in dist/t-open-water.json and derived separate interpolation errors. Retain this attribution. No additional grant over the reports, drawings or charts is implied. See [data conditions](docs/DATA-POLICY.md).
