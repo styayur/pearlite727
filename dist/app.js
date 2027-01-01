@@ -332,8 +332,16 @@ pop.host.addEventListener('click',e=>{
   helpHandled=false;
 },true);
 pop.host.addEventListener('contextmenu',e=>{e.preventDefault();const b=e.target.closest('[data-help]');if(b&&!reading){helpHandled=true;menus.explain(b)}});
+canvas.setAttribute('aria-keyshortcuts','E B I Control+S Meta+S');
 window.addEventListener('keydown',e=>{
-  if(e.defaultPrevented||reading||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.defaultPrevented||reading||e.isComposing||e.altKey||document.querySelector('dialog[open]'))return;
+  if(e.ctrlKey||e.metaKey){
+    if(!e.shiftKey&&e.key.toLowerCase()==='s'&&!micro&&!inventory.isOpen()&&!pop.open){
+      e.preventDefault();
+      if(!e.repeat){interrupt();hover.hidden=true;menus.saveMenu(true)}
+    }
+    return;
+  }
   if(e.key==='Escape') {e.preventDefault();interrupt();if(inventory.isOpen()){closeInventory();return}if(pop.open){pop.back();if(!pop.open)close()}return}
   if(e.target.closest?.('input,textarea,select,[contenteditable=true]') && !['i','b'].includes(e.key.toLowerCase()))return;
   if(e.target.closest?.('input[type=text],input[type=search],textarea,[contenteditable=true]'))return;

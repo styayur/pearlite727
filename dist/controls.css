@@ -92,3 +92,7 @@ button.spaces-trigger::after {
   :is(#lab-head,#top,.pg-head) :is(#info,.pg-info) {min-height:44px;height:44px;width:44px}
 }
 @media print {.spaces-panel,.spaces-trigger{display:none!important}}
+.spaces-probe {
+  padding:.45rem .65rem;color:var(--ink);border-inline-start:3px solid var(--accent);
+  background:#e7eee6;font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+}

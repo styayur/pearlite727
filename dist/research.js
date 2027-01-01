@@ -50,6 +50,7 @@ function specimenCaption(){
   const sample=active(project),item=sample.experiments.find(e=>e.id===sample.active[current]);
   const label=t('试样','Specimen')+' · '+sample.code;
   $('specimens').textContent=label;
+  $('specimens').setAttribute('aria-describedby','active-experiment');
   $('compare').textContent=t('对照','Compare');
   $('active-experiment').textContent=[sample.treatment,item?.title||(sample.experiments.filter(e=>e.key===current).length>1?item?.id.slice(0,8):'')].filter(Boolean).join(' · ');
 }
@@ -74,7 +75,8 @@ function navigation(){
   document.documentElement.dataset.lang=lang;
   $('locale').value=lang;
   refreshSpaces(lang);
-  $('info').title=t('说明与快捷键','Help and shortcuts')+' (I)';
+  $('locale').setAttribute('aria-label',t('语言','Language'));
+  $('info').title=t('说明与快捷键','Help and shortcuts')+' (I / Alt+I)';
   $('labs').setAttribute('aria-label',t('选择实验','Experiment'));
   $('info').setAttribute('aria-label',t('说明与快捷键','Help and shortcuts'));
   $('dismiss').setAttribute('aria-label',t('关闭','Close'));
@@ -176,7 +178,7 @@ $('info').onpointerdown=()=>{
 $('info').onpointercancel=()=>{pointerFocus=null};
 $('info').onclick=()=>{
   drawer(t('研究实验室','Research lab'));
-  explainHere(content,current,$('specimens').textContent+' · '+t(...titles[current]),lang);
+  explainHere(content,current,$('specimens').textContent+' · '+t(...titles[current]),lang,opener);
   add(content,'strong','Pearlite727 · '+document.querySelector('[name=application-version]').content);
   add(content,'p',t('选择数据，核对单位，再打开实验。保留原始值，记录假设、排除原因和处理过程。数值与图像留在浏览器，项目可导出到本机。','Choose data, check units and open a lab. Preserve observations and document exclusions and assumptions. Files stay in this browser. Export a local backup from Project.'));
   add(content,'p',t('Ctrl / ⌘ + S 保存，Esc 关闭。切换实验保留当前项目。新窗口从空项目开始，打开项目可恢复本地记录。','Ctrl / ⌘ + S saves. Esc closes this panel. Labs share a project. New windows start blank. Open a local project to resume.'));

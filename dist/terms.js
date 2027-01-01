@@ -11,6 +11,7 @@ export const terms = {
   "使用说明与版本":"Help and version",
   "再试一次":"Try again",
   "暂时无法载入，检查网络或离线包后再试。":"Check your connection or offline files and try again.",
+  "台面按 Ctrl / ⌘ + S 打开保存与载入，回车确认保存。工坊与实验室按此快捷键直接保存。":"On the bench, Ctrl / ⌘ + S opens Save and load. Press Enter to save. In the workshop and lab this shortcut saves directly.",
   "按 B 取材，E 操作，i 查看说明，Esc 返回。触屏可长按物品或空处。":"Press B for materials, E for actions, i for help and Esc to return. On touchscreens, press and hold an item or empty space.",
   "应用采用 AGPL-3.0-only，原创教材采用 MIT。外部数据和文献按各自许可使用。":"The application uses AGPL-3.0-only and the original lessons use MIT. Third-party data and publications retain their own terms.",
   "模型与来源":"Models and sources",

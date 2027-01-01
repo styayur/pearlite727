@@ -304,7 +304,18 @@
   }
   .pg-guide .pg-head [data-contents]::before {content:"";width:19px;height:15px;border-block:2px solid currentColor;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat}
   .pg-guide .pg-head [data-close]::before {content:"×";font:24px/1 system-ui,sans-serif}
+  .pg-guide .pg-head [data-back] {text-decoration:none}
   .pg-guide .pg-head [data-back]::before {content:"←";font:21px/1 system-ui,sans-serif}
   [data-lang] .pg-guide .pg-head button.pg-info {font:italic 600 20px/1 Georgia,serif}
   [data-lang] .pg-guide .pg-head button.spaces-trigger {font:italic 700 19px/1.2 Georgia,serif}
+}
+@media(max-width:359px) {
+  /* Keep the previous chapter, contents and close controls distinct when
+     navigating a trail, including at 200% zoom on a 640px window. */
+  [data-lang] #reader .pg-head:has([data-back]:not([hidden])) {
+    display:grid;grid-template-columns:52px 40px 40px 40px minmax(0,1fr) 40px
+  }
+  [data-lang] #reader .pg-head:has([data-back]:not([hidden]))>button {
+    width:100%;min-width:0;padding-inline:0
+  }
 }

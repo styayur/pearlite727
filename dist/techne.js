@@ -60,7 +60,7 @@ $('dismiss').onclick=()=>$('details').close();
 $('details').onclose=()=>returnFocus?.isConnected&&returnFocus.focus({preventScroll:true});
 $('info').onclick=()=>detail(t('制造工坊','Manufacturing workshop'),host=>{
   const key=currentTab();
-  explainHere(host,key,[$('part').selectedOptions[0]?.textContent,t(...tabs[key])].filter(Boolean).join(' · '),lang);
+  explainHere(host,key,[$('part').selectedOptions[0]?.textContent,t(...tabs[key])].filter(Boolean).join(' · '),lang,returnFocus);
   for(const [a,b] of [
     ['从工件库取料，或在任务里领取毛坯。设计只改图纸，加工才改变实体。','Prepare stock in Library or start a Task. Design changes the drawing. Cutting changes the workpiece.'],
     ['拖动工件旋转，方向键微调。Ctrl / ⌘ + Z 撤销，Shift + Z 配合 Ctrl / ⌘ 重做。Esc 退出详情。','Drag or use arrow keys to rotate. Ctrl / ⌘ + Z undoes, add Shift to redo. Escape closes details.'],
@@ -141,7 +141,10 @@ function fixed(){
   document.title=t('制造工坊','Workshop')+' · Technē · 727';
   $('locale').value=lang;
   refreshSpaces(lang);
-  $('info').title=t('说明与快捷键','Help and shortcuts')+' (I)';
+  $('mode').setAttribute('aria-label',t('层次','Mode'));
+  $('locale').setAttribute('aria-label',t('语言','Language'));
+  $('dismiss').setAttribute('aria-label',t('关闭','Close'));
+  $('info').title=t('说明与快捷键','Help and shortcuts')+' (I / Alt+I)';
   $('info').setAttribute('aria-label',$('info').title);
   $('mode').replaceChildren();
   for(const [k,a,b] of [['explore','探索','Explore'],['learn','教学','Learn'],['free','自由','Free']])
@@ -180,6 +183,8 @@ async function draw(){
   $('mode').value=project.mode;
   for(const item of project.parts)$('part').add(new Option(item.name,item.id));
   $('part').value=part.id;
+  $('part').title=part.name;
+  $('part').setAttribute('aria-describedby','identity');
   $('identity').textContent=materialName(part.material.id,part.material.composition)+' · r'+part.revision;
   $('identity').title=part.id;
   const tools=$('tools');
@@ -215,7 +220,7 @@ async function draw(){
       const s=summary(part);
       for(const [z,n,v] of [['长度','Length',fmt(part.actual.length)+' mm'],[...(part.actual.block?['厚度','Height']:['首段外径','First OD']),fmt(s.diameter)+' mm'],
         ['实际质量','Mass',fmt(s.mass)+' g'],['去除量','Removed',fmt(s.chips)+' g']]){
-        const r=el($('readings'),'div');el(r,'small',t(z,n));el(r,'strong',v);
+        const r=el($('readings'),'div');el(r,'small',t(z,n));el(r,'strong',v,v.length>13?'long-value':'');
       }
     }
     clean=mount(host,ctx);
@@ -228,7 +233,7 @@ async function draw(){
 window.addEventListener('hashchange',draw);
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}});
 window.addEventListener('keydown',e=>{
-  if(!(e.ctrlKey||e.metaKey)||e.altKey||$('details').open)return;
+  if(!(e.ctrlKey||e.metaKey)||e.altKey||document.querySelector('dialog[open]'))return;
   const key=e.key.toLowerCase();
   if(key==='s'){e.preventDefault();attempt(save)}
   if(key==='z'&&!e.target.closest('textarea,input,[contenteditable]')){

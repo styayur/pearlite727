@@ -34,6 +34,13 @@ export function workspaces(parent,here,readHere){
     if(e.key==='Escape'){e.preventDefault();dismiss()}
     e.stopPropagation();
   }
+  function leave(event){
+    // Keyboard navigation can leave a native popover without dismissing it.
+    if(event.relatedTarget&&event.relatedTarget!==trigger&&!panel.contains(event.relatedTarget)&&
+       panel.matches(':popover-open'))panel.hidePopover();
+  }
+  trigger.addEventListener('focusout',leave);
+  panel.addEventListener('focusout',leave);
   trigger.addEventListener('keydown',key);
   panel.addEventListener('keydown',key);
   panel.addEventListener('click',event=>{
@@ -75,10 +82,10 @@ export function workspaces(parent,here,readHere){
 // Retain text input, IME and native select shortcuts. A pointer-activated
 // help panel returns to the field or figure the reader was examining.
 export function helpShortcut(info){
-  info.setAttribute('aria-keyshortcuts','I');
+  info.setAttribute('aria-keyshortcuts','I Alt+I');
   document.addEventListener('keydown',event=>{
     if(event.key.toLowerCase()!=='i'||event.defaultPrevented||event.repeat||event.isComposing||
-      event.altKey||event.ctrlKey||event.metaKey||event.target.closest('input,textarea,select,[contenteditable]')||
+      event.ctrlKey||event.metaKey||(!event.altKey&&event.target.closest?.('input:not([type=range]),textarea,select,[contenteditable]'))||
       document.querySelector('dialog[open],.spaces-panel:popover-open'))return;
     event.preventDefault();info.click();
   });
@@ -102,7 +109,7 @@ const checks={
   reliability:['marine','核对载荷、失效假设和观察时间。教学估算不构成放行依据。','Check loads, failure assumptions and observation time. An estimate is not engineering approval.']
 };
 
-export function explainHere(host,station,identity,locale){
+export function explainHere(host,station,identity,locale,focused){
   const check=checks[station];
   if(!check)return;
   const [chapter,zh,en]=check;
@@ -114,5 +121,18 @@ export function explainHere(host,station,identity,locale){
   link.href=entryURL('./guide.html',locale,'guide/'+chapter);
   link.target='_blank';link.rel='noopener';
   link.textContent=translate(locale)('查看手册（新标签页）','Read handbook (new tab)');
-  host.append(title,text,link);
+  host.append(title);
+  const local=focused?.closest('main')?focused:null;
+  const name=local?.getAttribute('aria-label')||local?.labels?.[0]?.firstChild?.nodeValue?.trim();
+  const probe=local?.getAttribute('aria-valuetext')||
+    local?.closest('figure')?.querySelector('.rp-reading')?.textContent||
+    document.querySelector('main .geo-probe output,main .mt-readout,main .rp-reading')?.textContent;
+  // Only copy a label and rendered readout, never a draft, file or hidden field.
+  if(name||probe){
+    const readout=document.createElement('p');
+    readout.className='spaces-probe';
+    readout.textContent=[name,probe].filter(Boolean).join(' · ');
+    host.append(readout);
+  }
+  host.append(text,link);
 }
