@@ -77,7 +77,7 @@ function beamCase(p){
   const balance=s.reaction.reduce((a,v)=>a+v,F+q*L);
   const balanceMoment=s.reaction.reduce((a,v,i)=>a+v*x[i]+s.reactionM[i],M+F*x[at]+q*L**2/2);
   return {kind:'beam',x,u:s.y,rotation:s.theta,reaction:s.reaction,reactionM:s.reactionM,
-    at,supports,field,stats:s.stats,trace:s.trace,
+    at,supports,field,force:s.force,stats:s.stats,trace:s.trace,
     outputs:{deflection:s.y[at],expected,rotation:s.theta[at],left:s.reaction[supports[0].i],
       right:s.reaction[supports.at(-1).i],rootMoment:s.reactionM[0],maxNodalMoment:peak,energy:s.energy,
       balance,balanceMoment,error:s.error,count:n}};
