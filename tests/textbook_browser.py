@@ -267,9 +267,9 @@ def zoom(pw):
         ctx.close()
 
 with sync_playwright() as pw:
-    for key,engine,options in [('chrome',pw.chromium,dict(channel='chrome')),
+    for key,engine,options in [('chrome',pw.chromium,dict(executable_path=os.environ['CHROME_PATH']) if os.getenv('CHROME_PATH') else dict(channel='chrome')),
        ('edge',pw.chromium,dict(executable_path=edge) if edge else dict(channel='msedge')),
-       ('firefox',pw.firefox,{}),('webkit',pw.webkit,{})]:
+       ('firefox',pw.firefox,{}),('webkit',pw.webkit,dict(executable_path=os.getenv('WEBKIT_PATH')))]:
         with engine.launch(**options) as browser:
             def new(w,h):
                 p=browser.new_page(viewport=dict(width=w,height=h),has_touch=w<=390,reduced_motion='reduce')

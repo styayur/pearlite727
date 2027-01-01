@@ -140,7 +140,7 @@ def exercise(browser,name,mobile):
         page.close()
 
 with sync_playwright() as p:
-    engines=[('chrome',p.chromium,{'channel':'chrome'}),('firefox',p.firefox,{}),('webkit',p.webkit,{})]
+    engines=[('chrome',p.chromium,dict(executable_path=os.environ['CHROME_PATH']) if os.getenv('CHROME_PATH') else dict(channel='chrome')),('firefox',p.firefox,{}),('webkit',p.webkit,dict(executable_path=os.getenv('WEBKIT_PATH')))]
     if os.environ.get('PRAXIS_EDGE_PATH'):
         engines.append(('edge',p.chromium,{'executable_path':os.environ['PRAXIS_EDGE_PATH']}))
     assert len(sys.argv)<=3 or sys.argv[3] in [e[0] for e in engines], 'Requested engine is unavailable'
