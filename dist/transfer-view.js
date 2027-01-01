@@ -80,6 +80,10 @@ function render(view,t,spec,source){
     const fig=el(models,'figure');
     el(fig,'figcaption',title);
     const canvas=el(fig,'canvas');
+    // Keep the layout independent of the device-pixel backing store while
+    // the lazy stylesheet is in flight, or if it never arrives.
+    canvas.style.width='100%';
+    canvas.style.height='clamp(145px,25dvh,230px)';
     canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);
     panels.push({canvas,mesh,body});
   }
@@ -106,8 +110,23 @@ function render(view,t,spec,source){
   const turn=el(controls,'input');turn.type='range';turn.min=-180;turn.max=180;turn.value=28;
   turn.setAttribute('aria-label',t('旋转预览','Rotate preview'));
   turn.oninput=()=>{state.angle=turn.valueAsNumber*Math.PI/180;buttons[0].click()};
-  const observer=new ResizeObserver(draw);observer.observe(models);
-  view.watch.push(()=>observer.disconnect());
+  // Writes to a canvas in ResizeObserver can synchronously resize its grid
+  // in WebKit. Track the rendered size and paint at most once per frame.
+  let frame=0,last='';
+  const schedule=()=>{
+    if(frame)return;
+    frame=requestAnimationFrame(()=>{
+      frame=0;
+      if(!view.dialog.open||!models.clientWidth||!models.clientHeight)return;
+      const key=[devicePixelRatio,...panels.flatMap(({canvas})=>[canvas.clientWidth,canvas.clientHeight])].join(',');
+      if(key===last)return;
+      last=key;draw();
+    });
+  };
+  const observer=new ResizeObserver(schedule);
+  observer.observe(models);
+  for(const {canvas} of panels)observer.observe(canvas);
+  view.watch.push(()=>{observer.disconnect();if(frame)cancelAnimationFrame(frame)});
 }
 function describe(view,t,spec,item){
   const {actual:g,source:s,material:m}=spec,p=spec.resume??spec;
