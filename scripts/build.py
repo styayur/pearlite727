@@ -160,7 +160,7 @@ for path in sorted(files):
     for link in re.findall(rb'\]\(([^)\s]+)\)', files[path]):
         if link.startswith((b'#', b'https://', b'http://', b'mailto:')):
             continue
-        target = posixpath.normpath(posixpath.join(posixpath.dirname(path), link.decode().split('#')[0]))
+        target = posixpath.normpath(posixpath.join(posixpath.dirname(path), link.decode().partition('#')[0].partition('?')[0]))
         if target not in files:
             raise ValueError(f'Unresolved documentation link from {path} to {target}')
 with ZipFile(out / name, 'w') as archive:
