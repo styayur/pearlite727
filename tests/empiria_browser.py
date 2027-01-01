@@ -97,11 +97,25 @@ def background_failure(b):
     copy=dest/'backup.json'
     wait.value.save_as(copy)
     assert json.loads(copy.read_bytes())['scene']['items']
+    # The original document has a failed module in its module map. End the
+    # simulated outage after the backup, then activate the new tab as a user
+    # would. Still require the actual bench in a different document.
+    page.unroute(pattern,abort)
     with ctx.expect_page() as new:retry.click()
     recovered=new.value
     attach(recovered)
-    recovered.locator('#bench[data-ready=true]').wait_for()
-    assert not page.is_closed()
+    recovered.bring_to_front()
+    try:
+        recovered.locator('#bench[data-ready=true]').wait_for()
+    except Exception:
+        info['recoveryFailure']=recovered.evaluate('''()=>({
+            url:location.href,visibility:document.visibilityState,
+            ready:document.readyState,offline:!!document.querySelector('#bench-offline'),
+            marks:performance.getEntriesByType('mark').map(e=>e.name)
+        })''')
+        raise
+    assert recovered!=page and not page.is_closed()
+    expect(page.locator('#bench-offline')).to_be_visible()
     info['benchRecovery']=dict(aborted=aborted,retained=True,opened=recovered.url)
     validate_requests()
     ctx.close()

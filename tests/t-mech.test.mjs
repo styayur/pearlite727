@@ -178,3 +178,9 @@ test('mechanics course links resolve, ratings and worked examples are scoped',()
   }
   assert.equal(ratings.length,7);assert.ok(ratings.every(r=>r.level==='L2'));
 });
+
+test('FEM dispatch accepts only exact supported family names',()=>{
+  for(const kind of ['unknown','bar ',null,0,['bar'],{},'constructor','toString','__proto__']){
+    assert.throws(()=>run(kind),/fem\/domain/);
+  }
+});

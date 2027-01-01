@@ -196,9 +196,17 @@ function mode(p){
 }
 
 export function run(kind,params={}){
-  ensure(Object.hasOwn(defaults,kind));
-  const p={...defaults[kind],...params};
-  const result=({bar,beam:beamCase,plate,tube,heat,mode})[kind](p);
+  // Resolve only supported families, including when invoked by a worker.
+  let result;
+  switch(kind){
+    case 'bar':result=bar({...defaults.bar,...params});break;
+    case 'beam':result=beamCase({...defaults.beam,...params});break;
+    case 'plate':result=plate({...defaults.plate,...params});break;
+    case 'tube':result=tube({...defaults.tube,...params});break;
+    case 'heat':result=heat({...defaults.heat,...params});break;
+    case 'mode':result=mode({...defaults.mode,...params});break;
+    default:throw new RangeError('fem/domain');
+  }
   for(const v of Object.values(result.outputs))ensure(v===null||Number.isFinite(v),'nonfinite');
   return result;
 }
