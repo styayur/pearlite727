@@ -126,9 +126,9 @@ processing.js 仅定义课堂相对力度、温度路径和工艺边界。形变
 | 参考密度 | illustrative | 7.8 g/cm³ 教学近似，数据集未给密度，质量显示不作为实测值 |
 | 三维贝氏体形貌 | illustrative，metallogenesis-1 | 场身份沿用 kinetics 初始化；分数按量化步驱动重建，形貌不代表实测 |
 
-采用 BerndSchuscha 归档的 bainite-transformation-kinetics v1.0（Zenodo DOI 10.5281/zenodo.15487157，CC BY 4.0，核对日期 2026-12-05），Bloder、Schuscha、Brandl、Antretter、Raninger 的论文 DOI 10.1016/j.mtla.2025.102637。运行时仅携带曲线数值、身份与出处（`dist/kinetics-data.js` 由 `tools/build-kinetics-data.mjs` 从 `tests/fixtures/kinetics-mc22.json` 生成，时间 2 位小数、分数 5 位小数）；原始膨胀信号、论文模型输出与离线拟合工具不入运行时。离线验证完整记录见源码仓库 artifacts/v080/validation-report.md（摘要见 VALIDATION.md）。
+采用 BerndSchuscha 归档的 bainite-transformation-kinetics v1.0（Zenodo DOI 10.5281/zenodo.15487157，CC BY 4.0，核对日期 2026-12-05），Bloder、Schuscha、Brandl、Antretter、Raninger 的论文 DOI 10.1016/j.mtla.2025.102637。运行时仅携带曲线数值、身份与出处（`dist/kinetics-data.js` 由 `tools/build-kinetics-data.mjs` 从 `tests/fixtures/kinetics-mc22.json` 生成，时间 2 位小数、分数 5 位小数）；原始膨胀信号、论文模型输出与离线拟合工具不入运行时。原始离线产物保存在当时的本地工作目录。自 v0.8.1 起，源码仓库在 `tools/kinetics-research/v080/` 提供复算脚本和结果，摘要见[验证记录](VALIDATION.md)。
 
-模型判定：JMAK 温度插值（Model A）与全局 sigmoid（Model S）经逐曲线留出（LOCO）验证，425–475 °C 的 MAE 为 0.027–0.054，500 °C 0.163、525 °C 0.165、530 °C 0.073，劣于最近邻温度基线；500→525 °C 之间存在贝氏体上限陡坎（0.521→0.120）且无中间测量，属数据密度限制而非模型族选择问题。论文完整模型不可得（全文被出版方拦截，数据仓库无模型代码）。**calibrated-model 正式门槛未达成，运行时不提供任何动力学模型插值或外推**，分数身份固定为 measured（第三方）。
+模型判定：JMAK 温度插值（Model A）与全局 sigmoid（Model S）经逐曲线留出（LOCO）验证。Model S 在 425 °C 和 450 °C 通过，475 °C 的 MAE 为 0.054，超过 0.05 门槛。500 °C、525 °C 和 530 °C 的 MAE 分别为 0.163、0.165 和 0.073，均劣于最近邻温度基线。500 °C 到 525 °C 之间的贝氏体分数上限从 0.521 降至 0.120，缺少中间测量。仅凭这两种模型的结果，无法区分采样密度和模型选择各自的影响。论文完整模型不可得（全文被出版方拦截，数据仓库无模型代码）。**calibrated-model 正式门槛未达成，运行时不提供任何动力学模型插值或外推**，分数身份固定为 measured（第三方）。
 
 双轨规则：参考钢不接受自由轨道的热处理、敲击、塑变、切分、造型、压头成形与浇注，反向亦然；拒绝消息说明轨道边界。复制保留契约与 micro 场身份，收藏与取回不改变实验时间轴。等温操作只允许从奥氏体化状态整条开始（每件一次），暂停与终止后实验时间与分数保留。回放倍率（1/5/30/120）只影响演示速度。CCT 不做 Scheil 加和性合成：等温模型未过验证门槛，且两条 CCT 曲线无法构成独立验证集（循环论证），贝氏体孕育期对加和性的偏离也未量化。
 
@@ -226,7 +226,7 @@ MC-2-5（0.52 wt%C，TTT 325–470 °C）与 Cambridge MAP F 钢保持候选状�
 
 ## v0.6.0 容器与物料契约
 
-当前现场为 v7 / `workshop-6`，读取 v2–v7，继续使用原浏览器保存键。`foundry-container-1`、`material-flow-1`、`metallogenesis-1` 与 `plasticity-1` 分别描述容器、批次账本、微观身份和固态变形。容器 ID、内部批次 ID 与脱模铸件 ID 独立分配。旧档原有固定模腔铸件继续使用原契约，缺失的来源质量账本保持未知。
+v0.6.0 的现场为 v7 / `workshop-6`，读取 v2–v7，继续使用原浏览器保存键。`foundry-container-1`、`material-flow-1`、`metallogenesis-1` 与 `plasticity-1` 分别描述容器、批次账本、微观身份和固态变形。容器 ID、内部批次 ID 与脱模铸件 ID 独立分配。旧档原有固定模腔铸件继续使用原契约，缺失的来源质量账本保持未知。
 
 | 容器 | 空腔长 × 高 × 宽 cm | 容量 cm³ |
 | --- | --- | ---: |
@@ -422,7 +422,7 @@ v1 在 C > 4.30、1147 < T < 1538 时保存的 `unresolved` 与 `solidFraction=n
 
 一项 AISI 1045 实验在淬火后分别选取 300、450、550°C 回火，显微观察与维氏硬度测量都显示路径差异（图 4、表 1）。该实验仅支持此处采用的定性方向。本模型的 24 步、速率权重、切面色阶、板条对比度与压入系数由项目选定，不能换算真实秒数、析出比例、HB/HRC、MPa 或冲击韧性。[AISI 1045 热处理实验](https://www.mdpi.com/2673-8244/6/1/15)
 
-**存档迁移。** v0.2.1 引入 v3 / `workshop-2` 的热历史迁移，当前现场写入 v7 / `workshop-6`。同一浏览器键 `pearlite727.workshop.v2` 继续读取 v0.2.0 的 v2 / `workshop-1` / `reforge-materials-1` 记录。读入时核对外层、现场和逐件版本、单位与过程，再构造新版状态。原有物品、来源、部件、质量所依赖的几何、压痕和热历史均保留。旧曲线若包含最后一次由奥氏体或快冷母相进入室温马氏体的转变，就从那个起点按记录逐步重算 q，包括旧模型仍标为马氏体的部分回火。若曲线截断而起点缺失，`legacyTemperProgress` 保存旧进度 p，保留旧基线 `2.50 − 0.80 p`，q 从导入后开始累计。旧进度 1 仅说明旧指标已饱和。两种情况均不补写历史温度、时长或结构标签。导入只处理副本，主动保存时才写回新版。
+**存档迁移。** v0.2.1 引入 v3 / `workshop-2` 的热历史迁移，v0.6.0 写入 v7 / `workshop-6`。v0.18.0 写入 v9 / `workshop-8`，见[存档迁移](SAVE-MIGRATION.md)。同一浏览器键 `pearlite727.workshop.v2` 继续读取 v0.2.0 的 v2 / `workshop-1` / `reforge-materials-1` 记录。读入时核对外层、现场和逐件版本、单位与过程，再构造新版状态。原有物品、来源、部件、质量所依赖的几何、压痕和热历史均保留。旧曲线若包含最后一次由奥氏体或快冷母相进入室温马氏体的转变，就从那个起点按记录逐步重算 q，包括旧模型仍标为马氏体的部分回火。若曲线截断而起点缺失，`legacyTemperProgress` 保存旧进度 p，保留旧基线 `2.50 − 0.80 p`，q 从导入后开始累计。旧进度 1 仅说明旧指标已饱和。两种情况均不补写历史温度、时长或结构标签。导入只处理副本，主动保存时才写回新版。
 
 ### 2.7 接触系数与再加工
 
