@@ -1,68 +1,10 @@
+import {guard,checker,decodeTable} from './tabular-codec.js';
+export {delimited} from './tabular-codec.js';
 import {bytes,digest,openZip,text} from './archive.js';
 
 const message=(zh,en)=>en+' · '+zh;
 const limit=16*1024**2;
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
-function guard(ok){if(!ok)throw RangeError('Table · invalid format or limit (16 MiB, 100000 rows, 256 columns, 500000 cells)')}
-function checker(){
-  let cells=0,count=0;
-  return row=>{
-    guard(Array.isArray(row)&&row.length<=256&&++count<=100000&&(cells+=row.length)<=500000);
-    return Array.from(row,v=>{
-      guard(v==null||['string','number','boolean'].includes(typeof v));
-      const s=String(v??'');
-      guard(s.length<=32768);
-      return s;
-    });
-  };
-}
-function separator(s,decimal){
-  const line=s.split(/[\r\n]/,1)[0].replace(/"(?:[^"]|"")*"/g,'');
-  const choices=decimal===','?['\t',';','|']:['\t',';',',','|'];
-  return choices.sort((a,b)=>line.split(b).length-line.split(a).length).find(d=>line.includes(d))||(s.split(/[\r\n]+/,6).filter(v=>/\S +\S/.test(v)).length>=2?' ':'\t');
-}
-export async function delimited(s,{delimiter='',decimal='.',signal,progress=()=>{}}={}){
-  const d=delimiter||separator(s,decimal),out=[],validate=checker();
-  guard(['\t',',',';','|',' '].includes(d)&&d!==decimal&&!s.includes('\x00'));
-  let row=[],value='',quoted=false,closed=false;
-  for(let i=0;i<=s.length;i++){
-    if(i%65536===0){
-      progress(.1+.85*i/(s.length||1));await tick();signal?.throwIfAborted();
-    }
-    const ch=s[i];
-    if(quoted){
-      guard(ch!==undefined);
-      if(ch==='"'){
-        if(s[i+1]==='"'){value+='"';i++}
-        else {closed=true;quoted=false}
-      }else value+=ch;
-    }else if(ch===d||ch==='\n'||ch==='\r'||ch===undefined){
-      guard(row.length<256);
-      if(d!==' '||value||closed)row.push(value);
-      value='';closed=false;
-      if(ch!==d){
-        if(row.length>1||row[0]!=='')if(row.length)out.push(validate(row));
-        row=[];
-        if(ch==='\r'&&s[i+1]==='\n')i++;
-      }
-    }else if(ch==='"'&&!value&&!closed)quoted=true;
-    else {guard(!closed);value+=ch}
-    guard(value.length<=32768);
-  }
-  return out;
-}
-function jsonRows(s){
-  const data=JSON.parse(s),rows=Array.isArray(data)?data:data?.rows,validate=checker();
-  guard(Array.isArray(rows)&&rows.length&&rows.length<=100000);
-  if(Array.isArray(rows[0]))return rows.map(validate);
-  const keys=new Set();
-  for(const r of rows){
-    guard(r&&typeof r==='object'&&!Array.isArray(r));
-    for(const k of Object.keys(r)){keys.add(k);guard(keys.size<=256)}
-  }
-  const header=validate([...keys]);
-  return [header,...rows.map(r=>validate(header.map(k=>Object.hasOwn(r,k)?r[k]:'')))];
-}
 const elements=(doc,tag)=>Array.from(doc.getElementsByTagNameNS('*',tag));
 async function xlsx(data,{sheet,signal,progress},warnings){
   const z=openZip(data,{limit:32*1024**2,entries:256,signal});
@@ -104,6 +46,44 @@ async function xlsx(data,{sheet,signal,progress},warnings){
   warnings.push(message('显示底层值，日期可能为序列号','Stored values only, dates may be serials'));
   return {rows,sheets};
 }
+// XLSX uses DOMParser and stays on the yielding document path. For large
+// text files transfer the owned buffer after the worker confirms readiness.
+// Cancellation terminates even a synchronous JSON.parse. No stale result
+// can replace a subsequently selected file.
+async function decode(raw,options,signal,progress){
+  const local=()=>decodeTable(raw,{...options,signal,progress});
+  if(raw.length<256*1024||typeof Worker==='undefined'||typeof document==='undefined')return local();
+  const url=new URL('./tabular-codec.js',import.meta.url);
+  url.search=new URL(import.meta.url).search;
+  let worker;
+  try{worker=new Worker(url,{type:'module'})}catch{return local()}
+  let abort;
+  try{
+    return await new Promise((resolve,reject)=>{
+      abort=()=>reject(signal.reason);
+      signal?.addEventListener('abort',abort,{once:true});
+      if(signal?.aborted){abort();return}
+      worker.onmessage=({data})=>{
+        if(signal?.aborted)return;
+        try{
+          if(data.ready)worker.postMessage({raw,options},[raw.buffer]);
+          else if(data.rows)resolve(data.rows);
+          else if(data.error)reject(new ({RangeError,SyntaxError,TypeError}[data.name]??Error)(data.error));
+          else progress(data.value);
+        }catch(e){reject(e)}
+      };
+      worker.onmessageerror=()=>reject(Error('Table worker result'));
+      worker.onerror=e=>{
+        e.preventDefault();
+        if(raw.byteLength)resolve(local());
+        else reject(Error(e.message||'Table worker'));
+      };
+    });
+  }finally{
+    signal?.removeEventListener('abort',abort);
+    worker.terminate();
+  }
+}
 export async function readTable(input,{sheet=0,encoding='utf-8',delimiter='',decimal='.',signal,progress=()=>{}}={}){
   signal?.throwIfAborted();progress(0);
   const pasted=typeof input==='string';
@@ -117,8 +97,7 @@ export async function readTable(input,{sheet=0,encoding='utf-8',delimiter='',dec
     ({rows,sheets}=await xlsx(raw,{sheet,signal,progress},warnings));
   }else{
     const codec=pasted?'utf-8':raw[0]===255&&raw[1]===254?'utf-16le':raw[0]===254&&raw[1]===255?'utf-16be':encoding;
-    const s=new TextDecoder(codec,{fatal:true}).decode(raw);
-    rows=/\.json$/i.test(input.name)||/^\s*(?:\{|"?(?:\[\s*[\[{]))/.test(s)?jsonRows(s):await delimited(s,{delimiter,decimal,signal,progress});
+    rows=await decode(raw,{codec,json:/\.json$/i.test(input.name),decimal,delimiter},signal,progress);
   }
   guard(sheets.length||rows.length&&rows[0].length);
   if(rows.some(r=>r.length!==rows[0].length))warnings.push(message('各行列数不同','Unequal column counts'));

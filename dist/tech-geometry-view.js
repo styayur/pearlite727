@@ -6,6 +6,26 @@ import {button,mark,menu,reason} from './tech-geometry-ui.js';
 
 const camera={view:'iso',angle:.49,elevation:.36,zoom:1,panX:0,panY:0,station:.5};
 const last=new WeakMap();
+// Rebuilding a station often clones the exact same solid. Retain at most two
+// modest topologies per viewport. Frame buffers, projects and material state
+// never enter this cache. The serialized key covers every optional feature.
+const topologies=new WeakMap();
+function cachedMesh(root,shape,n){
+  const key=n+'/'+JSON.stringify(shape);
+  let entries=topologies.get(root);
+  if(!entries)topologies.set(root,entries=new Map());
+  const prior=entries.get(key);
+  if(prior){
+    entries.delete(key);entries.set(key,prior);
+    return {...prior};
+  }
+  const mesh=geometryMesh(shape,n);
+  if(mesh.vertices.length<=16000&&mesh.faces.length<=32000&&key.length<=65536){
+    if(entries.size===2)entries.delete(entries.keys().next().value);
+    entries.set(key,{vertices:mesh.vertices,faces:mesh.faces});
+  }
+  return mesh;
+}
 export function mountViewport(root,ctx){
   const {part,t}=ctx;
   const state={...camera,...last.get(root)};
@@ -49,17 +69,20 @@ export function mountViewport(root,ctx){
     if(worker)return;
     const url=new URL('./tech-geometry-worker.js',import.meta.url);
     url.search=new URL(import.meta.url).search;
-    worker=new Worker(url,{type:'module'});
+    const running=worker=new Worker(url,{type:'module'});
+    delete canvas.dataset.view;
     canvas.width=canvas.width;
     task.textContent=t('正在构建显示网格…','Building display mesh…');
     wait.hidden=false;
     worker.onmessage=({data})=>{
+      if(dead||running!==worker)return;
       if(data.error){
         interrupt.click();ctx.notice(reason(t,new Error(data.error)));return;
       }
       stop();mesh=data.mesh;schedule();
     };
     worker.onerror=()=>{
+      if(dead||running!==worker)return;
       interrupt.click();ctx.notice(t('显示网格加载失败，已保留剖面。','Display mesh failed. Section retained.'));
     };
     worker.postMessage({kind:'build-mesh',g,n});
@@ -82,8 +105,7 @@ export function mountViewport(root,ctx){
     const b=diameter(s,x,true);
     return 'Ø '+fmt(diameter(s,x))+(b?' / '+fmt(b):'');
   }
-  function draw(){
-    request=0;if(dead)return;
+  function describe(){
     const x=g.length*state.station;
     const target=source.value==='preview'?preview:part.design;
     caption.textContent='x '+fmt(x,2)+' · '+t('实','As built')+' '+stationShape(part.actual,x)+' · '+
@@ -91,22 +113,32 @@ export function mountViewport(root,ctx){
     slider.setAttribute('aria-valuetext',caption.textContent);
     reset.textContent=fmt(state.zoom*100,0)+'%';
     reset.setAttribute('aria-label',reset.textContent+' · '+t('视角复位','Reset camera'));
+  }
+  let repaint=false;
+  function draw(){
+    request=0;if(dead)return;
+    describe();
+    // Station position only changes the caption in the isometric and end
+    // views. Do not rasterize an identical surface on every slider event.
+    if(!repaint&&['iso','side'].includes(state.view)&&canvas.dataset.view===state.view)return;
+    repaint=false;
     try{
       if(state.view==='section')stop();
       else if(!mesh){
         const n=source.value==='preview'?64:144;
         if(g.sections.length>30||g.relief?.depths.length>3000||g.gear?.z>100){build(n);return}
-        mesh=geometryMesh(g,n);
+        mesh=cachedMesh(root,g,n);
       }
       renderSolid(canvas,mesh,g,state,part.material.id,
         state.view==='section'&&source.value==='actual'?part.design:null,!!drag);
       canvas.dataset.view=state.view;
     }catch(e){ctx.notice(reason(t,e))}
   }
-  function schedule(){
+  function schedule(changed=true){
+    if(changed)repaint=true;
     if(!request&&!dead)request=requestAnimationFrame(draw);
   }
-  slider.oninput=()=>{state.station=slider.valueAsNumber/1000;schedule()};
+  slider.oninput=()=>{state.station=slider.valueAsNumber/1000;schedule(false)};
   function move(dx,dy,pan){
     if(pan||state.view!=='iso'){
       state.panX+=dx;state.panY+=dy;
