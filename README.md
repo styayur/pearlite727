@@ -1,6 +1,6 @@
 # 珠熹727 · Pearlite727
 
-**v0.17.0 · Technē**　[打开台面](https://styayur.github.io/pearlite727/) · [English](https://styayur.github.io/pearlite727/?lang=en) · [下载离线包](https://github.com/styayur/pearlite727/releases/tag/v0.17.0)
+**v0.17.1 · Cohesion**　[打开台面](https://styayur.github.io/pearlite727/) · [English](https://styayur.github.io/pearlite727/?lang=en) · [下载离线包](https://github.com/styayur/pearlite727/releases/tag/v0.17.1)
 
 从一块钢开始。观察一次冷却，改变加工顺序，测量零件，再用两份实验记录解释装配结果。中文、英文或双语对照，无需账户。示意组织和教学工况不能用于工程认证。
 
@@ -8,6 +8,7 @@
 
 | 想做什么 | 从这里开始 |
 | --- | --- |
+| 在三个环境继续同一件实验 | [双向复制、试样与分支](docs/COHESION.md) · [几何误差与边界](docs/GEOMETRY-TRANSFER.md) |
 | 从图纸和毛坯制造第一件零件 | [打开工坊](https://styayur.github.io/pearlite727/techne.html) · [设计与加工](docs/TECHNE.md) · [六个制造任务](docs/ENGINEERING-MISSIONS.md) · [检验与装配](docs/ASSEMBLY.md) |
 | 研究加工后的截面 | [模拟取样与实测对照](docs/FORMING.md) · [NASA 铣削与 NIST 外推失败](docs/DATA-POLICY.md) · [复算工程包](docs/REPRODUCIBILITY.md) |
 | 同时管理试样和报告 | [试样分支、多表和结果对照](docs/CONSOLIDATION.md) · [导入旧实验包](docs/SAVE-MIGRATION.md) |
@@ -34,6 +35,6 @@
 
     python -m http.server 8000 --bind 127.0.0.1
 
-开发使用 Python 3 与 Node.js 22.12 或更新版本。运行 node --test tests/*.test.mjs 和 python scripts/build.py。输出位于 release/v0.17.0/。发布与验证见[贡献说明](CONTRIBUTING.md)。
+开发使用 Python 3 与 Node.js 22.12 或更新版本。运行 node --test tests/*.test.mjs 和 python scripts/build.py。输出位于 release/v0.17.1/。发布与验证见[贡献说明](CONTRIBUTING.md)。
 
 [版本记录](CHANGELOG.md) · [数据与来源](docs/DATA-POLICY.md) · [存档兼容](docs/SAVE-MIGRATION.md) · [验证](docs/VALIDATION.md) · [应用 AGPL-3.0-only](LICENSE) · [教材、数据与依赖许可](LICENSING.md)

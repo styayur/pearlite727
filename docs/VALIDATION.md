@@ -1,5 +1,19 @@
 # 验收记录
 
+## v0.17.1 · Cohesion
+
+先重放下方 Technē 的全套检查。用原版编码器增加 v0.17.0 现场，保留原工程 ZIP，再复核下列独立项目路径。
+
+    node --test tests/cohesion.test.mjs tests/geometry-transfer.test.mjs
+    python -I tests/stage_release.py
+    python tests/cohesion_browser.py URL artifacts/lineage chrome
+    python scripts/tech_geometry_validation.py artifacts/shapes
+    python scripts/tech_process_check.py artifacts/process
+    python tests/cohesion_perf.py OLD_WEB CURRENT_WEB artifacts/entry --runs 11
+    python tests/cohesion_soak.py CURRENT_WEB artifacts/workspaces 300 8
+
+浏览器流程以生成的模拟金相为输入。在两个位置取样，一份完整返回，一份仅附摘要。关闭原浏览器配置后在新配置导入并继续研究。检查试样身份、原始 ZIP、分支来源和关联索引。对照[几何转移](GEOMETRY-TRANSFER.md)与[性能方法](COHESION-PERFORMANCE.md)。持续运行测量不代表物理仪器校验。
+
 ## v0.17.0 · Technē
 
 在干净检出中运行 Node 测试、构建和下方的历史复核。URL 指向解压 Web ZIP 后的本机回环服务，SHA 使用完整提交。Python 测试环境需要 Playwright 及对应浏览器、Pillow 和 openpyxl。浏览器扩展使用 Playwright 的 Chromium。axe-core 文件从开发环境传入。
