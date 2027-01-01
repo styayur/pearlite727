@@ -28,11 +28,41 @@ export function measurementError(code,t){
   return t(...(labels[code]??['当前参数无效，保留上次记录。','Invalid input. The last record is unchanged.']));
 }
 const numeric=(v,u=' mm')=>n(v)+u;
+const endFace=type=>type==='flatness'||type==='perpendicularity';
+function faceChart(g,geo,op,sy,color,accent){
+  const right=op.datum==='right',end=right?222:24,side=right?1:-1;
+  const outside=diameter(geo,op.x),inside=diameter(geo,op.x,true);
+  outline(g,geo,24,74,198/geo.length,sy,'#9ab7a8','#32584e');
+  g.setLineDash([6,4]);stroke(g,[[7,74],[238,74]],'#55675c',1);g.setLineDash([]);
+  for(const sign of [-1,1]){
+    const h=74+sign*sy*(outside+inside)/4;
+    stroke(g,[[end,h],[end+side*12,h-5],[end+side*12,h+5]],accent,1,accent);
+    stroke(g,[[end,74+sign*sy*inside/2],[end,74+sign*sy*outside/2]],accent,3);
+  }
+  // End view. The axial section marks the chosen face, the inset shows each sampled row.
+  const cx=305,cy=74;
+  for(let i=0;i<=8;i++){
+    const lineColor=i===4?accent:color;
+    if(geo.block){
+      const scale=104/Math.max(geo.block.width,geo.block.height);
+      const w=geo.block.width*scale/2,y=cy+(i/8-.5)*geo.block.height*scale;
+      stroke(g,[[cx-w,y],[cx+w,y]],lineColor,i===4?2:1);
+    }else{
+      const radius=52*(inside+(outside-inside)*i/8)/outside;
+      g.beginPath();g.arc(cx,cy,radius,0,2*Math.PI);
+      g.lineWidth=i===4?2:1;g.strokeStyle=lineColor;g.stroke();
+    }
+  }
+  g.font='600 14px system-ui';g.fillStyle=color;g.textAlign='center';
+  g.fillText('x = '+n(op.x,3)+' mm',123,149);
+  g.fillText('9 × 49',cx,149);
+}
 function chart(canvas,part,op,r){
   const g=painter(canvas,372,160),geo=part.actual,color='#205b4f',accent='#973f26';
   guide(g,0,0,372,160);
   const span=Math.max(...geo.sections.flatMap(s=>[s.d0,s.d1]));
   const x=24+op.x/geo.length*324,sy=84/span;
+  if(endFace(op.type))return faceChart(g,geo,op,sy,color,accent);
   outline(g,geo,24,77,324/geo.length,sy,'#9ab7a8','#32584e');
   g.setLineDash([6,4]);stroke(g,[[7,77],[365,77]],'#55675c',1);g.setLineDash([]);
   const inner=op.type==='inner'||op.inner;
@@ -171,22 +201,27 @@ export function mountMeasure(root,ctx){
   const defaults=()=>({inner:'bore',outer:'micrometer',roughness:'roughness',height:'height'}[draft.type]??(forms.includes(draft.type)?'cmm':'caliper'));
   function build(){
     fields.clear();lab.replaceChildren();
-    const type=draft.type,form=forms.includes(type),rough=type==='roughness';
+    const type=draft.type,form=forms.includes(type),rough=type==='roughness',face=endFace(type);
     const types=g.block?['length','width','height','flatness','perpendicularity','roughness']:[...dimensions.slice(0,5),...forms,'roughness'];
     const top=group(lab);field(top,'type',t('测项','Feature'),initial,list(types));
     const tools=rough?['roughness']:form?['cmm','dial']:['ruler','caliper','micrometer','bore','dial','height','cmm'].filter(k=>k!=='micrometer'&&k!=='bore'||k==='micrometer'&&type==='outer'||k==='bore'&&type==='inner');
     field(top,'instrument',t('量具','Instrument'),defaults(),tools.map(k=>[k,title(k==='height'?'heightTool':k)]));
     const plot=add(lab,'canvas','','tm-plot');plot.tabIndex=0;plot.dataset.tm='probe';
-    plot.setAttribute('role','slider');plot.setAttribute('aria-label',t('测头位置','Probe station'));
+    plot.setAttribute('role','slider');plot.setAttribute('aria-label',face?t('选择端面','Select end face'):t('测头位置','Probe station'));
     plot.setAttribute('aria-valuemin','0');plot.setAttribute('aria-valuemax',g.length);
     const move=x=>{
+      if(face){
+        const datum=fields.get('datum');
+        datum.value=x<g.length/2?'left':'right';
+        datum.dispatchEvent(new Event('change'));return;
+      }
       draft.x=Number(Math.max(0,Math.min(g.length,x)).toFixed(6));
       fields.get('x').value=draft.x;update();
     };
-    plot.addEventListener('click',e=>move((e.offsetX*372/plot.clientWidth-24)*g.length/324));
+    plot.addEventListener('click',e=>move((e.offsetX*372/plot.clientWidth-24)*g.length/(face?198:324)));
     plot.addEventListener('keydown',e=>{
       if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
-        e.preventDefault();move(e.key==='Home'?0:e.key==='End'?g.length:draft.x+(e.key==='ArrowLeft'?-1:1)*g.length/100);
+        e.preventDefault();move(e.key==='Home'||face&&e.key==='ArrowLeft'?0:e.key==='End'||face&&e.key==='ArrowRight'?g.length:draft.x+(e.key==='ArrowLeft'?-1:1)*g.length/100);
       }
     });
     const result=add(lab,'div');result.dataset.tm='result';result.setAttribute('role','status');
@@ -199,7 +234,7 @@ export function mountMeasure(root,ctx){
       ctx.download('measurement-'+part.id+'.json',JSON.stringify(data,null,2),'application/json');
     });
     const row=group(lab);
-    field(row,'x',t('轴向位置','Station')+' · mm',g.length/2,{min:0,max:g.length});
+    if(!face)field(row,'x',t('轴向位置','Station')+' · mm',g.length/2,{min:0,max:g.length});
     if(type==='height')field(row,'y',t('横向位置','Transverse')+' · mm',0);
     if(type==='step')field(row,'x2',t('对照位置','Reference')+' · mm',0,{min:0,max:g.length});
     if(!['length','depth','height','width','roughness'].includes(type))field(row,'angle',t('方向','Angle')+' · °',0,{min:-360,max:360});
@@ -214,14 +249,20 @@ export function mountMeasure(root,ctx){
         const bounds=group(lab);field(bounds,'lower',t('下限','Lower')+' · mm',19.99);field(bounds,'upper',t('上限','Upper')+' · mm',20.01);
       }
     }
-    if(form||type==='depth')field(lab,'datum',t('基准','Datum'),'left',list(type==='depth'?['left','right']:['left','right','centres']));
+    if(form||type==='depth')field(lab,'datum',t('基准','Datum'),'left',list(type==='depth'||face?['left','right']:['left','right','centres']));
     if(form||rough){
       const region=section(lab,form?t('采样与模拟形貌','Sampling and virtual form'):t('刀纹与滤波','Feed marks and filtering'),rough);
-      if(!g.block)field(region,'inner',t('内表面','Bore surface'),false,{check:true});
+      if(!g.block&&!face)field(region,'inner',t('内表面','Bore surface'),false,{check:true});
       const params=group(region);
       if(form){
-        field(params,'start',t('起点','Start')+' · mm',0);field(params,'end',t('终点','End')+' · mm',g.length);
-        for(const [k,label] of [['lobe',t('三叶幅','Three-lobe amplitude')],['bow',t('弓高','Bow')],['eccentricity',t('偏心','Eccentricity')],['tilt',t('端差','Tilt span')]])field(params,k,label+' · µm',0);
+        if(!face){
+          field(params,'start',t('起点','Start')+' · mm',0);
+          field(params,'end',t('终点','End')+' · mm',g.length);
+        }
+        for(const [k,label] of [['lobe',t('三叶幅','Three-lobe amplitude')],['bow',t('弓高','Bow')],['eccentricity',t('偏心','Eccentricity')],['tilt',t('端差','Tilt span')]]){
+          if(face&&k!=='bow'&&(k!=='tilt'||type==='flatness'))continue;
+          field(params,k,label+' · µm',0);
+        }
         note(region,t('输入值只叠加在测头采样上，保留原工件。','Offsets affect probe samples only. The part is unchanged.'));
       }else{
         field(params,'feed',t('进给','Feed')+' · mm/rev',.2);
@@ -247,6 +288,7 @@ export function mountMeasure(root,ctx){
     const keys=[...fields.keys()].filter(k=>!['manual','asymmetric','record','report'].includes(k));
     op=Object.fromEntries(keys.map(k=>[k,draft[k]]));
     if(!draft.manual)delete op.nominal;
+    if(endFace(op.type))op.x=op.datum==='right'?g.length:0;
     plot.setAttribute('aria-valuenow',Number.isFinite(op.x)?op.x:0);
     try{
       current=measure(part,op);save.disabled=report.disabled=false;

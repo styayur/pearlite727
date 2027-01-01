@@ -157,6 +157,15 @@ def run(browser,base,out,engine,full):
         snap('roughness',True)
         tm('type').select_option('perpendicularity')
         tm('instrument').select_option('dial')
+        for name in ['inner','x','start','end','lobe','eccentricity']:
+            expect(tm(name)).to_have_count(0)
+        tm('probe').press('ArrowRight')
+        expect(tm('datum')).to_have_value('right')
+        face=grab(tm('report'),'right-face.json')
+        assert face['current']['x']==122 and face['current']['stats']['rows']==9
+        assert 'inner' not in face['op']
+        tm('probe').press('Home')
+        expect(tm('datum')).to_have_value('left')
         for w,h in [(1366,768),(1024,768),(768,1024),(430,932),(390,844),(360,800),(320,700)]:
             layout('measure',w,h,'bi')
             if w in (1366,320):snap('measure-bi-'+str(w),True)
