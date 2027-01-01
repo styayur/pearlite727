@@ -2,7 +2,7 @@ import {binding,check,current,number,rotational,same,validateFrame,fit,frameDefa
 import {profiles,fmt,ratio,layout,layers,rebuild,inspectDrawing,repairCases,repairCheck,reconstructions,
   schedule,sheet,drawSheet,dxf} from './t-draft-paper.js';
 import {solid} from './t-draft-solid.js';
-import {frameFor,frameText,frameInputs,showFrame} from './t-draft-frame.js';
+import {frameFor,frameText,frameInputs,systems,characteristics} from './t-draft-frame.js';
 import {el,tag,row,fold,note,link,button,select,checkbox,input,tabs,table,defaults,guarded,alertArea,drill,
   clamp,draw,local,status,validateRef} from './t-draft-ui.js';
 import {download} from './tech-ui.js';
@@ -21,7 +21,7 @@ const partTitle=ref=>ref.name+' · r'+ref.revision;
 const copy=rows=>rows.map(s=>s.slice());
 const faceName=(t,id)=>(id[0]==='f'?t('外表面','Outside'):t('内孔','Bore'))+' '+(1+Number(id.slice(1)));
 const plainState=()=>({format:'A4',angle:1,scale:0,fraction:.5,selected:'f1',template:'sleeve',overall:52,
-  showFrame:false,mode:'full',bore:8});
+  showFrame:false,beyond:false,mode:'full',bore:8});
 export function draftState(raw){
   const s=defaults(raw,plainState());
   check(Object.hasOwn(profiles,s.template)&&['A4','A3'].includes(s.format)&&[1,3].includes(s.angle),'paper');
@@ -111,7 +111,7 @@ export function mount(host,ctx){
   const area=alertArea(root);
   let s;
   try{s=draftState(ctx.state.draft)}
-  catch(e){s=draftState();area.textContent=t('旧练习的尺寸不可用，重载了轴套示例。','The saved dimensions were invalid. The sleeve example has been reloaded.')}
+  catch(e){s=draftState();ctx.notice(t('旧练习的尺寸不可用，重载了轴套示例。','The saved dimensions were invalid. The sleeve example has been reloaded.'))}
   let g=rebuild(s.rows),scene,active=s.selected,invalid=false,body,repair,detail='fit';
   const controls=row(root);controls.classList.add('dr-choices');
   const template=select(controls,'template',t('示例','Example'),Object.entries(labels).map(([k,pair])=>[k,t(...pair)]),
@@ -142,6 +142,7 @@ export function mount(host,ctx){
   for(const key of layers)visibleFields.push(checkbox(layersRow,'show-'+key,t(...legend[key]),s.show.includes(key),on=>{
     s.show=layers.filter(k=>k===key?on:s.show.includes(k));render();
   }));
+  if(page!=='repair')checkbox(layersRow,'beyond',t('剖视含后方轮廓','Show edges behind the cut'),s.beyond,v=>{s.beyond=v;render()});
   const response=tag(el(left,'output','','dr-result'),'check');
   const title=el(aside,'h3',t('实物与剖面','Solid and section'));
   body=solid(aside,ctx,face=>highlight(face,true));
@@ -167,14 +168,21 @@ export function mount(host,ctx){
   const format=select(outputBar,'format',t('图幅','Sheet'),[['A4','A4'],['A3','A3']],s.format,v=>{s.format=v;s.scale=0;render()});
   const scale=select(outputBar,'scale',t('比例','Scale'),[],'',v=>{s.scale=+v;render()});
   const output=el(settingsOut,'p','','dr-note');
-  const stale=()=>s.source&&!ctx.parts.some(p=>same(s.source,ctx.project,p));
+  const stale=()=>s.source&&!ctx.parts.some(p=>{
+    if(!same(s.source,ctx.project,p))return false;
+    try{
+      const rows=schedule(p.actual);
+      return rows.length===s.rows.length&&rows.every((q,i)=>q.every((v,j)=>Math.abs(v-s.rows[i][j])<1e-8));
+    }catch{return false}
+  });
   const attempt=guarded(area,ctx,fn=>fn());
   function save(){ctx.state.draft=structuredClone(s)}
   function ask(id){
     detail=id;info.replaceChildren();
+    const control=characteristics.find(c=>c[0]===s.frame.kind);
     const description={
       fit:[t('尺寸与配合','Size and fit'),'ISO 286-1:2010 · '+t('配合由孔、轴两组极限共同确定。精车后磨削，用外径千分尺或内径比较仪在多个截面复测。','Both mating limits determine the fit. Turn, finish-grind and verify at multiple stations with a micrometer or bore comparator.'),'f3','fits'],
-      frame:[t('几何公差框格','Tolerance frame'),t('按图上体系建立基准。一次装夹精车同轴面，用多截面轴心或回转测头检验。','Establish the specified datum. Finish coaxial surfaces in one setup and inspect centres or use a rotating probe.'),'f4','drawing/frame'],
+      frame:[t(...control[2]),systems[s.frame.system]+' · '+t(...control[3])+' '+t(...control[4])+' '+t('轴类件优先在一次装夹中精车同轴面，端面可另作精磨。核对实际基准和引线位置。','For shafts, finish coaxial surfaces together. Faces may need grinding. Check physical datums and leader placement.'),'f4','drawing/frame'],
       size:[t('分段与总长','Segments and overall length'),'ISO 129-1:2018 · '+t('车端面后从同一基准测各肩位置，复核总长。完整控制各段时总长只作参考。','Face the part. Measure each shoulder from a common datum and verify total length. A fully dimensioned chain needs only a reference total.'),'d6','drawing/repair']
     }[id];
     el(info,'strong',description[0]);note(info,description[1]);drill(info,t,description[2],description[3]);
@@ -303,7 +311,7 @@ export function mount(host,ctx){
   drill(fo,t,'f4','fits/frame');
   if(page==='frame'){root.insertBefore(framePanel,stage);s.showFrame=true;showFrameField.checked=true}
   if(page==='section'){
-    note(about,t('拖动橙色剖切线或滑块，按 +x 方向观察。台阶处取右侧截面，末端取左极限。剖面线扣除内孔。','Drag the orange cutting line or slider to look along +x. At shoulders use the right section, at the last end use the left limit. Hatching excludes the bore.'));
+    note(about,t('拖动橙色线沿 +x 观察。断面只画切到的材料，勾选剖视可看到后方露出的轮廓。台阶取右侧，末端取左极限。','Drag the orange line to look along +x. The section shows only cut material. Enable the edges behind it for a sectional view. Use the right side at shoulders and the left limit at the end.'));
   }
   if(page==='repair'){
     repair=repairPanel(about,ctx,render);repair.initialise(g);
@@ -352,7 +360,7 @@ export function mount(host,ctx){
     const tolerance=fitSpec?(fitSpec.hole?'D':'d')+' Ø'+fmt(fitSpec.D,5)+' ('+fmt(fitSpec.hi/1000,6)+' / '+fmt(fitSpec.lo/1000,6)+') mm':'';
     const frameTextValue=s.showFrame?frameText(s.frame):'';
     scene=sheet(g,{x:g.length*s.fraction,format:s.format,scale:s.scale,angle:s.angle,labels:label,
-      heading:header,tolerance,frameText:frameTextValue,show:s.show,repair:repair?.state});
+      heading:header,tolerance,frameText:frameTextValue,convention:systems[s.frame.system],beyond:s.beyond&&!repair,show:s.show,repair:repair?.state});
     const chart=drawSheet(document,scene);
     chart.setAttribute('aria-label',t('三视图和 A–A 横截面','Three views and transverse section A–A'));
     for(const n of chart.querySelectorAll('[data-face],[data-station],[data-detail]')){
@@ -375,7 +383,8 @@ export function mount(host,ctx){
       t('标注和闭合','Length closure verified');
     status(response,ok,advisory+' · A–A  Ø '+fmt(cut.d,5)+' / '+fmt(cut.b,5)+' mm · '+fmt(cut.area,3)+' mm²');
     dimensions.textContent='ΣL = '+fmt(test.length,5)+' mm · ΔL = '+fmt(test.closure,5)+' mm · '+t('最薄壁','Minimum wall')+' '+fmt(test.wall,5)+' mm · V = '+fmt(test.volume,3)+' mm³';
-    frameRead.textContent=frameText(s.frame)+' · '+t('课堂标注，基准需结合实物建立。','Study annotation. Establish the datum on the workpiece.');
+    if(detail==='frame')ask('frame');
+    frameRead.textContent=systems[s.frame.system]+' · '+frameText(s.frame)+' · '+t('标题栏示例，未指定引线和基准要素。需在实物上另行建立基准。','Title-block example. The leader and datum feature are unspecified. Establish datums on the workpiece.');
     output.textContent=s.format+' · '+box.W+' × '+box.H+' mm · '+ratio(box.scale)+' · '+label[s.angle===1?'first':'third'];
     const repaired=repair?.result()??null;
     invalid=!ok||!!repair&&repaired?.score!==4;
@@ -383,7 +392,7 @@ export function mount(host,ctx){
     highlight(active);save();
     ctx.record({title:t('正投影与剖视','Orthographic views and section'),level:'L2',
       inputs:{rows:s.rows,overall:s.overall,source:s.source,format:s.format,angle:s.angle,scale:box.scale,
-        frame:s.showFrame?s.frame:null,fit:s.fit??null,cut:cut.x,visible:s.show},
+        frame:s.showFrame?s.frame:null,fit:s.fit??null,cut:cut.x,visible:s.show,beyond:s.beyond&&!repair},
       outputs:{...test,cut,valid:!invalid,repair:repaired},units:{rows:'mm',area:'mm²',volume:'mm³',cut:'mm',fit:'µm'},
       scope:t('同轴直线母线回转件，剖切与标注表闭合校验。未核验制造放行。','Coaxial ruled surfaces of revolution. Section and dimension closure only. No manufacturing release.')});
   },fail);

@@ -52,7 +52,7 @@ export function fit(p,shaft=null,sleeve=null){
   const sleeveD=actual(hole,p.fh),shaftD=actual(rod,p.fs);
   const a=shaft??{actual:cylinder(shaftD,80)};
   const b=sleeve??{actual:cylinder(sleeveD+12,40,sleeveD)};
-  check(!a.actual.gear&&!a.actual.block&&!b.actual.block&&!a.actual.keyway&&!a.actual.holes&&!b.actual.holes,'round');
+  check([a,b].every(({actual:g})=>!g.gear&&!g.block&&!g.keyway&&!g.holes),'round');
   const alpha=(part,n)=>part?number(part.material.alpha,0,.0002):number(n,0,200)/1e6;
   const am=alpha(shaft,p.am),af=alpha(sleeve,p.af);
   const Tm=number(p.tm,-80,450),Tf=number(p.tf,-80,450);

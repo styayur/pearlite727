@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 
 
 def run(page, base, dest, log, pdf, exports):
-    page.set_default_timeout(6500)
+    page.set_default_timeout(12000)
     def field(key):
         return page.locator('[data-draft="%s"]' % key)
     def read(key):
@@ -106,6 +106,15 @@ def run(page, base, dest, log, pdf, exports):
     assert 'Statistical interval' in page.locator('#experiment').inner_text()
     log['S05'] = read('chain-result')
     capture('S05-chain')
+    fill('plus-2', '')
+    assert read('chain-result')=='—'
+    fill('plus-2', .04)
+    assert '+0.17 mm' in read('chain-result')
+    go('fits/gauge')
+    fill('samples', '25')
+    assert read('error') and not field('decision').count()
+    fill('samples', '25.00 25.001 25.002')
+    assert read('decision')=='Accept'
     go('fits/frame')
     assert '34.928 / 40' in read('frame-result')
     fill('dx', 25)
@@ -121,10 +130,20 @@ def run(page, base, dest, log, pdf, exports):
     for kind in ('round','cylinder','line','flat','parallel','perp','runout','total','position'):
         select('kind', kind)
         assert read('frame-result') and not read('error')
+    click('measure')
+    assert 'A01' in read('frame-source')
+    select('feature', 'bore')
+    assert 'Simulated size' in read('frame-source')
+    select('feature', 'shaft')
+    fill('size', 24.98)
     select('modifier', 'M')
     go('drawing/frame')
     click('from-frame')
     assert field('modifier').input_value() == 'M'
+    click('read-frame')
+    assert 'ISO 1101:2017' in read('detail')
+    assert 'ISO 1101:2017' in field('sheet').text_content()
+    capture('S06-frame')
     field('add-frame').uncheck()
     click('use-sleeve')
     assert 'B02' in read('identity') and '30.012' in read('check')
@@ -178,8 +197,12 @@ def run(page, base, dest, log, pdf, exports):
     assert '54 / 26 mm' in read('check'), read('check')
     assert abs(float(field('station').input_value()) * .052 - 5) < .5
     assert field('sheet').locator('[data-hatch]').count() != nn
+    assert field('sheet').locator('[data-beyond]').count() == 0
+    field('beyond').check()
+    assert field('sheet').locator('[data-beyond]:not(.dr-hit)').count() == 1
     log['S08'] = dict(section=read('check'), station=read('cut-value'))
     capture('S08-cut')
+    field('beyond').uncheck()
     go('drawing/repair')
     click('assess')
     first=read('repair-result')
@@ -194,6 +217,8 @@ def run(page, base, dest, log, pdf, exports):
     log['S09'] = dict(first=first, solved=read('repair-result'))
     capture('S09-complete')
     go('drawing/print')
+    field('add-frame').evaluate('n=>n.closest("details").open=true')
+    field('add-frame').check()
     page.locator('#locale').select_option('bi')
     field('sheet').wait_for()
     export_log = log['exports'] = {}

@@ -104,7 +104,7 @@ export function hatch(center,r,b,pitch=2.7){
 }
 export function sheet(g,options={}){
   const {format='A4',angle=1,scale=0,x=g.length/2,show=layers,labels={},repair=null,
-    heading='A01',tolerance='',frameText=''}=options;
+    heading='A01',tolerance='',frameText='',convention='',beyond=false}=options;
   const box=layout(g,format,scale,angle);
   const {W,H,frame,front,plan,left,section,scale:k,d,D,l}=box;
   const cut=sectionAt(g,x),items=[];
@@ -139,8 +139,48 @@ export function sheet(g,options={}){
   label('border',[a+4,c-4.7],tolerance||labels.limit||'mm',3.1,'start',{detail:'fit'});
   label('border',[b-89,c-15.7],format+'  ·  '+ratio(k)+'  ·  mm');
   label('border',[b-89,c-4.7],(angle===1?labels.first:labels.third)||('∠ '+angle));
-  label('border',[b-31,c-15.7],labels.study||'727');
-  label('border',[b-31,c-4.7],frameText||labels.note||'A–A',2.9,'middle',{detail:'frame'});
+  label('border',[b-31,c-15.7],(labels.study||'727')+(frameText?' · '+convention:''),frameText?2.6:3.1);
+  if(frameText){
+    const [mark,value,datum]=frameText.split(' | '),y=c-5.75;
+    const start=b-31-(datum?24:20);
+    const cell=(from,to)=>{
+      for(const side of [-1,1])line('border',[from,y+4*side],[to,y+4*side]);
+      line('border',[from,y-4],[from,y+4]);
+    };
+    cell(start,start+8);cell(start+8,start+40);
+    if(datum)cell(start+40,start+48);
+    const end=start+(datum?48:40);
+    line('border',[end,y-4],[end,y+4]);
+    // Draw symbols in paper space so the essential control survives missing fonts.
+    const cx=start+4;
+    const rule=(a,b,c,d)=>line('border',[cx+a,y+b],[cx+c,y+d],'',{detail:'frame'});
+    const ring=()=>circle('border',[cx,y],1.85,'',{detail:'frame'});
+    if(['⌖','○','⌭'].includes(mark))ring();
+    if(mark==='⌖'){rule(-2.8,0,2.8,0);rule(0,-2.8,0,2.8)}
+    if(mark==='⏤')rule(-2.5,0,2.5,0);
+    if(mark==='⏥'){
+      rule(-2.8,1.5,1.5,1.5);rule(-1.5,-1.5,2.8,-1.5);
+      rule(-2.8,1.5,-1.5,-1.5);rule(1.5,1.5,2.8,-1.5);
+    }
+    if(mark==='∥'||mark==='⌭'){
+      const s=mark==='∥'?1.2:2.05;
+      for(const d of [s,-s])rule(d-.9,2.3,d+.9,-2.3);
+    }
+    if(mark==='⊥'){rule(-2.4,2,2.4,2);rule(0,2,0,-2.2)}
+    if(mark==='↗'||mark==='⌰'){
+      for(const d of mark==='↗'?[0]:[-1,1]){
+        rule(-1.6+d,2,1.6+d,-2);rule(1.6+d,-2,1.25+d,-.5);rule(1.6+d,-2,.25+d,-1.35);
+      }
+      if(mark==='⌰')rule(-2.6,2,-.6,2);
+    }
+    const modifier=value.match(/[ⓂⓁ]/u)?.[0];
+    label('border',[start+(modifier?21:24),y+1.1],value.split(' Ⓜ')[0].split(' Ⓛ')[0],3.1,'middle',{detail:'frame'});
+    if(modifier){
+      circle('border',[start+35,y],2.4,'',{detail:'frame'});
+      label('border',[start+35,y+1],modifier==='Ⓜ'?'M':'L',2.8,'middle',{detail:'frame'});
+    }
+    if(datum)label('border',[start+44,y+1.1],datum,3.1,'middle',{detail:'frame'});
+  }else label('border',[b-31,c-4.7],labels.note||'A–A',2.9,'middle',{detail:'frame'});
   for(const [what,origin] of [['front',front],['plan',plan]]){
     view=what;
     const [x0,y0]=origin;
@@ -178,7 +218,7 @@ export function sheet(g,options={}){
       }
       // A visible grip on the drawing, with a much wider invisible hit area.
       line('cut',[xx,y0-d/2],[xx,y0+d/2],'',{station:true,thin:true});
-      dimH(x0,x0+l,y0+d/2+12,y0+d/2+2,repair?.closure==='reference'?'('+fmt(repair.dimension)+')':fmt(repair?repair.dimension:g.length),{detail:'size'});
+      dimH(x0,x0+l,y0+d/2+12,y0+d/2+2,repair?.closure==='reference'?'('+fmt(repair.dimension,6)+')':fmt(repair?repair.dimension:g.length,6),{detail:'size'});
       const rail=x0-11;
       for(const sign of [-1,1]){
         const y=y0+sign*d/2;
@@ -186,7 +226,7 @@ export function sheet(g,options={}){
         arrow([rail,y],0,-sign);
       }
       line('dimension',[rail,y0-d/2],[rail,y0+d/2]);
-      label('dimension',[rail-1.6,y0],'Ø '+fmt(D),3.1,'middle',{turn:-90,detail:'fit'});
+      label('dimension',[rail-1.6,y0],'Ø '+fmt(D,6),3.1,'middle',{turn:-90,detail:'fit'});
     }
   }
   view='left';
@@ -209,7 +249,22 @@ export function sheet(g,options={}){
   }
   cross(left,d/2);
   view='section';
-  label('cut',[section[0],section[1]-d/2-5.6],'A–A  ·  x = '+fmt(x));
+  label('cut',[section[0],section[1]-d/2-5.6],'A–A  ·  x = '+fmt(x,5));
+  // Look along +x after removing everything in front of the cut.
+  // A farther OD is visible only beyond the running outside envelope.
+  // A farther bore edge is visible only inside the remaining clear aperture.
+  if(beyond&&show.includes('cut')){
+    let high=cut.d,low=cut.b;
+    for(let i=cut.i;i<g.sections.length;i++){
+      const s=g.sections[i];
+      for(const j of i===cut.i?[1]:[0,1]){
+        const od=s['d'+j],id=s['b'+j];
+        if(od>high+1e-8)circle('visible',section,od*k/2,'f'+i,{beyond:true});
+        if(id<low-1e-8)circle('visible',section,id*k/2,'i'+i,{beyond:true});
+        high=Math.max(high,od);low=Math.min(low,id);
+      }
+    }
+  }
   const outer=cut.d*k/2,inner=cut.b*k/2;
   for(const [a,b] of hatch(section,outer,inner))line('cut',a,b,'',{thin:true,hatch:true});
   circle('cut',section,outer,'f'+cut.i);
@@ -244,6 +299,7 @@ export function drawSheet(doc,scene){
     node.dataset.layer=layer;node.dataset.view=item.view;
     if(face)node.dataset.face=face;
     if(hatch)node.dataset.hatch='';
+    if(item.beyond)node.dataset.beyond='';
     if(station)node.dataset.station='';
     if(detail)node.dataset.detail=detail;
     svg.append(node);

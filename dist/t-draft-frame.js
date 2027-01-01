@@ -114,7 +114,7 @@ export function zoneView(p,t,f,r){
   }
   return canvas;
 }
-export function showFrame(parent,ctx,f,report=true){
+export function showFrame(parent,ctx,f,report=true,source=null){
   const {t}=ctx;
   const r=inspectFrame(f),entry=characteristics.find(a=>a[0]===f.kind);
   parent.replaceChildren();
@@ -135,7 +135,7 @@ export function showFrame(parent,ctx,f,report=true){
   note(parent,t(...entry[3])+' '+t(...entry[4]));
   note(parent,systems[f.system]+' · '+t('独立教学模型。理想基准字母只标识参考系，未拟合实测基准。误差局部放大。','Separate teaching model. Datum letters identify ideal references only. No measured datum fitting. Deviations enlarged locally.'));
   if(f.kind==='position'&&f.modifier!=='none')note(parent,t('按理想圆柱实际尺寸离开指定实体极限的量增加直径公差。忽略形状及基准位移。','The diameter tolerance grows by the departure from the specified material limit of an ideal cylinder. Form and datum shift are omitted.'));
-  if(report)ctx.record({title:t(...entry[2]),level:'L2',inputs:{...f},outputs:r,
+  if(report)ctx.record({title:t(...entry[2]),level:'L2',inputs:{...f,source},outputs:r,
     units:{value:'mm',lo:'mm',hi:'mm',size:'mm',error:'µm',allowed:'µm',bonus:'µm',dx:'µm',dy:'µm',tilt:'µm',lobe:'µm'},
     scope:t('理想基准和合成形状的教学检验，不作标准符合性认证。','Teaching inspection with ideal references and synthetic deviations. No certified conformity.')});
   return r;

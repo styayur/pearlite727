@@ -51,6 +51,7 @@ test('R3 · actual pairing uses tightest station, temperature and full overlap',
   const shifted=fit({...basicPair(),es:22,ei:9},a,b);
   close(shifted.cold,12);assert.equal(shifted.shaftPass,false);
   range(()=>fit(basicPair(),a,part(cylinder(40,10))));
+  range(()=>fit(basicPair(),a,part(gear(2,30,20,10,25.01),12e-6,'b')));
   assert.equal(a.actual.sections[1].d1,25);
 });
 
@@ -210,4 +211,18 @@ test('R3/R4 · textbook references and 23 numerical answer keys against alternat
     }
   }
   assert.equal(results.length,0);
+});
+
+test('R4 · transverse cut excludes distal shoulders until the sectional view is requested',()=>{
+  const g=rebuild([[20,20,20,10,10],[20,30,30,6,6],[30,26,26,7,7]]);
+  const view=opts=>sheet(g,{x:10,...opts}).items.filter(n=>n.beyond).map(n=>n.face);
+  assert.deepEqual(view({}),[]);assert.deepEqual(view({beyond:true}),['f1','i1']);
+  assert.deepEqual(view({x:20,beyond:true}),[]);
+  assert.deepEqual(view({show:['visible'],beyond:true}),[]);
+  for(const kind of modes){
+    const f=frameText({...frameDefault(),kind,modifier:kind==='position'?'M':'none'});
+    const v=sheet(g,{frameText:f,convention:'ISO 1101:2017'});
+    assert.ok(v.items.some(n=>n.kind==='text'&&n.text.includes('ISO 1101:2017')));
+    assert.ok(v.items.some(n=>n.kind!=='text'&&n.detail==='frame'));
+  }
 });

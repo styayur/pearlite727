@@ -23,6 +23,9 @@ const from=(ctx,ref,mode)=>{
 };
 const caption=ref=>ref.name+' · r'+ref.revision;
 const record=(ctx,title,inputs,outputs,units,scope)=>ctx.record({title,inputs,outputs,units,level:'L2',scope});
+function invalidate(ctx,area){
+  ctx.record({title:ctx.t('输入待修正','Check inputs'),inputs:{},outputs:{valid:false},units:{},scope:area.textContent,level:'L0'});
+}
 function pairName(b,hole,t){
   if(b.grade&&Math.abs(hole?b.lo:b.hi)<1e-9)return (hole?'H':'h')+b.grade;
   return t('自定','Custom');
@@ -93,7 +96,7 @@ function fits(host,ctx,area){
   try{
     rod=validateRef(state.pair?.rod);hole=validateRef(state.pair?.hole);
     fit(p,from(ctx,rod,'part'),from(ctx,hole,'sleeve'));
-  }catch(e){p=basicPair();rod=null;hole=null;area.textContent=explain(e,t)}
+  }catch(e){p=basicPair();rod=null;hole=null;ctx.notice(explain(e,t))}
   const [main,tools]=split(host);
   const output=tag(el(main,'output','','dr-result'),'fit-result');
   const diagram=tag(el(main,'div'),'bands');
@@ -250,7 +253,7 @@ function chain(host,ctx,area){
     stack(data);
     rows=data.map(r=>({...defaults(r,chainDefault()[0]),source:validateRef(r.source)}));
     for(const row of rows)if(row.source)row.actual=from(ctx,row.source).actual.length;
-  }catch(e){rows=chainDefault();area.textContent=explain(e,t)}
+  }catch(e){rows=chainDefault();ctx.notice(explain(e,t))}
   let rss=state.chain?.rss===true;
   const stats=checkbox(side,'rss',t('独立、居中正态且半宽为 3σ','Independent centred normals with half-width 3σ'),rss,v=>{rss=v;update()});
   const actions=row(side);
@@ -311,7 +314,7 @@ function chain(host,ctx,area){
     state.chain={rows:structuredClone(rows),rss};
     record(ctx,t('有向尺寸链','Signed chain'),state.chain,r,{length:'mm',closure:'mm',sigma:'mm'},
       t('线性链。概率结果需要独立居中假设。','Linear stack. Statistical results require independent centred inputs.'));
-  },()=>{result.textContent='—';fig.replaceChildren();report.replaceChildren()});
+  },()=>{result.textContent='—';fig.replaceChildren();report.replaceChildren();invalidate(ctx,area)});
   side.addEventListener('input',e=>{if(!e.target.validity.valid)update()});
   edit();update();
 }
@@ -319,15 +322,27 @@ function chain(host,ctx,area){
 function frames(host,ctx,area){
   const {t,state}=ctx;
   let f=frameFor(state.frame),ref;
-  try{inspectFrame(f);ref=validateRef(state.frame?.source);from(ctx,ref,'part')}
-  catch{f=frameDefault();ref=null}
+  try{
+    inspectFrame(f);ref=validateRef(state.frame?.source);
+    const part=from(ctx,ref,'part');
+    if(part){
+      const g=part.actual;
+      check(!g.block&&!g.gear&&!g.keyway&&!g.holes,'round');
+      f.size=diameter(g,g.length/2,f.feature==='bore');
+      check(f.size>0,'bore');inspectFrame(f);
+    }
+  }catch(e){f=frameDefault();ref=null;ctx.notice(explain(e,t))}
   const [main,tools]=split(host),view=el(main,'div');
+  let previousFeature=f.feature;
   el(tools,'h3',t('编辑框格','Edit the frame'));
   const update=guarded(area,ctx,()=>{
     check(!tools.querySelector('input[aria-invalid=true],input:invalid'),'invalid');
-    showFrame(view,ctx,f);
+    if(f.feature!==previousFeature)ref=null;
+    previousFeature=f.feature;
+    origin.textContent=ref?caption(ref)+' · x = '+fmt(ctx.part.actual.length/2,5)+' mm':t('模拟尺寸','Simulated size');
+    showFrame(view,ctx,f,true,ref);
     state.frame={...f,source:ref??null};
-  },()=>view.replaceChildren());
+  },()=>{view.replaceChildren();invalidate(ctx,area)});
   frameInputs(tools,t,f,update);
   const limits=fold(tools,t('尺寸极限和实物','Size limits and workpiece'),true);
   const fields=el(limits,'div','','dr-fields');
@@ -335,12 +350,12 @@ function frames(host,ctx,area){
   for(const [key,label] of [['lo',t('下限','Lower')],['hi',t('上限','Upper')],['size',t('实际','Actual')]]){
     sizes.push(input(fields,key,label+' / mm',f[key],.001,1e5,v=>{f[key]=v;if(key==='size')ref=null;update()}));
   }
-  const origin=note(limits,ref?caption(ref):t('模拟尺寸','Simulated size'));
+  const origin=tag(note(limits,''),'frame-source');
   button(limits,'measure',t('读取实物中截面','Read real mid-section'),guarded(area,ctx,()=>{
-    const g=ctx.part.actual;check(!g.block&&!g.gear&&!g.keyway,'round');
+    const g=ctx.part.actual;check(!g.block&&!g.gear&&!g.keyway&&!g.holes,'round');
     const v=diameter(g,g.length/2,f.feature==='bore');check(v>0,'bore');
     ref=binding(ctx.project,ctx.part);f.size=v;
-    sizes[2].value=v;origin.textContent=caption(ref)+' · x = '+fmt(g.length/2,5)+' mm';
+    sizes[2].value=v;sizes[2].removeAttribute('aria-invalid');
     update();
   }));
   const errors=el(tools,'div','','dr-fields');
@@ -375,7 +390,7 @@ function profile(host,ctx,area){
     state.profile={...p};
     record(ctx,t('轮廓采样','Profile sampling'),p,{Ra:r.ra,Rq:r.rq,height:r.height,dx:r.dx},{Ra:'µm',Rq:'µm',height:'µm',dx:'mm'},
       t('合成轮廓与教学滤波。','Synthetic profile and illustrative filtering.'));
-  },()=>view.replaceChildren());
+  },()=>{view.replaceChildren();invalidate(ctx,area)});
   const controls=el(tools,'div','','dr-fields');
   for(const [key,title,m,n,step] of [['a',t('微观振幅 / µm','Roughness amplitude / µm'),0,100],
     ['w',t('波纹振幅 / µm','Waviness / µm'),0,100],['cycles',t('周期数','Cycles'),1,32,1],
@@ -419,7 +434,7 @@ function gauge(host,ctx,area){
     state.gauge=p;
     record(ctx,t('计量与判定','Measurement decision'),p,r,{length:'mm',angle:'µrad',k:'1'},
       t('已知阿贝误差和独立合成分量。','Known Abbe error and independent uncertainty components.'));
-  },()=>view.replaceChildren());
+  },()=>{view.replaceChildren();invalidate(ctx,area)});
   list.oninput=()=>update();
   for(const [key,title,min,max] of [['step',t('分辨率 / mm','Resolution / mm'),1e-6,10],['uCal',t('校准 u / mm','Calibration u / mm'),0,10],
     ['offset',t('阿贝臂 / mm','Abbe arm / mm'),-1000,1000],['angle',t('小角 / µrad','Tilt / µrad'),-10000,10000],
