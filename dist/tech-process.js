@@ -59,7 +59,7 @@ function machine(p,op,r){
   if(!g.block&&r.diameter!=null&&r.x1<=p.design.length){
     const x=Math.min(p.design.length,(r.x0+r.x1)/2);
     const design=diameter(p.design,x,r.inner);
-    r.allowance=(r.diameter-design)*(r.inner?-1:1)/2;
+    r.allowance=(r.inner?design-r.diameter:r.diameter-design)/2;
     r.outOfTolerance=Math.abs(r.allowance)*2>number(op.tolerance??.02,0,1000)+1e-9;
   }
 }

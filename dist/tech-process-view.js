@@ -38,7 +38,7 @@ function routeStudy(root,ctx){
   try{
     for(const r of compareRoutes(part)){
       el(list,'dt',tr(t,r.type)+' · '+fmt(100*r.utilization,1)+'%');
-      const text=t(r.operations+' 道工序 · 工时指数 '+fmt(r.timeIndex,2),r.operations+' steps · time index '+fmt(r.timeIndex,2));
+      const text=r.operations+' '+t('道工序 · 工时指数','steps · time index')+' '+fmt(r.timeIndex,2);
       el(list,'dd',text+' · '+fmt(r.stockMass,1)+' g · '+tr(t,r.risks));
     }
   }catch(e){el(list,'dd',tr(t,e.message))}

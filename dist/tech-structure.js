@@ -147,7 +147,7 @@ export function* micrographRows(canvas,part,location=.5,depth=.1){
   ctx.fillStyle='#243632';ctx.fillRect(0,H,w,h-H);
   ctx.font='bold '+Math.max(10,Math.floor((h-H)*.58))+'px sans-serif';
   ctx.textBaseline='middle';ctx.fillStyle='#ffffff';
-  ctx.fillText('模拟金相 · SIMULATION   x/L '+location.toFixed(2)+'   d '+depth.toFixed(2),7,(H+h)/2,w-14);
+  ctx.fillText(['模拟金相','SIMULATION'].join(' · ')+'   x/L '+location.toFixed(2)+'   d '+depth.toFixed(2),7,(H+h)/2,w-14);
   return s;
 }
 export function renderMicrograph(...args){
