@@ -33,7 +33,7 @@ export function tensor(input={}){
   value(E,.001,1e8);value(nu,-.95,.499);value(p.yield,.001,1e8);
   value(alpha,0,1e-3);value(dT,-2000,3000);value(theta,-360,360);value(phi,-90,90);
   ensure(cases.includes(p.case));
-  const G=E/(2*(1+nu)),lambda=E*nu/((1+nu)*(1-2*nu)),thermal=alpha*dT;
+  const G=E/(2*(1+nu)),lambda=E*nu/((1+nu)*(1-2*nu)),thermal=p.case==='rosette'?0:alpha*dT;
   let S,point=null,gauges=null;
   switch(p.case){
     case 'stress':S=matrix(p.xx,p.yy,0,p.xy,0,0);break;
@@ -85,7 +85,8 @@ export function tensor(input={}){
 export function fromReport(doc,index=0){
   const {settings,result}=doc??{},kind=settings?.template;
   const z=result?.points?.[index],r=settings?.params;
-  ensure(z&&r&&['rosette','bending','torsion'].includes(kind),'report');
+  ensure(Array.isArray(result?.points)&&Number.isSafeInteger(index)&&index>=0&&
+    z&&Number.isSafeInteger(z.id)&&z.id>=0&&r&&['rosette','bending','torsion'].includes(kind),'report');
   let inputs;
   if(kind==='rosette'){
     const {E,nu,angleA,angleB,angleC}=r;

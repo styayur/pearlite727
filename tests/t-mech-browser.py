@@ -99,6 +99,10 @@ def tests():
     switch('transient','1','heat')
     assert abs(number('balance'))<1e-6
     snap('heat')
+    switch('boundary','flux','heat')
+    control('flux').fill('-1000000')
+    control('solve').click()
+    page.wait_for_function("document.querySelector('.me-alert').textContent.includes('absolute zero')")
     go('fem/mode')
     first=number('freq')
     assert abs(first-16.71033)<1e-3
@@ -116,6 +120,9 @@ def tests():
     snap('tensor')
     control('part').click();ready('shaft')
     measure('actual stress')
+    page.evaluate("location.hash='fem/bar'");ready('bar')
+    page.evaluate("location.hash='stress/shaft'");ready('shaft')
+    assert ' · r0' in page.locator('.me-lab').inner_text()
     page.locator('aside details summary').last.click()
     # Build actual Research output from its independent personal-experiment engine.
     doc=page.evaluate("""async()=>{
@@ -130,6 +137,13 @@ def tests():
     control('row').fill('3');control('read-report').click();ready('rosette')
     assert abs(float(control('a').input_value())-300)<1e-6
     measure('rosette');snap('rosette')
+    origin=page.locator('.me-lab p').filter(has_text='rosette · #').inner_text()
+    page.evaluate("location.hash='fem/bar'");ready('bar')
+    page.evaluate("location.hash='stress/rosette'");ready('rosette')
+    assert origin in page.locator('.me-lab').inner_text()
+    control('case').select_option('thermal')
+    control('case').select_option('rosette')
+    assert page.locator('.me-matrix').nth(2).locator('td').first.inner_text()=='300'
     lessons=page.evaluate("async()=> (await import('./t-mech-book.js')).lessons.map(q=>q.id)")
     assert len(lessons)>=24
     for i,key in enumerate(lessons):

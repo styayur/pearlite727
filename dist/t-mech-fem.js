@@ -1,5 +1,5 @@
 import {defaults} from './t-mech-solve.js';
-import {el,fmt,button,select,edit,details,link,reading,grid,matrix,partInputs,reportError} from './t-mech-ui.js';
+import {el,fmt,button,select,edit,details,link,reading,grid,matrix,partInputs,partSource,reportError} from './t-mech-ui.js';
 import {scene} from './t-mech-scene.js';
 
 const names={bar:['轴向杆','Axial bar'],beam:['梁','Beam'],plate:['平板','Plate'],tube:['厚壁筒','Cylinder'],heat:['导热','Heat'],mode:['模态','Modes']};
@@ -117,10 +117,7 @@ export function mount(host,ctx){
         (typeof v!=='string'||Object.hasOwn(choices,old)))p[k]=old;
     }
     const part=kind==='tube'&&ctx.sleeve?ctx.sleeve:ctx.part;
-    if(saved?.source?.id===part?.id&&saved?.source?.revision===part?.revision&&part){
-      const replace=partInputs(part,kind);
-      if(Object.keys(replace).every(k=>p[k]===replace[k]))sourceRef={id:part.id,name:part.name,revision:part.revision};
-    }
+    sourceRef=partSource(part,kind,p,saved?.source);
     field=Object.keys(fields[kind]??{})[0];play=false;gain=false;mesh=true;
     theory.href='#read/'+models[kind];
     help.textContent=t(...scope[kind]);

@@ -113,6 +113,8 @@ function heat(p){
     before=u;
     f=transient?mul(C,before).map((z,i)=>z/dt+rhs[i]):Array.from(rhs);
     s=solve(K,f,fixed);u=s.u;
+    // Reject impossible temperatures at every step, including interior nodes.
+    ensure(u.every(T=>T>=-273.15-1e-9),'temperature');
     if(transient)history.push([dt*(step+1),u[n/2],u[n]]);
   }
   const rate=transient?mul(C,u.map((v,i)=>(v-before[i])/dt)).reduce((s,z)=>s+z,0):0;
@@ -150,6 +152,9 @@ function inverseRoot(A){
 function mode(p){
   const {L,A,I,E,rho,n,support,mode}=p;
   checked(n,L,32);integer(mode,1,3);
+  // When every node coincides with a zero crossing, the displacement
+  // amplitude cannot be normalized from nodal translations.
+  ensure(n>mode,'resolution');
   for(const a of [A,I,E,rho])value(a,1e-4,1e16);
   const free=support==='free',cant=support==='cantilever',hinge=support==='simple';
   ensure(free||cant||hinge||support==='clamped');

@@ -121,6 +121,8 @@ export function reportError(t,error){
     iterations:['迭代未收敛。请降低材料或单元的长宽比，改用带状直接法。','No convergence. Reduce stiffness contrast or element aspect ratio, or try band factorization.'],
     budget:['超出矩阵预算。请降低网格密度或选择自动求解。','Matrix budget exceeded. Coarsen the mesh or choose Auto.'],
     count:['单元或模态数量越界。请恢复建议的划分。','Element or mode count is out of range. Restore the suggested mesh.'],
+    resolution:['振型欠分辨。请加密网格，使单元数超过弯曲阶次。','Unresolved mode. Use more elements than the bending order.'],
+    temperature:['节点温度低于绝对零度。请检查热流方向、量级、边界和时间步长。','A node fell below absolute zero. Check flux sign, magnitude, boundary data and time step.'],
     even:['两段划分要求偶数个单元。','Two regions need an even number of elements.'],
     four:['支座和载荷需落在节点，请使用 4 的倍数。','Use a multiple of four so supports and loads lie on nodes.'],
     notch:['缺口边界需与节点对齐。网格层数取 4 的倍数。','Use a multiple of four to align the notch with mesh nodes.'],
@@ -156,4 +158,14 @@ export function partInputs(part,kind){
   }
   return {bar:{L,A,A2:A,alpha,alpha2:alpha},heat:{L,A,rho,rho2:rho},
     beam:{L,I},mode:{L,I,A,rho}}[kind];
+}
+export function partSource(part,kind,params,source){
+  if(!part||source?.id!==part.id||source.revision!==part.revision)return null;
+  try{
+    const original=partInputs(part,kind);
+    if(Object.keys(original).every(k=>params[k]===original[k]))return {id:part.id,name:part.name,revision:part.revision};
+  }catch{
+    // An older or incompatible shape cannot attest to these inputs.
+  }
+  return null;
 }

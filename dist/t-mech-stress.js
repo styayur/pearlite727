@@ -1,7 +1,7 @@
 import {tensor,cases,fromReport,stressDefaults} from './t-mech-tensor.js';
 import {dot} from './t-mech-linear.js';
 import {el,link,fmt,button,select,edit,details,reading,grid,matrix,picture,path,graph,svg,label,circle,arrow,
-  support,green,rust,line,blue,ink,partInputs,reportError} from './t-mech-ui.js';
+  support,green,rust,line,blue,ink,partInputs,partSource,reportError} from './t-mech-ui.js';
 
 const titles={stress:['平面应力','Plane stress'],strain:['平面应变','Plane strain'],spatial:['三维应力','3D stress'],
   prescribed:['给定三维应变','3D strain input'],thermal:['热约束','Thermal restraint'],rosette:['应变花','Rosette'],shaft:['弯扭组合','Combined loads']};
@@ -114,7 +114,7 @@ function position(root,p,q,t){
 export function mount(host,ctx){
   const {t,state,signal}=ctx;
   host.classList.add('me-lab');
-  let p={...stressDefaults},source=null,file=null,azimuth=-34;
+  let p={...stressDefaults},source=null,azimuth=-34;
   for(const [k,v] of Object.entries(p)){
     const x=state.params?.[k];
     if(typeof v==='number'&&Number.isFinite(x)&&Math.abs(x)<=1e12)p[k]=x;
@@ -122,6 +122,12 @@ export function mount(host,ctx){
     if(k==='section'&&x==='rectangle')p.section=x;
   }
   if(cases.includes(ctx.sub))p.case=ctx.sub;
+  if(p.case===state.params?.case){
+    const {template,index,row}=state.source??{};
+    source=partSource(ctx.part,'stress',p,state.source);
+    if((p.case==='rosette'&&template==='rosette'||p.case==='stress'&&['bending','torsion'].includes(template))&&
+      Number.isSafeInteger(index)&&index>0&&Number.isSafeInteger(row)&&row>=0)source={template,index,row};
+  }
   const route=el(host,'div',null,'me-row');
   const model=select(route,'case',t('应力来源','Input'),cases.map(k=>[k,t(...titles[k])]),p.case,v=>{
     p.case=v;source=null;if(v==='thermal'&&!p.dT)p.dT=50;form();
@@ -132,7 +138,7 @@ export function mount(host,ctx){
       source={id:ctx.part.id,name:ctx.part.name,revision:ctx.part.revision};form();
     }catch(e){warn.textContent=reportError(t,e)}
   });
-  button(route,'reset',t('重置','Reset'),()=>{p={...stressDefaults};source=file=null;form()});
+  button(route,'reset',t('重置','Reset'),()=>{p={...stressDefaults};source=null;form()});
   const anchor=link(route,t('应力变换例题','Worked rotation'),'#read/mech-mohr');anchor.className='me-end';
   const warn=el(host,'p',null,'me-alert');warn.setAttribute('role','status');
   const layout=el(host,'div',null,'me-layout'),main=el(layout,'section'),side=el(layout,'aside');
@@ -162,13 +168,17 @@ export function mount(host,ctx){
   });
   el(side,'p',t('L2 · 小变形、各向同性线弹性。拉为正，坐标用右手系。手动材料参数需与实际件复核。','L2 · Small strains and isotropic elasticity. Tension positive in right-handed axes. Check the manual material values against the part.'),'me-note');
   function form(){
+    if(p.case==='rosette')p.dT=0;
+    if(ctx.page==='stress'&&location.hash.startsWith('#stress/')&&location.hash!=='#stress/'+p.case)
+      history.replaceState(history.state,'','#stress/'+p.case);
     model.value=p.case;fields.replaceChildren();rotations.replaceChildren();
     const box=el(fields,'div',null,'me-fields');
     function input(container,k,range){
       const name=typeof labels[k]==='string'?labels[k]:t(...labels[k]);
       const control=edit(container,k,name,p[k],v=>{
         p[k]=v;
-        if(!range||k==='position')source=null;
+        if(source?.id)source=partSource(ctx.part,'stress',p,source);
+        else if(!range)source=null;
         render();
       },unit(k),range);
       if(range)control.parentNode.append(el(document.createDocumentFragment(),'output',fmt(p[k])));

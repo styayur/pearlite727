@@ -49,6 +49,7 @@ test('compensated gauge rosette round-trip through real Research tables',()=>{
     const {inputs}=fromReport({settings,result},2),r=tensor(inputs);
     if(key==='rosette'){
       near(r.gauges.gxy,270);near(r.outputs.values[0],result.points[2].mohr.s1);
+      assert.deepEqual(tensor({...inputs,dT:50}).strain,r.strain);
     }else near(r.S[0][key==='torsion'?1:0],result.points[2].y);
   }
   assert.throws(()=>fromReport({}));
@@ -142,6 +143,8 @@ test('two-region conduction, convection, imposed heat flux and transient balance
     const b=run('heat',{boundary,transient:true,steps:25});near(b.outputs.balance,0,1e-7);
   }
   near(run('heat',{transient:true,left:25,initial:25,right:25}).outputs.end,25);
+  for(const transient of [true,false])assert.throws(()=>run('heat',{boundary:'flux',flux:-1e6,transient}),/temperature/);
+  near(run('heat',{boundary:'temperature',left:-273.15,right:-273.15}).outputs.end,-273.15);
 });
 test('mass-whitened eigenmodes, free rigid pair, refinement and scaling',()=>{
   for(const support of ['cantilever','simple','free','clamped']){
@@ -152,6 +155,7 @@ test('mass-whitened eigenmodes, free rigid pair, refinement and scaling',()=>{
     assert.equal(b.outputs.rigid,support==='free'?2:0);
   }
   near(run('mode',{L:2000}).outputs.freq,run('mode').outputs.freq/4,2e-7);
+  assert.throws(()=>run('mode',{n:2,support:'simple',mode:2}),/resolution/);
 });
 test('bounded models diagnose malformed and ill-conditioned data',()=>{
   for(const [k,p] of [['bar',{A2:0}],['bar',{E:NaN}],['plate',{nu:.5}],['plate',{r:70}],['tube',{a:40}],
