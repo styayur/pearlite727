@@ -117,6 +117,13 @@ with sync_playwright() as pw, getattr(pw,kind).launch(**options) as b:
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         keep()
     for i in range(1,9):
+        if i in (1,2):
+            dest='bearing' if i==1 else 'shaft'
+            lab(dest)
+            action('marine-use').click()
+            diameter=page.locator('[data-marine=diameter]')
+            expect(diameter).to_be_disabled()
+            bound=diameter.input_value()
         lab('failure/F'+str(i))
         expect(page.locator('.tf output').first).to_contain_text('Inconclusive')
         for check in ([2,0,1] if i%2 else [1,0,2]):
@@ -130,6 +137,13 @@ with sync_playwright() as pw, getattr(pw,kind).launch(**options) as b:
         assert len(a['checks'])==3 and len(a['runs'])==1
         assert a['runs'][0]['output']['value']!=a['baseline']['value']
         keep()
+        if i in (1,2):
+            action('experiment').click()
+            expect(diameter).to_be_enabled()
+            expect(diameter).to_have_value('80' if i==1 else '100')
+            action('marine-return').click()
+            expect(diameter).to_be_disabled()
+            expect(diameter).to_have_value(bound)
     lab('voyage')
     for n in range(2):
         for i in range(9):

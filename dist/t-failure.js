@@ -111,6 +111,12 @@ export function mount(host,ctx){
     btn(row(right),'experiment',t('将试验参数送到实验','Apply trial in lab'),()=>{
       const [k]=c.lab.split('/'),args=c.id==='F1'?{load:9000,...log.x}:c.id==='F7'?{rho:1025,...log.x}:{...log.x};
       const target=labs[k]??={};
+      // A trial has its own specimen. Do not silently reapply a bound journal.
+      if(k==='bearing'||k==='shaft'){
+        target.previousInputs=target.inputs??null;
+        target.previousSource=target.source??null;
+        target.source=null;
+      }
       target[c.id==='F6'?'propeller':'inputs']=args;ctx.go(c.lab);
     });
   }else route(right,c.lab,t('关联实验','Related lab'));
