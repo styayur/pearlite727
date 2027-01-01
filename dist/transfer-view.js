@@ -13,8 +13,22 @@ import {digest} from './archive.js';
 const style=document.createElement('link');
 style.rel='stylesheet';style.href=new URL('./transfer.css',import.meta.url);
 document.head.append(style);
+// Translate built-in Sandbox labels only. Preserve user names and source data.
+function displayName(t,p){
+  const m=p.material;
+  if(!m||m.name!==p.name)return p.name;
+  const names={iron:['纯铁','Iron'],medium:['中碳钢','Medium-carbon steel'],low:['低碳钢','Low-carbon steel'],
+    high:['高碳钢','High-carbon steel'],copper:['铜','Copper'],aluminium:['铝','Aluminium']};
+  const key=Object.hasOwn(names,m.id)?names[m.id]:null;
+  if(key&&key[0]===p.name)return t(...key);
+  for(const [zh,en] of [['自配铁碳','Custom Fe–C'],['混合铁碳','Blended Fe–C']]){
+    if(p.name.startsWith(zh+' · '))return t(zh,en)+p.name.slice(zh.length);
+  }
+  return p.name;
+}
 function issue(t,e){
   const key=String(e.message);
+  if(key==='transfer/hash')return t('工件文件的校验值不符。请重新导出并选择完整文件。','The workpiece checksum does not match. Export again and select the complete file.');
   if(key==='transfer/bounds')return t('台面可接收的外廓各边为 1–320 mm。可先导出工件，原尺寸不变。','Each bench extent must be 1–320 mm. Export the workpiece to retain its dimensions.');
   if(key==='transfer/size')return t('工件副本上限为 12 MiB，现场上限为 32 MB。请先导出工程。','A workpiece copy can hold 12 MiB and a scene 32 MB. Export the project first.');
   if(key==='transfer/conflict')return t('工件已更改或正在拿持，请放下并重新预览。','The workpiece changed or is being held. Put it down and preview again.');
@@ -146,7 +160,7 @@ function describe(view,t,spec,item){
   }
 }
 function show(view,t,part,item,label,callback){
-  el(view.body,'h3',part.name);
+  el(view.body,'h3',displayName(t,part));
   render(view,t,part,item);
   const consent=describe(view,t,part,item);
   const save=view.action(view.actions,'transfer-accept',label,()=>callback()!==false,true);
@@ -176,7 +190,8 @@ async function readFile(raw){
   return packet;
 }
 export async function previewPacketFile(raw,t,commit){
-  const packet=await readFile(raw);
+  let packet;
+  try{packet=await readFile(raw)}catch(error){throw Error(issue(t,error))}
   const p=packet.part,view=modal(t,t('导入工件副本','Import workpiece copy'));
   const source={kind:'file',projectId:packet.projectId,partId:p.id,revision:p.revision,at:packet.at};
   show(view,t,p,null,t('导入副本','Import copy'),()=>commit({resume:p,source}));
@@ -248,12 +263,15 @@ export function manageTransfer(ctx,id,t,lang){
   if(!item)throw Error('transfer/conflict');
   const packet=checkTransfer(item.transfer),part=validateTransferredPart(packet.part);
   const view=modal(t,t('台面工件','Workbench part'));
-  el(view.body,'h3',item.name+' · '+id+' · r'+part.revision);
+  el(view.body,'h3',displayName(t,part)+' · '+id+' · r'+part.revision);
   render(view,t,part);
   const after=fn=>{view.dialog.addEventListener('close',fn,{once:true});return true};
   if(ctx.world.scene.held!==id){
     processForm(view,part,t,{packet,write:transfer=>{
-      if(!ctx.act('receivePart',{transfer,id,expected:part.revision}))return false;
+      if(!ctx.act('receivePart',{transfer,id,expected:part.revision})){
+        view.notice.textContent=t('未能执行，请检查场景容量及工件版本。','Operation stopped. Check scene capacity and the part revision.');
+        return false;
+      }
       return after(()=>manageTransfer(ctx,id,t,lang));
     }});
   }else el(view.body,'p',t('请先放下再加工。','Put this part down to process it.'));
@@ -281,7 +299,10 @@ export function toSandbox(packet,ctx,t,lang){
   const view=modal(t,t('添加到台面','Add to Sandbox'));
   offerFile(view,t,packet);
   show(view,t,part,null,t('保留现场并添加','Add without replacing scene'),()=>{
-    if(!ctx.act('receivePart',{transfer:packet}))return false;
+    if(!ctx.act('receivePart',{transfer:packet})){
+      view.notice.textContent=t('未添加工件。请检查可用台面空间和现场容量。','The part was not added. Check free bench space and scene capacity.');
+      return false;
+    }
     const id=ctx.world.scene.items.at(-1).id;
     view.dialog.addEventListener('close',()=>manageTransfer(ctx,id,t,lang),{once:true});
     return true;

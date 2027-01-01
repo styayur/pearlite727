@@ -46,8 +46,18 @@ def screen(name,models=1):
     }""",arg=models)
     sizes=dialog.evaluate("""d=>[d,d.querySelector('.gt-body'),d.querySelector('footer')].map(x=>[x.clientWidth,x.scrollWidth,x.clientHeight,x.scrollHeight])""")
     assert all(abs(x-y)<=1 for x,y,_,_ in sizes),sizes
+    contrast=dialog.locator('[aria-pressed=true]').evaluate("""b=>{
+        function luminance(css){
+          const rgb=css.match(/[0-9.]+/g).map(Number).slice(0,3).map(v=>v/255);
+          const a=rgb.map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
+          return .2126*a[0]+.7152*a[1]+.0722*a[2];
+        }
+        const style=getComputedStyle(b),f=luminance(style.color),background=luminance(style.backgroundColor);
+        return (Math.max(f,background)+.05)/(Math.min(f,background)+.05);
+    }""")
+    assert contrast>=4.5,contrast
     save(name)
-    log(name,sizes=sizes,viewport=p.viewport_size,text=dialog.inner_text()[:1500])
+    log(name,sizes=sizes,selectedViewContrast=contrast,viewport=p.viewport_size,text=dialog.inner_text()[:1500])
 def open_copy(name='transfer-accept'):
     with c.expect_page() as popup:action(name).click()
     page=popup.value
@@ -86,6 +96,7 @@ def exercise():
     item_menu('Copy to manufacturing workshop').click()
     screen('01-source')
     expect(p.locator('.gt-label')).to_contain_text('Turned profile')
+    expect(p.locator('.geometry-transfer h3')).to_have_text('Medium-carbon steel')
     original=p
     p=open_copy()
     action('transfer-accept').click()
@@ -199,6 +210,7 @@ def exercise():
     doc['packet']['part']['mass']=0
     load.set_input_files({'name':'tampered.json','mimeType':'application/json','buffer':json.dumps(doc).encode()})
     expect(p.locator('#warning')).to_be_visible()
+    expect(p.locator('#warning')).to_contain_text('checksum')
     expect(p.locator('#part option')).to_have_count(2)
     action('clear-warning').tap()
     load.set_input_files(out/'faced.json')
