@@ -48,3 +48,7 @@ The dataset registry is original metadata and attribution. No P92 observations, 
 ## Consolidation
 
 The specimen manager and project format implementation fall under the application licence. Test fixtures, original documentation and test scripts retain the existing MIT scope. No browser binaries, hosted actions, fonts, private projects or external microscopy images are redistributed. The archive format does not change the rights attached to its contents.
+
+Thalassa 的原创课程讲稿和书目索引沿用 MIT。图形交互、模型与编辑器按应用许可。章节中的公式推导、习题和示意图自行编写，不包含标准原文或受限制的标准表格。
+
+Credit for the VP1304 open water observations goes to **Schiffbau-Versuchsanstalt Potsdam (SVA Potsdam)** and U. H. Barkmann, [Report 3752](https://www.sva-potsdam.de/wp-content/uploads/2016/04/SVA_report_3752.pdf), pp. 2.7 and 2.11 (2011). The [PPTC data notice](https://www.sva-potsdam.de/en/potsdam-propeller-test-case-pptc/) permits use with acknowledgement. We selected numerical observations from the two gap-force corrected runs. No report pages, drawings or images are included. Keep this credit with the data. Separate rights apply to user imports.

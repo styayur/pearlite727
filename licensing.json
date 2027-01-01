@@ -24,14 +24,20 @@
     "dist/*-research.json",
     "dist/marine-cases.json",
     "dist/microstructure-labels.json",
-    "dist/dataset-registry.json"
+    "dist/dataset-registry.json",
+    "dist/t-mat-sources.json",
+    "dist/t-mech-notes.json",
+    "dist/t-*-book.js",
+    "dist/t-draft-*-course.js",
+    "dist/t-draft-sources.js"
   ],
   "excludedFromDefaults": [
     "dist/vendor/**",
     "dist/evidence-data.json",
     "dist/charpy-data.json",
     "dist/nist-tension.json",
-    "dist/tech-evidence.json"
+    "dist/tech-evidence.json",
+    "dist/t-open-water.json"
   ],
   "precedence": [
     "third-party and explicit grants",
@@ -172,6 +178,23 @@
           "publisher": "NIST",
           "url": "https://trc.nist.gov/cryogenics/materials/304Stainless/304Stainless_rev.htm",
           "terms": "https://www.nist.gov/open/license#data"
+        }
+      ]
+    },
+    "dist/t-open-water.json": {
+      "license": "SVA Potsdam states that these test data are free to use with acknowledgement. No license grant inferred for charts or reports.",
+      "terms": "https://www.sva-potsdam.de/en/potsdam-propeller-test-case-pptc/",
+      "modifications": "Transcribed numerical observations J, KT and 10KQ only from runs 11F0394 and 11F0395, gap-force correction. Credit SVA Potsdam.",
+      "sources": [
+        {
+          "title": "Potsdam Propeller Test Case (PPTC). Open Water Tests with the Model Propeller VP1304",
+          "year": 2011,
+          "authors": [
+            "U. H. Barkmann",
+            "SVA Potsdam"
+          ],
+          "url": "https://www.sva-potsdam.de/wp-content/uploads/2016/04/SVA_report_3752.pdf",
+          "edition": "Report 3752, pp. 2.7 and 2.11"
         }
       ]
     }

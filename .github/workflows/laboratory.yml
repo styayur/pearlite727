@@ -7,7 +7,7 @@ on:
       baseline:
         description: 'Reference version for the paired startup probe'
         required: true
-        default: 'v0.17.0'
+        default: 'v0.17.1'
 permissions:
   contents: read
 concurrency:
@@ -63,6 +63,7 @@ jobs:
           mkdir -p artifacts/transfer-fixtures
           node tests/geometry-transfer-fixtures.mjs --fresh artifacts/transfer-fixtures
           python tests/geometry-transfer-browser.py "$url" artifacts/transfer artifacts/transfer-fixtures "$ENGINE"
+          python tests/thalassa_browser.py "$url" artifacts/thalassa "$ENGINE"
           python tests/cohesion_browser.py "$url" artifacts/cohesion "$ENGINE"
           python -I scripts/tech_validation.py artifacts/engineering/complete.zip artifacts/engineering/analytical.json
           python -I scripts/tech_measure_validate.py artifacts/engineering/metrology.json --project artifacts/engineering/complete.zip
@@ -92,7 +93,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        probe: [startup, empiria, episteme, cohesion]
+        probe: [startup, empiria, episteme, cohesion, thalassa]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -134,6 +135,8 @@ jobs:
             python tests/empiria_perf.py http://127.0.0.1:8726 "$url" artifacts/transition
             python tests/consolidation_perf.py "$RUNNER_TEMP/old" "$RUNNER_TEMP/site" artifacts/paired 5
             python tests/cohesion_perf.py "$RUNNER_TEMP/old" "$RUNNER_TEMP/site" artifacts/entry --runs 5
+          elif [ "$PROBE" = thalassa ]; then
+            python tests/thalassa_soak.py "$url" artifacts/thalassa.jsonl 360 5
           elif [ "$PROBE" = cohesion ]; then
             python tests/cohesion_soak.py "$RUNNER_TEMP/site" artifacts/workspaces 360 8
           else

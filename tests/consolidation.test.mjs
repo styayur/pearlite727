@@ -137,7 +137,7 @@ test('reject damaged associations, invalid data from secondary records and unkno
     m=>m.specimens[0].active.personal=m.specimens[1].active.personal,
     m=>m.specimens[0].experiments[0].record='personal',
     m=>m.records['personal-1'].id=m.records.personal.id,
-    m=>m.records['personal-1'].software='0.18.0',
+    m=>m.records['personal-1'].software='999.0.0',
     m=>m.records['personal-1'].stateFile='processed/personal.json',
     (m,f)=>f['processed/personal-1.json']='{"__proto__":{}}',
     (m,f)=>f['data/personal-1.json']='[["altered"]]',

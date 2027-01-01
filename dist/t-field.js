@@ -3,7 +3,7 @@ import {scene,line,path,text,circle,rect,arrow,svg,colors,route} from './t-marin
 export {el,btn,field,fold,table,link,choose,row,download,scene,line,path,text,circle,rect,arrow,svg,colors,route};
 export const fmt=(x,n=4)=>Number.isFinite(x)?String(+x.toPrecision(n)):'—';
 export const tr=ctx=>v=>Array.isArray(v)?ctx.t(...v):v;
-export const need=(x,reason='Check inputs · 请核对输入')=>{if(!x)throw RangeError(reason)};
+export const need=(x,reason=['请核对输入','Check inputs'].join(' · '))=>{if(!x)throw RangeError(reason)};
 export const bounded=(x,a,b)=>{need(Number.isFinite(x)&&x>=a&&x<=b,a+' … '+b);return x};
 export function params(host,items,values,update){
   const wrap=el(host,'div',null,'tf-fields');

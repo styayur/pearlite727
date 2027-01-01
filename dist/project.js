@@ -314,7 +314,7 @@ export async function unpack(blob,{signal,progress=()=>{}}={}){
     check(Array.isArray(m.specimens)&&m.specimens.length<=120);
     p.specimens=m.specimens.map(({id,code,status,tags,treatment,parent,active,experiments,engineering})=>{
       check(Array.isArray(experiments)&&experiments.length<=120);
-      check(engineering===undefined||m.metadata&&m.software===software);
+      check(engineering===undefined||m.metadata&&['0.17.1',software].includes(m.software));
       return {id,code,status,tags,treatment,parent,active,...(engineering===undefined?{}:{engineering}),
         experiments:experiments.map(({id,key,parent,title,record})=>({id,key,parent,title,record}))};
     });

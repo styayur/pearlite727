@@ -105,6 +105,11 @@ async function render(focus=false){
   const [,,load,css]=routes[key],project=book.project;
   const ctx={key,sub,page,signal,lang,t,project,part:current(),sleeve:mate(),parts:project.parts,
     state:book.labs[key]??={},labs:book.labs,go,notice:s=>{if(!signal.aborted)warn(s)},
+    commit(next,mateId){
+      if(key!=='voyage'||signal.aborted||next.id!==project.id)throw Error('Project mismatch');
+      Object.assign(project,validateProject(next));
+      book.sleeve=mateId??null;menu();
+    },
     record(data){
       if(signal.aborted)return;
       const raw=JSON.stringify(data,(k,v)=>{
