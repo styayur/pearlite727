@@ -119,6 +119,13 @@ export function validateGeometry(g){
       }
       check(solid,'empty');
       connected(g.relief,height,solid);
+      // A saddle can remain joined at the base while two high diagonal
+      // columns touch along a vertical edge above it. That edge would have
+      // four incident faces. Equal levels do not create a vertical interval.
+      for(let j=1;j<ny;j++)for(let i=1;i<nx;i++){
+        const k=j*nx+i,a=depths[k-nx-1],b=depths[k-nx],c=depths[k-1],d=depths[k];
+        check(Math.max(a,d)>=Math.min(b,c)&&Math.max(b,c)>=Math.min(a,d),'saddle');
+      }
     }
   }else check(!g.relief,'grid');
   if(g.gear){

@@ -160,8 +160,15 @@ test('P0 STL count, DXF modelspace millimetres, SVG lengths and nonmanifold guar
   }
   const pinch={...base(10,10,5),relief:{nx:2,ny:2,depths:[5,0,0,5]}};
   assert.throws(()=>binarySTL(pinch),/disconnected/);
-  const nonManifold={...base(10,10,5),relief:{nx:2,ny:2,depths:[2,0,0,2]}};
-  assert.throws(()=>binarySTL(nonManifold),/mesh/);
+  for(const depths of [[2,0,0,2],[0,2,2,0],[0,1,2,0]]){
+    const saddle={...base(8,5,4),relief:{nx:2,ny:2,depths}};
+    assert.throws(()=>validateGeometry(saddle),/saddle/);
+    assert.throws(()=>binarySTL(saddle),/saddle/);
+  }
+  for(const depths of [[0,0,2,0],[0,0,2,2],[1,1,2,3]]){
+    const plateau={...base(8,5,4),relief:{nx:2,ny:2,depths}};
+    assert.ok(auditMesh(geometryMesh(plateau)).closed);
+  }
 });
 
 test('P0 90° stationary starts, line-through-centre tangency and grid plateau compression',()=>{
