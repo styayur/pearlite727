@@ -109,14 +109,14 @@ body:has(>a[href="./source-info.html"]) :is(.pg-shell,.micro-panel,.inventory) {
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:0s!important}
 }
-#research-link {
+#techne-link,#research-link {
   display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
   color:var(--accent);border:1px solid var(--control-edge);background:var(--paper);
   border-radius:var(--control-radius);min-height:40px;padding:6px 12px;
   font-size:14px;text-decoration:none
 }
-#research-link:hover {background:#e3efe8}
-#research-link:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+#techne-link:hover,#research-link:hover {background:#e3efe8}
+#techne-link:focus-visible,#research-link:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:740px) {
   #research-link {position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:16px;min-height:44px;padding-inline:8px;font-size:13px}
   body:has(#resume-guide:not([hidden])) #research-link {left:68px}

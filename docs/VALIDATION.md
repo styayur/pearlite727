@@ -1,5 +1,32 @@
 # 验收记录
 
+## v0.17.0 · Technē
+
+在干净检出中运行 Node 测试、构建和下方的历史复核。URL 指向解压 Web ZIP 后的本机回环服务，SHA 使用完整提交。Python 测试环境需要 Playwright 及对应浏览器、Pillow 和 openpyxl。浏览器扩展使用 Playwright 的 Chromium。axe-core 文件从开发环境传入。
+
+    python tests/techne_browser.py URL artifacts/session chrome SHA
+    python tests/techne_storage.py URL artifacts/recovery chrome
+    python tests/techne_visual.py URL artifacts/visual AXE_JS
+    python tests/tech-geometry-browser.py URL artifacts/geometry
+    python tests/tech-process-browser.py URL artifacts/cuts
+    python tests/tech-assembly-browser.py URL artifacts/joints chromium
+    python tests/techne_compat.py URL artifacts/cross artifacts/session/complete.zip OLD_RESEARCH_ZIP SCENE_DIR firefox
+    python -I scripts/tech_validation.py artifacts/session/complete.zip checks.json
+
+兼容性脚本的 OLD_RESEARCH_ZIP 为 v0.16.1 的三试样测试包。SCENE_DIR 含现场文件及 fixtures.json，每个条目给出 file、version、commit 和 sha256。正式验收按标签编码器生成，保留继续制造与复存结果。额外提供有权使用的金相 TIFF 作为 techne_browser.py 的最后一个参数时只记录摘要，不截图外部照片。
+
+| 场景 | 路径与核查 |
+|---|---|
+| S01–02 | 双语学习模式、旧实验入口、三试样多表多图关闭重开 |
+| S03–04 | 阶梯轴、约束冲突与最后有效草图 |
+| S05–08 | 粗精加工、过切重做、实测对象、热间隙与干涉 |
+| S09–11 | 齿数比和锁止、矛盾约束、润滑与摩擦 |
+| S12–15 | 三截面与组织、曲轴、桨叶质量矩、路线比较 |
+| S16–18 | 模拟取样、力学表、用户图像隔离、研究回传和工程跨浏览器恢复 |
+| S19–22 | 独立复算、六代现场、存储故障、正式包离线操作与报告 |
+
+未配置物理仪器或打印机。记录自动化浏览器、模拟触摸、PDF 打印和独立计算各自能支持的结论。详见[独立复算](REPRODUCIBILITY.md)和[模型边界](SCIENTIFIC-MODELS.md)。
+
 ## v0.16.1 · Consolidation
 
 保留下方 Empiria 命令。BASE_DIST 和 CURRENT_DIST 是解压后的前后两份 Web ZIP。OLD_DIST 是 v0.16.0 的源码 dist。Python 依赖、浏览器分支和附件保留规则见 .github/workflows/laboratory.yml。窄屏实测用字体度量与可用宽度比较，Chromium 扩展切换标签页缩放。指定字体回退不等于 Windows 设备测试。

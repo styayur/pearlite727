@@ -195,6 +195,8 @@ async function use(next,expected=null,skip=false,checked=false){
 }
 async function manage(){
   drawer(t('本地研究项目','Local research project'));
+  const workshop=add(content,'a',t('打开制造工坊','Open manufacturing workshop'));
+  workshop.href=entryURL('./techne.html',lang);workshop.target='_blank';workshop.rel='noopener';
   const {signal}=drawerSignal,owner=project;
   const field=(name,key,tag='input')=>{
     const input=add(add(content,'label',name),tag);if(tag==='input')input.type='text';
@@ -270,9 +272,9 @@ async function manage(){
     }
   });
   for(const format of ['bib','ris'])button(actions,format==='bib'?'BibTeX':'RIS',()=>{
-    const repo='https://github.com/styayur/pearlite727/releases/tag/v0.16.1';
-    const source=format==='bib'?'@software{Pearlite727Consolidation, title={Pearlite727: Consolidation}, version={0.16.1}, url={'+repo+'}}':
-      'TY  - COMP\nTI  - Pearlite727 · Consolidation\nET  - 0.16.1\nUR  - '+repo+'\nER  - \n';
+    const repo='https://github.com/styayur/pearlite727/releases/tag/v0.17.0';
+    const source=format==='bib'?'@software{Pearlite727Technē, title={Pearlite727: Technē}, version={0.17.0}, url={'+repo+'}}':
+      'TY  - COMP\nTI  - Pearlite727 · Technē\nET  - 0.17.0\nUR  - '+repo+'\nER  - \n';
     download('Pearlite727.'+format,source);
   });
   const stored=add(content,'section');
@@ -338,7 +340,14 @@ window.addEventListener('beforeunload',e=>{if(dirty||draft()){e.preventDefault()
 document.addEventListener('visibilitychange',()=>{if(document.hidden)attempt(commit)()});
 watchVersion();
 const transfer=url.searchParams.get('copy');
-if(transfer&&route()==='reliability'){
+const study=url.searchParams.get('study');
+if(study){
+  url.searchParams.delete('study');history.replaceState(null,'',url);
+  try{
+    const {receive}=await import('./research-techne.js');
+    await receive(study,{t,owner:()=>project,render,change,error});
+  }catch(e){error(e);render(route())}
+}else if(transfer&&route()==='reliability'){
   url.searchParams.delete('copy');history.replaceState(null,'',url);
   try{
     const {takeCopy}=await import('./workpiece-copy.js');

@@ -1,0 +1,38 @@
+.geo-view{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;container-type:inline-size;overflow:hidden;border-radius:inherit}
+.geo-camera,.geo-probe,.geo-zoom{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.geo-camera{padding:6px;border-bottom:1px solid var(--line)}
+.geo-camera select{font-variant-numeric:tabular-nums}
+.geo-camera label{display:block}
+.geo-zoom{margin-inline-start:auto;gap:4px}
+.geo-zoom button{min-width:36px;padding-inline:.37rem;font-variant-numeric:tabular-nums}
+.geo-zoom [data-geo=reset]{min-width:62px}
+.geo-view canvas{width:100%;height:100%;min-height:0;display:block;touch-action:none;cursor:grab}
+.geo-view canvas:active{cursor:grabbing}
+.geo-view canvas:focus-visible{outline-offset:-3px}
+.geo-probe{padding:3px 10px;border-top:1px solid var(--line);font-size:.89rem}
+.geo-probe input[type=range]{flex:1 1 65px;min-height:30px}
+.geo-view[data-source=preview] .geo-camera{background:#f8ebdd}
+.geo-view[data-source=preview] [data-geo=source]{color:var(--rust);font-weight:600}
+.geo-design .geo-grid,.geo-design .tech-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.geo-design>.tech-actions:first-of-type label,.geo-design>.tech-actions:first-of-type select{width:100%}
+.geo-design textarea{resize:vertical;width:100%;font-variant-numeric:tabular-nums}
+.geo-design input:invalid{border-color:var(--rust)}
+.geo-design summary{cursor:pointer}
+.geo-design [data-geo=features] details{margin-top:.15rem}
+.geo-result{display:block;margin:.4rem 0;font-size:.97rem}
+.geo-sketch{display:block;width:100%;height:195px;border:1px solid var(--line);cursor:crosshair}
+.geo-design .tech-risk{margin:.5rem 0}
+.geo-design [data-geo=new] label{margin:.55rem 0}
+@container (max-width:425px){
+  .geo-camera label{flex:1 1 auto}
+  .geo-camera select{width:100%;font-size:13px;padding-inline-start:6px}
+  .geo-probe{font-size:12px;line-height:1.3;gap:1px;padding:3px 8px}
+  .geo-probe output{flex-basis:100%;text-align:center}
+}
+@container (max-width:350px){
+  .geo-camera{gap:3px}
+  .geo-zoom{margin-inline:auto}
+}
+@media print{.geo-view{display:block}.geo-camera,.geo-probe input{display:none}.geo-view canvas{height:95%}}
+
+.geo-busy{position:absolute;inset:40% 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper)}

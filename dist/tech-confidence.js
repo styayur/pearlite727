@@ -1,0 +1,25 @@
+// A separate namespace keeps Empiria's 90 claims and their training sets stable.
+export const engineeringClaims=[
+  ['solid',2,'回转体积与均匀密度质量','Revolved volume and uniform mass','V = ∫ A dx, m = ρV','PARAMETRIC-GEOMETRY'],
+  ['station',2,'无槽截面二次矩与极惯性矩','Area moments on simple sections','I = ∫ z² dA, Jp = Iy + Iz','PARAMETRIC-GEOMETRY'],
+  ['grid',2,'板面离散去除体积','Sampled milling volume','Σ Δx Δy Δh','MACHINING'],
+  ['surface',2,'理想圆弧刀纹','Ideal turning finish','Ra ≈ f²/(32r)','MACHINING'],
+  ['cut',2,'车削线速度','Turning speed','π D n / 1000','MACHINING'],
+  ['balance',2,'材料账与利用率','Material balance and yield','m + m_removed = m_input','MACHINING'],
+  ['force',1,'指定比切削力下的载荷趋势','Load trend for assumed specific force','Fc ≈ kc ap f','MACHINING'],
+  ['strain',2,'等体积均匀变形','Volume preserving deformation','ε = ln(L/L₀)','FORMING'],
+  ['heat',2,'恒定物性传热','Constant-property conduction','∂T/∂t = a ∇²T','FORMING'],
+  ['structure',1,'硬化与组织转变趋势','Hardening and phase trends','Fe–Fe₃C + cooling rules','FORMING'],
+  ['field',0,'截面模拟金相','Synthetic micrograph','seeded rendering','FORMING'],
+  ['defect',1,'铸造和焊接缺陷风险','Casting and weld risks','process indicators','FORMING'],
+  ['gauge',2,'已知误差模型的模拟示值','Simulated instrument readings','quantisation + seeded scatter','METROLOGY'],
+  ['stack',2,'线性尺寸链','Linear tolerance stack','Σ cᵢ xᵢ','METROLOGY'],
+  ['thermal',2,'常膨胀系数配合','Constant-coefficient fit','ΔD = α D ΔT','ASSEMBLY'],
+  ['involute',2,'标准渐开线与齿数比','Spur involute and speed ratio','n₂/n₁ = −z₁/z₂','ASSEMBLY'],
+  ['friction',2,'给定摩擦系数的功耗','Power at specified friction','P = μ F v','ASSEMBLY'],
+  ['torque',2,'实心圆轴名义扭转','Circular shaft shear','τ = T R / Jp','ENGINEERING-MISSIONS'],
+  ['crank',1,'圆角缺口风险','Fillet risk indicator','r / D','ENGINEERING-MISSIONS'],
+  ['blades',0,'叶片外形','Blade illustration','parametric sketch','ENGINEERING-MISSIONS'],
+  ['unbalance',2,'等效叶片质量矩','Equivalent blade unbalance','|Σ mᵢ rᵢ|','ENGINEERING-MISSIONS'],
+  ['wear',1,'磨损、腐蚀与空蚀风险','Wear, corrosion and cavitation risks','qualitative mechanisms','ENGINEERING-MISSIONS']
+].map(([key,level,zh,en,formula,reference])=>({id:'techne/'+key,level,zh,en,formula,reference:'docs/'+reference+'.md'}));

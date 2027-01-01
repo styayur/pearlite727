@@ -2,7 +2,9 @@ import {entryURL} from './revision.js';
 // A short-lived same-origin channel passes one explicit snapshot to a new tab.
 // No part of the specimen or the scene is put in the URL or persistent storage.
 const name=id=>'pearlite727.copy.'+id;
-export function copyForResearch(item,lang){
+export function copyForResearch(item,lang){sendCopy(item,lang,'./research.html','reliability')}
+export function copyForWorkshop(item,lang){sendCopy(item,lang,'./techne.html','store')}
+function sendCopy(item,lang,path,tab){
   const id=crypto.randomUUID(),channel=new BroadcastChannel(name(id));
   const copy=structuredClone(item);
   channel.onmessage=({data})=>{
@@ -10,7 +12,7 @@ export function copyForResearch(item,lang){
     if(data==='received')channel.close();
   };
   setTimeout(()=>channel.close(),60000);
-  const url=entryURL('./research.html',lang,'reliability');
+  const url=entryURL(path,lang,tab);
   url.searchParams.set('copy',id);
   window.open(url,'_blank','noopener');
 }

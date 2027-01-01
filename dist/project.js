@@ -240,7 +240,7 @@ export async function pack(original,{raw=false,metadata=false,annotations=false,
 
 async function validateState(key,state,m){
   if(key==='personal'){
-    check(m.raw&&Array.isArray(state.raw)&&[legacy,software].includes(state.software));
+    check(m.raw&&Array.isArray(state.raw)&&[legacy,'0.16.1',software].includes(state.software));
     const {endpoint}=await import('./personal-view.js');
     await verifyObservations(state);endpoint(state);
   }
@@ -298,7 +298,7 @@ export async function unpack(blob,{signal,progress=()=>{}}={}){
   }
   const m=parse('manifest.json'),old=m.format==='empiria-zip/1';
   check(old?m.software===legacy&&m.schema==='pearlite-project/1':
-    m.format==='empiria-zip/2'&&m.software===software&&m.schema===schema);
+    m.format==='empiria-zip/2'&&['0.16.1',software].includes(m.software)&&m.schema===schema);
   check(m.dataset==='episteme-data-1'&&Array.isArray(m.omissions)&&m.records&&
     typeof m.records==='object'&&!Array.isArray(m.records)&&[m.raw,m.metadata,m.annotations].every(b=>typeof b==='boolean'));
   const versions=parse('models/versions.json');

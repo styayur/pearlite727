@@ -2,7 +2,7 @@ import {bytes} from './archive.js';
 import {pair} from './i18n.js';
 // There is a single owner for each record. The non-enumerable project.records
 // view keeps the six labs compatible without persisting any table or photo twice.
-export const schema='pearlite-project/2',software='0.16.1',legacy='0.16.0';
+export const schema='pearlite-project/2',software='0.17.0',legacy='0.16.0';
 export const models={datasets:'empiria-sources-1',personal:'personal-1',metal:'metallography-1',
   calibration:'empiria-plan-1',fields:'fields-1',reliability:'marine-research-1'};
 export const labs=Object.keys(models);
@@ -174,7 +174,7 @@ export function record(p,key,state,options={}){
 function validateRecord(key,r){
   check(plain(r)&&identified(r.id)&&(r.parent==null||identified(r.parent))&&
     line(r.created)&&line(r.updated)&&r.model===models[key]&&plain(r.state)&&r.state.model===r.model&&
-    [legacy,software].includes(r.software)&&Array.isArray(r.privateKeys)&&r.privateKeys.every(line)&&
+    [legacy,'0.16.1',software].includes(r.software)&&Array.isArray(r.privateKeys)&&r.privateKeys.every(line)&&
     (r.incomplete==null||r.incomplete===true&&['personal','metal'].includes(key)));
 }
 export function validate(p){
@@ -210,6 +210,7 @@ export function hydrate(p){
     }
     next.updated=p.updated;p=next;
   }
+  if(p?.schema===schema&&p.software==='0.16.1')p={...p,software};
   check(!Object.hasOwn(p,'records'));
   return view(validate(p));
 }

@@ -1,0 +1,23 @@
+.ta-lab{max-width:1240px;margin-inline:auto}
+.ta-head{display:flex;align-items:end;gap:9px 16px;flex-wrap:wrap;margin-bottom:14px}
+.ta-head label{flex:1 1 220px}
+.ta-head button{min-height:42px}
+.ta-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr);gap:clamp(16px,2.5vw,36px);align-items:start}
+.ta-setup{border-inline-start:1px solid var(--line);padding-inline-start:20px}
+.ta-setup>.tech-actions:first-child{margin-top:0}
+.ta-view canvas{background:#eef1e9;border:1px solid var(--line)}
+.ta-phase,.ta-log{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:5px 0}
+.ta-phase{min-height:1.55em;color:var(--muted)}
+.ta-log button:first-child{flex:1 1 170px;text-align:start}
+.ta-values{display:grid;gap:0 20px;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))}
+.ta-values .tx-row{border-bottom:1px solid var(--line)}
+@container (max-width:740px){
+  .ta-grid{display:flex;flex-direction:column;gap:.5rem}
+  .ta-setup,.ta-view{width:100%;border-inline-start:0;padding:0}
+  .ta-head{margin-bottom:10px;gap:8px}
+  .ta-head label{flex-basis:168px}
+  .ta-view .tech-actions button{flex:1 1 auto}
+}
+
+.ta-view [role=status]{display:flex;gap:.25em .8em;flex-wrap:wrap;align-items:baseline;margin-bottom:.45rem}
+.ta-view [role=status] :is(p,.tx-verdict){margin:0;border:0;padding:0}

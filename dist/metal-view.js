@@ -708,7 +708,13 @@ export function mount(host,ctx){
     tabs.hidden=!field;
     if(field){
       el(summary,'strong',s.scale?fmt(s.scale)+' µm/px':t('未标定 · 像素读数','Uncalibrated · pixels only'));
-      if(field.source==='synthetic')note(summary,t('合成几何练习 · 非实测','Synthetic geometry exercise'));
+      if(field.source==='synthetic')note(summary,t('模拟图像 · 非实测','Simulated image'));
+      const compared=fields.find(v=>v.id===compareId);
+      if(compared){
+        const kind=f=>f.source==='synthetic'?t('模拟','Simulation'):t('用户图像','User image');
+        const legend=note(summary,t('左','Left')+' · '+kind(field)+' / '+t('右','Right')+' · '+kind(compared));
+        legend.dataset.provenance='comparison';
+      }
       if(tab==='mask'&&field.analysis){
         const n=el(summary,'strong',fmt(field.analysis.fraction*100)+'% · '+field.analysis.total+' px²');
         n.dataset.reading='mask';
@@ -733,6 +739,7 @@ export function mount(host,ctx){
   }
   refresh();
   if(field)switchField(field,true);
+  else if(ctx.payload?.simulation)addFiles([ctx.payload.simulation],true);
   function destroy(){
     if(dead)return;
     dead=true;serial++;cancelWorker();stage.destroy();document.removeEventListener('paste',onPaste);
