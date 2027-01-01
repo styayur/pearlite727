@@ -48,7 +48,7 @@ export async function receive(token,{t,owner,render,change,error}){
   document.getElementById('sample-bar').after(deck);
   add(deck,'summary',t('模拟工件','Simulated workpiece')+' · '+piece.name+' · r'+revision+' · '+t('附加研究结果','Return results'));
   add(deck,'p',t('副本只用于研究。可添加实测照片对照，或在实验台导入对应力学试验表。请保留来源、标尺和试样关系。','This is a copy. Compare with a measured photo or import a matching mechanical test in Laboratory. Record provenance and scale.'));
-  add(deck,'p',piece.material.name+' · '+piece.mass.toFixed(3)+' g · x '+sample.x.toFixed(3)+' mm · '+sample.phase+' · '+partId);
+  add(deck,'p',piece.material.id+(link.carbon===null?'':' · '+Number(link.carbon.toPrecision(7))+' wt% C')+' · '+piece.mass.toFixed(3)+' g · x '+sample.x.toFixed(3)+' mm · '+sample.phase+' · '+partId);
   add(deck,'p',t('模拟形貌 L0（示意） · 硬化 L1（趋势）','Simulated morphology L0 (illustration) · Hardening L1 (trend)')+
     ' · '+t('深度','Depth')+' '+link.distance.toFixed(3)+' mm · '+link.materialId+' · '+projectId);
   const actions=add(deck,'div',null,'rs-transfer');

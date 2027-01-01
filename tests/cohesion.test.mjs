@@ -61,7 +61,7 @@ test('ZIP metadata consent, specimen copy and nested identity validation',async(
 });
 test('reject invalid link offsets, inconsistent process state and nested result substitution',async()=>{
   const p=freshProject(),{study,link}=await specimen(p);
-  for(const bad of [{x:Infinity},{depth:1.01},{location:-1},{stateSha256:'xyz'},{confidence:'L4'},{unit:'cm'}])
+  for(const bad of [{x:Infinity},{depth:1.01},{carbon:101},{location:-1},{stateSha256:'xyz'},{confidence:'L4'},{unit:'cm'}])
     assert.throws(()=>validateLink({...link,...bad}));
   apply(p,'study',study);
   p.studies[0].summary.sample.hardness+=.05;

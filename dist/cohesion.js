@@ -10,6 +10,7 @@ function guard(ok){
 export function validateLink(x){
   guard(x?.schema==='engineering-link/1'&&[x.id,x.projectId,x.partId,x.materialId,x.phase].every(id)&&
     Number.isInteger(x.seed)&&Number.isSafeInteger(x.revision)&&x.revision>=0&&
+    (x.carbon===null||Number.isFinite(x.carbon)&&x.carbon>=0&&x.carbon<=100)&&
     x.model==='techne-1'&&x.source==='simulation'&&x.unit==='mm'&&x.confidence==='L0'&&x.hardeningConfidence==='L1'&&
     fraction(x.location)&&fraction(x.depth)&&coordinate(x.x)&&coordinate(x.distance)&&
     id(x.at)&&Number.isFinite(Date.parse(x.at))&&/^[a-f0-9]{64}$/.test(x.stateSha256)&&
@@ -22,7 +23,7 @@ export async function linkSample(p,part,sample,previous=null){
   const state=stateAt(part,part.revision);
   guard(state&&p.parts.includes(part));
   return validateLink({schema:'engineering-link/1',id:crypto.randomUUID(),projectId:p.id,partId:part.id,
-    revision:part.revision,previous,materialId:part.material.id,model:p.model,seed:part.seed,
+    revision:part.revision,previous,materialId:part.material.id,carbon:part.material.composition.C??null,model:p.model,seed:part.seed,
     source:'simulation',confidence:'L0',hardeningConfidence:'L1',at:new Date().toISOString(),unit:'mm',location,depth,x,distance,phase,
     stateSha256:await digest(JSON.stringify(state))});
 }
@@ -39,7 +40,7 @@ export function studyState(p,s){
   const part=p.parts.find(w=>w.id===s.partId);
   const state=part&&stateAt(part,s.revision);
   guard((s.projectId===p.id||p.ancestors?.includes(s.projectId))&&state&&link.partId===s.partId&&link.revision===s.revision&&link.projectId===s.projectId&&
-    link.materialId===state.material.id&&link.seed===state.seed&&[a?.research,a?.specimen,a?.code].every(id)&&
+    link.materialId===state.material.id&&link.carbon===(state.material.composition.C??null)&&link.seed===state.seed&&[a?.research,a?.specimen,a?.code].every(id)&&
     ['location','depth','x','distance','phase'].every(k=>a.sample?.[k]===link[k])&&
     Array.isArray(a.observations)&&a.observations.length<=120&&a.observations.every(o=>[o.id,o.lab,o.model].every(id))&&
     new Set(a.observations.map(o=>o.id)).size===a.observations.length);
@@ -72,7 +73,7 @@ export function projectIndex(p,parts=p.parts){
   const studies=p.studies.filter(s=>wanted.has(s.partId));
   return {schema:'engineering-index/1',projectId:p.id,parent:p.parent,ancestors:p.ancestors??(p.parent?[p.parent]:[]),model:p.model,sequence:p.sequence,
     created:p.created,updated:p.updated,units:{length:'mm',mass:'g',time:'s',temperature:'°C',composition:'wt%'},
-    workpieces:parts.map(a=>({id:a.id,revision:a.revision,parent:a.parent,materialId:a.material.id,
+    workpieces:parts.map(a=>({id:a.id,revision:a.revision,parent:a.parent,materialId:a.material.id,composition:a.material.composition,
       source:a.source?.kind??'user',sourceId:a.source?.id??null,
       sourceProjectId:a.source?.projectId??null,sourcePartId:a.source?.partId??null,sourceRevision:a.source?.revision??null,
       changes:a.history.map(({action,at,revision},index)=>({index,action,at,revision})),

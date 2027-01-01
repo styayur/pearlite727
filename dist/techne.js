@@ -26,7 +26,12 @@ let lang=params.searchParams.get('lang');
 if(!lang)try{lang=localStorage.getItem('pearlite727.lang')}catch{}
 lang=['bi','en'].includes(lang)?lang:'zh';
 const t=(zh,en)=>lang==='zh'?zh:lang==='en'?en:zh===en?zh:zh+' · '+en;
-const materialName=id=>names[id]?t(...names[id]):id;
+const materialName=(id,composition)=>{
+  const c=composition?.C;
+  if(Number.isFinite(c)&&(id==='alloy'||materials.find(m=>m.id===id)?.composition.C!==c))
+    return 'Fe–'+Number(c.toPrecision(7))+' wt% C';
+  return Object.hasOwn(names,id)?t(...names[id]):id;
+};
 let workshop=engineering(undefined,missionCommand),hash=null,dirty=false,writing=false;
 let clean,viewport,generation=0,busy,returnFocus,sample=[.5,.1],view={settings:{}};
 const currentTab=()=>Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'design';
@@ -175,7 +180,7 @@ async function draw(){
   $('mode').value=project.mode;
   for(const item of project.parts)$('part').add(new Option(item.name,item.id));
   $('part').value=part.id;
-  $('identity').textContent=materialName(part.material.id)+' · r'+part.revision;
+  $('identity').textContent=materialName(part.material.id,part.material.composition)+' · r'+part.revision;
   $('identity').title=part.id;
   const tools=$('tools');
   btn(tools,'undo',t('撤销','Undo'),()=>historyMove('undo')).disabled=!workshop.previous;

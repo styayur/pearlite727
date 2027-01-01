@@ -102,7 +102,7 @@ export function mountLibrary(root,ctx){
   const add=table(root,[t('工件','Part'),t('材料','Material'),'L mm',t('余重 g','Mass g'),t('去除 g','Removed g'),t('利用率','Yield'),t('工序','Steps'),t('计时 s','Timed s'),t('有效检验','Current checks')],true);
   for(const a of p.parts){
     const m=summary(a);
-    const cells=add('',ctx.materialName(a.material.id),fmt(a.actual.length),fmt(a.mass),fmt(a.chips),fmt(100*m.utilization,1)+'%',m.operations,fmt(m.seconds,1),a.measurements.filter(r=>!r.stale).length);
+    const cells=add('',ctx.materialName(a.material.id,a.material.composition),fmt(a.actual.length),fmt(a.mass),fmt(a.chips),fmt(100*m.utilization,1)+'%',m.operations,fmt(m.seconds,1),a.measurements.filter(r=>!r.stale).length);
     btn(cells[0],'pick',a.name,()=>{run('select',{id:a.id});ctx.go('record')});
     if(a.id===p.active)cells[0].parentElement.dataset.active='';
   }
