@@ -209,17 +209,27 @@ def restore(p,key):
 def unavailable(p):
     # A failed chapter companion or stylesheet must be retriable in the same tab.
     q=p.locator
-    p.route(re.compile(r'/textbook-8\.json(?:\?.*)?$'),lambda r:r.abort(),times=1)
-    ready(p,base,'en','atlas-8/practice')
-    expect(q('.pg-retry')).to_be_visible()
-    q('.pg-retry').click()
+    def retry(pattern,lang,topic):
+        # Browsers can re-request a failed resource automatically. Keep the
+        # outage active until a reader can see the recovery control.
+        target=re.compile(pattern)
+        blocked=[]
+        def outage(route):
+            blocked.append(route.request.url)
+            route.abort()
+        p.route(target,outage)
+        try:
+            ready(p,base,lang,topic)
+            expect(q('.pg-retry')).to_be_visible()
+            assert blocked,topic
+        finally:
+            p.unroute(target,outage)
+        q('.pg-retry').click()
+    retry(r'/textbook-8\.json(?:\?.*)?$','en','atlas-8/practice')
     expect(q('.tb-practice')).to_have_attribute('open','')
     expect(q('.tb-kind')).to_be_in_viewport()
     check(p,'retry-supplement')
-    p.route(re.compile(r'/guide-atlas\.css(?:\?.*)?$'),lambda r:r.abort(),times=1)
-    ready(p,base,'zh','atlas-7/model-hooke')
-    expect(q('.pg-retry')).to_be_visible()
-    q('.pg-retry').click()
+    retry(r'/guide-atlas\.css(?:\?.*)?$','zh','atlas-7/model-hooke')
     expect(q('[data-model=hooke]')).to_have_attribute('open','')
     expect(q('[data-model=hooke]')).to_be_in_viewport()
     check(p,'retry-styles')

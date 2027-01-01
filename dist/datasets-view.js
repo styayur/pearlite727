@@ -7,8 +7,8 @@ const failed=new Set();
 export function mount(host,ctx){
   const {t,go,download}=ctx;
   const root=add(host,'section',null,'db'),sidebar=add(root,'aside'),body=add(root,'div',null,'db-detail');
-  const query=add(sidebar,'input');query.type='search';query.placeholder=t('材料、作者、DOI','Material, author, DOI');
-  query.setAttribute('aria-label',query.placeholder);
+  const query=add(sidebar,'input');query.type='search';query.placeholder=t('如 IN625','e.g. IN625');
+  query.setAttribute('aria-label',t('材料、作者、DOI','Material, author, DOI'));
   const filters=add(sidebar,'details');
   add(filters,'summary',t('筛选','Filters'));
   const controls=add(filters,'div',null,'actions'),filter={};
