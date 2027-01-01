@@ -102,6 +102,8 @@ def evaluate(data):
         if 'fabrication' in item:v,centroid,dims,surface=reference_turned(item['fabrication']['geometry'])
         else:v,centroid,dims,surface=reference_prism(item,trial['body'])
         obs=trial['initial']
+        if 'sampledSurface' in trial['mapping']:
+            assert abs(surface-trial['mapping']['sampledSurface'])<1e-7
         c=[obs['properties'][key] for key in ('cx','cy','cz')]
         mass=v*7.8/1000
         assert item['recipe']['id']=='medium'

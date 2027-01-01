@@ -119,6 +119,8 @@ test('a contact impression and a local side displacement require consent and can
     assert.throws(()=>fromBench(p),/consent/);
     const spec=fromBench(p,{allowApproximation:true});
     assert.deepEqual(copy,p);assert.equal(spec.source.approximate,true);
+    assert.ok(spec.source.errors.sampledSurface>0);
+    if(contact.axis===2)near(spec.source.errors.sampledSurface,13.419174,1e-5);
     assert.ok(spec.actual.relief.depths.some(n=>Math.abs(n)>1e-6));
     near(properties(spec.actual).volume*spec.material.density/1000,stockMass(p));
     const w=engineering();w.run('create',spec);

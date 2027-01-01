@@ -117,6 +117,45 @@ function regularize(a,nx,ny){
   }
   throw new RangeError('transfer/surface');
 }
+// Independent point samples of both original faces, in mm. Include every
+// strain knot and mark boundary. The maximum is not a global error bound.
+function sampledDeviation(item,actual,marks){
+  const [l,h,w]=item.size,[,b,c]=item.plastic?.scale??[1,1,1];
+  const {nx,ny,depths}=actual.relief,{height,width}=actual.block;
+  const xs=new Set(Array.from({length:257},(_,i)=>l*i/256));
+  const zs=new Set(Array.from({length:129},(_,i)=>w*i/128));
+  for(const q of item.plastic?.nodes??[])xs.add(l*q.u);
+  for(const m of marks)for(let k=-2;k<=2;k++){
+    const x=m.x+k*m.rx,z=m.y+k*m.rz;
+    if(x>0&&x<l)xs.add(x);
+    if(z>0&&z<w)zs.add(z);
+  }
+  const kernel=u=>Math.abs(u)<1?(1-u*u)**2:0;
+  let maximum=0;
+  for(const x of xs){
+    const u=x/l,i=Math.min(nx-1,Math.floor(u*nx));
+    const s=item.plastic?samplePlastic(item.plastic,u):{q:0,y:0,z:0};
+    const vertical=10*b*Math.exp(-s.q),lateral=10*c*Math.exp(s.q);
+    const floor=10*s.y-h/2*vertical;
+    maximum=Math.max(maximum,Math.abs(floor+height/2));
+    const active=[];
+    for(const m of marks){
+      const r=(x-m.x)/m.rx;
+      if(Math.abs(r)<2)active.push([m.y,m.rz,m.depth*m.rim*kernel(r/2),m.depth*kernel(r)]);
+    }
+    for(const z of zs){
+      const y=(w/2-z)*lateral-10*s.z;
+      const j=Math.max(0,Math.min(ny-1,Math.floor((y/width+.5)*ny)));
+      let roof=h/2;
+      for(const [at,r,rim,depth] of active){
+        const v=(z-at)/r;
+        roof+=rim*kernel(v/2)-depth*kernel(v);
+      }
+      maximum=Math.max(maximum,Math.abs(10*s.y+roof*vertical-height/2+depths[j*nx+i]));
+    }
+  }
+  return maximum;
+}
 function materialField(item){
   const [l,h,w]=item.size,[a,b,c]=item.plastic?.scale??[1,1,1];
   const marks=(item.marks??[]).map(m=>({...m,x:m.u*l,y:m.v*w}));
@@ -151,7 +190,7 @@ function materialField(item){
   const actual=base(length,width,reference);
   actual.relief={nx,ny,depths};
   return {actual,volume,method:bent?'flattened':'heightField',approximate:true,
-    errors:{dx:length/nx,dy:width/ny,flatten,correction}};
+    errors:{dx:length/nx,dy:width/ny,flatten,correction,sampledSurface:sampledDeviation(item,actual,marks)}};
 }
 
 // The bench keeps a presentation/collision envelope alongside the authoritative

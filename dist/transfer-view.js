@@ -2,7 +2,7 @@
 // private snapshot. Nothing enters either workshop until the user accepts.
 import {benchCarrier,benchEnvelope,checkTransfer,partPacket,transferBytes} from './geometry-transfer.js';
 import {apply,fromBench,validateTransferredPart} from './tech-project.js';
-import {properties,diameter} from './tech-geometry.js';
+import {properties,diameter,base} from './tech-geometry.js';
 import {geometryMesh} from './tech-geometry-mesh.js';
 import {renderSolid} from './tech-geometry-render.js';
 import {buildMesh} from './bench-mesh.js';
@@ -62,18 +62,24 @@ function render(view,t,spec,source){
   const models=el(view.body,'div',null,'gt-models');
   const state={view:'iso',angle:.49,elevation:.38,zoom:1,panX:0,panY:0,station:.5};
   const panels=[];
-  function panel(title,mesh){
+  function panel(title,mesh,body=g){
     const fig=el(models,'figure');
     el(fig,'figcaption',title);
     const canvas=el(fig,'canvas');
     canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);
-    panels.push({canvas,mesh});
+    panels.push({canvas,mesh,body});
   }
   const comparing=source&&spec.source?.approximate;
-  if(comparing)panel(t('台面原形','Original on bench'),snapshotMesh(source,g.length));
+  if(comparing){
+    const [length,height,width]=source.fabrication?.geometry.box??[];
+    // End-view dimensions must describe the original rectangle, including
+    // corners that will be removed by a round-wall approximation.
+    const body=length?base(length,width,height):g;
+    panel(t('台面原形','Original on bench'),snapshotMesh(source,g.length),body);
+  }
   panel(comparing?t('转入后的形状','Proposed geometry'):t('工件实形','As manufactured'),geometryMesh(g,g.sections.length>60?24:64));
   const controls=el(view.body,'div',null,'gt-views');
-  const draw=()=>{for(const {mesh,canvas} of panels)renderSolid(canvas,mesh,g,state,spec.material.id)};
+  const draw=()=>{for(const {mesh,canvas,body} of panels)renderSolid(canvas,mesh,body,state,spec.material.id)};
   const buttons=[];
   const views=[['iso',t('轴测','3D')],['top',t('俯视','Top')],['side',t('端面','End')]];
   if(!comparing)views.push(['section',t('剖视','Section')]);
@@ -113,7 +119,8 @@ function describe(view,t,spec,item){
   row(t('质心 x, y, z','Centroid x, y, z'),[q.cx,q.cy,q.cz].map(v=>fmt(v,5)).join(', ')+' mm');
   row(t('成分','Composition'),Object.entries(m.composition).map(([k,v])=>k+' '+fmt(v,6)).join(' · ')+' wt%');
   if(approx){
-    const {dx,dy,flatten,correction,width,height}=s.errors;
+    const {dx,dy,flatten,correction,sampledSurface,width,height}=s.errors;
+    if(sampledSurface!=null)row(t('最大采样表面偏差','Max sampled face deviation'),fmt(sampledSurface,5)+' mm');
     if(dx)row(t('格距','Grid pitch'),fmt(dx,5)+' × '+fmt(dy,5)+' mm');
     if(flatten)row(t('采样底面最大偏移','Max sampled underside shift'),fmt(flatten,5)+' mm');
     if(correction)row(t('修正格高上限','Max cell correction'),fmt(correction,7)+' mm');
@@ -123,6 +130,9 @@ function describe(view,t,spec,item){
     row(t('质量变化','Mass change'),fmt(mass-s.mass,8)+' g');
   }
   if(p.history)row(t('版本与履历','Revision and events'),'r'+p.revision+' · '+p.history.length);
+  if(approx&&s.errors.sampledSurface!=null){
+    el(view.body,'p',t('采样覆盖 257 × 129 点和特征边界，其他位置的偏差可能更大。','Samples cover a 257 × 129 grid and feature boundaries. Larger errors can occur elsewhere.'),'gt-loss');
+  }
   if(item&&!item.transfer){
     el(view.body,'p',t('保留热史、变形与原表面记录。工坊在 20 °C 取样，台面晶粒位置不逐点映射。','Thermal, deformation and surface records are retained. Sampling is at 20 °C. Individual grain positions are not mapped.'));
   }else{
