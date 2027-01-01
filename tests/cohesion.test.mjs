@@ -116,3 +116,14 @@ test('workshop downloads keep type inert for imported blobs and preserve exact b
   const bytes=new Uint8Array([0,1,255,0,128]);
   assert.deepEqual(new Uint8Array(await attachment(bytes).arrayBuffer()),bytes);
 });
+test('legacy free-text summaries round-trip without fabricated specimen or project identities',async()=>{
+  const p=freshProject('legacy');
+  apply(p,'study',{kind:'Research',created:p.created,revision:0,projectId:p.id,
+    partId:p.active,projectName:'notes',summary:{source:'user',note:'工序记录'}});
+  const copy=await unpackProject(await packProject(p));
+  assert.deepEqual(copy,p);
+  const [item]=projectIndex(copy).analyses;
+  assert.equal(item.specimen,null);
+  assert.equal(item.project,null);
+  assert.deepEqual(item.experiments,[]);
+});

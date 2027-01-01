@@ -82,8 +82,8 @@ export function mountLibrary(root,ctx){
   const index=projectIndex(p);
   for(const [i,item] of index.workpieces.entries()){
     const studies=index.analyses.filter(r=>item.studies.includes(r.study));
-    const cells=passport('',item.drawings.length,new Set(studies.map(r=>r.specimen)).size,
-      new Set(studies.flatMap(r=>r.experiments.map(x=>x.id))).size);
+    const cells=passport('',item.drawings.length,new Set(studies.map(r=>r.specimen).filter(Boolean)).size,
+      new Set(studies.flatMap(r=>r.experiments.map(x=>x.id)).filter(Boolean)).size);
     btn(cells[0],'passport',p.parts[i].name+' · r'+item.revision,()=>ctx.detail(p.parts[i].name,{item,studies}));
   }
   btn(row(audit),'index',t('下载关联索引','Download index'),()=>ctx.download('Index-'+p.id+'.json',JSON.stringify(index,null,2),'application/json'));

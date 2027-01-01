@@ -76,16 +76,16 @@ export function projectIndex(p,parts=p.parts){
     workpieces:parts.map(a=>({id:a.id,revision:a.revision,parent:a.parent,materialId:a.material.id,composition:a.material.composition,
       source:a.source?.kind??'user',sourceId:a.source?.id??null,
       sourceProjectId:a.source?.projectId??null,sourcePartId:a.source?.partId??null,sourceRevision:a.source?.revision??null,
-      changes:a.history.map(({action,at,revision},index)=>({index,action,at,revision})),
+      changes:a.history.map(({action,at,revision},index)=>({index,action,at:at??null,revision})),
       drawings:a.history.flatMap((e,index)=>e.state&&['stock','design','branch'].includes(e.action)?[index]:[]),
       process:a.history.flatMap((e,index)=>e.action==='process'?[index]:[]),
       measurements:a.measurements.map(m=>({id:m.id,revision:m.revision,stale:m.stale,source:m.source})),
       studies:studies.filter(s=>s.partId===a.id).map(s=>s.id)})),
     routes:parts===p.parts?p.routes.map((r,index)=>({index,name:r.name,steps:r.ops.length})):[],
     assemblies:p.assemblies.filter(a=>wanted.has(a.partId)&&wanted.has(a.mateId))
-      .map(({id,partId,mateId,revision,mateRevision,stale})=>({id,partId,mateId,revision,mateRevision,stale})),
-    analyses:studies.map(s=>({study:s.id,reference:s.link??null,project:s.summary.research,specimen:s.summary.specimen,
+      .map(({id,partId,mateId,revision,mateRevision,stale})=>({id,partId,mateId,revision,mateRevision,stale:!!stale})),
+    analyses:studies.map(s=>({study:s.id,reference:s.link??null,project:s.summary.research??null,specimen:s.summary.specimen??null,
       created:s.created,archiveSha256:s.sha256??null,
-      experiments:(s.summary.observations??[]).map(o=>({id:o.id,lab:o.lab,model:o.model,source:o.source}))})),
+      experiments:(s.summary.observations??[]).map(o=>({id:o.id??null,lab:o.lab??null,model:o.model??null,source:o.source??null}))})),
     report:{name:'report.json',revision:p.sequence}};
 }
