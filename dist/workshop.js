@@ -1,3 +1,4 @@
+import {History} from './history.js';
 import {appendEvent as record,checkpoint} from './ledger.js';
 import {archive,changeRecord} from './dossier.js';
 import {processItem,studies} from './processing.js';
@@ -575,13 +576,8 @@ export function tick(scene,items=scene.items) {
   return changed;
 }
 
-export class Workshop {
-  constructor(scene=freshScene(),command=applyCommand) {this.command=command;this.scene=scene;this.recycled=null;this.past=[];this.future=[]}
-  get previous(){return this.past.at(-1)?.scene??null}
-  remember(stack){
-    stack.push({scene:this.scene,recycled:this.recycled});
-    if(stack.length>8) stack.shift();
-  }
+export class Workshop extends History {
+  constructor(scene=freshScene(),command=applyCommand) {super(scene,command)}
   run(action,p) {
     const next=structuredClone(this.scene);
     if(action==='undoRecycle') {
@@ -601,16 +597,5 @@ export class Workshop {
     this.future.length=0;
     this.scene=next;
     return id;
-  }
-  restore(scene) {this.remember(this.past);this.future.length=0;this.scene=scene;this.recycled=null}
-  undo() {
-    if (!this.previous) throw Error('还没有可撤销的加工或场景操作');
-    this.remember(this.future);
-    Object.assign(this,this.past.pop());
-  }
-  redo() {
-    if(!this.future.length)throw Error('还没有可重做的操作');
-    this.remember(this.past);
-    Object.assign(this,this.future.pop());
   }
 }
