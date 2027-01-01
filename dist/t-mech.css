@@ -51,6 +51,9 @@
   .me-lab .me-scale{overflow-x:auto;max-width:100%}
   .me-lab .me-scale>.me-scene{min-width:490px;max-width:none}
 }
+@media(max-width:460px){
+  .me-fields label:has(select){grid-column:1/-1}
+}
 @media(prefers-contrast:more){
   .me-lab .me-plot{background:#fff}
   .me-lab .me-scene path{stroke-width:2}

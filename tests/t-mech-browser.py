@@ -150,10 +150,10 @@ with sync_playwright() as pw:
     try:
         page=browser.new_page(viewport={'width':1366,'height':768})
         attach(page);tests();page.close()
-        for width,lang in [(390,'bi'),(320,'zh'),(768,'en')]:
+        for width,lang in [(390,'bi'),(320,'bi'),(320,'zh'),(768,'en')]:
             page=browser.new_page(viewport={'width':width,'height':844},has_touch=True,device_scale_factor=2,reduced_motion='reduce')
             attach(page)
-            for route in ('fem/plate','fem/beam','stress/shaft','read/mech-beam'):
+            for route in ('fem/plate','fem/tube','fem/beam','stress/shaft','read/mech-beam'):
                 go(route,lang)
                 if route=='fem/plate':
                     control('peak').tap()
