@@ -107,3 +107,19 @@ test('P5 finite output, pure evaluation and unsupported inputs',()=>{
   const r=assemble(shaft,bush,{});assert.deepEqual(r,JSON.parse(JSON.stringify(r)));
   assert.equal(JSON.stringify([shaft,bush]),before);
 });
+
+test('P5 mesh cannot run past the base tangent, a cutter warning alone keeps the drive free',()=>{
+  for(const z of [8,12,14,16,20])for(const type of ['gear','reducer']){
+    const small=part(gear(2,z));
+    for(const [a,b] of [[small,wheel],[wheel,small]]){
+      const r=assemble(a,b,{type,rpm:600});
+      assert.equal(r.pass,z>=16);
+      assert.equal(r.movable,z>=16);
+      assert.equal(r.problems.includes('profile'),z<16);
+      assert.equal(r.warnings.includes('undercut'),z<18);
+      if(z<16){
+        near(r.outputRpm,0);near(motionAt(r,3).input,0);
+      }else assert.ok(motionAt(r,3).input>0);
+    }
+  }
+});

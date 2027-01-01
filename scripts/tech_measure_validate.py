@@ -67,7 +67,12 @@ def fixture_checks(v,results):
         center=(m*a+m*b)/2
         check('centre',r['center'],center,'mm')
         check('ratio',r['ratio'],(m*b)/(m*a),'1')
-        driven=-data['rpm']*a/b
+        # At standard centres, square and cancel the larger base circle.
+        # This tooth-count criterion is independent of the JS radius construction.
+        small,large=sorted((a,b))
+        reachable=small*(small+2*large)*math.sin(math.radians(data['angle']))**2 >= 4*(large+1)
+        assert r['pass']==reachable and ('profile' in r['problems'])!=reachable
+        driven=-data['rpm']*a/b if reachable else 0
         check('output speed',r['outputRpm'],driven,'rpm')
         check('mesh roll',data['after']['input']*a+(data['after']['output']-math.pi+math.pi/b)*b,0,'rad')
     for data in v['temperatures']:

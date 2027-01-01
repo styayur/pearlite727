@@ -102,3 +102,20 @@ test('P4 bore CMM reconstructs three compensated contacts on each actual section
     for(const [x,y,z] of row.contacts){near(x,row.x);near(Math.hypot(y,z),row.truth/2)}
   }
 });
+
+test('P4 interval probes end on the selected land, point probes retain the right shoulder',()=>{
+  const p=part({length:80,sections:[
+    {x0:0,x1:30,d0:20,d1:20,b0:8,b1:8},
+    {x0:30,x1:80,d0:26,d1:26,b0:0,b1:0}
+  ]});
+  for(const type of ['straightness','parallelism','cylindricity','totalRunout','position']){
+    near(measure(p,{type,end:30}).truth,0);
+    near(measure(p,{type,inner:true,end:30}).truth,0);
+    assert.throws(()=>measure(p,{type,inner:true,end:30.0001}),/bore/);
+  }
+  near(measure(p,{type:'cylindricity',start:30}).truth,0);
+  near(measure(p,{type:'roundness',x:30,end:30}).stats.min,13);
+  assert.throws(()=>measure(p,{type:'roundness',inner:true,x:30,end:30}),/bore/);
+  assert.throws(()=>measure(part(cylinder(16,20)),{type:'position',inner:true,start:1,end:2}),/bore/);
+  near(measure(part(shaft),{type:'cylindricity',inner:true,end:25}).truth,.02);
+});

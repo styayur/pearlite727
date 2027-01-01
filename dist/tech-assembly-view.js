@@ -26,7 +26,7 @@ const messages={
   interference:['配合发生干涉，请核对几何、间距或温度。','Interference. Check geometry, distance or temperature.'],
   backlash:['齿侧间隙达到一个工作节距。','Backlash reaches one working pitch.'],
   mesh:['接触比小于 1，不能保证连续啮合。','Contact ratio below 1. Mesh may be lost.'],
-  profile:['可能发生齿根干涉，需核对刀具与齿形。','Possible root interference. Check cutter and tooth form.'],
+  profile:['啮合线越过基圆切点。请增加小轮齿数或重新校核中心距。','Contact extends past the base tangent. Increase pinion teeth or check center distance.'],
   undercut:['低齿数有根切风险。','Low tooth count risks undercut.'],
   integral:['无孔齿轮按整体齿轮轴示意。','Unbored gears use an integral shaft illustration.'],
   round:['选用回转轴和有孔配对件。','Choose a round shaft and a bored mate.'],

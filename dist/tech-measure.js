@@ -83,13 +83,22 @@ function form(g,o,x,op){
   if(right<=left)throw RangeError('interval');
   const face=['flatness','perpendicularity'].includes(type);
   if(g.block&&!face)throw RangeError('round');
-  const rc=p=>diameter(g,p,inner)/2;
-  const at=u=>left+(right-left)*u;
+  const radial=type==='roundness'||type==='runout';
+  // A single ring follows the point probe. An axial interval owns its left
+  // endpoint and takes the left-hand limit of the last land at the right.
+  const last=radial?null:g.sections.find(q=>q.x1===right);
+  const rc=u=>(last&&u===1?(inner?last.b1:last.d1):diameter(g,radial?x:left+(right-left)*u,inner))/2;
+  if(inner&&!face&&!radial){
+    for(const q of g.sections){
+      if(q.x1<=left||q.x0>=right)continue;
+      if((q.x0>=left&&q.b0<=0)||(q.x1<=right&&q.b1<=0)||!(q.b0||q.b1))throw RangeError('bore');
+    }
+  }
   // Axis of the nominal or the simulated end-to-end centres, in the y direction.
   const drift=u=>ecc+tilt*(u-.5);
   const offset=u=>o.datum==='centres'?0:drift(u);
   const circum=(u,angle,centred)=>{
-    const r=rc(at(u)),e=centred?0:offset(u);
+    const r=rc(u),e=centred?0:offset(u);
     if(r<=0)throw RangeError('bore');
     if(r<=Math.abs(e)+lobe)throw RangeError('contact');
     return e*Math.cos(angle)+Math.sqrt(r*r-(e*Math.sin(angle))**2)+lobe*Math.cos(3*angle);
@@ -97,7 +106,7 @@ function form(g,o,x,op){
   const ring=(u,centred)=>sample(angles+1,t=>circum(u,theta+2*Math.PI*t,centred));
   let traces,method;
   const u=(x-left)/(right-left);
-  if(['roundness','runout'].includes(type)&&!limits(u,0,1))throw RangeError('interval');
+  if(radial&&!limits(u,0,1))throw RangeError('interval');
   if(face){
     // Equally spaced rings on the exposed end face. Remove the known linear plane only for flatness.
     const p=o.datum==='right'?g.length:0;
@@ -111,7 +120,7 @@ function form(g,o,x,op){
     method=type==='flatness'?'plane':'datumPlane';
   }else if(type==='position'){
     traces=[sample(stations,v=>2*Math.abs(offset(v)))];method='axisZone';
-  }else if(['roundness','runout'].includes(type)){
+  }else if(radial){
     traces=[ring(u,type==='roundness')];method=type==='roundness'?'centredRing':'datumRing';
   }else if(['cylindricity','totalRunout'].includes(type)){
     traces=sample(stations,v=>ring(v,type==='cylindricity'));method=type==='cylindricity'?'centredStack':'datumStack';

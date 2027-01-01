@@ -60,7 +60,7 @@ function drive(part,mate,op,r){
   if(center<first.base+second.base-eps||backlash<0||tipGap<0)r.problems.push('interference');
   if(contactRatio<1-eps||center>=first.tip+second.tip)r.problems.push('mesh');
   if(backlash>=basePitch/Math.cos(working))r.problems.push('backlash');
-  if(Math.max(approach(first),approach(second))>center*Math.sin(working)+eps)r.warnings.push('profile');
+  if(Math.max(approach(first),approach(second))>center*Math.sin(working)+eps)r.problems.push('profile');
   const minTeeth=Math.ceil(2/Math.sin(pressure)**2-1e-10);
   if(Math.min(a.z,b.z)<minTeeth)r.warnings.push('undercut');
   const ratio=b.z/a.z;
