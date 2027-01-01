@@ -1,5 +1,5 @@
 import {bearing,bearingDefaults,bearingFrom,stribeck,journal} from './t-marine-lube.js';
-import {pi,sin,cos,clamp} from './t-marine-math.js';
+import {pi,sin,cos,clamp,number} from './t-marine-math.js';
 import {el,btn,fmt,svg,scene,circle,path,line,text,arrow,heading,layout,panel,attrs,colors,
   explain,chart,range,results,saved,bindInfo,currentSource,route,point} from './t-marine-ui.js';
 
@@ -61,7 +61,8 @@ export function mount(host,ctx){
   const {t,state}=ctx,title=t('轴承油膜','Journal oil film');
   heading(host,t,title);
   const {view,controls,lower}=layout(host);
-  const x=saved(state,'inputs',{...bearingDefaults,station:.5,boreStation:.5});
+  const defaults={...bearingDefaults,station:.25,boreStation:.5};
+  const x=saved(state,'inputs',defaults);
   let source=currentSource(ctx,state.source)?state.source:null;
   const status=el(controls,'div');
   const toolbar=el(controls,'div',null,'sea-row');
@@ -88,16 +89,23 @@ export function mount(host,ctx){
   add('station',t('轴上相对位置','Journal x/L'),0,1,'any',station);
   add('boreStation',t('孔内相对位置','Bore x/L'),0,1,'any',station);
   const use=btn(toolbar,'marine-use',t('采用所选工件','Use selection'),()=>inputs.attempt(()=>compute(x,bindInfo(ctx,ctx.part,ctx.sleeve))),true);
-  const release=btn(toolbar,'marine-manual',t('手动编辑','Edit manually'),()=>inputs.attempt(()=>compute(x,null)));
+  const release=btn(toolbar,'marine-manual',t('手动编辑','Edit manually'),()=>inputs.attempt(()=>compute(saved(state,'manual',defaults),null)));
+  if(state.previousInputs)btn(toolbar,'marine-return',t('恢复转入前参数','Restore prior settings'),()=>inputs.attempt(()=>{
+    compute(saved(state,'previousInputs',defaults),currentSource(ctx,state.previousSource)?state.previousSource:null);
+    delete state.previousInputs;delete state.previousSource;ctx.go('bearing');
+  }));
   const hero=el(view,'div',null,'sea-hero'),notice=el(view,'p',null,'sea-warn'),values=el(view,'div');
   const plots=el(lower,'div',null,'sea-graphics');
   const details=el(lower,'div');
   const scope=t('短轴承稳态层流。轴向端部通大气，发散半周取零表压。','Steady laminar short bearing. Vented ends and zero gauge pressure in the diverging half.');
   function compute(input,bound=source){
+    number(input.station,0,1,'station');number(input.boreStation,0,1,'station');
     let p={...input};
     if(bound)p=bearingFrom(ctx.part,ctx.sleeve,p);
     const y=bearing(p);
+    if(bound&&!source&&!state.manual)state.manual={...x};
     Object.assign(x,p);state.inputs={...x};state.source=source=bound;
+    if(!bound)state.manual={...x};
     const a=bound?journal(ctx.part,x.station):null,b=bound&&ctx.sleeve?journal(ctx.sleeve,x.boreStation,true):null;
     status.textContent=bound?ctx.part.name+' · r'+a.revision+' · x '+fmt(a.x)+' mm'+(b?' / '+ctx.sleeve.name+' · r'+b.revision+' · x '+fmt(b.x)+' mm':t(' · 配件间隙手填',' · Manual gap')):
       t('手填尺寸。选轴和带孔配件后可取实际截面。','Manual dimensions. Select a shaft and a bored mate to use their sections.');
@@ -107,8 +115,8 @@ export function mount(host,ctx){
       if(v.disabled)v.value=x[f];
     }
     const e=inputs.fields.get('ecc');e.disabled=x.mode!=='given';e.value=e.disabled?fmt(y.ecc,6):x.ecc;
-    inputs.fields.get('boreStation').disabled=!b;
-    inputs.fields.get('station').disabled=!bound;
+    inputs.fields.get('boreStation').disabled=!ctx.sleeve;
+    inputs.fields.get('station').disabled=!ctx.part;
     hero.replaceChildren();plots.replaceChildren();details.replaceChildren();
     const select=journalDiagram(hero,t,x,y);
     const graph=el(hero,'div');
@@ -133,7 +141,7 @@ export function mount(host,ctx){
       ['power',t('摩擦功率','Friction loss'),y.power,'W'],['rise',t('估算温升','Est. rise'),y.rise,'K'],
       ['lambda',t('膜厚比','Film ratio')+' λ',y.lambda],['regime',t('状态示意','Regime'),t(...regimes[y.regime])],
       ['wear',t('磨损率示意','Illustrative wear'),y.wear,'mm³/h',6],['residual',t('承载减载荷','Load residual'),y.residual,'N',5]
-    ],scope,'L2',bound);
+    ],scope+' '+t('摩擦、磨损及温升为 L1 示意。','Friction, wear and heating are L1 estimates.')+' '+notice.textContent,x.mode==='dry'||!y.short||!y.thin?'L1':'L2',bound);
     const curveData=stribeck(x).filter(p=>p.converged&&p.sommerfeld>0&&p.friction!=null);
     const g=el(plots,'div');
     if(curveData.length>1){

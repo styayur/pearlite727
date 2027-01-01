@@ -1,5 +1,5 @@
 import {shaft,shaftFrom,shaftDefaults} from './t-marine-power.js';
-import {pi,clamp,abs,series} from './t-marine-math.js';
+import {pi,clamp,abs,series,number} from './t-marine-math.js';
 import {el,btn,fmt,svg,scene,rect,circle,path,line,text,arrow,heading,layout,panel,attrs,colors,
   explain,chart,range,results,saved,bindInfo,currentSource,route,legend} from './t-marine-ui.js';
 
@@ -76,13 +76,14 @@ function drive(parent,ctx,x,y){
 export function mount(host,ctx){
   const {t,state}=ctx,title=t('推进轴系校中','Propulsion shaft alignment');
   heading(host,t,title);
-  const x=saved(state,'inputs',{...shaftDefaults,station:.5,boreStation:.5});
+  const defaults={...shaftDefaults,station:.25,boreStation:.5};
+  const x=saved(state,'inputs',defaults);
   let source=currentSource(ctx,state.source)?state.source:null;
   const {view,controls,lower}=layout(host);
   const status=el(controls,'div'),row=el(controls,'div',null,'sea-row');
   const panelUI=panel(controls,ctx,x),{add}=panelUI;
   const use=btn(row,'marine-use',t('采用轴和配件','Use shaft and mate'),()=>panelUI.attempt(()=>compute(x,bindInfo(ctx,ctx.part,ctx.sleeve))),true);
-  const manual=btn(row,'marine-manual',t('改为手填均匀轴','Manual uniform shaft'),()=>panelUI.attempt(()=>compute({...x,profile:null,alpha:null,density:null},null)));
+  const manual=btn(row,'marine-manual',t('改为手填均匀轴','Manual uniform shaft'),()=>panelUI.attempt(()=>compute(saved(state,'manual',defaults),null)));
   add('length',t('中间轴长','Intermediate L')+' · mm',1,100000);
   add('diameter',t('中间轴径','Intermediate Ø')+' · mm',.1,6000);
   add('tailLength',t('艉轴长','Tail L')+' · mm',1,100000);
@@ -113,16 +114,19 @@ export function mount(host,ctx){
   const keys=el(view,'div'),extended=el(lower,'div',null,'sea-graphics'),notes=el(lower,'div');
   const scope=t('静态小挠度梁，双向线弹性支承。转子模态为教学估算。','Static small-deflection beam with bilateral springs. Modal estimates for teaching.');
   function compute(raw,bound=source){
+    number(raw.station,0,1,'station');number(raw.boreStation,0,1,'station');
     const p=bound?shaftFrom(ctx.part,ctx.sleeve,raw):{...raw,profile:null,density:null,alpha:null};
     const y=shaft(p);
+    if(bound&&!source&&!state.manual)state.manual={...x};
     Object.assign(x,p);source=state.source=bound;
     state.inputs={...x,profile:null,density:null,alpha:null};
+    if(!bound)state.manual={...state.inputs};
     status.textContent=bound?ctx.part.name+' · r'+ctx.part.revision+' · '+t('全长实际截面。艉轴复制采样轴径。','Actual profile. Tail uses sampled diameter.')+(ctx.sleeve?' '+ctx.sleeve.name+' r'+ctx.sleeve.revision:''):
       t('手动轴段。自重和桨重自动计入。','Manual spans. Shaft and propeller weights included.');
     use.disabled=!ctx.part;manual.hidden=!bound;
     for(const k of ['length','diameter','material','tailDiameter','clearance','ratio','station','boreStation']){
       const input=panelUI.fields.get(k);
-      input.disabled=k==='station'?!bound:k==='boreStation'?!bound||!ctx.sleeve:!!bound&&(!['clearance','ratio'].includes(k)||!!ctx.sleeve);
+      input.disabled=k==='station'?!ctx.part:k==='boreStation'?!ctx.sleeve:!!bound&&(!['clearance','ratio'].includes(k)||!!ctx.sleeve);
       if(input.disabled)input.value=x[k];
     }
     for(const a of [stage,plots,extended,notes])a.replaceChildren();
@@ -147,7 +151,7 @@ export function mount(host,ctx){
       ['hotClearance',t('热态直径间隙','Hot Ø gap'),y.hotClearance,'mm',6],['loss',t('后瓦摩擦功率估计','Aft friction estimate'),y.bearing?.power??null,'W'],
       ['film',t('后瓦最小油膜','Min. aft film'),y.bearing?.hMin??null,'μm'],['torqueMargin',t('给定减桨扭矩','Torque margin'),y.torqueMargin,'N·m'],
       ...y.reactions.map((v,i)=>['R'+(i+1),t('支反力','Reaction')+' R'+(i+1),v,'N'])];
-    results(ctx,keys,title,x,y,rows,scope,'L2',bound);
+    results(ctx,keys,title,x,y,rows,scope+' '+t('润滑损耗和桨负载为 L1。','Losses and propeller loading use L1 estimates.')+' '+warning.textContent,'L2',bound);
     plot(extended,'angle',t('轴段累积扭角','Cumulative twist'),'°');
     const data=series(121,i=>{const r=i/60;return [r*y.torsional*60/x.order,1/Math.hypot(1-r*r,2*r*x.damping)]});
     chart(extended,ctx,{name:'response',title:t('扭振放大倍数','Torsional amplification'),xLabel:'n',xUnit:'rpm',
@@ -167,7 +171,7 @@ export function mount(host,ctx){
   btn(controls,'marine-film',t('把后瓦工况送入润滑实验','Open aft film in Bearings'),()=>panelUI.attempt(()=>{
     const y=shaft(x);
     if(!y.bearing)throw Error('marine/clearance');
-    ctx.labs.bearing={...ctx.labs.bearing,source:null,inputs:{diameter:y.journalD*(1+y.expansion*(x.temp-20)),clearance:y.hotClearance,
+    ctx.labs.bearing={...ctx.labs.bearing,source:null,previousInputs:ctx.labs.bearing?.inputs??null,previousSource:ctx.labs.bearing?.source??null,inputs:{diameter:y.journalD*(1+y.expansion*(x.temp-20)),clearance:y.hotClearance,
       load:y.reactions[2],rpm:x.rpm,ratio:x.ratio,temp:x.sleeveTemp,viscosity:x.oil,roughness:x.roughness,mode:'balance'}};
     ctx.go('bearing');
   }));
