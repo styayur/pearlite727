@@ -8,10 +8,12 @@
 python tests/cohesion_perf.py BASE CURRENT artifacts/startup --runs 11 --prior V161
 python tests/cohesion_soak.py BASE artifacts/base-soak 300 8
 python tests/cohesion_soak.py CURRENT artifacts/current-soak 300 8
+python tests/cohesion_compute.py BASE CURRENT artifacts/compute.json
+python tests/cohesion_lifecycle.py CURRENT artifacts/lifecycle.json
 node --test tests/cohesion_startup.test.mjs
 ```
 
-`BASE`、`CURRENT` 与 `V161` 表示包含入口 HTML 的目录。`--prior V161` 可省略。建议依次运行三项浏览器测试，并关闭争用 CPU 的本地工作。CI 的短轮次适合发现加载失败，与长时间采样分开解读。
+`BASE`、`CURRENT` 与 `V161` 表示包含入口 HTML 的目录。`--prior V161` 可省略。建议依次运行各项浏览器测试，并关闭争用 CPU 的本地工作。CI 的短轮次适合发现加载失败，与长时间采样分开解读。
 
 ## 入口与数据
 
@@ -29,3 +31,7 @@ node --test tests/cohesion_startup.test.mjs
 P50 是排序后处在中间的观测值，P95 取上取整秩。11 轮时 P95 等于最大值，宜查看原始样本。长任务按浏览器门槛 50 ms 记录。主线程任务时间包含布局、脚本和测试探针。JS 堆、底层缓冲区、DOM 节点、事件监听器与工作线程分开记录，无法据此计算显存或浏览器总驻留内存。
 
 连续运行测试在同一个浏览器上下文打开三个真实页面，轮流前置，保留各页的项目和历史。每轮拾取相图、切换教材和核查、重建不同齿数的齿轮、改变轴向测点、终止过时网格、导出工坊报告，随后取消和完成合成表解析、导入 NIST 拉伸记录并导出实验报告。下载后重新解析 JSON，记录大小，核对原始表摘要。每轮记录回收前后计数。强制垃圾回收有助于发现持续留存，不能代表自然回收频率。300 秒是三页共享的运行时间，每 8 秒尝试开始下一轮。持续时间与周期可按需要加长。
+
+v0.17.0 的齿轮预览可能在工作线程完成后、画布重绘前保留上次的 `data-view` 属性。因此连续测试中的 `meshMs` 只用于定位流程耗时。对比两版的真实重建时间请看 `cohesion_compute.py`。它监控本次预览完成绘制后写入的属性，再等一次帧回调，并测量每组 7 次的主线程任务时间、总耗时和最大帧间隔。大表对照使用相同的 60,000 行、5 列合成数据，分别读取 CSV 与 JSON 文件，核对 SHA-256 和末行。浏览器为线程通信进行结构化克隆，主线程时间和总耗时可能呈相反变化。
+
+`cohesion_lifecycle.py` 独立检查快速选择后的图表和表格行号、关闭抽屉后是否残留内容、文本与 JSON 的解析线程版本，以及核查目录和计量工位的依赖范围。
