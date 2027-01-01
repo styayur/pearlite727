@@ -3,6 +3,11 @@ on:
   pull_request:
     paths: ['dist/**', 'tests/**', 'scripts/**', 'package*.json', '.github/workflows/laboratory.yml']
   workflow_dispatch:
+    inputs:
+      baseline:
+        description: 'Reference version for the paired startup probe'
+        required: true
+        default: 'v0.17.0'
 permissions:
   contents: read
 concurrency:
@@ -92,7 +97,7 @@ jobs:
         if: matrix.probe == 'startup'
         with:
           persist-credentials: false
-          ref: ${{ github.event.pull_request.base.sha || 'v0.16.0' }}
+          ref: ${{ github.event.pull_request.base.sha || inputs.baseline }}
           path: baseline
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

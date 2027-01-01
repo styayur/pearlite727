@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 SOURCES = {
     "FreeCAD": "https://raw.githubusercontent.com/FreeCAD/FreeCAD/main/README.md",
@@ -56,6 +57,6 @@ def inspect(row):
 if __name__ == '__main__':
     with ThreadPoolExecutor(max_workers=6) as pool:
         result = list(pool.map(inspect,SOURCES.items()))
-    out = Path('artifacts/Techne-v0.17.0/geometry')
+    out = Path(sys.argv[1]) if len(sys.argv)>1 else Path('artifacts/geometry-audit/geometry')
     out.mkdir(exist_ok=True,parents=True)
     (out/'sources.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf8')

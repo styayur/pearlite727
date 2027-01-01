@@ -5,10 +5,11 @@ import math
 from pathlib import Path
 import struct
 import subprocess
+import sys
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT/'artifacts/Techne-v0.17.0'
+OUT = Path(sys.argv[1]).resolve() if len(sys.argv)>1 else ROOT/'artifacts/geometry-audit'
 DIR = OUT/'geometry'
 
 NODE = """
@@ -18,7 +19,7 @@ import {binarySTL,svgDrawing,dxfDrawing} from './dist/tech-geometry-drawing.js';
 import {cylinder,properties,sectionArea,gear,base,segment} from './dist/tech-geometry.js';
 import {recipe,rebuild,feature} from './dist/tech-geometry-features.js';
 import {solveSketch,shaftSketch} from './dist/tech-sketch.js';
-const directory='artifacts/Techne-v0.17.0/geometry/';
+const directory=process.argv[1]+'/';
 const tube=cylinder(50,80,16);
 const cases={
   tube,
@@ -139,7 +140,7 @@ def independent():
 
 def main():
     DIR.mkdir(parents=True,exist_ok=True)
-    raw=json.loads(subprocess.check_output(['node','--expose-gc','--input-type=module','-e',NODE],cwd=ROOT))
+    raw=json.loads(subprocess.check_output(['node','--expose-gc','--input-type=module','-e',NODE,str(DIR)],cwd=ROOT))
     try:
         import ezdxf
     except ImportError:
