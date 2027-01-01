@@ -156,7 +156,7 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
   root.setAttribute('aria-label', '材料手册');
   root.innerHTML = `<div class="pg-shell"><header class="pg-head"><button type="button" data-contents aria-label="目录与搜索" title="目录与搜索">目录与搜索</button><button type="button" data-back hidden title="回到上一处">返回</button>
     <span>材料手册</span><button type="button" class="pg-info" aria-keyshortcuts="I" aria-label="使用说明与版本" title="使用说明与版本">i</button><button type="button" data-close aria-label="返回现场" title="返回现场">返回现场</button></header>
-    <div class="pg-body"><nav aria-label="手册目录" class="pg-nav"><label>搜索手册<input type="search" placeholder="术语或章节名"></label>
+    <div class="pg-body"><nav aria-label="手册目录" class="pg-nav"><label>搜索手册<input type="search" placeholder="如珠光体"></label>
     <div class="pg-list"></div>
     <div class="pg-meta"><button type="button" class="pg-about">使用说明与版本</button><a class="pg-source" href="https://github.com/styayur/pearlite727/tree/main" target="_blank" rel="noopener noreferrer">AGPL-3.0-only · <span>源码</span></a></div></nav><article class="pg-article"></article></div></div>`;
   root.querySelector('[data-close]').before(languageControl());

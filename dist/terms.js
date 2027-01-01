@@ -403,7 +403,7 @@ export const terms = {
   "此刻可观察": "Visible now",
   "材料手册": "Materials handbook",
   "手册目录": "Handbook contents",
-  "术语或章节名": "Term or chapter",
+  "如珠光体": "e.g. pearlite",
   "没有找到相关章节。试试“形核”或“压痕”。": "No match. Try “nucleation” or “indentation”.",
   "出处与适用范围": "Sources and scope",
   "外部原文需联网": "Original sources require a connection",
