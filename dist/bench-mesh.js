@@ -1,3 +1,4 @@
+import {geometryMesh} from './tech-geometry-mesh.js';
 import { surfaceOffset } from './contact.js';
 import {turnedMesh} from './continuity-mesh.js';
 import { deformPoint, shapeKnots, supportBoxes } from './plasticity.js';
@@ -32,6 +33,14 @@ export function sectionHeight(u,v,progress=1,axis='z') {
   return .5-1.4*(distance-1+.59*progress);
 }
 export function buildMesh(item, section, axisLimit=112, axis='z') {
+  if(item.transfer){
+    const g=item.transfer.part.actual;
+    const mesh=geometryMesh(g,g.sections.length>32?24:48);
+    const shift=g.block?(item.size[1]*10-g.block.height)/2:0;
+    // Right-handed triad, mm from the left end to cm around the bench centre.
+    const points=mesh.vertices.map(([x,y,z])=>[(x-g.length/2)/10,(z-shift)/10,-y/10]);
+    return mesh.faces.map(face=>({side:'side',points:face.map(i=>points[i])}));
+  }
   if(item.fabrication)return turnedMesh(item.fabrication.geometry,section,axis,sectionHeight);
   if(item.liquidView && !section) return liquidMesh(item.liquidView.size,item.liquidView.normal,
     item.liquidView.fraction,item.liquidView.offset);

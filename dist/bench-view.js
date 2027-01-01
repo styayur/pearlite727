@@ -85,7 +85,7 @@ export function createBench(canvas) {
     return atPlane(clientX-rect.left,clientY-rect.top,height);
   }
   function geometry(item,section,axis,axisLimit,now) {
-    const key=JSON.stringify([item.size,item.marks,item.plastic,item.fixture,item.container?.kind,item.liquidView,item.fabrication?.geometry,section,axis,axisLimit]);
+    const key=JSON.stringify([item.size,item.marks,item.plastic,item.fixture,item.container?.kind,item.liquidView,item.fabrication?.geometry,item.transfer?.part.actual,section,axis,axisLimit]);
     let memo=cache.get(item.id);
     if(!memo) {memo={};cache.set(item.id,memo)}
     if(memo.key!==key) {
@@ -199,7 +199,7 @@ export function createBench(canvas) {
           if(t===1)travel=null;
         }
 
-        if(source.fabrication)form=null;
+        if(source.fabrication||source.transfer)form=null;
         else if(old && !source.plastic && source.size.some((n,i)=>n!==old.targetSize[i]))form={from:old.displaySize,start:now};
         let item=source;
         if(form) {

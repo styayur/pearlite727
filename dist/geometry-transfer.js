@@ -38,6 +38,7 @@ export function checkTransfer(t){
   requireTransfer(t?.version===transferVersion&&typeof t.projectId==='string'&&t.projectId.length>0&&t.projectId.length<=120&&
     typeof t.at==='string'&&finite(Date.parse(t.at))&&Array.isArray(t.assemblies)&&t.assemblies.length<=128,'version');
   const p=t.part;
+  requireTransfer(new TextEncoder().encode(JSON.stringify(t)).length<=transferBytes,'size');
   requireTransfer(p&&typeof p.id==='string'&&p.id.length>0&&p.id.length<=120&&p.revision===t.revision&&
     Number.isSafeInteger(p.revision)&&p.revision>=0&&Array.isArray(p.history)&&p.history.length>0&&p.history.length<=160);
   const m=p.material,c=Object.values(m.composition),voids=p.structure.porosity??0;
@@ -47,6 +48,10 @@ export function checkTransfer(t){
   const V=properties(p.actual).volume;
   requireTransfer(finite(p.mass)&&p.mass>0&&finite(p.chips)&&p.chips>=0&&close(p.mass,V*m.density*(1-voids)/1000)&&
     close(p.mass+p.chips,p.stockMass),'mass');
+  const state=p.history.findLast(row=>row.state)?.state;
+  requireTransfer(state&&state.id===p.id&&state.revision===p.revision&&
+    ['actual','design','material','structure','surface','mass','chips','stockMass'].every(k=>
+      JSON.stringify(state[k])===JSON.stringify(p[k])),'history');
   return t;
 }
 export function benchGeometry(item){
@@ -145,4 +150,34 @@ function materialField(item){
   actual.relief={nx,ny,depths};
   return {actual,volume,method:bent?'flattened':'heightField',approximate:true,
     errors:{dx:length/nx,dy:width/ny,flatten,correction}};
+}
+
+// The bench keeps a presentation/collision envelope alongside the authoritative
+// engineering part. Geometry and stock mass always come from the latter.
+export const transferBytes=12*1024**2;
+export function partPacket(project,part){
+  const assemblies=project.assemblies.filter(a=>[a.partId,a.mateId].includes(part.id)).map(a=>a.id);
+  return checkTransfer({version:transferVersion,at:new Date().toISOString(),projectId:project.id,
+    projectParent:project.parent??null,revision:part.revision,assemblies,part:clone(part)});
+}
+export function benchEnvelope(g){
+  const height=g.block?g.block.height-Math.min(...(g.relief?.depths??[0])):
+    Math.max(...g.sections.flatMap(s=>[s.d0,s.d1]));
+  return [g.length,height,g.block?.width??height].map(v=>v/10);
+}
+export function benchCarrier(t){
+  const {part:p}=checkTransfer(t),m=p.material;
+  const material=['bronze','brass'].includes(m.id)?'copper':m.id==='castIron'?'alloy':m.id;
+  const carbon=material==='copper'||material==='aluminium'?null:m.composition.C??0;
+  const size=benchEnvelope(p.actual);
+  requireTransfer(size.every(v=>v>=.1&&v<=32),'bounds');
+  return {material,carbon,size,shape:p.actual.block?'block':'rod'};
+}
+export function validateCarrier(item){
+  const a=benchCarrier(item.transfer);
+  requireTransfer(item.kind==='stock'&&!item.fixture&&!item.plastic&&!item.fabrication&&!item.container&&
+    !item.reference&&!item.parent&&!item.parts.length&&!item.marks.length&&!item.provenance&&
+    item.thermal.solidFraction===1&&!item.thermal.process&&item.thermal.temperature===20&&
+    item.recipe.id===a.material&&item.recipe.carbon===a.carbon&&item.shape===a.shape&&
+    a.size.every((x,i)=>close(x,item.size[i])),'carrier');
 }

@@ -1,10 +1,18 @@
-import {entryURL,watchVersion} from './revision.js';
-import {engineering,activePart,apply,fromBench,fork,freshProject,validateProject,materials,summary} from './tech-project.js';
+import {watchVersion} from './revision.js';
+import {workspaces,helpShortcut,explainHere} from './workspaces.js';
+import {engineering,activePart,apply,fork,freshProject,validateProject,materials,summary} from './tech-project.js';
 import {missionCommand} from './tech-missions.js';
 import {el,note,btn,fmt,link,download} from './tech-ui.js';
 
 const $=id=>document.getElementById(id);
 const params=new URL(location.href);
+const refreshSpaces=workspaces($('top'),'workshop');
+helpShortcut($('info'));
+let edited;
+$('info').onpointerdown=()=>{
+  edited=document.activeElement.closest('main')?document.activeElement:null;
+};
+$('info').onpointercancel=()=>{edited=null};
 const tabs={design:['设计','Design'],process:['加工','Cut'],structure:['组织','Grains'],measure:['计量','Gauge'],
   assembly:['装配','Fit'],missions:['任务','Tasks'],store:['工件库','Library'],record:['履历','History'],research:['研究','Research']};
 const library=()=>import('./tech-library.js');
@@ -35,7 +43,8 @@ function error(e){
 async function attempt(fn){try{return await fn()}catch(e){error(e)}}
 function detail(title,content){
   const d=$('details'),body=$('detail');
-  if(!d.open)returnFocus=document.activeElement;
+  if(!d.open)returnFocus=edited??document.activeElement;
+  edited=null;
   body.replaceChildren();$('heading').textContent=title;
   if(typeof content==='function')content(body);
   else el(body,'pre',JSON.stringify(content,null,2));
@@ -45,6 +54,8 @@ function detail(title,content){
 $('dismiss').onclick=()=>$('details').close();
 $('details').onclose=()=>returnFocus?.isConnected&&returnFocus.focus({preventScroll:true});
 $('info').onclick=()=>detail(t('制造工坊','Manufacturing workshop'),host=>{
+  const key=currentTab();
+  explainHere(host,key,[$('part').selectedOptions[0]?.textContent,t(...tabs[key])].filter(Boolean).join(' · '),lang);
   for(const [a,b] of [
     ['从工件库取料，或在任务里领取毛坯。设计只改图纸，加工才改变实体。','Prepare stock in Library or start a Task. Design changes the drawing. Cutting changes the workpiece.'],
     ['拖动工件旋转，方向键微调。Ctrl / ⌘ + Z 撤销，Shift + Z 配合 Ctrl / ⌘ 重做。Esc 退出详情。','Drag or use arrow keys to rotate. Ctrl / ⌘ + Z undoes, add Shift to redo. Escape closes details.'],
@@ -124,8 +135,9 @@ function fixed(){
   document.documentElement.dataset.lang=lang;
   document.title=t('制造工坊','Workshop')+' · Technē · 727';
   $('locale').value=lang;
-  $('back').href=entryURL('./',lang);$('back').title=t('返回台面','Sandbox');
-  $('lab').href=entryURL('./research.html',lang);$('lab').textContent=t('研究实验室','Research');
+  refreshSpaces(lang);
+  $('info').title=t('说明与快捷键','Help and shortcuts')+' (I)';
+  $('info').setAttribute('aria-label',$('info').title);
   $('mode').replaceChildren();
   for(const [k,a,b] of [['explore','探索','Explore'],['learn','教学','Learn'],['free','自由','Free']])
     $('mode').add(new Option(t(a,b),k));
@@ -139,6 +151,7 @@ function fixed(){
 }
 $('locale').onchange=e=>{
   lang=e.target.value;
+  try{localStorage.setItem('pearlite727.lang',lang)}catch{}
   const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);
   fixed();draw();
 };
@@ -224,9 +237,10 @@ if(params.searchParams.has('copy')){
   attempt(async()=>{
     const {takeCopy}=await import('./workpiece-copy.js');
     const {workpiece}=await takeCopy(token);
-    const spec=fromBench(workpiece);
-    const scope=spec.source.method==='equal-volume billet'?t('等体积圆棒','Equal-volume billet'):t('回转母线','Turned section');
-    if(confirm(t('复制台面材料到本工程？','Copy this stock into the project?')+' '+scope+' · '+fmt(spec.source.mass)+' g'))
-      if(run('create',spec))go('design');
+    const {previewBench}=await import('./transfer-view.js');
+    previewBench(workpiece,t,spec=>{
+      if(!run('create',spec))return false;
+      go('design');return true;
+    });
   });
 }

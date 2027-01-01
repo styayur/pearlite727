@@ -1,3 +1,4 @@
+import {validateCarrier} from './geometry-transfer.js';
 import {eligible,validEvents,pinLimit} from './ledger.js';
 import {checkBook} from './dossier.js';
 import {checkFabrication} from './continuity-model.js';
@@ -88,9 +89,13 @@ export function decodeScene(source) {
       check(p.lineage.every((v,i)=>id(v)&&Number(v.slice(1))<Number((p.lineage[i+1]??p.id).slice(1))));
     }
     check(Array.isArray(p.parts)&&validEvents(p));
+    if(p.transfer!==undefined){
+      check(data.version>=9&&plain(p.transfer)&&p.kind==='stock'&&Array.isArray(p.marks));
+      validateCarrier(p);
+    }
     if(p.fabrication!==undefined){
       const root=p.fabrication?.source;
-      check(data.version>=9&&plain(root)&&root.fabrication===undefined&&root.kind==='stock'&&
+      check(data.version>=9&&plain(root)&&root.transfer===undefined&&root.fabrication===undefined&&root.kind==='stock'&&
         !root.container&&!root.reference&&!root.parts?.length&&!root.flow&&p.kind==='stock'&&!p.reference&&!p.container);
       const single={...s,items:[root],milestones:undefined,casebook:undefined,held:null,section:null,recipes:[]};
       const restored=decodeScene(encodeScene(single)).items[0];

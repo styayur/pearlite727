@@ -4,6 +4,7 @@ import { containerSpec } from './containers.js';
 import { isReference, referenceDensity } from './kinetics.js';
 
 export function stockMass(item) {
+  if(item.transfer)return item.transfer.part.mass;
   if(item.fabrication)return item.fabrication.geometry.volume*density(item.recipe)/1000;
   if(item.flow)return item.flow.mass;
   if(item.container) return containerSpec(item.container.kind).ownMass+

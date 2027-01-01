@@ -3,6 +3,7 @@ import {entryURL} from './revision.js';
 // No part of the specimen or the scene is put in the URL or persistent storage.
 const name=id=>'pearlite727.copy.'+id;
 export function copyForResearch(item,lang){sendCopy(item,lang,'./research.html','reliability')}
+export function copyForSandbox(packet,lang){sendCopy(packet,lang,'./index.html','')}
 export function copyForWorkshop(item,lang){sendCopy(item,lang,'./techne.html','store')}
 function sendCopy(item,lang,path,tab){
   const id=crypto.randomUUID(),channel=new BroadcastChannel(name(id));

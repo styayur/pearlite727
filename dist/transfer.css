@@ -1,0 +1,41 @@
+dialog.geometry-transfer{box-sizing:border-box;width:min(700px,calc(100vw - 20px));max-height:92dvh;max-width:100%;padding:0;color:#233732;background:#fafbf7;border:1px solid #7b9087;border-radius:7px;box-shadow:0 12px 50px #17272130;font:15px/1.45 system-ui,sans-serif;overflow-wrap:anywhere;text-align:start}
+.geometry-transfer::backdrop{background:#11201b66}
+.geometry-transfer[open]{display:flex;flex-direction:column}
+.geometry-transfer *{box-sizing:border-box;max-width:100%;min-width:0}
+.geometry-transfer header,.geometry-transfer footer,.geometry-transfer .gt-views{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.geometry-transfer header,.geometry-transfer footer{position:static;flex:none;background:inherit;padding:10px 16px;border-bottom:1px solid #c5cdc6}
+.geometry-transfer header{justify-content:space-between}
+.geometry-transfer footer{border-bottom:none;border-top:1px solid #c5cdc6;justify-content:end}
+.geometry-transfer h2,.geometry-transfer h3,.geometry-transfer figcaption{font:650 16px/1.35 system-ui,sans-serif;margin:0;max-width:100%}
+.geometry-transfer h2{flex:1}
+.geometry-transfer h3{margin-bottom:7px}
+.geometry-transfer .gt-body{padding:10px 16px;overflow:auto;overscroll-behavior:contain}
+.geometry-transfer .gt-models{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,238px),1fr));gap:9px}
+.geometry-transfer figure{margin:0}
+.geometry-transfer figcaption{font-size:14px;font-weight:500}
+.geometry-transfer canvas{position:static;display:block;width:100%;height:clamp(145px,25dvh,230px);border:1px solid #c5cdc6;border-radius:4px;margin:5px 0;pointer-events:none}
+.geometry-transfer button,.geometry-transfer input,.geometry-transfer select{min-height:37px;color:#23453b;font:inherit;line-height:1.32;background:#fffefa;border:1px solid #738e80;border-radius:5px;padding:6px 10px;white-space:normal;height:auto;width:auto}
+.geometry-transfer button{cursor:pointer}
+.geometry-transfer button[aria-pressed=true]{color:#194435;background:#e1eee5;border-color:#336151}
+.geometry-transfer button.tech-main{background:#1b604c;color:white;border-color:#1b604c}
+.geometry-transfer :is(button,input,select):focus-visible{outline:3px solid #957327;outline-offset:2px}
+.geometry-transfer button:disabled{cursor:default;opacity:.53}
+.geometry-transfer input[type=range]{flex:1;min-width:80px;padding:0;accent-color:#1c5d4b}
+.geometry-transfer p{margin:8px 0;color:#4e625b;font:14px/1.5 system-ui,sans-serif}
+.geometry-transfer .gt-label{color:#214c3d;font-weight:600}
+.geometry-transfer dl{display:grid;grid-template-columns: minmax(0,2fr) minmax(0,3fr);margin:8px 0}
+.geometry-transfer :is(dd,dt){padding:5px 0;margin:0;border-top:1px solid #ced7d0;white-space:normal;line-height:1.45}
+.geometry-transfer dd{text-align:end;font-variant-numeric:tabular-nums;font-weight:550}
+.geometry-transfer .gt-confirm{display:flex;align-items:center;gap:10px}
+.geometry-transfer .gt-confirm input{width:22px;height:22px;flex:none;accent-color:#1b604c}
+.geometry-transfer .gt-loss,.geometry-transfer .gt-error{color:#8f381f;font-weight:600}
+.geometry-transfer .gt-error{margin:0 16px 5px}
+.geometry-transfer .gt-error:empty{display:none}
+.geometry-transfer .gt-fields{display:flex;flex-wrap:wrap;gap:10px}
+.geometry-transfer .gt-fields label{flex:1;min-width:min(175px,100%)}
+.geometry-transfer .gt-fields :is(input,select){display:block;width:100%;margin:4px 0}
+@media(max-width:480px){
+  .geometry-transfer :is(header,footer,.gt-body){padding:8px 10px}
+  .geometry-transfer footer button{flex:auto}
+  .geometry-transfer :is(button,input,select){min-height:41px}
+}

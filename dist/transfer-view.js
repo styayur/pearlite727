@@ -1,0 +1,188 @@
+// Loaded only when the user requests a transfer. The preview works from a
+// private snapshot. Nothing enters either workshop until the user accepts.
+import {benchCarrier,benchEnvelope,checkTransfer,partPacket,transferBytes} from './geometry-transfer.js';
+import {apply,fromBench,validateTransferredPart} from './tech-project.js';
+import {properties,diameter} from './tech-geometry.js';
+import {geometryMesh} from './tech-geometry-mesh.js';
+import {renderSolid} from './tech-geometry-render.js';
+import {buildMesh} from './bench-mesh.js';
+import {el,btn,fmt,download} from './tech-ui.js';
+import {tr} from './tech-process-labels.js';
+import {copyForSandbox,copyForWorkshop} from './workpiece-copy.js';
+import {digest} from './archive.js';
+const style=document.createElement('link');
+style.rel='stylesheet';style.href=new URL('./transfer.css',import.meta.url);
+document.head.append(style);
+function issue(t,e){
+  const key=String(e.message);
+  if(key==='transfer/bounds')return t('台面可接收的外廓各边为 1–320 mm。可先导出工件，原尺寸不变。','Each bench extent must be 1–320 mm. Export the workpiece to retain its dimensions.');
+  if(key==='transfer/size')return t('工件副本上限为 12 MiB，现场上限为 32 MB。请先导出工程。','A workpiece copy can hold 12 MiB and a scene 32 MB. Export the project first.');
+  if(key==='transfer/conflict')return t('工件已更改或正在拿持，请放下并重新预览。','The workpiece changed or is being held. Put it down and preview again.');
+  if(key.startsWith('process-'))return tr(t,key);
+  return t('未导入。请检查工件格式、质量和历史版本。','Import stopped. Check the workpiece format, mass and revision history.');
+}
+function modal(t,title){
+  const origin=document.activeElement;
+  const dialog=el(document.body,'dialog',null,'geometry-transfer');
+  dialog.dataset.localized='';dialog.setAttribute('aria-labelledby','transfer-title');
+  const head=el(dialog,'header');el(head,'h2',title).id='transfer-title';
+  const cancel=btn(head,'transfer-cancel',t('取消','Cancel'),()=>dialog.close());
+  const body=el(dialog,'div',null,'gt-body');
+  const notice=el(dialog,'p',null,'gt-error');
+  notice.setAttribute('role','alert');
+  const actions=el(dialog,'footer');
+  const watch=[];
+  dialog.addEventListener('keydown',e=>e.stopPropagation());
+  dialog.addEventListener('close',()=>{
+    for(const fn of watch)fn();
+    dialog.remove();
+    if(origin?.isConnected)origin.focus({preventScroll:true});
+  },{once:true});
+  function action(host,id,label,run,main=false){
+    return btn(host,id,label,async e=>{
+      const b=e.currentTarget;
+      if(b.disabled)return;
+      b.disabled=true;notice.textContent='';
+      try{if(await run())dialog.close()}
+      catch(error){notice.textContent=issue(t,error)}
+      finally{b.disabled=false}
+    },main);
+  }
+  return {body,actions,dialog,notice,watch,action,show(){dialog.showModal();cancel.focus({preventScroll:true})}};
+}
+function snapshotMesh(item,L){
+  const vertices=[],faces=[];
+  for(const {points} of buildMesh(item,false,112)){
+    faces.push(points.map(([x,y,z])=>vertices.push([x*10+L/2,-z*10,y*10])-1));
+  }
+  return {vertices,faces};
+}
+function render(view,t,spec,source){
+  const g=spec.actual;
+  const models=el(view.body,'div',null,'gt-models');
+  const state={view:'iso',angle:.49,elevation:.38,zoom:1,panX:0,panY:0,station:.5};
+  const panels=[];
+  function panel(title,mesh){
+    const fig=el(models,'figure');
+    el(fig,'figcaption',title);
+    const canvas=el(fig,'canvas');
+    canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);
+    panels.push({canvas,mesh});
+  }
+  const comparing=source&&spec.source?.approximate;
+  if(comparing)panel(t('台面原形','Original on bench'),snapshotMesh(source,g.length));
+  panel(comparing?t('转入后的形状','Proposed geometry'):t('工件实形','As manufactured'),geometryMesh(g,g.sections.length>60?24:64));
+  const controls=el(view.body,'div',null,'gt-views');
+  const draw=()=>{for(const {mesh,canvas} of panels)renderSolid(canvas,mesh,g,state,spec.material.id)};
+  const buttons=[];
+  const views=[['iso',t('轴测','3D')],['top',t('俯视','Top')],['side',t('端面','End')]];
+  if(!comparing)views.push(['section',t('剖视','Section')]);
+  for(const [key,text] of views){
+    const b=btn(controls,'transfer-'+key,text,()=>{
+      state.view=key;for(const a of buttons)a.setAttribute('aria-pressed',String(a===b));draw();
+    });
+    b.setAttribute('aria-pressed',String(key==='iso'));buttons.push(b);
+  }
+  const turn=el(controls,'input');turn.type='range';turn.min=-180;turn.max=180;turn.value=28;
+  turn.setAttribute('aria-label',t('旋转预览','Rotate preview'));
+  turn.oninput=()=>{state.angle=turn.valueAsNumber*Math.PI/180;buttons[0].click()};
+  const observer=new ResizeObserver(draw);observer.observe(models);
+  view.watch.push(()=>observer.disconnect());
+}
+function describe(view,t,spec,item){
+  const {actual:g,source:s,material:m}=spec,p=spec.resume??spec;
+  const q=properties(g),dims=benchEnvelope(g).map(x=>fmt(x*10)).join(' × ');
+  const volume=q.volume,mass=volume*m.density*(1-(p.structure?.porosity??0))/1000;
+  const method=s?.method;
+  const methods={
+    turned:['回转轮廓','Turned profile'],prism:['矩形原截面','Original rectangular section'],
+    pitchRing:['按台面节圆圆环保留，原件无逐齿数据','Original pitch ring. Individual teeth were never defined.'],
+    annulus:['保留轴向内孔。矩形外廓改为等面积圆环，边角丢失。','Axial bore retained. A round outer wall of equal area replaces the rectangular corners.'],
+    taperPlate:['楔形板用 64 段等体积台阶近似。','A tapered plate is approximated by 64 steps of equal local volume.'],
+    heightField:['压痕和凸缘按格积分。小于格距的形状会变平。','Cell averages preserve displaced volume. Fine details can be smoothed.'],
+    flattened:['弯曲底面展开至同一平面。局部厚度与外缘按格近似。','Bent undersides are flattened. Local thickness and edges use a sampled grid.']
+  };
+  const approx=Boolean(item&&s?.approximate);
+  const title=method&&item&&Object.hasOwn(methods,method)?t(...methods[method]):t('保留参数、截面与表面网格','Parameters, sections and surface grid retained');
+  el(view.body,'p',title,approx?'gt-loss':'gt-label');
+  const rows=el(view.body,'dl');
+  const row=(k,v)=>{el(rows,'dt',k);el(rows,'dd',v)};
+  row(t('长 × 高 × 宽','L × H × W'),dims+' mm');
+  row(t('质量','Mass'),fmt(mass,6)+' g');
+  row(t('体积','Volume'),fmt(volume,5)+' mm³');
+  row(t('质心 x, y, z','Centroid x, y, z'),[q.cx,q.cy,q.cz].map(v=>fmt(v,5)).join(', ')+' mm');
+  row(t('成分','Composition'),Object.entries(m.composition).map(([k,v])=>k+' '+fmt(v,6)).join(' · ')+' wt%');
+  if(approx){
+    const {dx,dy,flatten,correction,width,height}=s.errors;
+    if(dx)row(t('格距','Grid pitch'),fmt(dx,5)+' × '+fmt(dy,5)+' mm');
+    if(flatten)row(t('采样底面最大偏移','Max sampled underside shift'),fmt(flatten,5)+' mm');
+    if(correction)row(t('修正格高上限','Max cell correction'),fmt(correction,7)+' mm');
+    if(height!=null)row(width==null?t('最大厚度误差','Max thickness error'):t('宽、高变化','Width, height change'),
+      (width==null?'':fmt(width,6)+', ')+fmt(height,6)+' mm');
+    row(t('体积变化','Volume change'),fmt(volume-s.volume,8)+' mm³');
+    row(t('质量变化','Mass change'),fmt(mass-s.mass,8)+' g');
+  }
+  if(p.history)row(t('版本与履历','Revision and events'),'r'+p.revision+' · '+p.history.length);
+  if(item&&!item.transfer){
+    el(view.body,'p',t('保留热史、变形与原表面记录。工坊在 20 °C 取样，台面晶粒位置不逐点映射。','Thermal, deformation and surface records are retained. Sampling is at 20 °C. Individual grain positions are not mapped.'));
+  }else{
+    el(view.body,'p',t('保留局部组织、测量和工艺履历。装配留在原工程。台面按外接盒碰撞，不判断孔内配合。','Local structure, readings and operations are retained. Assemblies remain in the source project. Sandbox collisions use the enclosing box, including bores.'));
+  }
+  if(approx){
+    const label=el(view.body,'label',null,'gt-confirm');
+    const consent=el(label,'input');consent.type='checkbox';consent.dataset.transfer='consent';
+    el(label,'span',t('接受上述近似，保留原件','Accept these approximations and keep the original'));
+    return consent;
+  }
+}
+function show(view,t,part,item,label,callback){
+  el(view.body,'h3',part.name);
+  render(view,t,part,item);
+  const consent=describe(view,t,part,item);
+  const save=view.action(view.actions,'transfer-accept',label,()=>callback()!==false,true);
+  if(consent){save.disabled=true;consent.onchange=()=>{save.disabled=!consent.checked}}
+  view.show();
+}
+export function previewBench(item,t,commit){
+  const spec=fromBench(item,{allowApproximation:true});
+  const view=modal(t,t('转入制造工坊','Copy to Workshop'));
+  show(view,t,spec,item,t('创建工件副本','Create workpiece copy'),()=>commit(spec));
+}
+export function toWorkshop(item,t,lang){
+  const copy=structuredClone(item);
+  previewBench(copy,t,()=>copyForWorkshop(copy,lang));
+}
+async function exportFile(packet){
+  const raw=JSON.stringify(packet);
+  const data={type:'workpiece',sha256:await digest(raw),packet};
+  download('part-'+packet.part.id+'-r'+packet.revision+'.json',JSON.stringify(data),'application/json');
+}
+async function readFile(raw){
+  if(typeof raw!=='string'||new Blob([raw]).size>transferBytes+1024)throw Error('transfer/size');
+  const data=JSON.parse(raw);
+  if(data.type!=='workpiece'||data.sha256!==await digest(JSON.stringify(data.packet)))throw Error('transfer/hash');
+  const packet=checkTransfer(data.packet);
+  validateTransferredPart(packet.part);
+  return packet;
+}
+export async function previewPacketFile(raw,t,commit){
+  const packet=await readFile(raw);
+  const p=packet.part,view=modal(t,t('导入工件副本','Import workpiece copy'));
+  const source={kind:'file',projectId:packet.projectId,partId:p.id,revision:p.revision,at:packet.at};
+  show(view,t,p,null,t('导入副本','Import copy'),()=>commit({resume:p,source}));
+}
+function offerFile(view,t,packet){
+  view.action(view.actions,'transfer-file',t('导出工件 JSON','Export workpiece JSON'),()=>exportFile(packet));
+}
+export function sendToBench(project,part,t,lang){
+  const packet=partPacket(project,part);
+  const view=modal(t,t('返回自由台面','Return to Sandbox'));
+  let reason;
+  try{benchCarrier(packet)}catch(e){reason=issue(t,e)}
+  offerFile(view,t,packet);
+  show(view,t,part,null,t('在新台面打开','Open on new bench'),()=>copyForSandbox(packet,lang));
+  if(reason){
+    view.actions.querySelector('[data-action=transfer-accept]').disabled=true;
+    view.notice.textContent=reason;
+  }
+}

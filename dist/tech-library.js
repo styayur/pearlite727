@@ -1,5 +1,5 @@
 import {el,row,btn,grid,field,note,table,fmt,choose,fold} from './tech-ui.js';
-import {fromBench,materials,summary} from './tech-project.js';
+import {materials,summary} from './tech-project.js';
 import {cylinder,base,diameter} from './tech-geometry.js';
 import {tr} from './tech-process-labels.js';
 import {packProject,report,unpackProject,listProjects,loadProject} from './tech-archive.js';
@@ -25,20 +25,31 @@ export function mountLibrary(root,ctx){
   }),true);
   btn(actions,'copy',t('从当前工件分支','Branch current part'),()=>run('branch',{name:name.value.trim()}));
   el(left,'h3',t('台面现场','Sandbox scene'));
-  note(left,t('读取现场 JSON，选择已凝固工件。普通材料按等体积圆棒转入，受支持的回转件保留母线。原件不变。','Choose a solid workpiece from a scene JSON. Stocks become equal-volume cylinders. Supported turned profiles retain their sections. The original stays on the bench.'));
+  const transfer=row(left);
+  btn(transfer,'to-sandbox',t('预览并返回台面','Preview on Sandbox'),()=>ctx.attempt(async()=>{
+    const {sendToBench}=await import('./transfer-view.js');
+    sendToBench(p,part,t,ctx.lang);
+  }));
+  note(left,t('选择现场 JSON 或工件副本，核对尺寸和表面后再复制。原件不变。','Select a scene or workpiece JSON. Review the shape and surface before copying. The original stays in place.'));
+
   const legacy=el(el(left,'label',t('选择旧存档','Choose scene')),'input');
   legacy.type='file';legacy.accept='.json';legacy.id='scene-file';
   const imported=el(left,'div');
   legacy.onchange=()=>ctx.attempt(async()=>{
     imported.replaceChildren();
-    const f=legacy.files[0];if(!f)return;
+    const f=legacy.files[0];legacy.value='';if(!f)return;
     const {decodeScene,maxSaveBytes}=await import('./storage.js');
     if(f.size>maxSaveBytes)throw Error(t('文件超出上限','Scene too large'));
-    const scene=decodeScene(await f.text());
+    const {previewBench,previewPacketFile}=await import('./transfer-view.js');
+    const raw=await f.text(),envelope=JSON.parse(raw);
+    if(envelope?.type==='workpiece'){
+      await previewPacketFile(raw,t,spec=>run('create',spec));return;
+    }
+    const scene=decodeScene(raw);
     for(const item of scene.items){
       if(item.kind!=='stock'||item.parent||item.fixture||item.thermal?.solidFraction!==1||item.thermal.process)continue;
       const r=row(imported);
-      btn(r,'scene-copy',t('复制','Copy')+' · '+item.id+' '+item.name,()=>ctx.attempt(()=>run('create',fromBench(item))));
+      btn(r,'scene-copy',t('预览','Preview')+' · '+item.id+' '+item.name,()=>ctx.attempt(()=>previewBench(item,t,spec=>run('create',spec))));
     }
     if(!imported.childElementCount)note(imported,t('没有可用的固态毛坯','No suitable solid stock'));
   });

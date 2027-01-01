@@ -1,3 +1,4 @@
+import {benchCarrier,validateCarrier} from './geometry-transfer.js';
 import {History} from './history.js';
 import {appendEvent as record,checkpoint} from './ledger.js';
 import {archive,changeRecord} from './dossier.js';
@@ -339,7 +340,40 @@ function makeBearing(scene,basic){
   spawn(scene,item);
   return id;
 }
+// Returned engineering solids never enter the prism-only forming engine.
+// A replacement is allowed only after a local, revision-checked operation.
+function receivePart(scene,request){
+  const {transfer,position}=request;
+  const {material,carbon,size,shape}=benchCarrier(transfer);
+  const prior=request.id?freeItem(scene,request.id):null;
+  if(prior){
+    const t=prior.transfer;
+    if(!t||scene.held===prior.id||t.projectId!==transfer.projectId||t.part.id!==transfer.part.id||
+      t.revision!==request.expected||transfer.revision!==t.revision+1||
+      JSON.stringify(t.part.history)!==JSON.stringify(transfer.part.history.slice(0,-1)))
+      throw Error('transfer/conflict');
+  }else{needRoom(scene);needIds(scene,1)}
+  const mix=recipe(material,carbon);
+  const p=prior??add(scene,{kind:'stock',position:[0,0],size});
+  Object.assign(p,{name:transfer.part.name.slice(0,90),shape,size,recipe:mix,transfer:structuredClone(transfer)});
+  p.thermal=initialThermal(mix,p.seed);
+  if(!prior)initializeMicro(p);
+  record(p,prior?'加工':'取材',transfer.part.id+' · r'+transfer.revision);
+  validateCarrier(p);
+  spawn(scene,p,prior?prior.position:position);
+  if(new TextEncoder().encode(JSON.stringify(scene)).length>31998000)throw Error('transfer/size');
+  return p.id;
+}
 export function applyCommand(scene,action,p={}) {
+  if(action==='receivePart')return receivePart(scene,p);
+  const incoming=byId(scene,p.id)?.transfer;
+  if(incoming&&action==='copy'){
+    const id=receivePart(scene,{transfer:incoming,position:p.position});
+    return p.hold?hold(scene,byId(scene,id)):id;
+  }
+  if((incoming&&!['take','drop','store','retrieve','recycle','move'].includes(action))||
+     (['assemble','replace','load'].includes(action)&&byId(scene,p.other)?.transfer)||
+     (action==='applyRoute'&&byId(scene,p.source?.id)?.transfer))throw Error('transfer/managed');
   if(action==='makeBearing')return makeBearing(scene,p.basic);
   if(action==='forkPart')return forkPart(scene,freeItem(scene,p.id),p.at,p.position);
   if(action==='fabricate'){
