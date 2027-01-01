@@ -15,7 +15,7 @@ export function checkVoyage(s,p){
   const x=s.config;
   need(['low','medium','high'].includes(x.steel));
   for(const [k,,min,max] of controls)bounded(x[k],min,max);
-  need(Array.isArray(s.runs)&&s.runs.length<=2&&Array.isArray(s.observations)&&s.observations.every(i=>[0,1,2].includes(i))&&typeof s.proposal==='string');
+  need(Array.isArray(s.runs)&&s.runs.length<=2&&Array.isArray(s.observations)&&s.observations.length===new Set(s.observations).size&&s.observations.every(i=>[0,1,2].includes(i))&&typeof s.proposal==='string');
   for(const [i,r] of s.runs.entries()){
     need(r.log.length>0&&r.log.length<=10&&r.log.every((a,k)=>a.shaft===r.shaft&&a.step===k)&&(!i||s.runs[0].log.length===10));
     const find=id=>p.parts.some(part=>part.id===id);
@@ -32,7 +32,10 @@ export function advance(project,state){
   checkVoyage(s,p);
   const {diameter:d,load:F,rpm,temp}=s.config;
   const again=s.runs[0]?.log.length===10;
-  if(!s.runs.length||again&&s.runs.length===1)s.runs.push({log:[],gap:again?s.config.revision:s.config.gap});
+  if(!s.runs.length||again&&s.runs.length===1){
+    s.observations=[];s.proposal='';
+    s.runs.push({log:[],gap:again?s.config.revision:s.config.gap});
+  }
   const r=s.runs.at(-1),i=r.log.length;
   need(i<10);
   const name=again?'B':'A',shaftPart=()=>apply(p,'select',{id:r.shaft});

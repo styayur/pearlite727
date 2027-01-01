@@ -22,7 +22,7 @@ add(['艉轴承异常升温','Hot stern bearing'],'bearing',['升速后回油温
  [['oilFlow',['油量','Oil flow'],.6,1.8,.05,5,'L/min'],['roughness',['粗糙度','RMS'],3.4,.9,.1,7,'μm'],['temp',['入口温度','Inlet'],85,60,20,110,'°C']],
  ['单程油温升','Oil rise'],'K','ΔT = P/(ṁ cₚ)',
  ['分别增流和减小粗糙度，检查膜厚比。保持其余参数不动再比较。','Increase flow and reduce roughness separately. Inspect film parameter while holding other inputs fixed.'],
- x=>{const a=bearing({load:9000,...x});return {value:a.rise,loss_W:a.power,film_um:a.hMin,lambda:a.lambda,balanced:a.converged}});
+ x=>{const a=bearing({load:9000,...x});return {value:a.rise,loss_W:a.power,film_um:a.hMin,lambda:a.lambda,balanced:a.converged,largeViscosityChange:a.rise*.025>=1,outOfRange:x.temp+a.rise>180}});
 add(['轴系校中偏差','Shaft misalignment'],'shaft',['靠艏支承反力降低，联轴器附近振动变大。','Forward reaction drops and coupling vibration rises.'],
  ['大修更换中间支承垫片。冷态记录来自下水前。','Middle bearing shim replaced. Cold record predates launching.'],
  'L 1800 + 1200 mm · Ø100/110 · 360 r/min',
@@ -85,7 +85,7 @@ add(['螺旋桨空蚀','Propeller cavitation'],'flow/propeller',['高转速时�
  x=>{const a=propeller(x);return {value:a.sigma,thrust_N:a.thrust,power_W:a.power}});
 add(['海水泵流量下降','Low seawater flow'],'flow',['排出压力偏高，冷却器流量下降。','Elevated discharge pressure and reduced cooler flow.'],
  ['清洗滤网后切换阀组，电机未更换。','Valves realigned after strainer cleaning, same motor.'],
- 'DN 90 · L 65 m · Δz 10 m',
+ 'DN 90 · L 65 m · Δz 10 m · ρ 1025 kg/m³ · μ, pᵥ ≈ H₂O',
  [['阀门节流','Valve restriction'],['管内阻力增大','Higher pipe loss'],['泵扬程衰减','Pump degradation']],
  [[['阀杆行程','Stem travel'],['实测开度 20%，远传信号 85%。','Travel 20%, remote indication 85%.'],1],
  [['差压','Pressure taps'],['冷却器前后差压上升。','Differential across cooler increased.'],2],
@@ -94,7 +94,7 @@ add(['海水泵流量下降','Low seawater flow'],'flow',['排出压力偏高，
  [['valve',['阀开度','Valve'],.2,.9,.05,1,'1'],['diameter',['有效内径','Bore'],90,90,45,120,'mm'],['shutoff',['关阀扬程','Shutoff'],32,32,16,45,'m']],
  ['稳定流量','Stable flow'],'L/s','Hp(Q) = Δz + Σh(Q)',
  ['只在模型中恢复开度，再改变管径或泵曲线。流量恢复时复核吸入裕量。','Restore opening in the model. Separately vary bore and pump curve. Check suction margin as flow recovers.'],
- x=>{const a=network(x);need(a.feasible);return {value:a.flow,head_m:a.head,margin_m:a.margin}});
+ x=>{const a=network({...x,rho:1025});need(a.feasible);return {value:a.flow,head_m:a.head,margin_m:a.margin,density_kg_m3:1025}});
 add(['齿轮啮合与磨损','Gear mesh and wear'],'drawing',['啮合冲击声随反转出现，齿面接触偏向一侧。','Reversal impact with edge contact.'],
  ['直齿轮副，箱体轴承更换后重新装配。','Spur pair reassembled after bearing change.'],
  'm 2 mm · z 20 / 40 · α 20°',
@@ -106,7 +106,8 @@ add(['齿轮啮合与磨损','Gear mesh and wear'],'drawing',['啮合冲击声�
  [['distance',['中心距误差','Centre error'],.12,.015,-.1,.25,'mm'],['wear',['齿厚损失','Loss'],.08,.02,0,.4,'mm'],['lash',['初始侧隙','Initial lash'],.06,.06,.02,.25,'mm']],
  ['圆周侧隙','Tangential backlash'],'mm','j ≈ j₀ + 2Δa tan α + Δs',
  ['比较中心距复原与新齿轮，更换前后保留轴线和平行度证据。','Compare restored centre distance with new gears. Retain alignment evidence before and after.'],
- x=>({value:x.lash+2*x.distance*Math.tan(Math.PI/9)+x.wear,centre_mm:60+x.distance}));
+ x=>{const value=x.lash+2*x.distance*Math.tan(Math.PI/9)+x.wear;
+   return {value,centre_mm:60+x.distance,interference:value<=0}});
 export function trial(c,values){
   const selected={};
   for(const f of c.fields)selected[f.k]=bounded(values[f.k],f.min,f.max);

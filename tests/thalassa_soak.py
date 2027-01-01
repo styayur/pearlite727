@@ -21,6 +21,7 @@ with sync_playwright() as pw, pw.chromium.launch(executable_path=os.getenv('CHRO
     write(dict(browser=browser.version,platform=platform.platform(),url=url,seconds=float(duration),period=float(pause)))
     t0 = time.monotonic()
     page.goto(url.rstrip('/')+'/thalassa.html?lang=bi#'+routes[0])
+    page.evaluate('window.pastViews=[]')
     i = 0
     while True:
         route = routes[i%len(routes)]
@@ -31,7 +32,10 @@ with sync_playwright() as pw, pw.chromium.launch(executable_path=os.getenv('CHRO
         selector = '[data-lab='+('courses' if part=='read' else part)+'][data-ready]'
         if part=='fem':
             selector += '[data-solution='+route.split('/')[1]+']'
-        page.locator(selector).wait_for()
+        # Return only a boolean. Browser automation's element handles can
+        # otherwise keep detached subtrees alive through the entire test.
+        page.wait_for_function('s=>!!document.querySelector(s)',arg=selector)
+        page.evaluate('s=>{pastViews.push(new WeakRef(document.querySelector(s)))}',selector)
         ready = round((time.monotonic()-start)*1000,3)
         if i%3==0:
             page.locator('#info').click()
@@ -41,7 +45,8 @@ with sync_playwright() as pw, pw.chromium.launch(executable_path=os.getenv('CHRO
         metrics = {v['name']:v['value'] for v in channel.send('Performance.getMetrics')['metrics']
                    if v['name'] in ['JSHeapUsedSize','JSHeapTotalSize','Nodes','Documents','JSEventListeners','TaskDuration']}
         elapsed = round(time.monotonic()-t0,3)
-        write(dict(elapsed=elapsed,route=route,ready_ms=ready,workers=len(page.workers),errors=errors[:12],
+        previous=page.evaluate('pastViews.slice(0,-1).filter(w=>w.deref()).length') if i%len(routes)==len(routes)-1 else None
+        write(dict(previousViewsAlive=previous,elapsed=elapsed,route=route,ready_ms=ready,workers=len(page.workers),errors=errors[:12],
                    collected=i%len(routes)==len(routes)-1,**metrics))
         if elapsed>=float(duration):
             break

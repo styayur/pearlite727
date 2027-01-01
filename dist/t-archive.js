@@ -14,7 +14,7 @@ function validate(book){
   for(const [k,v] of Object.entries(book.labs))check(labs.includes(k)&&v&&v.constructor===Object);
   for(const r of reports)check(labs.includes(r.station)&&r.project===project.id&&typeof r.at==='string'&&
     typeof r.data.title==='string'&&/^L[0-3]$/.test(r.data.level)&&JSON.stringify(r.data).length<=131072&&
-    Array.isArray(r.selection)&&r.selection.every(q=>project.parts.some(a=>a.id===q.id&&q.revision===a.revision)));
+    Array.isArray(r.selection)&&r.selection.every(q=>project.parts.some(a=>a.id===q.id&&Number.isSafeInteger(q.revision)&&q.revision>=0&&q.revision<=a.revision)));
   let count=0;
   function walk(obj,n=0){
     check(++count<=500000&&n<30);

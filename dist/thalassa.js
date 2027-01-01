@@ -198,6 +198,9 @@ function logbook(){
   el(host,'h3',t('保留的记录','Saved records')+' · '+book.reports.length);
   for(const [i,r] of book.reports.entries()){
     const f=fold(host,(i+1)+' · '+r.data.title);
+    if(r.selection.some(q=>p.parts.find(a=>a.id===q.id)?.revision!==q.revision)){
+      el(f,'p',t('历史快照。工件已加工，请按记录的修订号核对。','Historical snapshot. A part has changed since this result.'));
+    }
     el(f,'pre',JSON.stringify(r,null,2));
     btn(f,'remove',t('移除此条','Remove this record'),()=>{book.reports.splice(i,1);logbook()});
   }

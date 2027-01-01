@@ -87,6 +87,9 @@ export function mount(host,ctx){
   function preview(){
     const after=trial(c,log.x);
     live.textContent=h(c.metric)+' · '+fmt(before.value)+' → '+fmt(after.value)+' '+c.unit;
+    if(after.largeViscosityChange)live.textContent+=' · '+t('βΔT ≥ 1，黏度变化大。恒物性估算只提示风险。','βΔT ≥ 1. Large change in viscosity. Constant properties give a warning only.');
+    if(after.outOfRange)live.textContent+=' · '+t('出口超出油温模型范围，不能据此预测实际温度。','Outlet outside the oil model range. No valid outlet prediction.');
+    if(after.interference)live.textContent+=' · '+t('无正侧隙，可能干涉。线性估计不能给出接触载荷。','No positive clearance. Possible interference. Linear estimate gives no contact load.');
     if(c.id==='F2'&&Math.min(...after.reactions_N)<0)live.textContent+='\n'+t('负反力，需检查支承脱空。','Negative reaction. Check lift-off.');
   }
   const inputsHost=el(right,'div');
@@ -106,7 +109,7 @@ export function mount(host,ctx){
   el(right,'p',h(c.plan));
   if(['F1','F2','F6','F7'].includes(c.id)){
     btn(row(right),'experiment',t('将试验参数送到实验','Apply trial in lab'),()=>{
-      const [k]=c.lab.split('/'),args=c.id==='F1'?{load:9000,...log.x}:{...log.x};
+      const [k]=c.lab.split('/'),args=c.id==='F1'?{load:9000,...log.x}:c.id==='F7'?{rho:1025,...log.x}:{...log.x};
       const target=labs[k]??={};
       target[c.id==='F6'?'propeller':'inputs']=args;ctx.go(c.lab);
     });

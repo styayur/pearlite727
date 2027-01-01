@@ -134,6 +134,8 @@ with sync_playwright() as pw, getattr(pw,kind).launch(**options) as b:
     for n in range(2):
         for i in range(9):
             action('next').click()
+        assert page.locator('#proposal').input_value()==''
+        assert page.locator('[data-obs]:checked').count()==0
         for j in range(3):
             page.locator('[data-obs="'+str(j)+'"]').check()
         page.locator('#proposal').fill('Measure gap at operating temperature. Recheck support loads at 0.020 mm offset.')
