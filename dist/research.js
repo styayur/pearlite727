@@ -2,7 +2,6 @@ import {labs,record,fresh,branch,persist,list,restore,remove,pack,unpack,migrate
 import {add,button,download,link} from './research-ui.js';
 import {setLanguage} from './i18n.js';
 import {active,limit,serialize} from './specimens.js';
-import {workbook} from './specimen-view.js';
 import {entryURL,watchVersion} from './revision.js';
 
 const $=s=>document.getElementById(s);
@@ -88,16 +87,20 @@ function navigation(){
   menu.onchange=()=>go(menu.value);
   caption();
 }
+const loadingStyles=new Map();
 function stylesheet(key){
   const url=new URL('./'+key+'-view.css',import.meta.url);
   url.search=new URL(import.meta.url).search;
   if([...document.styleSheets].some(s=>s.href===url.href))return;
-  return new Promise((resolve,reject)=>{
+  if(loadingStyles.has(key))return loadingStyles.get(key);
+  const request=new Promise((resolve,reject)=>{
     const l=document.createElement('link');
     l.href=url;l.rel='stylesheet';l.onload=resolve;
     l.onerror=()=>{l.remove();reject(Error(key+' CSS'))};
     document.head.append(l);
-  });
+  }).finally(()=>loadingStyles.delete(key));
+  loadingStyles.set(key,request);
+  return request;
 }
 async function render(key,payload,retry=false){
   retry=retry||recovered.has(key);
@@ -306,8 +309,17 @@ async function manage(){
     }),'danger');
   }
 }
-function samples(tab){
+async function samples(tab){
   drawer(t('试样与实验','Specimens and experiments'));
+  const signal=AbortSignal.any([controller.signal,drawerSignal.signal]);
+  const status=add(content,'p',t('正在打开试样…','Opening specimens…'));
+  status.setAttribute('role','status');
+  let workbook;
+  try{
+    ({workbook}=await import('./specimen-view.js').catch(()=>import('./specimen-view.js?retry')));
+  }catch(e){if(!signal.aborted){status.remove();error(e)}return}
+  if(signal.aborted||!modal.open)return;
+  status.remove();
   workbook(content,{project,t,titles,current,tab,attempt,change,error,
     open(key,mutate){
       if(!leaveDraft())return;
@@ -315,7 +327,7 @@ function samples(tab){
       if(next)project=next;
       change();modal.close();go(key,undefined,true);
     },
-    signal:AbortSignal.any([controller.signal,drawerSignal.signal]),
+    signal,
     manage:attempt(manage)
   });
 }

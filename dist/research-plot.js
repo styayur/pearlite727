@@ -33,10 +33,11 @@ export function chart(parent,options){
   let plot=draw(root,options,narrow);
   if(!plot)return;
   let frame=0;
+  function dispose(){
+    observer.disconnect();cancelAnimationFrame(frame);plot.cancel();
+  }
   const observer=new ResizeObserver(([entry])=>{
-    if(!root.isConnected){
-      observer.disconnect();cancelAnimationFrame(frame);return;
-    }
+    if(!root.isConnected)return dispose();
     if(frame||!entry.contentRect.width||(entry.contentRect.width<500)===narrow)return;
     // Changing the SVG aspect ratio during observer delivery can resize
     // this figure in the same layout pass. Read the settled width next frame.
@@ -45,13 +46,14 @@ export function chart(parent,options){
       if(!root.isConnected||!root.clientWidth||(root.clientWidth<500)===narrow)return;
       narrow=root.clientWidth<500;
       const focused=root.contains(document.activeElement);
+      plot.cancel();
       root.replaceChildren();
       plot=draw(root,{...options,initial:plot.pinned},narrow);
       if(focused)root.querySelector('input').focus({preventScroll:true});
     });
   });
   observer.observe(root);
-  return {show:(...args)=>plot.show(...args)};
+  return {show:(...args)=>{plot.cancel();plot.show(...args)},dispose};
 }
 function draw(root,{series,xlabel,ylabel,log=false,t,pick,domain,initial=0},narrow){
   const holder=add(root,'div'),legend=add(root,'figcaption');
@@ -96,6 +98,8 @@ function draw(root,{series,xlabel,ylabel,log=false,t,pick,domain,initial=0},narr
   }
   if(!selectable.length)return;
   const cursor=shape(svg,'g',{'pointer-events':'none'});
+  const cross=shape(cursor,'path',{fill:'none',stroke:'#4f554e','stroke-dasharray':'3 3'});
+  const dot=shape(cursor,'circle',{r:6,fill:'#fcfbf7',stroke:'#9b492e','stroke-width':2.5});
   const readout=add(root,'div',null,'rp-reading');
   const slider=add(root,'input');
   slider.type='range';slider.min=0;slider.max=selectable.length-1;slider.setAttribute('aria-label',t('逐点读数','Inspect observations'));
@@ -103,23 +107,36 @@ function draw(root,{series,xlabel,ylabel,log=false,t,pick,domain,initial=0},narr
   function show(j,commit=true,preview=false){
     if(!preview)pinned=j;
     const {p,i,x,y}=selectable[j];slider.value=j;
-    cursor.replaceChildren();
-    shape(cursor,'path',{d:'M'+x+' '+B+'V'+y+'H'+L,fill:'none',stroke:'#4f554e','stroke-dasharray':'3 3'});
-    shape(cursor,'circle',{cx:x,cy:y,r:6,fill:'#fcfbf7',stroke:'#9b492e','stroke-width':2.5});
+    cross.setAttribute('d','M'+x+' '+B+'V'+y+'H'+L);
+    dot.setAttribute('cx',x);dot.setAttribute('cy',y);
     readout.textContent=(preview?t('预览','Preview')+' · ':'')+series[i].name+'  ·  '+xlabel+'  '+fmt(p[0],6)+'   /   '+ylabel+'  '+fmt(p[1],6);
     slider.setAttribute('aria-valuetext',readout.textContent);
     if(commit)pick?.(p,i);
   }
   function inspect(e,commit){
-    const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const matrix=svg.getScreenCTM();
+    if(!matrix)return;
+    const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
     let best=Infinity,at=0;
     selectable.forEach(({x,y},j)=>{const d=(q.x-x)**2+(q.y-y)**2;if(d<best){best=d;at=j}});
     show(at,commit,!commit);
   }
-  svg.onpointermove=e=>{if(e.pointerType==='mouse')inspect(e,false)};
-  svg.onpointerleave=()=>show(pinned,false);
-  svg.onclick=e=>inspect(e,true);
-  slider.oninput=()=>show(slider.valueAsNumber);
+  // Exact nearest-point search once per frame, across all source rows.
+  // A pending hover must never overwrite a click or keyboard selection.
+  let frame=0,last;
+  function cancel(){cancelAnimationFrame(frame);frame=0;last=null}
+  svg.onpointermove=e=>{
+    if(e.pointerType!=='mouse')return;
+    last=e;
+    if(!frame)frame=requestAnimationFrame(()=>{
+      frame=0;
+      if(svg.isConnected&&last)inspect(last,false);
+      last=null;
+    });
+  };
+  svg.onpointerleave=()=>{cancel();show(pinned,false)};
+  svg.onclick=e=>{cancel();inspect(e,true)};
+  slider.oninput=()=>{cancel();show(slider.valueAsNumber)};
   show(Math.max(0,Math.min(initial,selectable.length-1)),false);
-  return {show,get pinned(){return pinned}};
+  return {show,cancel,get pinned(){return pinned}};
 }

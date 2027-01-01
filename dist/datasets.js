@@ -9,10 +9,20 @@ export function citations(r,format){
     'UR  - '+r.url,...(r.doi?['DO  - '+r.doi]:[]),'ER  - ',''].join('\r\n');
   return paperCitation(r);
 }
+// The registry is read-only. Each searchable field is normalized at most
+// once per record. Empty filters avoid constructing the index altogether.
+const searchable=new WeakMap();
+const normalize=s=>s.normalize('NFKC').toLowerCase();
+function match(r,key,s){
+  if(!s)return true;
+  let fields=searchable.get(r);
+  if(!fields)searchable.set(r,fields={});
+  return (fields[key]??=normalize(JSON.stringify(key==='all'?r:r.condition))).includes(s);
+}
 export function filterRecords({search='',material='',type='',provider='',temperature='',condition=''}){
-  const match=(r,s)=>JSON.stringify(r).normalize('NFKC').toLowerCase().includes(s.trim().normalize('NFKC').toLowerCase());
+  const text=normalize(search.trim()),term=normalize(condition.trim());
   return registry.filter(r=>(!material||r.material===material)&&(!type||r.id===type)&&(!provider||r.provider===provider)
-    &&match(r.condition,condition)&&match(r,search)&&(temperature===''||r.temperature&&+temperature>=r.temperature[0]&&+temperature<=r.temperature[1]));
+    &&match(r,'condition',term)&&match(r,'all',text)&&(temperature===''||r.temperature&&+temperature>=r.temperature[0]&&+temperature<=r.temperature[1]));
 }
 export async function observations(id,retry=false){
   if(id==='tension'){
