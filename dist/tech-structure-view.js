@@ -92,6 +92,7 @@ export function mountStructure(root,ctx){
   }
   const prior=field('before',t('上道工序前 · 模拟','Before · simulated'));
   const current=field('field',t('当前组织 · 模拟','Current · simulated'));
+  body.append(data);
   const actions=el(body,'div',null,'tech-actions');
   const progress=el(actions,'progress');progress.max=1;
   progress.setAttribute('aria-label',t('生成模拟截面','Generating a simulated field'));
@@ -129,7 +130,11 @@ export function mountStructure(root,ctx){
       [t('累计真应变','Total strain'),fmt(part.strain)],
       [t('局部冷作增量','Local work index'),fmt(s.cold,5)]];
     if(s.caseDepth)readings.push([tr(t,'caseDepth'),fmt(s.caseDepth)+' mm']);
-    if(s.localPeak!=null)readings.push([t('焊接局部峰温示意','HAZ peak estimate'),fmt(s.localPeak,1)+' °C']);
+    if(s.localPeak!=null){
+      readings.push([t('焊接局部峰温示意','HAZ peak estimate'),fmt(s.localPeak,1)+' °C']);
+      if(s.localTrace)readings.push([t('冷却时刻与温度','Cooling samples'),
+        s.localTrace.filter((_,i)=>i%6===0).map(([sec,T])=>fmt(sec,2)+' s / '+fmt(T,1)+' °C').join(' · ')]);
+    }
     if(s.sampledTemperature!=null)readings.push([t('冷却初段','Early cooling'),fmt(s.sampledTemperature,1)+' °C']);
     if(s.phase==='ferritePearlite')readings.push([t('珠光体参考值','Pearlite reference'),fmt(s.pearlite*100,1)+' %']);
     if(s.defects.length)readings.push([t('缺陷与风险','Defects and risks'),s.defects.map(k=>tr(t,k)).join(' · ')]);

@@ -2,7 +2,7 @@
 import {diameter,properties,validateGeometry} from './tech-geometry.js';
 import {cuts,lathe,mills,mill,number,requireStep} from './tech-process-cut.js';
 import {forming,deform,cast,deposit,weld} from './tech-process-form.js';
-import {initialStructure,heat} from './tech-structure.js';
+import {initialStructure,heat,coolingTrace} from './tech-structure.js';
 export {compareRoutes} from './tech-process-form.js';
 export {renderMicrograph,micrographRows,sampleStructure} from './tech-structure.js';
 export {cuts,mills,forming};
@@ -23,6 +23,11 @@ export function validateState(part){
     bounded(s.pearlite??0,0,1)&&bounded(part.strain,0,1e4),'process-state');
   requireStep(!s.caseCuts||(Array.isArray(s.caseCuts)&&s.caseCuts.length<=256&&
     s.caseCuts.every(z=>bounded(z.x0,0,1e5)&&bounded(z.x1,z.x0,1e5)&&bounded(z.bite,0,1e5))),'process-state');
+  const span=z=>z&&bounded(z.x0,0,1e5)&&bounded(z.x1,z.x0,1e5);
+  requireStep((s.local==null||span(s.local)&&bounded(s.local.strain,0,1))&&
+    (s.deformed==null||span(s.deformed))&&
+    (s.weld==null||bounded(s.weld.seam,0,1e5)&&bounded(s.weld.haz,1e-8,2e5)&&
+      bounded(s.weld.temperature,100,2000)),'process-state');
   const mass=properties(part.actual).volume*part.material.density*(1-(part.structure.porosity??0))/1000;
   requireStep(Number.isFinite(mass)&&mass>0&&Math.abs(mass-part.mass)<1e-7*Math.max(1,mass)&&
     part.chips>=0&&Math.abs(part.mass+part.chips-part.stockMass)<1e-7*Math.max(1,part.stockMass),'process-balance');
@@ -30,7 +35,9 @@ export function validateState(part){
     Array.isArray(part.thermal)&&part.thermal.length<=256&&part.thermal.every(t=>
       bounded(t.temperature,0,2500)&&Array.isArray(t.trace)&&t.trace.length<=13&&
       t.trace.every(row=>Array.isArray(row)&&row.length===4&&row.every(Number.isFinite))),'process-state');
-  if(part.surface.zones)requireStep(Array.isArray(part.surface.zones)&&part.surface.zones.length<=256,'process-state');
+  if(part.surface.zones)requireStep(Array.isArray(part.surface.zones)&&part.surface.zones.length<=256&&
+    part.surface.zones.every(z=>span(z)&&typeof z.method==='string'&&typeof z.inner==='boolean'&&
+      (z.ra===null||bounded(z.ra,0,1e5))),'process-state');
   return true;
 }
 function temperatureRecord(p,type,r){
@@ -47,7 +54,8 @@ function machine(p,op,r){
   const chipMass=p.mass*removedVolume/V0;
   p.mass-=chipMass;p.chips+=chipMass;
   const offcutVolume=r.offcutVolume??0;
-  Object.assign(r,{removedVolume,chipMass,offcutMass:offcutVolume*chipMass/removedVolume,
+  const offcutMass=offcutVolume*chipMass/removedVolume;
+  Object.assign(r,{removedVolume,removedMass:chipMass,chipMass:chipMass-offcutMass,offcutMass,
     swarfVolume:removedVolume-offcutVolume});
   const zone={method:type,inner:r.inner,x0:r.x0,x1:r.x1,ra:r.ra};
   const zones=[...(p.surface.zones??[]),zone].slice(-256);
@@ -56,7 +64,7 @@ function machine(p,op,r){
     (s.caseCuts??=[]).push({x0:r.x0,x1:r.x1,bite:r.bite});
   }
   s.local={x0:r.x0,x1:r.x1,strain:Math.min(.2,.02*r.feed),inner:r.inner};
-  if(!g.block&&r.diameter!=null&&r.x1<=p.design.length){
+  if(!g.block&&!['face','part'].includes(type)&&r.diameter!=null&&r.x1<=p.design.length){
     const x=Math.min(p.design.length,(r.x0+r.x1)/2);
     const design=diameter(p.design,x,r.inner);
     r.allowance=(r.inner?design-r.diameter:r.diameter-design)/2;
@@ -81,7 +89,7 @@ export function processPart(part,op){
     s.coldWork=(hot?0:s.coldWork)+r.strain*(hot?.15:1);
     s.hardness=(hot?1:s.hardness)+Math.min(.6,r.strain*(hot?.08:.4));
     s.grainCount=hot?96:s.grainCount;
-    s.local=null;
+    s.local=null;s.deformed=r.zone;
     p.surface={method:type,ra:null,zones:[]};
     temperatureRecord(p,type,r);
   }else if(type==='cast'||type==='additive'){
@@ -96,6 +104,7 @@ export function processPart(part,op){
     temperatureRecord(p,type,r);
   }else if(type==='weld'){
     r=weld(p,op);
+    Object.assign(r,coolingTrace(p,r.temperature,'air'));
     p.mass+=r.addedVolume*p.material.density*(1-p.structure.porosity)/1000;
     p.stockMass=p.mass+p.chips;
     p.structure.weld={seam:r.seam,haz:r.haz,temperature:r.temperature,joint:r.joint};

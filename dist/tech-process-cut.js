@@ -122,7 +122,7 @@ export function lathe(part,op){
   const force=kc&&bite&&point&&type!=='face'?kc*feed*bite:null;
   return {geometry,x0,x1,inner,travel,bite,seconds,rpm,feed,cuttingSpeed,ra,force,
     power:force===null?null:force*cuttingSpeed/60,radius,rake,clearance,lead,beforeDiameter,
-    diameter:after,offcutVolume:remainder,chipThickness:feed*Math.sin(Math.PI*lead/180)};
+    diameter:after,offcutVolume:remainder,cutDistance:cuttingSpeed*seconds/60,chipThickness:feed*Math.sin(Math.PI*lead/180)};
 }
 
 // Flat end mills sweep disks along a set of parallel line segments. A cell
@@ -141,10 +141,10 @@ export function mill(part,op){
   if(type!=='spot')b=plane?L:number(op.x1??L,x0,L);
   if(plane){d=W/2}
   else if(type==='ledge'||type==='pocket'){
-    const y1=number(op.y1,y0+2*r,W/2);
+    const y1=type==='ledge'?W/2:number(op.y1,y0+2*r,W/2);
     requireStep(b-a>=2*r,'process-tool');
     a+=r;b-=r;c+=r;d=y1-r;
-    if(type==='ledge'){b+=r;d=W/2}
+    if(type==='ledge'){requireStep(y0+r<=W/2,'process-tool');b+=r;d=W/2}
   }
   const passes=Math.ceil((d-c)/(1.5*r));
   requireStep(passes<=256,'process-tool');
@@ -153,10 +153,14 @@ export function mill(part,op){
   let changed=0;
   for(let j=0;j<ny;j++){
     const y=(j+.5)*W/ny-W/2;
-    const line=c+(step?Math.min(passes,Math.max(0,Math.round((y-c)/step)))*step:0);
+    const row=step?Math.min(passes,Math.max(0,Math.round((y-c)/step))):0;
+    const line=c+row*step;
+    const link=Math.floor((y-c)/(step||1));
+    const join=step&&link>=0&&link<passes?(link%2?a:b):Infinity;
     for(let i=0;i<nx;i++){
       const x=(i+.5)*L/nx,k=j*nx+i;
-      if(Math.max(0,a-x,x-b)**2+(y-line)**2<=r*r+eps&&depths[k]<depth){
+      const distance=Math.min((x-join)**2,Math.max(0,a-x,x-b)**2+(y-line)**2);
+      if(distance<=r*r+eps&&depths[k]<depth){
         depths[k]=depth;changed++;
       }
     }

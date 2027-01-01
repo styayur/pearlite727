@@ -27,7 +27,7 @@ const labels={
   graphite:['石墨与基体','Graphite in matrix'],tempered:['回火组织','Tempered'],quenched:['淬硬组织','Quenched'],
   copper:['铜基','Cu base'],aluminium:['铝基','Al base'],ra:['理想 Ra','Ideal Ra'],seconds:['净进给时间','Feed time'],
   force:['切削力','Cutting force'],power:['切削功率','Cutting power'],travel:['行程','Travel'],removedVolume:['去除体积','Removed'],
-  chipMass:['移除质量','Removed mass'],offcutMass:['余段质量','Offcut'],swarfVolume:['切屑实体积','Solid chips'],mass:['剩余质量','Final mass'],
+  cutDistance:['切削路程','Cutting distance'],chipMass:['切屑质量','Chip mass'],offcutMass:['余段质量','Offcut'],swarfVolume:['切屑实体积','Solid chips'],mass:['剩余质量','Final mass'],
   strain:['真应变幅值','True strain'],addedVolume:['新添体积','Added volume'],mouldVolume:['型腔体积','Mould volume'],
   pourVolume:['充入体积','Fill volume'],charge:['补料或返料','Net charge'],modulus:['体积 / 表面积','Volume / area'],
   layers:['层数','Layers'],levels:['下刀层数','Depth levels'],hardness:['相对硬度','Hardness index'],caseDepth:['硬化层','Case depth'],

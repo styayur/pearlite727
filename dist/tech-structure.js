@@ -44,14 +44,14 @@ export function heat(part,op){
   if(quench){
     s.phase='quenched';
     s.hardness=1+Math.min(C/.6,1)*austenite*(cooling==='water'?1.4:1);
-    s.caseCuts=[];s.local=null;
+    s.caseCuts=[];s.local=null;s.deformed=null;
     s.caseDepth=skin?number(op.depth??1,.001,span/2):0;
     s.coldWork=0;
     s.grainCount=88;
   }else if(['quenched','tempered'].includes(s.phase)&&steel&&peak>=350&&peak<=650){
     s.phase='tempered';s.hardness=1+(s.hardness-1)*(1-(peak-300)/600);
   }else if(peak>=({aluminium:300,copper:450}[family]??650)){
-    Object.assign(s,initialStructure(part),{local:null,caseCuts:[],porosity:s.porosity,grainCount:cooling==='furnace'?38:85});
+    Object.assign(s,initialStructure(part),{local:null,deformed:null,caseCuts:[],porosity:s.porosity,grainCount:cooling==='furnace'?38:85});
   }
   return {temperature:peak,cooling,trace,balance,span,phase:s.phase,equilibrium:eq?.regionId??null,
     austenite,beforeHardness:before,hardness:s.hardness,caseDepth:s.caseDepth};
@@ -69,7 +69,7 @@ export function column(g,location){
 }
 export function structureSampler(part){
   const initial=initialStructure(part),s={...initial,...part.structure},seam=s.weld;
-  const trace=part.thermal.findLast(entry=>entry.trace.length)?.trace;
+  const last=part.thermal.at(-1),trace=last?.trace;
   const recent=trace?.at(-1);
   return function sample(location=.5,depth=.1){
     const section=column(part.actual,location);
@@ -85,14 +85,17 @@ export function structureSampler(part){
     const caseDepth=Math.max(0,s.caseDepth-removed);
     const core=s.caseDepth>0&&(caseDepth===0||distance>caseDepth);
     const phase=core?initial.phase:s.phase;
+    const remote=s.deformed&&(x<s.deformed.x0||x>s.deformed.x1);
     const localPeak=haz?20+(seam.temperature-20)*Math.exp(-((dx/seam.haz)**2)-depth):null;
-    let phaseHardness=core?1:s.hardness;
+    const temperatureScale=last?.type==='weld'?(haz?(localPeak-20)/(seam.temperature-20):0):1;
+    const localTrace=last?.type==='weld'?trace.map(row=>[row[0],20+(row[k]-20)*temperatureScale]):null;
+    let phaseHardness=core||remote?1:s.hardness;
     if(!core&&phase==='quenched'&&!s.caseDepth&&recent){
       const dT=recent[k]-recent[1],delta=Math.max(1,trace[0][1]-recent[1]);
       phaseHardness=1+(phaseHardness-1)*(1-Math.max(0,dT)/delta);
     }
-    return {...s,caseDepth,location,x,depth,distance,phase,haz,cold,localPeak,temperature:part.temperature,
-      sampledTemperature:recent?recent[k]:null,hardness:phaseHardness+cold,defects:[...part.defects]};
+    return {...s,coldWork:remote?0:s.coldWork,localTrace,caseDepth,location,x,depth,distance,phase,haz,cold,localPeak,temperature:part.temperature,
+      sampledTemperature:recent?20+(recent[k]-20)*temperatureScale:null,hardness:phaseHardness+cold,defects:[...part.defects]};
   };
 }
 export function sampleStructure(part,location=.5,depth=.1){
@@ -133,7 +136,12 @@ export function* micrographRows(canvas,part,location=.5,depth=.1){
       }
       const site=sites[nearest],u=x/w;
       const [a,b]=site.direction,line=Math.sin((a*u+b*v)*365);
-      let tone=needle?(line>.35?90:165):site.rank<s.pearlite?(line>.16?78:180):221;
+      let tone=site.rank<s.pearlite?(line>.16?78:180):221;
+      if(needle){
+        // Crossing packets distinguish laths from pearlite lamellae.
+        const cross=Math.sin((b*u-a*v)*530+site.id),packet=Math.sin((a*u-b*v)*73);
+        tone=(packet>0?line:cross)>.75?62:173+22*cross;
+      }
       if(s.phase==='tempered')tone+=25;
       if(s.phase==='graphite'&&Math.abs(a*(u-.5)+b*(v-.5))%0.083<.007)tone=32;
       if(Math.sqrt(second)-Math.sqrt(best)<.003)tone=56;

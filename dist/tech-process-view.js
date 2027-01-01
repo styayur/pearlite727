@@ -1,16 +1,17 @@
+import {pathView} from './tech-process-path.js';
 import {diameter} from './tech-geometry.js';
 import {compareRoutes,cuts,forming,mills,processPart} from './tech-process.js';
 import {holes} from './tech-process-cut.js';
 import {el,button,tr,fmt,dl} from './tech-process-labels.js';
 export {mountStructure} from './tech-structure-view.js';
 
-const units={rpm:'rpm',feed:'mm',radius:'mm',rake:'°',clearance:'°',lead:'°',kc:'N/mm²',angle:'°',
+const units={cutDistance:'m',rpm:'rpm',feed:'mm',radius:'mm',rake:'°',clearance:'°',lead:'°',kc:'N/mm²',angle:'°',
   seconds:'s',force:'N',power:'W',cuttingSpeed:'m/min',temperature:'°C',ra:'µm',speed:'mm/s',
   chipMass:'g',offcutMass:'g',mass:'g',charge:'g',swarfVolume:'mm³',removedVolume:'mm³',addedVolume:'mm³',
   mouldVolume:'mm³',pourVolume:'mm³',hardness:'×',strain:'',porosity:'',layers:'',levels:'',teeth:'',z:'',
   reduction:'',infill:'',fill:'',shrink:'',compensation:'',offset:''};
 const unit=k=>units[k]??'mm';
-const numbers=['travel','seconds','levels','bite','cuttingSpeed','ra','chipThickness','force','power','removedVolume',
+const numbers=['travel','seconds','cutDistance','levels','bite','cuttingSpeed','ra','chipThickness','force','power','removedVolume',
   'swarfVolume','chipMass','offcutMass','mass','cellWidth','cellHeight','strain','mouldVolume','pourVolume','charge','modulus',
   'layers','porosity','haz','freeExpansion','addedVolume','caseDepth','hardness'];
 function readout(box,t,r){
@@ -25,7 +26,9 @@ function readout(box,t,r){
     data.push([tr(t,name),fmt(n,name==='freeExpansion'?5:3)+' '+unit(name)]);
   }
   dl(box,data);
-  if(r.outOfTolerance)el(box,'p',t('采样处偏离设计公差。提交后请用量具核查。','Sample outside tolerance. Measure after machining.'),'tech-risk');
+  if(r.outOfTolerance)el(box,'p',r.allowance>0?
+    t('仍有余量。精加工后请用量具确认。','Stock remains. Verify the size after finishing.'):
+    t('采样处过切。请修正尺寸或从上一步重做。','Overcut at the sample. Adjust the cut or restart from the previous step.'),r.allowance>0?'tech-note':'tech-risk');
   if(r.defects?.length)el(box,'p',r.defects.map(k=>tr(t,k)).join(' · '),'tech-risk');
 }
 function routeStudy(root,ctx){
@@ -57,62 +60,6 @@ function lesson(t,type){
   return t('Empiria 有限体积法计算代表截面的冷却初段。相图给出峰温平衡相，淬硬和回火是教学判据。冷却路径结束回到 20 °C。','Empiria finite volumes model early cooling in a sample section. The diagram gives peak equilibrium phases. Quench and temper use teaching rules. The cycle ends at 20 °C.');
 }
 
-// This small view is also the path scrubber. The main viewport receives the
-// actual final solid. Only explicit confirmation writes the staged operation.
-function pathView(canvas,part,result,op,fraction){
-  const c=canvas.getContext('2d'),g=part.actual;
-  c.clearRect(0,0,600,216);c.fillStyle='#eef1e9';c.fillRect(0,0,600,216);
-  c.save();
-  if(result.paths){
-    const additive=op.type==='additive',W=additive?result.width:g.block.width,L=g.length;
-    c.translate(25,190);c.scale(550/L,-164/W);c.fillStyle='#d6dfd5';c.fillRect(0,0,L,W);
-    const end=Math.ceil(fraction*result.paths.length);
-    for(const [i,p] of result.paths.entries()){
-      const [x,y,X,Y]=additive?p:[p[0],p[1]+W/2,p[2],p[1]+W/2];
-      c.strokeStyle=i<end?'#2c6959':'#81978c';
-      c.lineWidth=additive?Math.min(result.layer,W/50):Math.max(W/150,result.tool*.8);
-      c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke();
-      if(i===end-1){
-        c.fillStyle='#b6512d';c.beginPath();c.arc(X,Y,(result.tool??W/12)/2,0,2*Math.PI);c.fill();
-      }
-    }
-  }else if(cuts.includes(op.type)){
-    const blank=part.original??g,R=Math.max(...blank.sections.flatMap(s=>[s.d0,s.d1]));
-    const at=x=>54+500*x/blank.length;
-    c.fillStyle='#b0bfb6';c.fillRect(18,22,36,172);
-    c.fillStyle='#3b5e54';c.fillRect(19,106+65*Math.sin(4*Math.PI*fraction),34,5);
-    for(const [shape,color]of [[blank,'#d6c3b0'],[g,'#72968b']]){
-      c.fillStyle=color;
-      for(const s of shape.sections)for(const sign of [-1,1]){
-        const y=d=>108+sign*68*d/R;
-        c.beginPath();c.moveTo(at(s.x0),y(s.d0));c.lineTo(at(s.x1),y(s.d1));c.lineTo(at(s.x1),y(s.b1));c.lineTo(at(s.x0),y(s.b0));c.closePath();c.fill();
-      }
-    }
-    const x=Math.min(g.length,result.x0+fraction*(result.x1-result.x0)),y=108-68*diameter(g,x,result.inner)/R;
-    c.fillStyle='#934527';c.beginPath();c.moveTo(at(x),y);c.lineTo(at(x)-18,y-36);c.lineTo(at(x)+32,y-36);c.closePath();c.fill();
-    c.lineWidth=3;c.strokeStyle='#3c5149';c.setLineDash([13,7]);c.beginPath();c.moveTo(8,108);c.lineTo(585,108);c.stroke();
-  }else{
-    const trace=result.trace;
-    if(trace){
-      ['#98401e','#846923','#265855'].forEach((color,i)=>{
-        c.strokeStyle=color;c.lineWidth=4;c.beginPath();
-        const all=trace.map(row=>row[1]),min=Math.min(...all),max=Math.max(...all);
-        trace.forEach((row,j)=>c.lineTo(22+550*j/(trace.length-1),22+164*(max-row[i+1])/Math.max(1,max-min)));c.stroke();
-      });
-    }else{
-      c.fillStyle='#52675b';c.fillRect(24,22,552,172);
-      const width=op.type==='cast'?Math.min(1,3*fraction)*result.fill:1;
-      c.fillStyle=op.type==='cast'&&fraction<.7?'#bd6635':'#beccbf';
-      c.fillRect(42,38,516*width,140);
-      if(op.type==='weld'){
-        const x=42+516*result.seam/g.length;
-        c.fillStyle='#d3986a';c.fillRect(x-516*result.haz/g.length,38,1032*result.haz/g.length,140);
-        c.fillStyle='#934527';c.fillRect(x-5,38,10,140*fraction);
-      }
-    }
-  }
-  c.restore();
-}
 export function mountProcess(root,ctx){
   const {t,part,mode}=ctx,g=part.actual,L=g.length;
   const body=el(root,'div',null,'tp-root');
@@ -182,10 +129,11 @@ export function mountProcess(root,ctx){
         field('x0',type==='spot'?L/2:L/6);
         if(type!=='spot')field('x1',L*.84);
         field('y0',['slot','spot'].includes(type)?0:-W*.3);
-        if(!['slot','spot'].includes(type))field('y1',W*.3);
+        if(type==='pocket')field('y1',W*.3);
       }
       field('feed',.08,extra,t('每齿进给','Feed per tooth'));field('rpm',800,extra);field('teeth',4,extra);
     }else if(forming.includes(type)){
+      if(type==='forge'){field('x0',L/4);field('x1',L*.75)}
       if(type==='die')field('allowance',0);
       else field('reduction',.15);
       field('temperature',20);
@@ -217,7 +165,7 @@ export function mountProcess(root,ctx){
     error.setAttribute('role','status');
     const output=el(pane,'div');
     const apply=button(buttons,t('执行工序','Apply'),()=>{if(pending)ctx.run('process',pending)},'tech-main');
-    apply.dataset.process='apply';
+    apply.dataset.process='apply';apply.dataset.action='process-apply';
     const add=button(buttons,t('加入路线','Queue step'),()=>ctx.run('route',{ops:[...ctx.project.route,read()]}));
     add.dataset.process='queue';
     const play=button(buttons,t('演示','Play'),start);
@@ -229,10 +177,11 @@ export function mountProcess(root,ctx){
       again.hidden=false;stop.hidden=true;
     }
     const again=button(buttons,t('重新预览','Preview'),refresh);again.hidden=true;
+    pane.insertBefore(buttons,graph);pane.insertBefore(error,graph);
     const guide=el(pane,'details');guide.open=mode==='learn';
     el(guide,'summary',t('机理与边界','Mechanism and limits'));
     el(guide,'p',lesson(t,type),'tech-note');
-    if(mode!=='explore')el(guide,'p',t('工时只含理想进给。温度、磨损和目标精度须经实测确认。','Time covers ideal feed only. Confirm temperature, wear and precision by experiment.'),'tech-note');
+    if(mode!=='explore'&&(round||milling))el(guide,'p',t('工时只含理想进给。切削路程反映刀具接触量，温升与磨损量须实测。','Time covers ideal feed. Cutting distance indicates tool exposure. Temperature rise and wear require measurements.'),'tech-note');
     function read(){
       const op={type};
       for(const [k,v]of Object.entries(inputs)){
@@ -248,8 +197,8 @@ export function mountProcess(root,ctx){
       const f=progress.valueAsNumber/1000;
       pathView(canvas,stage,cur,pending,f);
       const step=type==='cast'?[t('浇注','Pour'),t('充型','Fill'),t('凝固','Freeze'),t('收缩','Shrink'),t('脱模','Release')][Math.floor(f*4.999)]:
-        cur.trace?t('表面、次表面与心部冷却','Surface, subsurface and core cooling'):
-        cur.paths?t('俯视刀路','Plan path'):round?t('刀位与工件截面','Tool and section'):t('成形示意','Forming sketch');
+        type!=='weld'&&cur.trace?t('实线表面、虚线次表面、点线心部','Solid surface, dashed subsurface, dotted core'):
+        cur.paths?t('俯视刀路','Plan path'):round?t('主轴慢放 · 刀位','Slowed spindle · tool'):t('成形示意','Forming sketch');
       caption.textContent=step+' · '+Math.round(100*f)+'%'+(cur.skip>1?t(' · 抽样',' · sampled'):'');
     }
     function start(){
@@ -300,6 +249,25 @@ export function mountProcess(root,ctx){
     }
     for(const v of Object.values(inputs))v.oninput=()=>update(v);
     progress.oninput=()=>{cancelAnimationFrame(frame);draw()};
+    canvas.onclick=e=>{
+      const bounds=canvas.getBoundingClientRect();
+      const f=(e.clientX-bounds.left)/bounds.width;
+      if(!cur)return;
+      if(round&&inputs.x1&&!inner){
+        inputs.x1.value=fmt(Math.max(.001,Math.min(L,(600*f-84)*L/476)),3);update(inputs.x1);
+      }else if(type==='spot'&&g.block){
+        const py=(e.clientY-bounds.top)/bounds.height;
+        const W=g.block.width,scale=Math.min(525/L,154/W);
+        inputs.x0.value=fmt(Math.max(0,Math.min(L,L/2+(600*f-300)/scale)));
+        inputs.y0.value=fmt(Math.max(-W/2,Math.min(W/2,(109-216*py)/scale)));
+        refresh();
+      }
+    };
+    if(round&&inputs.x1&&!inner||type==='spot'){
+      canvas.classList.add('tp-place');
+      canvas.title=t('点选刀路图定位，或在上方输入坐标。','Tap the path to position the tool, or enter coordinates above.');
+      el(graph,'small',canvas.title);
+    }
     update(null);
     cleanup=()=>{cancelAnimationFrame(job);cancelAnimationFrame(frame)};
   }

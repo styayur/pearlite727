@@ -5,7 +5,7 @@
 .tp-root .tp-check { display:flex; flex-direction:row-reverse; align-items:center; justify-content:flex-end; min-height:40px; gap:9px }
 .tp-root .tp-check input { flex:none; width:20px; height:20px }
 .tp-root canvas { display:block; height:auto; border-radius:4px }
-.tp-section { cursor:crosshair; margin:5px 0 }
+.tp-place,.tp-section { cursor:crosshair; margin:5px 0 }
 .tp-wide { grid-column:1/-1 }
 .tp-root .tech-risk:empty { display:none }
 .tp-pairs { display:grid; grid-template-columns:minmax(0,1.17fr) minmax(0,1fr); gap:4px 9px; margin-block:10px }

@@ -7,11 +7,27 @@ function scale(g,k,s){
   return {length:g.length*k,sections:g.sections.map(p=>({
     x0:p.x0*k,x1:p.x1*k,d0:p.d0*s,d1:p.d1*s,b0:p.b0*s,b1:p.b1*s}))};
 }
+// Compress only the length under an open die. Corner steps are idealized.
+// Piecewise affine axial maps preserve each parcel volume by radial scaling.
+function underDie(g,x0,x1,k){
+  const sections=[];
+  const transform=x=>x-(1-k)*Math.max(0,Math.min(x,x1)-x0);
+  for(const s of g.sections){
+    const points=[s.x0,...[x0,x1].filter(x=>x>s.x0&&x<s.x1),s.x1];
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i],q=a>=x0&&b<=x1?1/Math.sqrt(k):1;
+      const at=(x,u,v)=>q*(u+(v-u)*(x-s.x0)/(s.x1-s.x0));
+      sections.push({x0:transform(a),x1:transform(b),d0:at(a,s.d0,s.d1),d1:at(b,s.d0,s.d1),
+        b0:at(a,s.b0,s.b1),b1:at(b,s.b0,s.b1)});
+    }
+  }
+  return {length:transform(g.length),sections};
+}
 export function deform(part,op){
   const {type}=op,g=part.actual;
   requireStep(!g.gear&&!g.relief&&!g.keyway&&!g.holes,'process-simple');
   const reduction=number(op.reduction??.15,.001,.9);
-  let geometry,strain;
+  let geometry,strain,zone=null;
   if(type==='roll'){
     requireStep(g.block,'process-block');
     const q=1-reduction;
@@ -33,7 +49,11 @@ export function deform(part,op){
       // Area reduction for drawing, extrusion and elongation. Axial
       // compression for free forging and upsetting.
       const k=['upset','forge'].includes(type)?1-reduction:1/(1-reduction);
-      geometry=scale(g,k,1/Math.sqrt(k));
+      if(type==='forge'){
+        const a=number(op.x0??0,0,g.length),b=number(op.x1??g.length,a+.001,g.length);
+        geometry=underDie(g,a,b,k);
+        if(b-a<g.length)zone={x0:a,x1:a+(b-a)*k};
+      }else geometry=scale(g,k,1/Math.sqrt(k));
       strain=Math.abs(Math.log(k));
     }
   }
@@ -41,7 +61,7 @@ export function deform(part,op){
   const temperature=number(op.temperature??20,20,1250);
   const limit={aluminium:650,copper:900,castIron:1100}[part.material.family]??1300;
   requireStep(temperature<limit&&part.material.family!=='castIron','process-brittle');
-  return {geometry,strain,temperature,reduction:type==='die'?null:reduction};
+  return {geometry,strain,zone,temperature,reduction:type==='die'?null:reduction};
 }
 function blank(design,allowance){
   if(design.block)return base(design.length+2*allowance,design.block.width+2*allowance,design.block.height+2*allowance);
@@ -116,17 +136,18 @@ export function weld(part,op){
   const thickness=joint==='corner'?length:joint==='lap'?H:0;
   const heat=number(op.temperature??1200,100,2000);
   const strain=part.material.alpha*(heat-20);
+  const haz=bead*(1+heat/1500);
   const depths=[];
   for(let i=0;i<nx;i++){
     const x=(i+.5)*dx;
     const metal=Math.max(0,bead/2-Math.abs(x-seam));
-    depths.push(-(x>=seam?thickness:0)-metal);
+    depths.push((-(x>=seam?thickness:0)-metal)||0);
   }
   const geometry={...base(L,W,H),relief:{nx,ny:1,depths}};
   const defects=['residualRisk'];
   if(heat<800)defects.push('fusionRisk');
   if(bead>H)defects.push('distortionRisk');
-  return {geometry,joint,seam,bead,temperature:heat,haz:bead*(1+heat/1500),
+  return {geometry,joint,seam,bead,temperature:heat,haz,
     freeExpansion:strain*bead,defects,addedVolume:volume(geometry)-volume(g)};
 }
 

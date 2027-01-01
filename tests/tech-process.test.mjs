@@ -157,6 +157,23 @@ test('cancelling a tiled simulated image writes no pixels; synchronous and incre
 });
 test('hostile nonphysical state cannot activate unbounded generation or break mass conservation',()=>{
   const p=blank();validateGeometry(p.actual);
-  for(const patch of [{grainCount:1e8},{porosity:1.4},{hardness:-5}])assert.throws(()=>validateState({...p,structure:patch}));
+  for(const patch of [{grainCount:1e8},{porosity:1.4},{hardness:-5},{local:{x0:5,x1:0}},{weld:{seam:0,haz:0}}])assert.throws(()=>validateState({...p,structure:patch}));
   assert.throws(()=>validateState({...p,stockMass:1}));assert.throws(()=>validateState({...p,thermal:[{}]}));
+});
+test('open-die contact compresses only the local window and preserves unaffected stock',()=>{
+  const p=blank();
+  const r=cut(p,'forge',{x0:20,x1:60,reduction:.2});
+  close(p.actual.length,72);close(diameter(p.actual,10),30);
+  close(diameter(p.actual,26),30/Math.sqrt(.8));close(diameter(p.actual,70),30);
+  assert.deepEqual(r.zone,{x0:20,x1:52});
+  assert.ok(sampleStructure(p,.5,.1).hardness>sampleStructure(p,.1,.1).hardness);
+});
+test('HAZ probe records an attenuated cooling history and the parting kerf remains distinct',()=>{
+  const p=blank(base(80,24,6));
+  const w=cut(p,'weld',{length:20,joint:'butt',bead:3,temperature:1230});
+  const s=sampleStructure(p,w.seam/p.actual.length,0),remote=sampleStructure(p,.01,0);
+  close(s.localTrace[0][1],1230);assert.ok(s.localTrace.at(-1)[1]<1230);
+  assert.ok(remote.localTrace.every(row=>row[1]===20));
+  const r=cut(blank(),'part',{x:20,width:2});
+  close(r.removedMass,r.chipMass+r.offcutMass);close(r.chipMass,Math.PI*225*2*.0078);
 });
