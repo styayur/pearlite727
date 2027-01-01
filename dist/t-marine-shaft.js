@@ -84,6 +84,10 @@ export function mount(host,ctx){
   const panelUI=panel(controls,ctx,x),{add}=panelUI;
   const use=btn(row,'marine-use',t('采用轴和配件','Use shaft and mate'),()=>panelUI.attempt(()=>compute(x,bindInfo(ctx,ctx.part,ctx.sleeve))),true);
   const manual=btn(row,'marine-manual',t('改为手填均匀轴','Manual uniform shaft'),()=>panelUI.attempt(()=>compute(saved(state,'manual',defaults),null)));
+  if(state.previousInputs)btn(row,'marine-return',t('恢复转入前参数','Restore prior settings'),()=>panelUI.attempt(()=>{
+    compute(saved(state,'previousInputs',defaults),currentSource(ctx,state.previousSource)?state.previousSource:null);
+    delete state.previousInputs;delete state.previousSource;ctx.go('shaft');
+  }));
   add('length',t('中间轴长','Intermediate L')+' · mm',1,100000);
   add('diameter',t('中间轴径','Intermediate Ø')+' · mm',.1,6000);
   add('tailLength',t('艉轴长','Tail L')+' · mm',1,100000);
