@@ -1,0 +1,44 @@
+name: Published page check
+on:
+  push:
+    branches: [verify/page-info-df7358ae3]
+permissions: {}
+jobs:
+  browser:
+    if: github.repository_id == '1478679482' && github.actor_id == '324560549' && github.event.created
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - run: |
+          pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+          python - <<'PYCODE'
+          from playwright.sync_api import sync_playwright,expect
+          import hashlib
+          url='https://styayur.github.io/pearlite727/'
+          sha='df7358ae36dcae67dd27c303acb5c3de8b15088e'
+          with sync_playwright() as pw:
+           b=pw.chromium.launch()
+           for width in [1280,375]:
+            p=b.new_page(viewport=dict(width=width,height=840),locale='zh-CN')
+            r=p.goto(url+'?lang=zh-CN' if 'pearlite727'!='AnamaAura' else url)
+            assert r.ok and hashlib.sha256(r.body()).hexdigest()=='f3aadc2115ec8cfc5baf9906dcea89ac518eae07973f8731b80b4af1577b16f7'
+            info=p.request.get(url+'source-info.json').json()
+            assert info['commit']==sha and info['indexSha256']==hashlib.sha256(r.body()).hexdigest()
+            v=p.request.get(url+'version.json').json()
+            assert v['commit']==sha and v['version']=='0.18.0' and not v['modified']
+            p.wait_for_selector('#bench[data-ready=true]')
+            p.locator('#bench').focus()
+            p.keyboard.press('Control+s')
+            first=p.locator('#menu .choices button').first
+            expect(first).to_be_focused()
+            p.keyboard.press('Enter')
+            expect(p.locator('#notice')).to_contain_text('现场已保存并验证')
+            p.keyboard.press('Control+s')
+            p.locator('#menu .choices [data-help=load]').first.press('Enter')
+            expect(p.locator('#notice')).to_contain_text('已恢复现场')
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+            print(width,sha,'PASS')
+            p.close()
+           b.close()
+          PYCODE
