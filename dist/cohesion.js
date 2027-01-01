@@ -38,7 +38,7 @@ export function studyState(p,s){
   const link=validateLink(s.link),a=s.summary;
   const part=p.parts.find(w=>w.id===s.partId);
   const state=part&&stateAt(part,s.revision);
-  guard(state&&link.partId===s.partId&&link.revision===s.revision&&link.projectId===s.projectId&&
+  guard((s.projectId===p.id||p.ancestors?.includes(s.projectId))&&state&&link.partId===s.partId&&link.revision===s.revision&&link.projectId===s.projectId&&
     link.materialId===state.material.id&&link.seed===state.seed&&[a?.research,a?.specimen,a?.code].every(id)&&
     ['location','depth','x','distance','phase'].every(k=>a.sample?.[k]===link[k])&&
     Array.isArray(a.observations)&&a.observations.length<=120&&a.observations.every(o=>[o.id,o.lab,o.model].every(id))&&
@@ -70,10 +70,11 @@ export function verifyResearch(study,copy,match){
 export function projectIndex(p,parts=p.parts){
   const wanted=new Set(parts.map(a=>a.id));
   const studies=p.studies.filter(s=>wanted.has(s.partId));
-  return {schema:'engineering-index/1',projectId:p.id,parent:p.parent,model:p.model,sequence:p.sequence,
+  return {schema:'engineering-index/1',projectId:p.id,parent:p.parent,ancestors:p.ancestors??(p.parent?[p.parent]:[]),model:p.model,sequence:p.sequence,
     created:p.created,updated:p.updated,units:{length:'mm',mass:'g',time:'s',temperature:'°C',composition:'wt%'},
     workpieces:parts.map(a=>({id:a.id,revision:a.revision,parent:a.parent,materialId:a.material.id,
       source:a.source?.kind??'user',sourceId:a.source?.id??null,
+      sourceProjectId:a.source?.projectId??null,sourcePartId:a.source?.partId??null,sourceRevision:a.source?.revision??null,
       changes:a.history.map(({action,at,revision},index)=>({index,action,at,revision})),
       drawings:a.history.flatMap((e,index)=>e.state&&['stock','design','branch'].includes(e.action)?[index]:[]),
       process:a.history.flatMap((e,index)=>e.action==='process'?[index]:[]),

@@ -125,6 +125,10 @@ export function validateProject(project,deep=true){
   check(p.schema===schema&&p.model===model&&line(p.id)&&line(p.name)&&Number.isSafeInteger(p.sequence)&&p.sequence>=0&&line(p.updated)&&line(p.created)&&
     ['explore','learn','free'].includes(p.mode)&&array(p.parts,64)&&activePart(p)&&array(p.assemblies,128)&&
     array(p.route,80)&&array(p.routes,32)&&array(p.studies,60)&&array(p.missions,36)&&array(p.reports,128));
+  if(p.ancestors!==undefined){
+    check(array(p.ancestors,4096)&&p.ancestors.every(v=>line(v)&&v!==p.id)&&
+      new Set(p.ancestors).size===p.ancestors.length&&(p.ancestors.at(-1)??null)===p.parent);
+  }
   const ids=new Set();
   for(const part of p.parts){
     check(line(part.id)&&!ids.has(part.id)&&line(part.name)&&Number.isInteger(part.revision)&&part.revision>=0);
@@ -270,7 +274,9 @@ export function engineering(project=freshProject(),mission){
   });
 }
 export function fork(project,name=project.name+' ↗'){
-  const copy=clone(project);copy.parent=copy.id;copy.id=uid();copy.name=name.slice(0,120);
+  const copy=clone(project);
+  copy.ancestors=[...(project.ancestors??(project.parent?[project.parent]:[])),project.id];
+  copy.parent=copy.id;copy.id=uid();copy.name=name.slice(0,120);
   copy.created=copy.updated=time();copy.sequence=0;return validateProject(copy);
 }
 export function summary(part){

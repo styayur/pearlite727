@@ -79,3 +79,15 @@ test('v0.17.0 research projects migrate as copies, future software is rejected',
   assert.equal(next.records.fields.software,old.software);
   assert.throws(()=>hydrate({...old,software:'999.0.0'}));
 });
+test('older study kept along a fork chain, unrelated parent and cycles rejected',async()=>{
+  const p=freshProject(),{study}=await specimen(p);
+  apply(p,'study',study);
+  const first=fork(p),second=fork(first);
+  assert.deepEqual(second.ancestors,[p.id,first.id]);
+  assert.deepEqual((await unpackProject(await packProject(second))).studies,p.studies);
+  const bad=structuredClone(second);
+  bad.studies[0].projectId=bad.studies[0].link.projectId=crypto.randomUUID();
+  assert.throws(()=>validateProject(bad));
+  second.ancestors.unshift(second.id);
+  assert.throws(()=>validateProject(second));
+});
