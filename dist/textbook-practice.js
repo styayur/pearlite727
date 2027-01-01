@@ -80,7 +80,12 @@ export function practice(book,{el,button},state){
   const content=el('div','','tb-question');
   const note=el('small',['作答只在本次手册会话中保留。开放题请对照解题要点自评。','Drafts last for this handbook session. Use the worked reasoning to self-assess open answers.']);
   area.append(title,picker,content,note);
+  const rememberFolds=[];
   function render(){
+    // The browser queues toggle events. Save the old question before it
+    // is detached, even if the learner switches twice in the same task.
+    for(const remember of rememberFolds)remember();
+    rememberFolds.length=0;
     const task=state.kind==='calculation'?generate(book.id,state.variant):
       book.questions.find(q=>q.kind===state.kind);
     const key=task.id||task.kind;
@@ -141,7 +146,9 @@ export function practice(book,{el,button},state){
     function fold(caption,field){
       const box=el('details','','tb-'+field);
       box.open=!!draft[field];
-      box.ontoggle=()=>{if(box.isConnected)draft[field]=box.open};
+      const remember=()=>{draft[field]=box.open};
+      rememberFolds.push(remember);
+      box.ontoggle=()=>{if(box.isConnected)remember()};
       box.append(el('summary',caption),el('p',task[field]));
       content.append(box);
       return box;

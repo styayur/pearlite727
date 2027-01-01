@@ -106,6 +106,19 @@ def chapters(p):
         q('.tb-kind').select_option('lab')
         expect(q('.tb-answer textarea')).to_have_value('Notes '+topic+' lab')
         expect(q('.tb-solution p').first).to_be_visible()
+        # The toggle event may still be queued when tasks change.
+        assert q('.tb-kind').evaluate("""el=>{
+          const fold=()=>document.querySelector('.tb-solution');
+          for(const open of [false,true]){
+            fold().open=open;
+            for(const kind of ['graph','lab']){
+              el.value=kind;
+              el.dispatchEvent(new Event('change'));
+            }
+            if(fold().open!==open)return false;
+          }
+          return true;
+        }""")
         check(p,'tasks-'+topic)
 
 def visual(p,site,lang,key,before=False):
