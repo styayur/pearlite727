@@ -112,9 +112,13 @@ footer{display:flex;justify-content:space-between;gap:1rem;padding:1rem 0;margin
   .tech-grid{gap:14px}
 }
 @media(max-width:385px){
-  #top .util{gap:4px;flex-wrap:nowrap;justify-content:space-between}
+  /* Wide fallback fonts and bilingual unsaved labels can exceed one row. */
+  #top .util{min-inline-size:0;gap:4px;flex-wrap:wrap;justify-content:space-between}
   #top .util select,#top .util button{font-size:13px}
-  #top .util select{padding-inline-start:5px;padding-inline-end:21px;background-position:right 4px center}
+  #top .util select{padding-inline-start:5px}
+  @media not (forced-colors:active) {
+    #top .util select{padding-right:21px!important;background-position:right 4px center!important}
+  }
   #top .util button{white-space:nowrap}
   #top .util #info{font-size:17px}
   #part{min-width:6rem}

@@ -45,6 +45,17 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
                     return true;
                   }).map(e=>e.outerHTML.slice(0,95))})""")
                 data['rows'].append(dict(station=k,zoom=z,**row))
+                if z==1 and width==320 and k=='design':
+                    # Text spacing and a wider fallback font must reflow the
+                    # utility row instead of pushing the help button offscreen.
+                    style=p.add_style_tag(content='#top .util>*{letter-spacing:.12em;font-family:monospace!important}')
+                    data['wideLabels']=p.locator('#top .util').evaluate("""e=>({
+                      overflow:document.documentElement.scrollWidth-innerWidth,
+                      bounds:[...e.children].map(x=>[x.id,x.getBoundingClientRect().left,x.getBoundingClientRect().right])
+                    })""")
+                    style.evaluate('e=>e.remove()')
+                    assert data['wideLabels']['overflow']<=1
+                    assert all(a>=-1 and b<=321 for _,a,b in data['wideLabels']['bounds'])
                 if z==1 and width==320:
                     data['axe'][k]=p.evaluate("""async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target),failure:v.nodes[0].failureSummary}))""")
                 if z==2 and width==320 and k in ['missions','assembly','record','measure','design']:
