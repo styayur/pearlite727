@@ -8,6 +8,7 @@ const limits={radius:[1,1500],rod:[2,10000],angle:[-72000,72000],rpm:[0,15000],m
   bore:[10,2000],compression:[2,50],cutoff:[1,10],pressureRatio:[1,5],inlet:[20,1000],ambient:[150,1200],gamma:[1.05,1.67],point:[0,1]};
 export function slider(raw={}){
   const p=inputs(engineDefaults,raw,limits);
+  requireValue(['trunk','crosshead'].includes(p.engine),'engine');
   const {radius:r,rod:l}=p;
   requireValue(l>r,'rod');
   const a=p.angle*rad,S=p.angle%180===0?0:sin(a),C=(p.angle-90)%180===0?0:cos(a),w=p.rpm*pi/30,k=r/l;
@@ -37,6 +38,7 @@ export function motionSeries(raw={},n=180){
 // Heat, pressure work and ideal gas states are computed via separate balances.
 export function cycle(raw={}){
   const p=inputs(engineDefaults,raw,limits);
+  requireValue(['trunk','crosshead'].includes(p.engine),'engine');
   const {compression:c,cutoff:b,pressureRatio:a,gamma:k}=p;
   requireValue(b<c&&(a>1||b>1),'heat');
   const V=pi*(p.bore/2000)**2*(2*p.radius/1000),v2=V/(c-1),v1=c*v2;
@@ -44,7 +46,10 @@ export function cycle(raw={}){
   const state=(v,t)=>({volume:v*1000,pressure:m*R*t/v/1000,temp:t});
   const A=state(v1,p.ambient),B=state(v2,A.temp*c**(k-1)),C=state(v2,a*B.temp);
   const D=state(v2*b,b*C.temp),E=state(v1,D.temp*(b/c)**(k-1));
-  const heat=m*(cv*(C.temp-B.temp)+cp*(D.temp-C.temp)),rejected=m*cv*(E.temp-A.temp);
+  // Avoid loss of significance near the zero-heat limit. In particular,
+  // do not subtract two almost equal temperatures after compression.
+  const heat=m*B.temp*(cv*(a-1)+cp*a*(b-1));
+  const rejected=m*cv*A.temp*((a-1)+a*Math.expm1(k*Math.log(b)));
   const work=heat-rejected;
   const pv=t=>t.volume*t.pressure; // L × kPa = J
   const boundary=(pv(B)-pv(A)+pv(E)-pv(D))/(1-k)+D.pressure*(D.volume-C.volume);

@@ -13,12 +13,12 @@ export const shaftMaterials={
 export const shaftDefaults={diameter:100,tailDiameter:110,length:1800,tailLength:1200,clearance:.15,gap:2,
   rpm:360,torque:2200,load:1500,temp:55,sleeveTemp:35,offset:.04,stiffness:90000,bearingPosition:.46,
   front:.08,rear:.9,material:'steel',propMass:90,driver:3.8,driven:5.6,order:4,damping:.035,
-  oil:.045,roughness:.8,ratio:.4,blade:1.25,speed:4,intervals:18,profile:null,density:null,alpha:null,bushAlpha:18e-6};
+  oil:.045,roughness:.8,ratio:.4,blade:1.25,depth:3,speed:4,intervals:18,profile:null,density:null,alpha:null,bushAlpha:18e-6};
 const bounds={diameter:[.1,6000],tailDiameter:[.1,6000],length:[1,100000],tailLength:[1,100000],clearance:[-50,50],gap:[0,500],
   rpm:[0,30000],torque:[-1e8,1e8],load:[-1e8,1e8],temp:[-20,180],sleeveTemp:[-20,180],offset:[-50,50],
   stiffness:[1,1e10],front:[0,.35],bearingPosition:[.025,.975],rear:[.65,1],propMass:[.1,1e6],driver:[.0001,1e7],
   driven:[.0001,1e7],order:[.1,200],damping:[.0001,1],oil:[.0001,10],roughness:[.001,200],ratio:[.005,20],
-  blade:[.005,20],speed:[0,100],intervals:[2,80],bushAlpha:[0,.001]};
+  blade:[.005,20],depth:[0,100],speed:[0,100],intervals:[2,80],bushAlpha:[0,.001]};
 export function shaftFrom(part,sleeve,opts={}){
   const a=journal(part,opts.station??.5),b=sleeve?journal(sleeve,opts.boreStation??.5,true):null;
   requireValue(!b||a.id!==b.id,'distinct');
@@ -53,7 +53,7 @@ function stations(parts,S,L,n){
 }
 export function shaft(raw={}){
   const p=inputs(shaftDefaults,raw,bounds);
-  requireValue(Object.hasOwn(shaftMaterials,p.material),'material');
+  requireValue(typeof p.material==='string'&&Object.hasOwn(shaftMaterials,p.material),'material');
   requireValue(Number.isInteger(p.intervals),'intervals');
   requireValue(p.front+.02<=p.bearingPosition&&p.bearingPosition+.02<=p.rear,'supports');
   const {E,nu,density,alpha}=shaftMaterials[p.material],G=E/(2*(1+nu));
@@ -134,9 +134,9 @@ export function shaft(raw={}){
     reactions[2]>0&&reactions[2]<=1e9?
     bearing({diameter:hotD,clearance:hotClearance,rpm:p.rpm,load:reactions[2],viscosity:p.oil,temp:p.sleeveTemp,
       ratio:p.ratio,roughness:p.roughness}):null;
-  const prop=propeller({diameter:p.blade,rpm:p.rpm,speed:p.speed});
+  const prop=propeller({diameter:p.blade,rpm:p.rpm,speed:p.speed,depth:p.depth});
   return {L,E,G,rho,expansion,journalD,shaftMass,parts,positions,reactions,unloaded,balance,momentResidual,stress,deflection,
     shearStress,maxMoment,twist:twist*180/pi,power:omega*p.torque/1000,critical,torsional,kt,freq,amplification,extension,
     hotClearance,reserve:p.gap-extension,bearing:film,prop,field,intervals:n-1,energy:stat.energy/1000,
-    bendingRatio:p.rpm/critical,torqueMargin:prop.physical?p.torque-prop.torque:null};
+    bendingRatio:p.rpm/critical,torqueMargin:prop.physical&&prop.submerged?p.torque-prop.torque:null};
 }

@@ -10,8 +10,10 @@ const place=(g,x,y)=>g.setAttribute('transform','translate('+x+' '+y+')');
 function enginePlate(root,ctx,p,field,move){
   const {t}=ctx,cross=p.engine==='crosshead';
   const plate=el(root,'div',null,'sea-plate'),s=scene(plate,400,532,t('柴油机纵剖面，拖动曲柄销求解机构','Engine cutaway. Drag the crankpin to solve the linkage.'));
-  const O=199,extra=cross?91:0;
-  const k=Math.min((283-extra)/(p.radius+p.rod),90/p.radius),R=p.radius*k;
+  // Keep the crosshead shoe and guide envelope below the fixed stuffing
+  // box over the complete stroke. Linkage distances retain a common scale.
+  const O=199,k=cross?209/(3*p.radius+p.rod):Math.min(283/(p.radius+p.rod),90/p.radius);
+  const R=p.radius*k,extra=cross?2*R+74:0;
   const top=97,Y=top+(p.radius+p.rod)*k+extra,end=top+2*R;
   const B=Math.max(35,Math.min(85,k*p.bore/2));
   const jacket=group(s),body=group(s),liner=group(s),head=group(s),ports=group(s),guide=group(s),oil=group(s);

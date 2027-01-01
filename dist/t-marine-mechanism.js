@@ -46,7 +46,7 @@ function bars(s,x,field,move){
   };
 }
 function follower(s,x,field,move){
-  const X=210,Y=217,base=35,k=107/(base+x.lift);
+  const X=210,Y=217,base=35,k=Math.min(107/(base+x.lift),64/x.lift);
   const camShape=svg(s,'g');
   // CCW turn α. The material angle π/2 − α then faces the follower.
   const shape=field.map((q,i)=>{
@@ -56,8 +56,8 @@ function follower(s,x,field,move){
   path(camShape,shape+'Z',green,2,'#b9cbc2');
   circle(camShape,X,Y,k*base,'none',green).setAttribute('stroke-dasharray','4 3');
   const rod=svg(s,'g');
-  rect(rod,X-6,-90,12,79,'#a4bbb7');path(rod,'M204 -12L210 0L216 -12Z',green,1,'#c49a68');
-  for(const dx of [-17,7])rect(s,X+dx,40+76*base/(base+x.lift),10,28,'#a6b4af');
+  rect(rod,X-6,-106,12,95,'#a4bbb7');path(rod,'M204 -12L210 0L216 -12Z',green,1,'#c49a68');
+  for(const dx of [-17,7])rect(s,X+dx,Y-k*(base+x.lift)-41,10,28,'#a6b4af');
   ground(s,X,Y);circle(s,X,Y,9,'#faf3da');
   const arm=link(s,'#c79e73',5);
   const pin=circle(s,X+72,Y,13,'#fff4cd',rust,2);

@@ -101,7 +101,7 @@ export function mount(host,ctx){
   const detail=panelUI.extra(t('支承、油膜与桨负载','Supports, oil and propeller'));
   for(const [key,label,min,max] of [
     ['front',t('前座位置','Front x/L'),0,.35],['rear',t('后座位置','Aft x/L'),.65,1],
-    ['propMass',t('桨质量','Prop mass')+' · kg',.1,1e6],['blade',t('桨径','Prop Ø')+' · m',.005,20],['speed',t('进速','Advance')+' · m/s',0,100],
+    ['propMass',t('桨质量','Prop mass')+' · kg',.1,1e6],['blade',t('桨径','Prop Ø')+' · m',.005,20],['speed',t('进速','Advance')+' · m/s',0,100],['depth',t('桨轴深度','Hub depth')+' · m',0,100],
     ['oil',t('油黏度','Oil')+' 40°C · Pa·s',.0001,10],['roughness','RMS · μm',.001,200],['ratio',t('轴瓦','Bearing')+' L/D',.005,20],
     ['station',t('实物截面','Journal x/L'),0,1],['boreStation',t('轴套截面','Bore x/L'),0,1]
   ])add(key,label,min,max,'any',detail);
@@ -138,6 +138,7 @@ export function mount(host,ctx){
     else if(!y.bearing.converged||!y.bearing.short||!y.bearing.thin||y.bearing.lambda<3)
       warnings.push(t('油膜不足或超出短轴承假设，需核查载荷和尺寸。','Film support or short-bearing assumptions need review.'));
     if(y.torqueMargin<0)warnings.push(t('示例桨需更高扭矩。给定工况并非转速平衡点。','Illustrative propeller demands more torque. The assigned speed is not an equilibrium.'));
+    if(!y.prop.submerged)warnings.push(t('桨叶未全浸没。桨负载仅为全浸对照，停报扭矩余量。','Tip exposed. Propeller loads assume full immersion for comparison. Torque margin withheld.'));
     if(!y.prop.physical)warnings.push(t('桨进速超出敞水教学曲线。','Propeller outside the illustrative open-water curve.'));
     if(abs(y.bendingRatio-1)<.12||abs(y.freq/y.torsional-1)<.12)warnings.push(t('接近简化共振点，12% 仅用于课堂提示。','Near a simplified resonance. The 12% band is a teaching cue.'));
     if(y.deflection>.01*y.L)warnings.push(t('挠度较大，线性梁假设可疑。','Large deflection challenges linear beam assumptions.'));

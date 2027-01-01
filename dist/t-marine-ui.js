@@ -101,6 +101,9 @@ export function explain(root,title,formula,note,link,t){
 export function message(t,error){
   const key=String(error.message).split('/').at(-1);
   const dict={
+    rpm:['转速为零或至少 0.000001 rpm。','Use zero or at least 0.000001 rpm.'],
+    speed:['进速为零或至少 10⁻⁹ m/s。','Use zero or at least 10⁻⁹ m/s.'],
+    valve:['开度为零或在 0.0001 至 1 之间。','Use zero or an opening between 0.0001 and 1.'],
     rod:['连杆必须长于曲柄半径。','The connecting rod must exceed the crank radius.'],
     toggle:['两圆不相交或机构处于死点。改变角度或杆长。','No intersection or a toggle. Adjust angle or link lengths.'],
     heat:['截止比须小于压缩比，并且必须有正的加热量。','Cutoff must be below compression. Supply positive heat.'],

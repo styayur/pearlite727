@@ -13,6 +13,10 @@ export function number(x,min,max,key){
 export function inputs(defaults,raw,limits){
   const x={...defaults,...raw};
   for(const [key,[lo,hi]] of Object.entries(limits))number(x[key],lo,hi,key);
+  // Suppress false zero power or infinite pressure ratios when a tiny
+  // but nonzero physical input underflows in a squared speed.
+  if(Object.hasOwn(limits,'rpm'))requireValue(!x.rpm||x.rpm>=1e-6,'rpm');
+  if(Object.hasOwn(limits,'speed'))requireValue(!x.speed||x.speed>=1e-9,'speed');
   return x;
 }
 export function increasingRoot(f,low,high,count=44){

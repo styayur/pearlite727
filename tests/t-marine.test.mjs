@@ -163,7 +163,7 @@ test('S21 propeller coefficients, physical domain, bollard and pressure reserve'
 
 test('invalid state inputs and non-finite values rejected before reporting',()=>{
   for(const [fn,p] of [[shaft,{rear:.5}],[shaft,{bearingPosition:.081}],[shaft,{stiffness:0}],
-    [shaft,{material:'constructor'}],[bearing,{sectors:17}],[bearing,{viscosity:Infinity}],
+    [shaft,{material:'constructor'}],[shaft,{material:['steel']}],[slider,{engine:'wrong'}],[bearing,{sectors:17}],[bearing,{viscosity:Infinity}],
     [bearing,{mode:'unknown'}],[network,{bends:.2}],[network,{branch:'x'}],[network,{valve:1e-30}],
     [network,{diameter:'45'}],[propeller,{speed:NaN}],[slider,{angle:Infinity}],[cam,{rpm:-1}]])
     assert.throws(()=>fn(p));
@@ -179,4 +179,16 @@ test('all mechanism and marine lessons have linked sources, exercises, labs and 
     for(const k of ['title','mistake','boundary','lead'])assert.equal(q[k].length,2);
   }
   for(const r of ratings)assert.ok(r.material&&r.dataset&&r.scope&&r.lab&&/^L[012]$/.test(r.level));
+});
+
+test('near-zero heat, tiny nonzero speeds and exposed blade tips stay explicit',()=>{
+  const q=cycle({compression:2,pressureRatio:1+Number.EPSILON,cutoff:1});
+  close(q.efficiency,1-2**(-.4),1e-12);
+  const b=cycle({compression:2,pressureRatio:1,cutoff:1+Number.EPSILON});
+  close(b.efficiency,1-2**(-.4),1e-12);
+  assert.throws(()=>propeller({rpm:1e-300,speed:0}),/rpm/);
+  assert.throws(()=>propeller({rpm:0,speed:1e-300}),/speed/);
+  assert.equal(propeller({rpm:0,speed:0}).sigma,null);
+  assert.equal(shaft({blade:10}).torqueMargin,null);
+  assert.ok(Number.isFinite(shaft({blade:10,depth:7}).torqueMargin));
 });
