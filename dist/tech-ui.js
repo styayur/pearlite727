@@ -37,10 +37,17 @@ export function fold(p,title,open=false){
 export function link(p,title,href){
   const a=el(p,'a',title);a.href=href;a.target='_blank';a.rel='noopener';return a;
 }
-export function download(filename,data,mime='application/octet-stream'){
-  const a=document.createElement('a');
-  a.download=filename;a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:mime}));
-  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+// This endpoint only downloads files. A caller or imported Blob must never
+// choose an executable document type for a same-origin object URL.
+export function attachment(data){
+  return new Blob([typeof data==='string'?new TextEncoder().encode(data):data],
+    {type:'application/octet-stream'});
+}
+export function download(filename,data){
+  const a=document.createElement('a'),url=URL.createObjectURL(attachment(data));
+  a.download=filename.replace(/[\x00-\x1f\x7f\\/]/g,'_');
+  a.href=url;
+  try{a.click()}finally{setTimeout(()=>URL.revokeObjectURL(url),30000)}
 }
 export function svg(root,w,h,label){
   const make=(tag,attrs={},text)=>{

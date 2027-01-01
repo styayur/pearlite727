@@ -59,6 +59,7 @@ Use the i button for controls, licensing and model limits. The Source link on Pa
 Open research.html for local data, microscopy, numerical experiments and project backups.
 打开 techne.html 从毛坯开始制造。工件库导入或导出工程 ZIP。模拟数据仅供教学。
 Open techne.html for the manufacturing workshop. Use Library for local project archives.
+See docs/COHESION.md for copying workpieces, resuming a specimen and comparing branches.
 See docs/TECHNE.md for the manufacturing scope and limits.
 See docs/CONSOLIDATION.md for specimens, docs/EMPIRIA.md for the experiments and docs/SAVE-MIGRATION.md for older scenes.
 version.json 记录本包的提交与模型版本。

@@ -105,3 +105,14 @@ test('single-workpiece JSON omits peer keys, joint and multi-part task contents'
   assert.equal(JSON.stringify(subset).includes(p.assemblies[0].mateId),false);
   assert.equal(full.parts.find(v=>v.id===a.id).history.find(h=>h.action==='assemble').op.mateId,p.assemblies[0].mateId);
 });
+test('workshop downloads keep type inert for imported blobs and preserve exact bytes',async()=>{
+  const {attachment}=await import('../dist/tech-ui.js');
+  const note='<svg><text>试样</text></svg>';
+  for(const input of [note,new Blob([note],{type:'text/html'}),new Blob([note],{type:'image/svg+xml'})]){
+    const body=attachment(input);
+    assert.equal(body.type,'application/octet-stream');
+    assert.equal(await body.text(),note);
+  }
+  const bytes=new Uint8Array([0,1,255,0,128]);
+  assert.deepEqual(new Uint8Array(await attachment(bytes).arrayBuffer()),bytes);
+});
