@@ -11,7 +11,10 @@ export function mountLibrary(root,ctx){
   el(left,'h2',t('新建毛坯','Prepare stock'));
   const g=grid(left);
   const name=field(g,t('工件名','Part name'),'stock-name','A'+String(p.parts.length+1).padStart(2,'0'),'text');
-  const mat=choose(g,t('材料','Material'),'material',materials.map(m=>[m.id,ctx.materialName(m.id)]),part.material.id);
+  const custom=part.material.id==='alloy'||materials.find(m=>m.id===part.material.id)?.composition.C!==part.material.composition.C;
+  const choices=materials.map(m=>[m.id,ctx.materialName(m.id)]);
+  if(custom)choices.unshift(['current',t('当前配方','Current recipe')+' · '+ctx.materialName(part.material.id,part.material.composition)]);
+  const mat=choose(g,t('材料','Material'),'material',choices,custom?'current':part.material.id);
   const shape=choose(g,t('截面','Section'),'shape',[['round',t('圆棒','Round')],['pipe',t('管','Tube')],['block',t('板材','Plate')]],'round',refresh);
   const L=field(g,t('长度 mm','Length mm'),'length',80);
   const d=field(g,t('外径或板厚 mm','OD or thickness mm'),'diameter',30);
@@ -22,7 +25,7 @@ export function mountLibrary(root,ctx){
   const actions=row(left);
   btn(actions,'stock',t('取料并设计','Create and design'),()=>ctx.attempt(()=>{
     const actual=shape.value==='block'?base(+L.value,+w.value,+d.value):cylinder(+d.value,+L.value,shape.value==='pipe'?+b.value:0);
-    if(run('create',{name:name.value.trim(),actual,design:actual,material:materials.find(v=>v.id===mat.value)}))ctx.go('design');
+    if(run('create',{name:name.value.trim(),actual,design:actual,material:mat.value==='current'?part.material:materials.find(v=>v.id===mat.value)}))ctx.go('design');
   }),true);
   btn(actions,'copy',t('从当前工件分支','Branch current part'),()=>run('branch',{name:name.value.trim()}));
   el(left,'h3',t('台面现场','Sandbox scene'));
