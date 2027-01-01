@@ -1,4 +1,5 @@
 """Integrated workflow. URL OUT [chrome|edge|firefox|webkit] [commit] [legacy-observations-dir]."""
+import re
 import hashlib
 import json
 import os
@@ -70,6 +71,40 @@ def validate_requests():
          and parse_qs(urlsplit(r).query).get('rev')!=[revision] and not r.endswith(('/source-info.json','/version.json'))]
     info.update(outside=outside,unbound=unbound);record()
     assert not outside and not errors and not unbound,info
+
+def background_failure(b):
+    # Fail a transitive bench dependency after a guide chapter becomes usable.
+    ctx=b.new_context(viewport={'width':320,'height':744},accept_downloads=True)
+    page=ctx.new_page()
+    attach(page)
+    pattern=re.compile(r'/tech-geometry-mesh\.js(?:\?.*)?$')
+    aborted=[]
+    def abort(route):
+        aborted.append(route.request.url)
+        route.abort()
+    page.route(pattern,abort)
+    page.goto(base+'?lang=en#guide/phase-diagram',wait_until='domcontentloaded')
+    page.locator('.pd-plot svg').first.wait_for()
+    page.locator('#bench-offline').wait_for(state='attached')
+    assert aborted
+    expect(page.locator('#bench-offline')).to_be_hidden()
+    page.keyboard.press('Escape')
+    retry=page.locator('#bench-offline a')
+    expect(retry).to_be_focused()
+    assert retry.evaluate('e=>e.closest("section").scrollWidth<=e.closest("section").clientWidth+1')
+    with page.expect_download() as wait:
+        page.locator('#bench-offline button').click()
+    copy=dest/'backup.json'
+    wait.value.save_as(copy)
+    assert json.loads(copy.read_bytes())['scene']['items']
+    with ctx.expect_page() as new:retry.click()
+    recovered=new.value
+    attach(recovered)
+    recovered.locator('#bench[data-ready=true]').wait_for()
+    assert not page.is_closed()
+    info['benchRecovery']=dict(aborted=aborted,retained=True,opened=recovered.url)
+    validate_requests()
+    ctx.close()
 
 def run(b):
     global pg
@@ -183,6 +218,7 @@ def run(b):
         info.setdefault('entriesTested',[]).append(url)
     validate_requests()
     ctx.close()
+    background_failure(b)
     print(engine,b.version,info['sampleCount'],info['zipBytes'],info['mask'],len(requests),errors,flush=True)
 
 with sync_playwright() as pw:

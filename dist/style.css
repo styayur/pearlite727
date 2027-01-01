@@ -44,3 +44,6 @@
  .lab-grid select{font-size:13px}
  .lab footer button{flex:1}
 }
+#bench-offline{position:fixed;inset:20% 1rem auto;z-index:2;max-inline-size:32rem;max-height:68vh;overflow:auto;margin:auto;padding:1rem;color:var(--ink,#213830);background:var(--paper,#fff);border:1px solid currentColor;border-radius:.45rem;line-height:1.5}
+#bench-offline a,#bench-offline button{display:block;color:inherit;white-space:normal;max-width:100%;padding:.6rem 0}
+#reader:not([hidden])~#bench-offline{display:none}
