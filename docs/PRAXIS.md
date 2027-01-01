@@ -16,7 +16,7 @@
 
 ## Working in English
 
-Open [Workpiece records](https://styayur.github.io/pearlite727/?lang=en#guide/dossier), keep a snapshot of p1 and copy it into Manufacturing. Inspect the default shaft. Change one condition, keep both results, then compare and branch. A confirmed transfer runs only the listed bench operations. Save the scene to keep notes. Use the report exports to share findings. Never treat the teaching verdict as approval of a real component.
+Open [Workpiece records](https://styayur.github.io/pearlite727/?lang=en#guide/dossier), keep a snapshot of p1 and copy it into Manufacturing. Inspect the default shaft. Change one condition, keep both results, then compare and branch. A confirmed transfer runs only the listed bench operations. Save the scene to keep notes. Share the report JSON for review. To reopen the experiment, export the scene JSON from Save and load. Never treat the teaching verdict as approval of a real component.
 
 See [the twelve chapters](ACADEMIC-HANDBOOK.md), [cases](ENGINEERING-CASES.md), [model assumptions](SCIENTIFIC-MODELS.md), [archive compatibility](SAVE-MIGRATION.md) and [controls](ACCESSIBILITY.md).
 
@@ -53,6 +53,6 @@ See [the twelve chapters](ACADEMIC-HANDBOOK.md), [cases](ENGINEERING-CASES.md), 
 
 空处 E 的取材表单选择“另取实验参考钢 MC-2-2”取出参考件，E 的“等温贝氏体处理”设定温点与回放倍率。参考钢不接受自由二元热处理、敲击、塑变与切分，保持实测数据的身份；这些操作会得到说明而非换轨。分数与曲线标注 measured（第三方），模型校准门槛未达成的过程见[数据规范](DATA-POLICY.md)。
 
-v0.2.0 起 的现场和配方可以直接读取。v0.2.x 平面坐标迁移为三维台面姿态，速度初始化为零。后续版本保留已保存的三维姿态、速度和塑变映射。旧档缺少的微观记录标为既往组织未知，以原种子初始化可重复的示意场。旧回火材料有连续、可识别的淬火后热历史时，按记录重算示意处理量，历史不足时保留旧版基线。完整物品关系与原有压痕一起恢复。旧存档不含实验参考钢；参考件的动力学状态按真实实验秒保存与继续。
+从 v0.2.0 起保存的现场和配方都可以直接读取。v0.2.x 平面坐标迁移为三维台面姿态，速度初始化为零。后续版本保留已保存的三维姿态、速度和塑变映射。旧档缺少的微观记录标为既往组织未知，以原种子初始化可重复的示意场。旧回火材料有连续、可识别的淬火后热历史时，按记录重算示意处理量，历史不足时保留旧版基线。完整物品关系与原有压痕一起恢复。旧存档不含实验参考钢；参考件的动力学状态按真实实验秒保存与继续。
 
 铜或铝完全熔清后，选择 **浇入模具**，或在物品栏的工具页选择熔清批次和模具。方锭、长条和平板模具按材料体积决定填充高度；冷却后的同一批材料可继续加工。打开剖面后从 **改变剖视方向** 切换四个方向，观察同一材料空间。

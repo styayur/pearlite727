@@ -40,9 +40,15 @@ The v0.8.0 offline work fit two families on the six transformation curves
 parameters over temperature) and Model S (global 14-parameter JMAK whose
 per-curve parameters follow base + slope·(T−475) + step·sigmoid((T−Tc)/w)).
 
-Inputs, in order:
+Use a separate checkout for reproduction. The scripts write into the tracked
+results directories. Create `artifacts/v080/data/` and point the first command
+at your local copy of the raw file. If you omit the argument, the script looks
+for `artifacts/v080/data/repo/data/MC-2-2_c.json`. Keep the default output
+path for the next three commands. Steps 5 and 6 read the resampled fixture.
 
-1. `node tools/kinetics-research/v080/regen-dense.mjs` — regenerates the dense
+Run these steps in order:
+
+1. `node tools/kinetics-research/v080/regen-dense.mjs /path/to/MC-2-2_c.json` — regenerates the dense
    (full-resolution, rounded 3/6 decimals) input `mc22-hold-curves.json` from
    the hash-verified raw file. Model A, Model S and the per-curve fits were run
    on this dense input; the runtime fixture is a coarser resample of the same
@@ -131,7 +137,11 @@ Stage 1 — interior-CV (family selection, model-selection evidence only):
 | family | held 450 MAE | held 475 MAE | mean |
 | --- | --- | --- | --- |
 | F1 | 0.0287 | 0.0575 | 0.0431 |
-| F2 (selected: tie 0.0431 vs 0.0431, lower-or-equal rule) | 0.0282 | 0.0580 | 0.0431 |
+| F2 (selected) | 0.0282 | 0.0580 | 0.0431 |
+
+Both means round to 0.0431. The script compares unrounded means calculated from
+`v081/results/fit.json`. F2 scored about 0.04306640, below F1 at 0.04310783.
+An exact tie would have selected F1.
 
 Both families fail the 0.05 threshold on held 475 (F1 0.0575, F2 0.0580),
 though both beat the nearest-neighbor baseline there (0.1556). Held 450
@@ -152,8 +162,8 @@ no-transformation check: over the measured 10797.98 s the models predict
 f = 0.0344 (F1) and 0.0363 (F2) where the data show 0 — the F(T) bound does
 not reach zero at 540 °C.
 
-Stage 2 — one-shot CCT final validation (F2, first and only use of the CCT
-curves in any fit or selection):
+Stage 2 — one-shot CCT final validation (F2 only, with both CCT
+curves held out of fitting and selection):
 
 | curve | full-path MAE | max dev | plateau (meas→pred) | t02 (s) | t50 (s) | const baseline |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -166,7 +176,7 @@ temperature, while the data show incomplete transformation (0.889 / 0.950) —
 consistent with a T0′-style bound that a smooth global parametrization of F(T)
 does not capture. t50 arrives ~8–20% early; onset t02 is within 10 s.
 
-Verdict: `gate failed: reference-only`. Interior-CV fails (475 ≥ 0.05) and the
+Verdict: `gate failed: reference-only`. Interior-CV fails (475 °C MAE > 0.05) and the
 one-shot CCT validation fails (path MAE ≈ 0.09–0.12, plateau overshoot). No
 calibrated-model status; runtime stays measured-curve replay. Both CCT curves
 have now been observed once and are no longer unseen — any future model

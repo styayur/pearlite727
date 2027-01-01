@@ -27,7 +27,7 @@
 
 ## 校核和真实钢的边界
 
-用 python scripts/validate_thermodynamics.py result.json 在 x 空间直接解驻点方程。独立 72 位十进制参考覆盖 120 组输入，左切点、平衡能量和富 B 相摩尔份额的最大绝对偏差分别为 1.13×10⁻¹³、1.82×10⁻¹² J/mol、1.12×10⁻¹⁶。另见[特殊点、相分数及全局支撑测试](../tests/thermodynamics.test.mjs)。
+在源码根目录运行 `python scripts/validate_thermodynamics.py result.json`，用 Python 在 x 空间直接解驻点方程，并调用 Node.js 取得待比较的模型输出。请指定新的结果文件名，以免覆盖此前的记录。独立 72 位十进制参考覆盖 120 组输入，左切点、平衡能量和富 B 相摩尔份额的最大绝对偏差分别为 1.13×10⁻¹³、1.82×10⁻¹² J/mol、1.12×10⁻¹⁶。另见[特殊点、相分数及全局支撑测试](../tests/thermodynamics.test.mjs)。
 
 [铁碳教学图](PHASE-PRAXIS.md)使用单独核对的 Fe–Fe₃C 坐标，横轴为质量百分数。它与本例共用相平衡概念，不能交换坐标或参数。稳定石墨体系还要改变候选相。此处没有从自由能预测真实钢的相界。
 

@@ -1,5 +1,7 @@
 # 浏览器存档与副本恢复
 
+本页记录 v0.8.1 前后的台面存档迁移。下文的「旧版」「新版」和测试数量均按当时版本记载。若要保存制造工坊、实验室或跨页面项目，请另看[项目包说明](CONSOLIDATION.md)。
+
 源码基线 675afe8dd82791876f95b3d7fb78f88a93b5f0f1 与 v0.8.1 之间只有文档、工作流差异。运行现场和撤销历史在内存，文件交换仍使用原 JSON 模型。没有账户、凭证、Cookie、SessionStorage、原生数据库、OPFS 或 SQLite 依赖。
 
 在 HTTPS 或 localhost 打开新版，等待自动检查。dist/browser-save.js 使用 Web Locks 串行化同源台面操作。首次发现 pearlite727.workshop.v2 时按 dist/storage.js 原版本逻辑验证，保留原字符串。pearlite727.workshop 数据库 v1 的 scenes 表先提交 pending，独立读回逐字比较，再用单个事务更新 active、previous 并删除 pending，最后复读。中断后以 active 为准，没有 active 时重试旧档。新版不再更新旧键。
@@ -8,7 +10,7 @@
 
 ## Windows Chromium 实测
 
-运行 npm test、npm run build 和 python tests/browser-save.py（需 Python Playwright 与 Chromium）。142 项 Node 测试通过，含合法边界及多字节超限。Chromium 1259 构建，v0.2.0 夹具经相同解码器转换后逐字符串比较，重开配置、菜单恢复、拒绝访问、发布事务中断、幂等重试、模拟配额错误、损坏拒写和副本读取通过。首次迁移 3.9 ms。单次墙钟毫秒，压力样本追加合法空白，非高物件数物理测试。
+运行 `npm test`、`npm run build` 和 `python tests/browser-save.py`（需 Python Playwright 与 Chromium）。142 项 Node 测试通过，含合法边界及多字节超限。Chromium 1259 构建，v0.2.0 夹具经相同解码器转换后逐字符串比较，重开配置、菜单恢复、拒绝访问、发布事务中断、幂等重试、模拟配额错误、损坏拒写和副本读取通过。首次迁移 3.9 ms。单次墙钟毫秒，压力样本追加合法空白，非高物件数物理测试。
 
 |字节|旧写/读含解码|新提交含验证/恢复|
 |---|---|---|

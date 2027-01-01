@@ -63,7 +63,7 @@ with sync_playwright() as pw, TemporaryDirectory() as profile:
       const expected=codec.encodeScene(codec.decodeScene(localStorage.getItem(key)));
       if(codec.encodeScene(await api.load())!==expected)throw Error('restart');
     }""")
-    page.goto(url)
+    page.goto(url + "?lang=zh", wait_until="networkidle")
     page.keyboard.press("Escape")
     page.mouse.move(45, 300)
     page.keyboard.press("e")

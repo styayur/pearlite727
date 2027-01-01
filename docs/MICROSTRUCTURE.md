@@ -89,4 +89,4 @@ python tests/microstructure_browser.py http://127.0.0.1:8751 artifacts/Episteme-
 python tests/microstructure_release.py http://127.0.0.1:8751 artifacts/Episteme-v0.15.0/microstructure/release.json 20
 ```
 
-浏览器检查需要 Playwright 与本地浏览器，地址应指向当前 dist 静态站点。可给浏览器脚本追加 chrome、msedge、firefox、webkit 中的一项或多项。Python 独立参照仅用标准库，调用 Node 获取待检数据，参考端另算对称等价点、有限层镜像解、边界物质通量、球形形核极值和周期连通分组。
+浏览器检查需要 Playwright 与本地浏览器，地址应指向当前 dist 静态站点。浏览器测试前，在源码根目录另开终端运行 `python -m http.server 8751 --bind 127.0.0.1 --directory dist`，测试结束后按 Ctrl+C 停止服务。可给浏览器脚本追加 chrome、msedge、firefox、webkit 中的一项或多项。Python 独立参照仅用标准库，调用 Node 获取待检数据，参考端另算对称等价点、有限层镜像解、边界物质通量、球形形核极值和周期连通分组。
