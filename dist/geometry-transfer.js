@@ -19,7 +19,9 @@ export function benchSpec(item,material,{allowApproximation=false}={}){
     return {name:part.name,actual:clone(part.actual),design:clone(part.design),material:clone(part.material),source,resume:clone(part)};
   }
   const r=item.recipe,mat=material(r.id==='alloy'?'medium':r.id);
-  mat.density=density(r);
+  // Use steel constants as the baseline for a mixed Fe-C composition,
+  // retaining the exact recipe name and material identity.
+  mat.id=r.id;mat.name=r.name;mat.density=density(r);
   if(finite(r.carbon))mat.composition={Fe:100-r.carbon,C:r.carbon};
   const {actual,method,volume,errors,approximate}=benchGeometry(item);
   requireTransfer(!approximate||allowApproximation,'consent');
@@ -27,7 +29,7 @@ export function benchSpec(item,material,{allowApproximation=false}={}){
   const mass=volume*mat.density/1000;
   const history=item.fabrication?.steps??item.history??[];
   const state={};
-  for(const key of ['size','shape','provenance','thermal','micro','marks','plastic','fabrication','domain','events','lineage','history']){
+  for(const key of ['size','shape','priorOperations','origin','materialOrigin','provenance','thermal','micro','marks','plastic','fabrication','domain','events','lineage','history']){
     if(item[key]!=null)state[key]=clone(item[key]);
   }
   return {name:String(item.name||item.id).slice(0,72),material:mat,design:actual,actual,seed:item.seed??727,
@@ -117,7 +119,7 @@ function regularize(a,nx,ny){
 }
 function materialField(item){
   const [l,h,w]=item.size,[a,b,c]=item.plastic?.scale??[1,1,1];
-  const marks=item.marks.map(m=>({...m,x:m.u*l,y:m.v*w}));
+  const marks=(item.marks??[]).map(m=>({...m,x:m.u*l,y:m.v*w}));
   const volume=(l*h*w+displaced(marks,0,l,0,w))*1000;
   const nx=64,ny=32,length=l*10*a;
   const bent=item.plastic?.nodes.some(v=>v.q||v.y||v.z)??false;
