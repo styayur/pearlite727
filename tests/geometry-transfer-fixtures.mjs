@@ -2,11 +2,12 @@
 // original scene files unchanged, including historical save versions.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {Workshop,byId} from '../dist/workshop.js';
+import {Workshop,byId,freshScene} from '../dist/workshop.js';
 import {drawing} from '../dist/continuity-geometry.js';
 import {decodeScene,encodeScene} from '../dist/storage.js';
 const [input,out]=process.argv.slice(2);
-const scene=()=>new Workshop(decodeScene(readFileSync(input,'utf8')));
+const source=input==='--fresh'?encodeScene(freshScene()):readFileSync(input,'utf8');
+const scene=()=>new Workshop(decodeScene(source));
 function write(name,w){
   const src=encodeScene(w.scene);decodeScene(src);
   writeFileSync(join(out,name+'.json'),src);

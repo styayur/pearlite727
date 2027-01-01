@@ -60,6 +60,9 @@ jobs:
           url=http://127.0.0.1:8727
           curl --retry 5 --retry-connrefused -fsS "$url/version.json"
           python tests/techne_browser.py "$url" artifacts/engineering "$ENGINE" "$GITHUB_SHA"
+          mkdir -p artifacts/transfer-fixtures
+          node tests/geometry-transfer-fixtures.mjs --fresh artifacts/transfer-fixtures
+          python tests/geometry-transfer-browser.py "$url" artifacts/transfer artifacts/transfer-fixtures "$ENGINE"
           python tests/cohesion_browser.py "$url" artifacts/cohesion "$ENGINE"
           python -I scripts/tech_validation.py artifacts/engineering/complete.zip artifacts/engineering/analytical.json
           python -I scripts/tech_measure_validate.py artifacts/engineering/metrology.json --project artifacts/engineering/complete.zip
