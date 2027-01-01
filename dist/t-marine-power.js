@@ -110,7 +110,11 @@ export function shaft(raw={}){
     }
     twist+=T*dx/(G*J);
   }
-  const factor=1+expansion*(p.temp-20),extension=L*(factor-1),hotD=p.tailDiameter*factor;
+  const aft=parts.find(s=>positions[2]<s.x1)??parts.at(-1);
+  const journalD=aft.d0+(aft.d1-aft.d0)*(positions[2]-aft.x0)/(aft.x1-aft.x0);
+  const factor=1+expansion*(p.temp-20),extension=L*(factor-1),hotD=journalD*factor;
+  // The bore is defined against the cold tail diameter even if the support
+  // moves onto a different journal. The local diameter sets the actual gap.
   const hotClearance=(p.tailDiameter+p.clearance)*(1+p.bushAlpha*(p.sleeveTemp-20))-hotD;
   const unloaded=reactions.some(v=>v<0);
   const film=hotClearance>=.00001&&hotClearance<hotD&&hotClearance<=50&&hotD<=6000&&hotD>=.1&&
@@ -118,7 +122,7 @@ export function shaft(raw={}){
     bearing({diameter:hotD,clearance:hotClearance,rpm:p.rpm,load:reactions[2],viscosity:p.oil,temp:p.sleeveTemp,
       ratio:p.ratio,roughness:p.roughness}):null;
   const prop=propeller({diameter:p.blade,rpm:p.rpm,speed:p.speed});
-  return {L,E,G,rho,expansion,shaftMass,parts,positions,reactions,unloaded,balance,momentResidual,stress,deflection,
+  return {L,E,G,rho,expansion,journalD,shaftMass,parts,positions,reactions,unloaded,balance,momentResidual,stress,deflection,
     shearStress,maxMoment,twist:twist*180/pi,power:omega*p.torque/1000,critical,torsional,kt,freq,amplification,extension,
     hotClearance,reserve:p.gap-extension,bearing:film,prop,field,intervals:n-1,energy:stat.energy/1000,
     bendingRatio:p.rpm/critical,torqueMargin:prop.physical?p.torque-prop.torque:null};
