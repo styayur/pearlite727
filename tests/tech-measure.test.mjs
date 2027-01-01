@@ -71,6 +71,8 @@ test('P4 profile reuses the last matching surface zone, unit conversion and filt
   p.surface={zones:[{x0:0,x1:50,inner:false,ra:2,method:'turn'},{x0:8,x1:40,inner:false,ra:.6,method:'grind'},{x0:0,x1:50,inner:true,ra:.3,method:'hone'}]};
   const main=surfaceProfile(p,12);
   assert.equal(surfaceProfile(p,1).method,'turn');
+  assert.equal(surfaceProfile(p,8).method,'grind');assert.equal(surfaceProfile(p,40).method,'turn');
+  assert.equal(surfaceProfile(p,50).method,'turn');
   assert.equal(main.method,'grind');assert.equal(surfaceProfile(p,12,{inner:true}).method,'hone');
   near(main.theoreticalRa,1.5625);assert.ok(main.Ra<main.Rq&&main.Rq<main.Rt);
   near(measure(p,{type:'roughness',x:12}).truth,main.Ra/1000);

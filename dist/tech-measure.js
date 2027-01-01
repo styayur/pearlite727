@@ -138,7 +138,7 @@ function form(g,o,x,op){
 }
 
 export function surfaceProfile(part,x,op={}){
-  const s=part.surface??{},zone=s.zones?.slice().reverse().find(v=>x>=v.x0&&x<=v.x1&&v.inner===!!op.inner);
+  const s=part.surface??{},zone=s.zones?.slice().reverse().find(v=>x>=v.x0&&(x<v.x1||x===part.actual.length&&x===v.x1)&&v.inner===!!op.inner);
   if(op.inner&&diameter(part.actual,x,true)<=0)throw RangeError('bore');
   const feed=num(op.feed??.2,.01,2),radius=num(op.radius??.8,.05,10),cutoff=num(op.cutoff??.8,.08,2.5);
   if(feed>=2*radius||cutoff/feed>25)throw RangeError('sampling');
