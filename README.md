@@ -1,6 +1,6 @@
 # 珠熹727 · Pearlite727
 
-**v0.17.1 · Cohesion**　[打开台面](https://styayur.github.io/pearlite727/) · [English](https://styayur.github.io/pearlite727/?lang=en) · [下载离线包](https://github.com/styayur/pearlite727/releases/tag/v0.17.1)
+**v0.18.0 · Thalassa**　[打开台面](https://styayur.github.io/pearlite727/) · [English](https://styayur.github.io/pearlite727/?lang=en) · [下载离线包](https://github.com/styayur/pearlite727/releases/tag/v0.18.0)
 
 从一块钢开始。观察一次冷却，改变加工顺序，测量零件，再用两份实验记录解释装配结果。中文、英文或双语对照，无需账户。示意组织和教学工况不能用于工程认证。
 
@@ -8,6 +8,8 @@
 
 | 想做什么 | 从这里开始 |
 | --- | --- |
+| 用两根传动轴调查热态失配 | [综合任务](https://styayur.github.io/pearlite727/thalassa.html#voyage) · [取料、制造、计算和复验](docs/THALASSA.md) |
+| 从读图进入力学与轮机实验 | [九条课程](https://styayur.github.io/pearlite727/thalassa.html#courses) · [剖切](docs/DRAWING-LAB.md) · [有限元](docs/FINITE-ELEMENTS.md) · [调查](docs/FAILURE-LAB.md) |
 | 在三个环境继续同一件实验 | [双向复制、试样与分支](docs/COHESION.md) · [几何误差与边界](docs/GEOMETRY-TRANSFER.md) |
 | 从图纸和毛坯制造第一件零件 | [打开工坊](https://styayur.github.io/pearlite727/techne.html) · [设计与加工](docs/TECHNE.md) · [六个制造任务](docs/ENGINEERING-MISSIONS.md) · [检验与装配](docs/ASSEMBLY.md) |
 | 研究加工后的截面 | [模拟取样与实测对照](docs/FORMING.md) · [NASA 铣削与 NIST 外推失败](docs/DATA-POLICY.md) · [复算工程包](docs/REPRODUCIBILITY.md) |
@@ -27,14 +29,14 @@
 
 实验室在本地处理表格和照片。项目与台面分别保存。交换 ZIP 前请核对原图、元数据、读数和许可。数据来源、可重放范围和限制见[实验目录](docs/EXPERIMENTAL-DATA.md)。
 
-**English.** [Open the research lab](https://styayur.github.io/pearlite727/research.html?lang=en#datasets) to inspect a measured tensile trace, calibrate a micrograph, test a model or share a local project. Back up projects and scenes separately. Explore phases, test materials and design a manufacturing route. Copy a specimen into the [engineering lab](https://styayur.github.io/pearlite727/?lang=en#guide/engineering) or use an independent blank. Compare results, examine competing failure hypotheses and export a report. Save the bench separately to keep your work.
+**English.** [Study a marine shaft from drawing to retest](https://styayur.github.io/pearlite727/thalassa.html?lang=en#voyage). [Open the research lab](https://styayur.github.io/pearlite727/research.html?lang=en#datasets) to inspect a measured tensile trace, calibrate a micrograph, test a model or share a local project. Back up projects and scenes separately. Explore phases, test materials and design a manufacturing route. Copy a specimen into the [engineering lab](https://styayur.github.io/pearlite727/?lang=en#guide/engineering) or use an independent blank. Compare results, examine competing failure hypotheses and export a report. Save the bench separately to keep your work.
 
 ## 本地运行
 
-在 [v0.17.1 发行页](https://github.com/styayur/pearlite727/releases/tag/v0.17.1)下载 `pearlite727-v0.17.1-web.zip`，完整解压。在含 `index.html` 的目录用 Python 3 运行以下命令，再打开[本地台面](http://127.0.0.1:8000/)。阅读期间保持终端开启，结束后按 Ctrl+C。交互资源随包提供，外部文献需要联网。从源码根目录启动时，在命令末尾加 `--directory dist`。
+在 [v0.18.0 发行页](https://github.com/styayur/pearlite727/releases/tag/v0.18.0)下载 `pearlite727-v0.18.0-web.zip`，完整解压。在含 `index.html` 的目录用 Python 3 运行以下命令，再打开[本地台面](http://127.0.0.1:8000/)。阅读期间保持终端开启，结束后按 Ctrl+C。交互资源随包提供，外部文献需要联网。从源码根目录启动时，在命令末尾加 `--directory dist`。
 
     python -m http.server 8000 --bind 127.0.0.1
 
-开发使用 Python 3 与 Node.js 22.12 或更新版本。运行 `node --test tests/*.test.mjs` 和 `python scripts/build.py`。输出位于 `release/v0.17.1/`。发布与验证见[贡献说明](CONTRIBUTING.md)。
+开发使用 Python 3 与 Node.js 22.12 或更新版本。运行 `node --test tests/*.test.mjs` 和 `python scripts/build.py`。输出位于 `release/v0.18.0/`。发布与验证见[贡献说明](CONTRIBUTING.md)。
 
 [版本记录](CHANGELOG.md) · [数据与来源](docs/DATA-POLICY.md) · [存档兼容](docs/SAVE-MIGRATION.md) · [验证](docs/VALIDATION.md) · [应用 AGPL-3.0-only](LICENSE) · [教材、数据与依赖许可](LICENSING.md)

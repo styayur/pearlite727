@@ -34,3 +34,5 @@ jobs:
           python scripts/validate_thermodynamics.py artifacts/thermodynamics.json
           python scripts/validate_evidence.py artifacts/metrics.json
           node scripts/knowledge_audit.mjs artifacts
+          node scripts/thalassa_audit.mjs artifacts
+          python -I scripts/thalassa_validate.py artifacts

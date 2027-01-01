@@ -1,0 +1,28 @@
+.tc-index{max-width:68rem;margin:auto}
+.tc-index>.tech-actions{padding:.55rem 0;border-bottom:1px solid var(--line);gap:1rem 1.8rem}
+.tc-index a[aria-current]{font-weight:650;text-decoration-thickness:2px}
+.tc-cols{display:grid;grid-template-columns:minmax(16rem,.8fr) minmax(0,1.6fr);gap:5vw}
+.tc-cols>section+section{border-left:1px solid var(--line);padding-left:4vw}
+.tc-cols>section+section h3{font-size:1.5rem}
+.tc-cols ol{padding-left:1.8em}
+.tc-cols li{padding:.22rem 0;line-height:1.7}
+.tc-cols li::marker{color:var(--muted);font-family:Georgia,serif;font-variant-numeric:tabular-nums}
+.tc-cols li a:not(:hover){text-decoration:none}
+.tc-cols label input{display:block;margin:.45rem 0;width:100%}
+.tc-cols .tc-pick{display:block;background:transparent;border:none;padding:.48rem;text-align:left}
+.tc-article{max-width:53rem;margin:1.4rem auto;line-height:1.9}
+.tc-article>.tech-actions:first-child{border-bottom:1px solid var(--line);padding-bottom:.55rem}
+.tc-article>.tech-actions:first-child a:last-child{margin-left:auto}
+.tc-article h2{font-size:clamp(1.45rem,3vw,2.1rem);font-weight:600;margin:.7em 0 .5em}
+.tc-article h3{font-size:1.28rem;margin-top:1.6em}
+.tc-article p,.tc-article li{white-space:pre-line}
+.tc-article .tc-lead{font-size:1.08rem;color:var(--accent);font-family:var(--serif)}
+.tc-math{border-left:2px solid var(--accent);font:1.13rem/1.75 'Cambria Math',Georgia,serif;background:#f0f3eb;padding:.6em .9em;white-space:pre-wrap;overflow-wrap:anywhere}
+.tc-index input,.tc-test label :is(input:not([type=radio]),textarea){display:block}
+.tc-test label{display:block;margin:.5rem 0}
+.tc-test textarea{width:100%}
+.tc-test{border-block-start:2px solid var(--accent);margin:1.6em 0}
+.tc-test output{color:var(--accent)}
+.tc-article>details,.tc-article>section>details{margin-top:.4rem}
+@media(max-width:740px){.tc-cols{display:block}.tc-cols>section+section{border:0;padding:0}.tc-cols .tc-pick{width:100%}.tc-article{line-height:1.75}}
+@media print{.tc-article,.tc-index{max-width:none}.tc-article .tech-actions{display:none}.tc-article details{break-inside:avoid}}

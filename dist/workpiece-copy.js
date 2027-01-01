@@ -5,6 +5,7 @@ const name=id=>'pearlite727.copy.'+id;
 export function copyForResearch(item,lang){sendCopy(item,lang,'./research.html','reliability')}
 export function copyForSandbox(packet,lang){sendCopy(packet,lang,'./index.html','')}
 export function copyForWorkshop(item,lang){sendCopy(item,lang,'./techne.html','store')}
+export function copyForThalassa(project,lang){sendCopy({project},lang,'./thalassa.html','shaft')}
 function sendCopy(item,lang,path,tab){
   const id=crypto.randomUUID(),channel=new BroadcastChannel(name(id));
   const copy=structuredClone(item);

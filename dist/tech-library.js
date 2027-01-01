@@ -28,6 +28,10 @@ export function mountLibrary(root,ctx){
     if(run('create',{name:name.value.trim(),actual,design:actual,material:mat.value==='current'?part.material:materials.find(v=>v.id===mat.value)}))ctx.go('design');
   }),true);
   btn(actions,'copy',t('从当前工件分支','Branch current part'),()=>run('branch',{name:name.value.trim()}));
+  btn(actions,'to-thalassa',t('发送工程副本到轮机实验','Send project copy to Thalassa'),()=>ctx.attempt(async()=>{
+    const {copyForThalassa}=await import('./workpiece-copy.js');
+    copyForThalassa(p,ctx.lang);
+  }));
   el(left,'h3',t('台面现场','Sandbox scene'));
   const transfer=row(left);
   btn(transfer,'to-sandbox',t('预览并返回台面','Preview on Sandbox'),()=>ctx.attempt(async()=>{

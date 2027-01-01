@@ -169,9 +169,14 @@ function drawer(title){
 modal.onclose=()=>{
   if(modal.open)return;
   drawerSignal?.abort();content.replaceChildren();
-  if(document.activeElement!==work)opener?.focus({preventScroll:true});
 };
-$('dismiss').onclick=()=>modal.close();
+function dismiss(){
+  const target=opener;
+  modal.close();
+  if(target?.isConnected)target.focus({preventScroll:true});
+}
+modal.oncancel=e=>{e.preventDefault();dismiss()};
+$('dismiss').onclick=dismiss;
 $('info').onpointerdown=()=>{
   pointerFocus=work.contains(document.activeElement)?document.activeElement:null;
 };
@@ -281,9 +286,9 @@ async function manage(){
     }
   });
   for(const format of ['bib','ris'])button(actions,format==='bib'?'BibTeX':'RIS',()=>{
-    const repo='https://github.com/styayur/pearlite727/releases/tag/v0.17.1';
-    const source=format==='bib'?'@software{Pearlite727Cohesion, title={Pearlite727: Cohesion}, version={0.17.1}, url={'+repo+'}}':
-      'TY  - COMP\nTI  - Pearlite727 · Cohesion\nET  - 0.17.1\nUR  - '+repo+'\nER  - \n';
+    const repo='https://github.com/styayur/pearlite727/releases/tag/v0.18.0';
+    const source=format==='bib'?'@software{Pearlite727Thalassa, title={Pearlite727: Thalassa}, version={0.18.0}, url={'+repo+'}}':
+      'TY  - COMP\nTI  - Pearlite727 · Thalassa\nET  - 0.18.0\nUR  - '+repo+'\nER  - \n';
     download('Pearlite727.'+format,source);
   });
   const stored=add(content,'section');

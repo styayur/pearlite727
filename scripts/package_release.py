@@ -1,6 +1,7 @@
 """Prepare and independently reproduce the four public assets from a clean checkout."""
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -17,7 +18,7 @@ def package():
     subprocess.run([sys.executable, 'scripts/build.py'], cwd=root, check=True)
     target = root / 'release' / f'v{version}'
     source = target / f'pearlite727-v{version}-source.zip'
-    source.write_bytes(subprocess.check_output(['git', 'archive', '--format=zip', revision], cwd=root))
+    source.write_bytes(subprocess.check_output(['git', 'archive', '--format=zip', revision], cwd=root, env={**os.environ, 'TZ': 'UTC'}))
     assets = [target / f'pearlite727-v{version}-web.zip', target / 'RUN.txt', source]
     checks = ''.join(f'{sha256(p.read_bytes()).hexdigest()}  {p.name}\n' for p in assets)
     (target / 'SHA256SUMS').write_bytes(checks.encode('ascii'))

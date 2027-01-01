@@ -7,7 +7,8 @@
     "dist/index.html",
     "dist/dossier-text.json",
     "dist/research.html",
-    "dist/techne.html"
+    "dist/techne.html",
+    "dist/thalassa.html"
   ],
   "retainedMIT": [
     "dist/guide*",
@@ -23,14 +24,20 @@
     "dist/*-research.json",
     "dist/marine-cases.json",
     "dist/microstructure-labels.json",
-    "dist/dataset-registry.json"
+    "dist/dataset-registry.json",
+    "dist/t-mat-sources.json",
+    "dist/t-mech-notes.json",
+    "dist/t-*-book.js",
+    "dist/t-draft-*-course.js",
+    "dist/t-draft-sources.js"
   ],
   "excludedFromDefaults": [
     "dist/vendor/**",
     "dist/evidence-data.json",
     "dist/charpy-data.json",
     "dist/nist-tension.json",
-    "dist/tech-evidence.json"
+    "dist/tech-evidence.json",
+    "dist/t-open-water.json"
   ],
   "precedence": [
     "third-party and explicit grants",
@@ -173,6 +180,23 @@
           "terms": "https://www.nist.gov/open/license#data"
         }
       ]
+    },
+    "dist/t-open-water.json": {
+      "license": "SVA Potsdam states that these test data are free to use with acknowledgement. No license grant inferred for charts or reports.",
+      "terms": "https://www.sva-potsdam.de/en/potsdam-propeller-test-case-pptc/",
+      "modifications": "Transcribed numerical observations J, KT and 10KQ only from runs 11F0394 and 11F0395, gap-force correction. Credit SVA Potsdam.",
+      "sources": [
+        {
+          "title": "Potsdam Propeller Test Case (PPTC). Open Water Tests with the Model Propeller VP1304",
+          "year": 2011,
+          "authors": [
+            "U. H. Barkmann",
+            "SVA Potsdam"
+          ],
+          "url": "https://www.sva-potsdam.de/wp-content/uploads/2016/04/SVA_report_3752.pdf",
+          "edition": "Report 3752, pp. 2.7 and 2.11"
+        }
+      ]
     }
   },
   "projectArchives": {
@@ -186,7 +210,8 @@
       "techne-zip/2",
       "engineering-index/1",
       "engineering-link/1",
-      "geometry-transfer/1"
+      "geometry-transfer/1",
+      "thalassa-zip/1"
     ],
     "terms": "Local user content retains its own rights. Catalogue records retain their listed attribution and conditions."
   }

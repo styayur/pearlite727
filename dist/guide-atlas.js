@@ -1,3 +1,5 @@
+import {application} from './atlas-paths.js';
+import {entryURL} from './revision.js';
 import {mode, pair} from './i18n.js';
 import {topics} from './guide-content.js';
 import {handbook} from './guide-en.js';
@@ -153,6 +155,14 @@ export function mountAtlas(host,id,items,saved) {
         details.append(analysis);
       }
       details.append(link);
+      const companion=application(id,i);
+      const formula=exercises.find(m=>m.id===companion.formula);
+      const related=el('p');
+      const task=el('a',['工程例题与实验 ↗','Applied lesson and lab ↗']);
+      task.href=entryURL('./thalassa.html',mode,'read/'+companion.lesson);
+      task.target='_blank';task.rel='noopener';
+      related.append(task,' · ',chapterLink(el,formula.chapter+'/model-'+formula.id,formula.plain));
+      details.append(related);
       section.append(title,intro,details);
       host.append(section);
     });

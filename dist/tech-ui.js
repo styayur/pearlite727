@@ -26,6 +26,7 @@ export function field(p,label,key,value,type='number'){
 }
 export function table(p,head,wide=false){
   const host=wide?el(p,'div',null,'tech-scroll'):p;
+  if(wide){host.tabIndex=0;host.setAttribute('role','region');host.setAttribute('aria-label',head.join(' · '))}
   const a=el(host,'table'),r=el(el(a,'thead'),'tr');
   for(const title of head)el(r,'th',title).scope='col';
   const body=el(a,'tbody');

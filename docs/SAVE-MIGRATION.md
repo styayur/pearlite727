@@ -62,3 +62,9 @@ Praxis 沿用 scene 8 与 workshop-7 的物理数据。v0.2.0 起的已支持档
 ## 校验
 
 运行 node --test tests/dossier.test.mjs tests/workshop.test.mjs tests/migration070.test.mjs tests/notebook.test.mjs tests/save-limit.test.mjs。检查两次切分、非法原件、回写路径不一致、错版、序号溢出、文本转义和快照。浏览器测试通过下载后的文件复核字符、内容与 XML 结构。现场复原另走 E → 保存与载入。
+
+## Thalassa 工程和历史快照
+
+工程菜单可读 Technē ZIP，核验后由用户选择是否切换到副本，并能返回上一份。Thalassa 会话留在当前页，离开前显式导出。工程 ZIP 内有原格式 workshop.zip、各站状态 labs.json、保存的结果 records.json、清单和复算程序。旧工坊请读内层 ZIP。只送工坊副本不会带出外层的课程答案和复验笔记。
+
+记录指向采集时的工件修订。后续加工不会更新旧测量。比当前更新的修订、无归属的工件、错误摘要和非预期条目会被拒绝。最多保留 100 份结果。记录是可编辑的本地快照，归档校验无法证明作者身份或观测真实性。导入时不执行所附代码。

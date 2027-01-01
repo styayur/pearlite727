@@ -80,3 +80,11 @@ The 25 studies do not modify the bench. The low-carbon ferritic-steel Hall–Pet
 - `python tests/atlas_browser.py http://127.0.0.1:8000/ artifacts/browser-tests/atlas` 检查章节、MathML、滑块、触控、引文返回和 BibTeX 下载。
 - `python tests/legibility_reader.py http://127.0.0.1:8000/ artifacts/browser-tests/reader` 检查恢复位置、按需加载和重试。
 - `python tests/textbook_browser.py http://127.0.0.1:8000/ artifacts/browser-tests/textbook /path/to/axe.min.js http://127.0.0.1:8001/` 检查七路径、独立作答、双语、打印、故障恢复、真实标签页 200% 缩放和同状态截图。后两项参数为可选的本地 axe-core 路径与基线站点。需要 Playwright 的 Chromium、Firefox、WebKit 及本地 Chrome、Edge。可通过 `PRAXIS_EDGE_PATH` 指定 Edge 可执行文件。触摸仿真和自动化检查不能替代真机或真人辅助技术体验。
+
+## 从材料主题进入工程课程
+
+在[九条路径](https://styayur.github.io/pearlite727/thalassa.html#courses)按课程读，或从工艺规程、装配强度、推进与失效四组任务反查。旧材料手册的 108 个主题保留原定位，每个主题可到公式试算和应用章节。教材披露层次描述阅读深度。科研 L0–L4 描述某个输出有多少证据，两者独立。
+
+尝试 [基准](https://styayur.github.io/pearlite727/thalassa.html#read/mat-datum) 后，再到图纸检查尺寸链，并在实验中改变一个尺寸。计算题分别核查数值、单位和有效数字。0.0200 的后三位表达了精度，0.02 只保留一位。先自答，再开提示和解法。开放题按所列依据自评，列出边界和反例。不要把同一题重新输入或切换语言计作新题。
+
+在源码目录依次运行 `node scripts/knowledge_audit.mjs artifacts` 和 `node scripts/thalassa_audit.mjs artifacts`。输出包含逐主题锚点、例题、题型、文献记录及逐项证据等级。计数只覆盖实际存在的条目，不能代替逐章专业审校。
