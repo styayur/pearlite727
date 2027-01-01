@@ -2,11 +2,8 @@ import {watchVersion} from './revision.js';
 import {installLearning} from './learning.js';
 import {installLanguage,languageControl,localize} from './i18n.js';
 import { Workshop, byId, tick } from './workshop.js';
-import { createBench } from './bench-view.js';
 import { Popover } from './popover.js';
-import { createMenus } from './menus.js';
 import { microFeatures, clearMicroCache } from './metallogenesis.js';
-import { openMicro } from './micro-view.js';
 
 import { createInventory } from './inventory.js';
 import { createSound } from './sound.js';
@@ -22,7 +19,8 @@ watchVersion();
 const switcher=languageControl();
 switcher.id='bench-language';
 document.body.append(switcher);
-const world=new Workshop(), bench=createBench(canvas), pop=new Popover($('#menu'),canvas);
+let bench,menus;
+const world=new Workshop(), pop=new Popover($('#menu'),canvas);
 const sound=createSound(()=>world.scene);
 let processing=[];
 let alpha=1, synced=null, holdHeight=4, gripOffset=[0,0];
@@ -151,8 +149,8 @@ function observeMicro(id) {
 async function guide(key='index',p=null,sampleIndex,source,coordinate) {
   if(reading)return;
   if(physics)interrupt();
-  const camera=bench.getCamera();
-  bench.setCamera(camera);
+  const camera=bench?.getCamera();
+  if(camera)bench.setCamera(camera);
   reading=true;guideFocus=source?.closest('button,input,select')??document.activeElement;hover.hidden=true;
   reader.hidden=false;pop.host.inert=true;inventory.host.inert=true;canvas.inert=true;microHost.inert=true;
   function leave() {
@@ -160,7 +158,8 @@ async function guide(key='index',p=null,sampleIndex,source,coordinate) {
     pop.host.inert=!!micro||inventory.isOpen();inventory.host.inert=false;canvas.inert=!!micro||inventory.isOpen();
     microHost.inert=inventory.isOpen();
     history.replaceState(history.state,'',location.pathname+location.search);
-    bench.setCamera(camera);last=performance.now();
+    if(camera)bench.setCamera(camera);
+    last=performance.now();
     if(!pop.open || menus.ensure()) {
       const previous=guideFocus?.isConnected && guideFocus!==document.body && !guideFocus.closest('[inert]') ? guideFocus : null;
       const fallback=micro?microHost.querySelector('header button'):inventory.isOpen()?inventory.host.querySelector('button'):canvas;
@@ -209,11 +208,6 @@ async function compare(id) {
     openLab(world,id,leave);
   } catch(e) {if(reading)leave();note(e.message)}
 }
-const menus=createMenus({world,compare,pop,act,close,note,guide,redraw,bench,rebuild,openInventory,observeMicro,turn,lift,
-  pour:(source,target,grams)=>{
-    try {pouring.start(source,target,grams);close();note('正在对准与倾转 · Esc 停止并保留已转移物料')}
-    catch(error){pop.error(error.message)}
-  },move:id=>act('take',{id})});
 function menuAt(x,y,selection) {
   if(reading||micro||inventory.isOpen())return;
   interrupt();
@@ -262,7 +256,17 @@ if(location.hash.startsWith('#guide/')){
     check();
   });
 }
-const {createPhysics}=await import('./physics.js');
+// A direct lesson has its real editable scene. Delay canvas allocation,
+// menu storage and simulation dependencies until its first figure is usable.
+const [{createPhysics},{createBench},{createMenus},{openMicro}]=await Promise.all([
+  import('./physics.js'),import('./bench-view.js'),import('./menus.js'),import('./micro-view.js')]);
+bench=createBench(canvas);
+menus=createMenus({world,compare,pop,act,close,note,guide,redraw,bench,rebuild,openInventory,observeMicro,turn,lift,
+  pour:(source,target,grams)=>{
+    try {pouring.start(source,target,grams);close();note('正在对准与倾转 · Esc 停止并保留已转移物料')}
+    catch(error){pop.error(error.message)}
+  },move:id=>act('take',{id})});
+
 performance.mark('physics-start');
 physics=await createPhysics({
   onDrop(){pouring?.stop();hover.hidden=true;note('碰到阻挡，已脱手')},
