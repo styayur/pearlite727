@@ -1,3 +1,4 @@
+import {areaMoments} from './tech-section.js';
 import {bytes,text,digest,zip,openZip} from './archive.js';
 import {plan} from './tech-missions.js';
 import {validateProject,model,schema,maxBytes,fork,summary,equivalent} from './tech-project.js';
@@ -5,11 +6,11 @@ import {validateProject,model,schema,maxBytes,fork,summary,equivalent} from './t
 const format='techne-zip/1',fileMax=48*1024**2,software='0.17.0';
 const check=(ok,reason=['工程包损坏或版本不兼容','Invalid project archive'].join(' · '))=>{if(!ok)throw Error(reason)};
 export function report(p,items=p.parts){
-  return {software,model,project:p.id,name:p.name,generated:p.updated,units:{length:'mm',mass:'g',angle:'°',density:'g/cm³',temperature:'°C'},
+  return {software,model,project:p.id,name:p.name,generated:p.updated,units:{length:'mm',mass:'g',angle:'°',density:'g/cm³',temperature:'°C',areaMoments:'mm⁴'},
     sources:{stock:'user / sandbox copy',geometry:'analytical or discretised',measurements:'simulation',
       defects:'teaching estimate',micrographs:'simulation',experimental:'see study provenance'},
     warning:'Teaching models only. No certification, lifetime or machine settings.',
-    parts:items.map(a=>({...summary(a),material:a.material,actual:a.actual,design:a.design,
+    parts:items.map(a=>({...summary(a),material:a.material,actual:a.actual,design:a.design,areaMoments:areaMoments(a.actual),
       source:a.source,parent:a.parent,structure:a.structure,surface:a.surface,defects:a.defects,
       thermal:a.thermal,seed:a.seed,measurements:a.measurements,service:a.service,
       history:a.history.map(({state,...step})=>step)})),

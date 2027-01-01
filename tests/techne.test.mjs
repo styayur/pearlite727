@@ -109,3 +109,33 @@ test('fixed out-of-domain comparison is retained even though both metrics fail',
   assert.ok(data.expansion.linear.rmse>data.expansion.baseline.rmse);
   assert.equal(data.milling.cases.reduce((n,c)=>n+c.valid,0),146);
 });
+test('centroidal section properties use mm^4, exclude a cut profile and reproduce nominal torsion',async()=>{
+  const {areaMoments}=await import('../dist/tech-section.js');
+  const {base,cylinder,gear}=await import('../dist/tech-geometry.js');
+  assert.equal(areaMoments(gear(2,20)),null);
+  assert.equal(areaMoments(base(28,24,12)).Iy,3456);
+  assert.ok(Math.abs(areaMoments(cylinder(20,30,10)).Jp-Math.PI*(1e4-625)/2)<1e-9);
+  const w=engineering(undefined,missionCommand);
+  run(w,4);
+  assert.ok(Math.abs(w.scene.missions[0].result.tau-16*210000/(Math.PI*42**3))<1e-10);
+  assert.throws(()=>run(w,3,false,{hot:2000}));
+});
+test('exercise cutoffs remain inclusive without accepting a measurable excess',()=>{
+  const w=engineering(undefined,missionCommand);
+  for(const [i,config,pass] of [[4,{fillet:1.26},true],[4,{fillet:1.2599},false],
+      [5,{porosity:.02},true],[5,{porosity:.020001},false]]){
+    run(w,i,false,config);
+    assert.equal(w.scene.missions.at(-1).result.pass,pass);
+  }
+  run(w,2,true,{clearance:.25});
+  assert.equal(w.scene.missions.at(-1).result.pass,true);
+});
+test('engineering claims have a unique scope and do not promote theoretical outputs',async()=>{
+  const {engineeringClaims}=await import('../dist/tech-confidence.js');
+  const {existsSync}=await import('node:fs');
+  assert.equal(new Set(engineeringClaims.map(c=>c.id)).size,engineeringClaims.length);
+  for(const c of engineeringClaims){
+    assert.ok(c.zh&&c.en&&c.formula&&[0,1,2].includes(c.level));
+    assert.ok(existsSync(new URL('../'+c.reference,import.meta.url)));
+  }
+});

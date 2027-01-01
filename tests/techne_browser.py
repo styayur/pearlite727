@@ -126,7 +126,19 @@ def exercise(b):
     area=q.locator('[data-reading=mask]')
     expect(area).to_contain_text('%')
     log('S16 segment synthetic micrograph',mask=area.inner_text())
-    # Send the labelled simulation before adding an external photo.
+    # Import a synthetic hardness series in the same specimen. This replaces
+    # the in-memory project in one transaction, preserving persistent IDs.
+    q.locator('#specimens').click()
+    q.locator('.specimen-sheet details summary').first.click()
+    q.locator('#batch-tables').set_input_files({'name':'synthetic-HV.csv','mimeType':'text/csv',
+        'buffer':b'i,Hardness (HV)\n1,195\n2,201\n3,204'})
+    q.get_by_role('button',name='Add to ',exact=False).last.click()
+    expect(q.locator('#active-experiment')).to_contain_text('synthetic-HV.csv')
+    q.locator('#labs a[href="#metal"]').click()
+    q.wait_for_selector(seek('remove')+':enabled')
+    q.locator(seek('tab-mask')).click()
+    expect(q.locator('[data-reading=mask]')).to_contain_text('%')
+    # Send both synthetic records before adding an external photo.
     q.locator('#engineering-record summary').click()
     q.locator('#study-note').fill('Teaching simulation, no specimen calibration.')
     q.locator('#study-raw').check()
@@ -159,7 +171,11 @@ def exercise(b):
     assert len(before['studies'])==1 and before['studies'][0]['archive']
     assert abs(before['parts'][-1]['material']['alpha']-11.4e-6)<1e-12
     assert before['parts'][-1]['parent']['id']==target and before['parts'][-2]['id']!=before['active']
-    assert before['studies'][0]['summary']['observations'][0]['values'][0]['source']=='synthetic'
+    observed={a['lab']:a for a in before['studies'][0]['summary']['observations']}
+    assert observed['metal']['values'][0]['source']=='synthetic'
+    assert observed['metal']['values'][0]['fraction']>0
+    assert observed['personal']['values']['stats']['mean']==200
+    log('S16 matched synthetic control and metal fields',origins=[a['source'] for a in observed.values()],meanHV=200)
     ctx.close()
     p=b.new_page(viewport={'width':390,'height':844},has_touch=True,accept_downloads=True)
     attach(p);p.goto(root+'techne.html?lang=en#store');ready('store')

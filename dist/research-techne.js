@@ -23,6 +23,7 @@ export async function receive(token,{t,owner,render,change,error}){
   p.title=('Technē · '+s.code).slice(0,90);
   p.notes=JSON.stringify({projectId,partId,revision,model:'techne-1',structure:sample.phase,source:'simulation',seed:piece.seed,x:sample.x,depth:sample.depth});
   change();
+  const specimenId=s.id,researchId=p.id;
   const deck=document.createElement('details');deck.id='engineering-record';
   document.getElementById('sample-bar').after(deck);
   add(deck,'summary',t('模拟工件','Simulated workpiece')+' · '+piece.name+' · r'+revision+' · '+t('附加研究结果','Return results'));
@@ -37,7 +38,10 @@ export async function receive(token,{t,owner,render,change,error}){
   const status=add(deck,'p');status.setAttribute('role','status');
   const send=button(deck,t('返回结果副本','Send results back'),async()=>{
     try{
-      if(owner()!==p||active(p)!==s)throw Error(t('请切回原试样','Return to the original specimen'));
+      // Atomic batch import replaces the in-memory project while preserving
+      // its persistent project/specimen identity. A different project is unsafe.
+      const p=owner(),s=active(p);
+      if(p.id!==researchId||s.id!==specimenId)throw Error(t('请切回原试样','Return to the original specimen'));
       if(!confirm(t('发送本试样分析摘要和已选择的附件？','Send this specimen summary and the selected attachments?')))return;
       const observations=s.experiments.filter(e=>e.record).map(e=>{
         const r=e.record;

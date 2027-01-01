@@ -1,5 +1,23 @@
 # 复现实验与安全分享
 
+## 复算制造工程
+
+在[工坊](TECHNE.md)的工件库导出工程。ZIP 中 `manifest.json` 记录软件、模型、工程 ID 和序号。`project.json` 包含图纸、草图、实物、材料、工况、种子、操作快照、测量、装配、任务和经允许附带的研究记录。`report.json` 提供易读摘录和单位。SHA256SUMS 可查传输损坏，不能证明发布者身份。检查来源和附件权限之后再共享，工程包保存完整工作状态。
+
+仅对自行生成或审阅过的副本，在独立目录展开后执行 `python reference.py` 或运行 `reference.ipynb`。两者用辛普森法重算简单回转截面质量，跳过超出该假设的特征并单独核对质量账。浏览器导入只读取数据。对不明来源工程首选仓库自带的验证程序。
+
+从新工程开始，按顺序对 M1 至 M6 各执行一次故障和默认重制，再导出 `complete.zip`。从源码根目录执行以下命令，输出写到自行指定的位置。
+
+    python -I scripts/tech_validation.py complete.zip checks.json
+    python -I scripts/tech_measure_validate.py metrology.json --project complete.zip
+    python scripts/tech_process_check.py
+    python scripts/tech_geometry_validation.py
+    python scripts/tech_external.py mill.zip external.json
+
+第一项用高斯积分和解析特例复算工程量，并以绝热边界余弦模态的单元积分检查扩散。Node 只输出被测差分场。外部证据需本机提供与脚本 SHA 匹配的原始数据及 SciPy。对任意工况可先检查附带的示例和计量复算，默认任务断言只适用于上述固定次序。Jupyter 在脚本所在目录执行 `scripts/*_reference.ipynb`，保留源码树和本地测试向量。
+
+工坊发出模拟截面、工艺与工件副本。回传默认含试样与实验标识、读数摘要、备注和来源。选择完整研究 ZIP 后也会包含原表、图片、元数据和标注。关闭链接前请保存两边的工程。用户照片仅标记用户导入，实测性质需自行核对。模拟截面有不可当作真实标尺的标记。
+
 ## 一份可以重算的项目
 
 在研究实验室中按 Ctrl / ⌘ + S 保存。在「项目」填写问题、假设、文献、许可和局限。点[试样](CONSOLIDATION.md)在一个项目中选择多个试样、实验记录与分析分支。每个试样的各类实验可独立切换。项目分支保留父项目 ID。复制得到独立副本。从工件进入时只传入工件副本。版本和现场隔离见[存档说明](SAVE-MIGRATION.md)。

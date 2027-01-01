@@ -1,5 +1,11 @@
 # 贡献与验证
 
+## 工坊改动的核查路径
+
+请同时检查目标几何、实际工件、显示网格、接触代理和测量截面。工序必须能从同一工程重放，标明新质量输入与切屑去向，旧读数失效时保留原始履历。改动轴向区间或插值时补测台阶两侧、空腔、贯穿切口和非流形情形。
+
+按 [Technē 复验](docs/VALIDATION.md)运行功能和浏览器检查。工程包格式变化时同时更新导入、容量限制、来源字段、版本元数据与独立复算。科研比对须先固定材料、分组、评价尺度和排除条件，再检查误差。外部样本不得混入浏览器测试附件或 Git 历史。
+
 分支从已核验的远端 main 创建。运行 `node --test tests/*.test.mjs` 和 `python scripts/build.py`。用本地静态服务打开 dist，并用装有 Playwright 的 Python 运行 `tests/languages.py URL artifacts/languages` 和 `tests/phase_browser.py URL`。触屏仿真与实体设备分别记录。保留失败日志。
 
 - 领域对象只存规范身份、数量、来源和历史。翻译仅在显示层进行。短语写入 dist/terms.js，手册以章节 ID 配对 dist/guide-en.js。相图使用显式双语参数。表单 value 和存档键独立于语言。

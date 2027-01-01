@@ -13,7 +13,7 @@ const labels={
   blades:['叶片数','Blades'],span:['叶展 mm','Span mm'],pitch:['安装角 °','Pitch °'],
   gap:['直径间隙 mm','Diametral gap mm'],outputRpm:['输出 r/min','Output rpm'],center:['中心距 mm','Centres mm'],
   pressure:['平均压强 MPa','Pressure MPa'],frictionW:['摩擦功率 W','Friction W'],hotBore:['热态孔径 mm','Hot bore mm'],
-  tau:['名义扭转应力 MPa','Nominal shear MPa'],pinForce:['曲柄切向力 N','Pin load N'],moment:['不平衡量 g·mm','Unbalance g·mm'],
+  Jp:['截面极惯性矩 mm⁴','Polar area moment mm⁴'],tau:['名义扭转应力 MPa','Nominal shear MPa'],pinForce:['曲柄切向力 N','Pin load N'],moment:['不平衡量 g·mm','Unbalance g·mm'],
   correction:['配重 g','Balance mass g'],force:['离心力 N','Centrifugal force N'],tipSpeed:['叶尖速度 m/s','Tip speed m/s'],
   stock:['取毛坯','Stock'],assemble:['试装','Assemble'],service:['工况分析','Service'],outer:['量外径','Check OD'],
   inner:['量内径','Check bore'],roughness:['测粗糙度','Roughness'],roundness:['测圆度','Roundness'],cylindricity:['测圆柱度','Cylindricity']
@@ -100,7 +100,7 @@ export function mountMissions(root,ctx){
   }
   btn(buttons,'start',t('领取毛坯','Take stock'),()=>start(false,false),!last);
   btn(buttons,'make',last&&!last.result?.pass?t('修正并重做','Correct and remake'):t('按图制造','Run route'),()=>start(false,true),!!last?.result&&!last.result.pass);
-  btn(buttons,'fault',t('复现故障','Run fault'),()=>start(true,true));
+  btn(buttons,'fault',i===2?t('轴温升至 300 °C','Test shaft at 300 °C'):t('复现故障','Run fault'),()=>start(true,true));
   if(last?.result){
     const r=last.result;
     const state=el(root,'p',r.pass?t('达到本次教学目标','Exercise target reached'):t(...causes[r.reason]),r.pass?'tech-progress':'tech-risk');

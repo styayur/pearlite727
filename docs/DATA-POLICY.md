@@ -1,5 +1,15 @@
 # 数据与模型规范
 
+## Technē · 切削数据与独立迁移检验
+
+[Goebel 与 Agogino，NASA Milling Wear](https://data.nasa.gov/dataset/milling-wear) 的 [mill.zip](https://data.nasa.gov/docs/legacy/mill.zip) 附有说明文件。按表 1、表 2 与图 6 复核，16 个工况覆盖铸铁和 J45 钢，切深 0.75 或 1.5 mm，进给 0.25 或 0.5 mm/rev。167 次记录中 146 次有 VB，21 次缺测。按工况计算有效数、均值、峰值和逆向变化次数，保留缺测，不对齐不同停止点。铣刀直径 70 mm、转速 826 r/min 对应 181.65 m/min，与文档所列 200 m/min 不一致。表中磨损信息不能用来拟合本工坊的刀具寿命。原始文件与联合研究的授权边界见[许可说明](../LICENSING.md)。
+
+在读取外部曲线前固定 Empiria 的训练组与基线。训练样本编号不大于 552，剔除 S484，温度用摄氏区间中点。对 [NIST 304 不锈钢低温参考曲线](https://trc.nist.gov/cryogenics/materials/304Stainless/304Stainless_rev.htm) 取 100 至 280 K 连续九段，每段 20 K。用相对 293 K 的长度变化差分估计区间平均膨胀，单位 µm/(m·K)。原直线 MAE 3.127、RMSE 3.353，训练均值基线分别为 1.439 和 1.980。两项都更差。温区、材料和参考长度受限，参考拟合没有独立试样观测，不能升级为 L4。
+
+另核查 [P92 数据记录](https://doi.org/10.5281/zenodo.7198219)。DataCite 元数据可读，原始文件访问受阻，未据此计算或填补缺失值。UHCS 真实金相仅在有权使用的本地副本上验证标尺和比较图例，不将其混入工程示例、仓库或应用包。
+
+技术选型参考 [MIT 2.007 齿轮与传动](https://ocw.mit.edu/courses/2-007-design-and-manufacturing-i-spring-2009/pages/lecture-notes/)、[MIT 2.75 精密机械设计](https://ocw.mit.edu/courses/2-75-precision-machine-design-fall-2001/)、[DoITPoMS 合金凝固](https://www.doitpoms.ac.uk/tlplib/solidification_alloys/index.php)与[剑桥相变资料](https://www.phase-trans.msm.cam.ac.uk/)。[pycalphad](https://pycalphad.org/docs/latest/) 和 [OpenCalphad](https://www.opencalphad.com/) 说明多元热力学的数据库与模型依赖，本版保留明确标注的教学体系。显微读数参考 [ImageJ 分析菜单](https://imagej.net/ij/docs/guide/146-30.html)与 [scikit-image 测量](https://scikit-image.org/docs/stable/api/skimage.measure.html)，标尺与分割标签分开保存。
+
 ## 多试样数据
 
 [同一项目](CONSOLIDATION.md)的复制、分支及不同处理流程不构成独立试样。原表、用户输入的来源声明和统计读数分别核对。试样编号、处理条件、标签、图像、表头和工件来源都可能泄露身份。项目包默认省略原表、原图、标注与自由文本，数值摘要、模型输入和稳定 ID 仍可能识别来源。导出前按[分享范围](REPRODUCIBILITY.md)检查。

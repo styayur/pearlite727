@@ -1,3 +1,4 @@
+import {areaMoments} from './tech-section.js';
 import {el,row,grid,fold,fmt,note,table} from './tech-ui.js';
 import {base,cylinder,properties,sectionArea} from './tech-geometry.js';
 import {templates,operations,recipe,rebuild} from './tech-geometry-features.js';
@@ -149,6 +150,8 @@ export function mountDesign(root,ctx){
     details.replaceChildren();
     const put=table(details,[t('设计量','Design'),t('值','Value')]);
     put('S',fmt(p.area)+' mm²');put('A (x = L/2)',fmt(sectionArea(g,g.length/2))+' mm²');
+    const section=areaMoments(g);
+    if(section)for(const key of ['Iy','Iz','Jp'])put(key+' (x = L/2)',fmt(section[key])+' mm⁴');
     put('C (x, y, z)',[p.cx,p.cy,p.cz].map(v=>fmt(v)).join(', ')+' mm');
     for(const key of ['Ix','Iy','Iz'])put(key,p[key].toExponential(5)+' kg·m²');
     const proxy=collisionProxy(g);

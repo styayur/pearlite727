@@ -1,3 +1,4 @@
+import {engineeringClaims} from './tech-confidence.js';
 import observations from './tech-evidence.json' with {type:'json'};
 import {el,row,note,table,fmt,fold,link,choose,svg,btn} from './tech-ui.js';
 import {experiments} from './evidence.js';
@@ -11,6 +12,11 @@ export function externalTransfer(){
 }
 export function mountEvidence(root,{t,download}){
   const {milling:m,expansion:e}=observations;
+  const rating=fold(root,t('工坊模型的适用范围','Workshop model evidence'));
+  note(rating,t('L0 示意，L1 趋势，L2 有条件的理论计算。变量或系数可能来自用户输入。','L0 illustration, L1 trend, L2 conditional theory. Parameters may be user inputs.'));
+  const add=table(rating,[t('读数','Output'),t('级别','Level'),t('依据','Basis')]);
+  for(const c of engineeringClaims)add(t(c.zh,c.en),'L'+c.level,c.formula);
+  btn(row(rating),'confidence',t('导出评级和文档出处','Export ratings and references'),()=>download('techne-models.json',JSON.stringify(engineeringClaims,null,2),'application/json'));
   const host=fold(root,t('NASA 铣削磨损 · 16 组','NASA milling wear · 16 cases'));
   link(host,'Goebel & Agogino · NASA Ames / UC Berkeley',m.source);
   note(host,t('实测汇总。167 次试验中记录了 146 次 VB。各组停止条件与观测频率不同。','Observed flank wear on 146 of 167 runs. Stopping times and measurement schedules differ.'));

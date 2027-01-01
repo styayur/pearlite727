@@ -55,11 +55,14 @@ jobs:
           url=http://127.0.0.1:8727
           curl --retry 5 --retry-connrefused -fsS "$url/version.json"
           python tests/techne_browser.py "$url" artifacts/engineering "$ENGINE" "$GITHUB_SHA"
+          python -I scripts/tech_validation.py artifacts/engineering/complete.zip artifacts/engineering/analytical.json
+          python -I scripts/tech_measure_validate.py artifacts/engineering/metrology.json --project artifacts/engineering/complete.zip
           python tests/empiria_browser.py "$url" artifacts/integration "$ENGINE" "$GITHUB_SHA"
           python tests/empiria_upgrade.py "$url" artifacts/upgrade "$ENGINE"
           python tests/consolidation_browser.py "$url" artifacts/specimens "$ENGINE"
           python tests/empiria_visual.py "$url" artifacts/layout "$RUNNER_TEMP/axe/node_modules/axe-core/axe.min.js" "$ENGINE"
           if [ "$ENGINE" = chrome ]; then
+            python tests/techne_visual.py "$url" artifacts/workshop-visual "$RUNNER_TEMP/axe/node_modules/axe-core/axe.min.js"
             for lab in personal metal fields reliability; do
               python "tests/${lab}_browser.py" "$url" "artifacts/$lab" chromium
             done

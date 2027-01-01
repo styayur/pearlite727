@@ -35,7 +35,6 @@ export function mountViewport(root,ctx){
   const changeZoom=k=>{state.zoom=Math.min(7,Math.max(.4,state.zoom*k));schedule()};
   button(zooms,'minus','−',()=>changeZoom(.8)).setAttribute('aria-label',t('缩小','Zoom out'));
   const reset=button(zooms,'reset','1∶1',home);
-  reset.setAttribute('aria-label',t('视角复位','Reset camera'));
   button(zooms,'plus','+',()=>changeZoom(1.25)).setAttribute('aria-label',t('放大','Zoom in'));
   const wait=el(wrap,'div',null,'geo-busy');
   const task=el(wait,'span');
@@ -92,6 +91,7 @@ export function mountViewport(root,ctx){
       (source.value==='preview'?t('拟','Draft'):t('图','Plan'))+' '+stationShape(target,x)+' mm';
     slider.setAttribute('aria-valuetext',caption.textContent);
     reset.textContent=fmt(state.zoom*100,0)+'%';
+    reset.setAttribute('aria-label',reset.textContent+' · '+t('视角复位','Reset camera'));
     try{
       if(state.view==='section')stop();
       else if(!mesh){

@@ -1,3 +1,4 @@
+import {areaMoments} from './tech-section.js';
 // The route planner only emits ordinary workshop commands. Each run gets its
 // own identities. A failed inspection is retained, never silently corrected.
 import {apply,material,stepped,summary} from './tech-project.js';
@@ -47,6 +48,7 @@ export function plan(index,config={},fault=false){
     gauge('inner',d+.032);which=0;fit('shaft',{rpm:600,temperature:20,mateTemperature:20});
   }
   if(index===1){
+    limit(c.rpm,1,10000);
     const m=limit(c.module,1,4),z=limit(c.z,14,50),factor=limit(c.ratio,1,3),angle=limit(c.angle,16,25);
     if(!Number.isInteger(z*factor)||!Number.isInteger(z))throw RangeError(['齿数必须为整数','Use whole teeth'].join(' · '));
     for(const count of [z,z*factor]){
@@ -60,6 +62,7 @@ export function plan(index,config={},fault=false){
     fit('gear',{rpm:c.rpm,center:m*z*(1+factor)/2-(fault?m:0)});
   }
   if(index===2){
+    limit(c.hot,-80,450);limit(c.mu,0,2);limit(c.load,0,1e7);
     const bore=d+limit(c.clearance,.005,.25);
     blank('B',cylinder(d+12,24,bore),cylinder(d+12,24));
     step('drill',{diameter:d-1});step('bore',{diameter:bore-.05,feed:c.feed});
@@ -69,6 +72,7 @@ export function plan(index,config={},fault=false){
     fit('bearing',{temperature:fault?300:c.hot,mateTemperature:20,rpm:750,mu:c.mu,load:c.load});
   }
   if(index===3){
+    limit(c.hot,20,450);
     blank('L',cylinder(d+14,122,d),cylinder(d+18,122,d-5));
     step('cast',{allowance:1.5,porosity:fault?.05:c.porosity,riser:!fault});
     cut(d+14,122);step('bore',{diameter:d-.12,feed:c.feed});step('hone',{diameter:d,feed:.06});
@@ -126,13 +130,15 @@ function service(p,run){
       wearRisk:porosity>.02?'high':'inspect',pass:porosity<=.02,reason:'pores'};
   }
   if(index===4){
-    const D=diameter(a.actual,10),tau=16*c.torque*1000/(Math.PI*D**3);
+    const D=diameter(a.actual,10),Jp=areaMoments(a.actual,10)?.Jp;
+    if(!Jp)throw RangeError(['请使用圆轴轴颈','Circular journal required'].join(' · '));
+    const tau=c.torque*1000*D/(2*Jp);
     const blend=a.design.sections[1],r=36-blend.x0;
     const pinForce=c.torque*1000/c.offset;
-    return {...common,fillet:r,tau,pinForce,ratio:r/D,pass:r/D>=.03,reason:'notch'};
+    return {...common,fillet:r,tau,Jp,pinForce,ratio:r/D,pass:r/D>=.03-1e-12,reason:'notch'};
   }
   const balance=bladeBalance(c,porosity,a.material.density);
-  return {...common,...balance,porosity,pass:balance.correction/balance.bladeMass<=.02,reason:'balance'};
+  return {...common,...balance,porosity,pass:balance.correction/balance.bladeMass<=.02+1e-12,reason:'balance'};
 }
 export function missionCommand(p,op){
   let m=p.missions.at(-1);

@@ -6,7 +6,8 @@
     "dist/*.css",
     "dist/index.html",
     "dist/dossier-text.json",
-    "dist/research.html"
+    "dist/research.html",
+    "dist/techne.html"
   ],
   "retainedMIT": [
     "dist/guide*",
@@ -28,7 +29,8 @@
     "dist/vendor/**",
     "dist/evidence-data.json",
     "dist/charpy-data.json",
-    "dist/nist-tension.json"
+    "dist/nist-tension.json",
+    "dist/tech-evidence.json"
   ],
   "precedence": [
     "third-party and explicit grants",
@@ -150,6 +152,27 @@
       "modifications": "2026-12-30 · selected 0-X.01-1, machine columns reordered, headers normalized",
       "terms": "https://www.nist.gov/open/license#data",
       "license": "NIST non-SRD · https://www.nist.gov/open/license#data"
+    },
+    "dist/tech-evidence.json": {
+      "license": "Project calculations only. Upstream materials retain source-specific terms. No raw data, images or manuals included.",
+      "modifications": "scripts/tech_external.py calculates aggregated VB counts, means and maxima and 20 K expansion intervals. See docs/DATA-POLICY.md.",
+      "sources": [
+        {
+          "title": "Milling Wear",
+          "authors": [
+            "Kai Goebel",
+            "Alice Agogino"
+          ],
+          "url": "https://data.nasa.gov/dataset/milling-wear",
+          "terms": "NASA catalogue refers to government works. UC Berkeley collaboration. No blanket permission inferred."
+        },
+        {
+          "title": "Cryogenic Material Properties, 304 Stainless",
+          "publisher": "NIST",
+          "url": "https://trc.nist.gov/cryogenics/materials/304Stainless/304Stainless_rev.htm",
+          "terms": "https://www.nist.gov/open/license#data"
+        }
+      ]
     }
   },
   "projectArchives": {
@@ -157,7 +180,9 @@
       "pearlite-project/1",
       "pearlite-project/2",
       "empiria-zip/1",
-      "empiria-zip/2"
+      "empiria-zip/2",
+      "techne-project/1",
+      "techne-zip/1"
     ],
     "terms": "Local user content retains its own rights. Catalogue records retain their listed attribution and conditions."
   }

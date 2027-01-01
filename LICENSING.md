@@ -1,5 +1,11 @@
 # Application licensing · 应用授权
 
+## Technē · 制造与数据摘要
+
+工坊界面、数值模型及其打包代码采用 AGPL-3.0-only。文档、脚本和测试沿用 MIT。工程内的用户输入、照片、试样与可选研究包按原权属处理。没有增加生产运行时库。SciPy、Playwright、Jupyter 和 axe-core 用于开发核查，未打包。
+
+[来源与处理](docs/DATA-POLICY.md)列出 K. Goebel 和 A. Agogino 的 [NASA Milling Wear](https://data.nasa.gov/dataset/milling-wear) 及 [NIST 304 不锈钢资料](https://trc.nist.gov/cryogenics/materials/304Stainless/304Stainless_rev.htm)。dist/tech-evidence.json 保存自行计算的分组统计、比较结果与出处。原始信号、文档、曲线图片及第三方显微照片未随应用分发。NASA 记录含高校合作，不能将政府作品条款直接推定为全部原始材料的授权。使用 NIST 数据请核对[数据许可说明](https://www.nist.gov/open/license#data)。
+
 The simulation and editor form the application. Keep authored teaching text and scientific inputs separate. See docs/DATA-POLICY.md. Preserve Rapier 0.19.3 (Apache-2.0) and the historical Three.js MIT notice under dist/vendor.
 
 材料沙盒采用 AGPL-3.0-only。原创教材与测试程序沿用 MIT。外部实验输入、文献、插图和数据按各自来源核验。

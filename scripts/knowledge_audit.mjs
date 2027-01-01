@@ -1,4 +1,5 @@
 // Build an offline audit from the same public graph opened by the reader.
+import {engineeringClaims} from '../dist/tech-confidence.js';
 import {graph} from '../dist/knowledge-map.js';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -34,6 +35,7 @@ const info={version,counts:index,nodes:nodes.length,edges:nodes.reduce((n,r)=>n+
   distinctDOIs:new Set(sources.map(r=>r.doi?.toLowerCase()).filter(Boolean)).size,
   outputs:models.length,byLevel:levels};
 save('academic-sources',{version,sources});
-save('model-confidence',{...info,scope:'Named model outputs and atlas equations. Level is independent of reading depth.',models});
+const workshop={outputs:engineeringClaims.length,byLevel:[0,1,2,3,4].map(level=>engineeringClaims.filter(c=>c.level===level).length),models:engineeringClaims};
+save('model-confidence',{...info,workshop,scope:'Named model outputs and atlas equations. Level is independent of reading depth.',models});
 save('knowledge-summary',info);
 console.log(info);
