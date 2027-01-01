@@ -37,7 +37,7 @@ export function checkbox(p,key,title,checked,change){
 }
 export function input(p,key,title,value,min,max,change,step='any',range=false){
   const l=el(p,'label',title),f=tag(el(l,'input'),key);
-  f.type=range?'range':'number';Object.assign(f,{min,max,step,value});
+  f.type=range?'range':'number';f.required=!range;Object.assign(f,{min,max,step,value});
   f.addEventListener('input',()=>{
     if(!Number.isFinite(f.valueAsNumber)||!f.validity.valid){
       f.setAttribute('aria-invalid','true');return;

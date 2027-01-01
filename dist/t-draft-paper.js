@@ -1,6 +1,6 @@
 // Orthographic model coordinates use x along the shaft, y into the front
 // view and z up. Paper coordinates are millimetres, y positive downwards.
-import {cylinder,segment,diameter,sectionArea,properties} from './tech-geometry.js';
+import {segment,diameter,sectionArea,properties} from './tech-geometry.js';
 import {check,number,rotational,seq} from './t-draft-engine.js';
 export const fmt=(x,n=3)=>Number.isFinite(x)?String(+x.toFixed(n)):'—';
 export const signed=(x,n=3)=>Number.isFinite(x)?(x>=0?'+':'')+fmt(x,n):'—';
@@ -106,7 +106,7 @@ export function sheet(g,options={}){
   const {format='A4',angle=1,scale=0,x=g.length/2,show=layers,labels={},repair=null,
     heading='A01',tolerance='',frameText=''}=options;
   const box=layout(g,format,scale,angle);
-  const {W,H,frame,F,front,plan,left,section,scale:k,d,D,l}=box;
+  const {W,H,frame,front,plan,left,section,scale:k,d,D,l}=box;
   const cut=sectionAt(g,x),items=[];
   let view='border';
   const append=(kind,layer,options)=>{
@@ -257,9 +257,11 @@ export function dxf(scene){
   const put=(...kv)=>{for(const v of kv)code.push(typeof v==='number'?fmt(v,9):v)};
   const dash={CONTINUOUS:[],HIDDEN:[3,-1.6],CENTER:[9,-1.4,1.2,-1.4]};
   put(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1015',9,'$INSUNITS',70,4,0,'ENDSEC');
-  put(0,'SECTION',2,'TABLES',0,'TABLE',2,'LTYPE',70,3);
+  put(0,'SECTION',2,'TABLES',0,'TABLE',2,'LTYPE',5,'20',330,'0',100,'AcDbSymbolTable',70,3);
+  let handle=0x21;
+  const next=()=>(handle++).toString(16).toUpperCase();
   for(const [name,lines] of Object.entries(dash)){
-    put(0,'LTYPE',100,'AcDbSymbolTableRecord',100,'AcDbLinetypeTableRecord',2,name,70,0,3,name,
+    put(0,'LTYPE',5,next(),330,'20',100,'AcDbSymbolTableRecord',100,'AcDbLinetypeTableRecord',2,name,70,0,3,name,
       72,65,73,lines.length,40,lines.reduce((n,x)=>n+Math.abs(x),0));
     for(const len of lines)put(49,len,74,0);
   }
@@ -267,7 +269,7 @@ export function dxf(scene){
   for(const {kind,a,b,r,layer,hatch} of scene.items){
     if(kind==='text'||layer==='border')continue;
     const typ=layer==='hidden'?'HIDDEN':layer==='center'?'CENTER':'CONTINUOUS';
-    put(0,kind.toUpperCase(),100,'AcDbEntity',8,hatch?'HATCH':layer.toUpperCase(),6,typ,
+    put(0,kind.toUpperCase(),5,next(),100,'AcDbEntity',8,hatch?'HATCH':layer.toUpperCase(),6,typ,
       100,kind==='line'?'AcDbLine':'AcDbCircle',10,a[0],20,scene.box.H-a[1],30,0);
     if(kind==='line')put(11,b[0],21,scene.box.H-b[1],31,0);
     else put(40,r);

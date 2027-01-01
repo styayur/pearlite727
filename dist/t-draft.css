@@ -123,3 +123,5 @@
 .dr-figure output{display:block;overflow-wrap:anywhere;color:var(--accent);font-variant-numeric:tabular-nums}
 .dr-figure .dr-note{margin:.3rem 0}
 .dr-figure input[type=range]{min-width:8rem;max-width:100%}
+.dr-figure .dr-slide{flex:1;min-width:0;max-width:100%}
+.dr-figure .dr-slide input[type=range]{flex:1 1 12rem;min-width:0;max-width:100%}
