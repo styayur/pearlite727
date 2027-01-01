@@ -1,0 +1,46 @@
+name: Stage verified draft assets
+run-name: Stage draft ${{ inputs.release_id }} at ${{ inputs.expected_sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Full main and tag commit
+        required: true
+        type: string
+      release_id:
+        description: Numeric ID of an existing draft
+        required: true
+        type: string
+      manifest_sha256:
+        description: Locally verified SHA-256 of SHA256SUMS
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: stage-draft-assets
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main' && github.sha == inputs.expected_sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python scripts/package_release.py
+      - name: Compare all local digests and only add missing draft files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT_ID: ${{ inputs.release_id }}
+          EXPECTED_SUM: ${{ inputs.manifest_sha256 }}
+        run: python scripts/stage_release.py
