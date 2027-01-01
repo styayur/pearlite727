@@ -1,20 +1,17 @@
 import {entryURL,watchVersion} from './revision.js';
 import {engineering,activePart,apply,fromBench,fork,freshProject,validateProject,materials,summary} from './tech-project.js';
 import {missionCommand} from './tech-missions.js';
-import {saveProject} from './tech-archive.js';
-import {mountLibrary,mountRoute,mountRecord} from './tech-library.js';
 import {el,note,btn,fmt,link,download} from './tech-ui.js';
-import {mountViewport,mountDesign} from './tech-geometry-view.js';
-import {takeCopy} from './workpiece-copy.js';
 
 const $=id=>document.getElementById(id);
 const params=new URL(location.href);
 const tabs={design:['设计','Design'],process:['加工','Cut'],structure:['组织','Grains'],measure:['计量','Gauge'],
   assembly:['装配','Fit'],missions:['任务','Tasks'],store:['工件库','Library'],record:['履历','History'],research:['研究','Research']};
-const stations={design:async()=>mountDesign,process:async()=>(await import('./tech-process-view.js')).mountProcess,
+const library=()=>import('./tech-library.js');
+const stations={design:async()=>(await import('./tech-geometry-design.js')).mountDesign,process:async()=>(await import('./tech-process-view.js')).mountProcess,
   structure:async()=>(await import('./tech-structure-view.js')).mountStructure,measure:async()=>(await import('./tech-measure-view.js')).mountMeasure,
   assembly:async()=>(await import('./tech-assembly-view.js')).mountAssembly,missions:async()=>(await import('./tech-mission-view.js')).mountMissions,
-  store:async()=>mountLibrary,record:async()=>mountRecord,research:async()=>(await import('./tech-exchange.js')).mountResearch};
+  store:async()=>(await library()).mountLibrary,record:async()=>(await library()).mountRecord,research:async()=>(await import('./tech-exchange.js')).mountResearch};
 const names={low:['低碳钢','Mild steel'],medium:['中碳钢','Medium carbon steel'],high:['高碳钢','High carbon steel'],
   aluminium:['铝','Aluminium'],copper:['铜','Copper'],iron:['纯铁','Iron'],bronze:['锡青铜','Tin bronze'],brass:['黄铜','Brass'],castIron:['铸铁','Cast iron']};
 let lang=params.searchParams.get('lang');
@@ -68,6 +65,7 @@ async function save(){
   writing=true;state();
   const project=workshop.scene;
   try{
+    const {saveProject}=await import('./tech-archive.js');
     const next=await saveProject(project,hash);
     if(project.id===workshop.scene.id){
       hash=next;dirty=workshop.scene!==project;
@@ -189,22 +187,25 @@ async function draw(){
     preview:g=>viewport?.preview?.(g)};
   state();
   try{
+    // A station can change while its module graph is in flight. Never mount
+    // the obsolete canvas, listeners or geometry worker into the new station.
+    const [mount,viewApi,routes]=await Promise.all([stations[key](),
+      wide?null:import('./tech-geometry-view.js'),key==='process'?library():null]);
+    if(generation!==token)return;
     if(!wide){
-      viewport=mountViewport($('viewport'),ctx);
+      viewport=viewApi.mountViewport($('viewport'),ctx);
       const s=summary(part);
       for(const [z,n,v] of [['长度','Length',fmt(part.actual.length)+' mm'],[...(part.actual.block?['厚度','Height']:['首段外径','First OD']),fmt(s.diameter)+' mm'],
         ['实际质量','Mass',fmt(s.mass)+' g'],['去除量','Removed',fmt(s.chips)+' g']]){
         const r=el($('readings'),'div');el(r,'small',t(z,n));el(r,'strong',v);
       }
     }
-    const mount=await stations[key]();
-    if(generation!==token)return;
     clean=mount(host,ctx);
-    if(key==='process')mountRoute(adjacent,ctx);
+    if(key==='process')routes.mountRoute(adjacent,ctx);
     if(focus)document.querySelector('[data-action="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
     if(same)scrollTo(0,scroll);else scrollTo(0,0);
     document.body.dataset.ready=key;
-  }catch(e){error(e);console.error(e)}
+  }catch(e){if(generation===token){error(e);console.error(e)}}
 }
 window.addEventListener('hashchange',draw);
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}});
@@ -221,6 +222,7 @@ if(params.searchParams.has('copy')){
   const token=params.searchParams.get('copy');
   params.searchParams.delete('copy');history.replaceState(null,'',params);
   attempt(async()=>{
+    const {takeCopy}=await import('./workpiece-copy.js');
     const {workpiece}=await takeCopy(token);
     const spec=fromBench(workpiece);
     const scope=spec.source.method==='equal-volume billet'?t('等体积圆棒','Equal-volume billet'):t('回转母线','Turned section');

@@ -3,7 +3,6 @@ import {diameter,heights} from './tech-geometry.js';
 import {geometryMesh} from './tech-geometry-mesh.js';
 import {renderSolid} from './tech-geometry-render.js';
 import {button,mark,menu,reason} from './tech-geometry-ui.js';
-export {mountDesign} from './tech-geometry-design.js';
 
 const camera={view:'iso',angle:.49,elevation:.36,zoom:1,panX:0,panY:0,station:.5};
 const last=new WeakMap();
