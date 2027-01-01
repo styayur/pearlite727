@@ -182,6 +182,8 @@ def actions(page):
             first=page.locator('#menu .choices button').first
             expect(first).to_be_focused()
             expect(first).to_contain_text('保存到浏览器')
+            imports=page.locator('#menu .choices button').nth(1)
+            assert imports.inner_text().splitlines()==['导入工件 JSON','Import workpiece JSON']
             page.screenshot(path=out/'bench-storage.png')
             page.keyboard.press('Enter')
             expect(page.locator('#notice')).to_contain_text('现场已保存并验证')

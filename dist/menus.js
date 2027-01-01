@@ -281,7 +281,7 @@ export function createMenus(ctx) {
       ],'plasticity',assembly)]);
     }
     if(p.transfer){
-      rows.unshift([pair('工件预览与加工','Inspect and process'),'dossier',guarded(async()=>{
+      rows.unshift(['工件预览与加工','dossier',guarded(async()=>{
         const {manageTransfer}=await import('./transfer-view.js');
         if(ensure(context))manageTransfer(ctx,id,pair,languageMode);
       })]);
@@ -374,7 +374,7 @@ export function createMenus(ctx) {
         if(pop.layer===layer)close();
         note('现场已保存并验证');
       })],
-      [pair('导入工件 JSON','Import workpiece JSON'),'save',guarded(()=>{
+      ['导入工件 JSON','save',guarded(()=>{
         const file=el('input','',{type:'file',accept:'.json'});
         file.onchange=guarded(async()=>{
           const blob=file.files[0];if(!blob)return;
