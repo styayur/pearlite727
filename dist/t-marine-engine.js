@@ -97,11 +97,11 @@ function enginePlate(root,ctx,p,field,move){
   const data=[
     key('曲柄','Crank','拖动金色曲柄销。曲柄绕固定主轴颈转动。','Drag the gold crankpin. The crank turns about the fixed main journal.',[crank]),
     key('连杆','Rod','两销间距保持为 l。紫色虚线为选定材料点轨迹。','Pin spacing stays at l. The purple trail follows the selected material point.',[rod,trail]),
-    key('活塞','Piston',cross?'活塞通过活塞杆向十字头传力。':'活塞销直连连杆。裙部向缸套传递侧向力。',cross?'A piston rod transfers force to the crosshead.':'The wrist pin connects directly to the rod. The skirt carries side thrust to the liner.',[piston]),
+    cross?key('活塞','Piston','活塞通过活塞杆向十字头传力。','A piston rod transfers force to the crosshead.',[piston]):key('活塞','Piston','活塞销直连连杆。裙部向缸套传递侧向力。','The wrist pin connects directly to the rod. The skirt carries side thrust to the liner.',[piston]),
     key('环','Rings','活塞环密封燃气并传热，环隙和磨损影响窜气。','Rings seal gas and conduct heat. End gaps and wear affect blow-by.',[rings]),
     key('缸套','Liner','内壁约束运动并维持润滑表面。','The bore guides motion and provides a lubricated running surface.',[liner]),
     key('缸盖','Head','缸盖封闭气缸并容纳喷油器和气阀。','The head closes the cylinder and holds the injector and valves.',[head]),
-    key('换气','Gas exchange',cross?'下部扫气口与缸盖排气阀形成直流扫气。':'缸盖进、排气阀各在两个曲轴转数中开启一次。',cross?'Lower scavenge ports and a head exhaust valve form a uniflow path.':'Each head valve opens once over two crankshaft revolutions.',[ports]),
+    cross?key('换气','Gas exchange','下部扫气口与缸盖排气阀形成直流扫气。','Lower scavenge ports and a head exhaust valve form a uniflow path.',[ports]):key('换气','Gas exchange','缸盖进、排气阀各在两个曲轴转数中开启一次。','Each head valve opens once over two crankshaft revolutions.',[ports]),
     key('轴瓦','Shell','主轴瓦把旋转轴颈的载荷传给机座。','The main bearing shell transmits journal load to the bedplate.',[bearings]),
     key('冷却','Cooling','蓝色夹套带走缸套热量。箭头只示意路径。','Blue jackets remove liner heat. Arrows indicate a path only.',[jacket]),
     key('润滑','Oil','油泵向主轴承输送压力油，供油和油楔共同维持润滑。','The oil pump feeds the main bearings. Supply and the hydrodynamic wedge sustain lubrication.',[oil])
