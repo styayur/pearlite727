@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import platform
+import struct
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urlsplit
@@ -265,7 +266,17 @@ def extra(browser):
     page.goto(sheet.resolve().as_uri())
     page.wait_for_selector('svg')
     data['drawing']['viewBox']=page.locator('svg').get_attribute('viewBox')
-    page.screenshot(path=out/'gear-drawing.png',full_page=True)
+    # This XML document has no HTML body. Fit the viewport to its SVG root
+    # and inspect the PNG dimensions directly, without full-page scrolling.
+    size=page.locator('svg').evaluate('''s=>{
+      const r=s.getBoundingClientRect();
+      return {width:Math.ceil(r.width),height:Math.ceil(r.height)};
+    }''')
+    page.set_viewport_size(size)
+    png=page.screenshot(path=out/'gear-drawing.png')
+    actual=struct.unpack_from('>II',png,16)
+    data['drawing'].update(viewport=size,png=actual)
+    assert actual==(size['width'],size['height']) and min(actual)>1000
     page.close()
     save()
 

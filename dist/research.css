@@ -115,6 +115,7 @@ a {color:var(--accent);text-underline-offset:.2em}
   #work .rp-box button {min-width:40px}
 }
 @media print {
+  .db input[type=search]:placeholder-shown {display:none}
   .rp-box,#work .rp-box {overflow:visible;max-height:none}
   #work .rp-box table {white-space:normal;overflow-wrap:anywhere;font-size:10pt}
   #work .rp-box th {position:static}
