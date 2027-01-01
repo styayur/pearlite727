@@ -1,4 +1,5 @@
 import {entryURL} from './revision.js';
+import {workspaces} from './workspaces.js';
 import {loadStudy} from './lab-directory.js';
 import {catalog,knowledge} from './phase-knowledge.js';
 import {experiments} from './guide-experiments.js';
@@ -139,7 +140,9 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
   }
   const previousFocus = doc.activeElement;
   const root = node(doc, 'section', '', 'pg-guide');
+  let refreshSpaces;
   const updateLang=()=>{
+    refreshSpaces?.(mode);
     root.lang=mode==='en'?'en':'zh-CN';
     const lab=root.querySelector('[data-research]');
     if(lab){
@@ -151,15 +154,17 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
   updateLang();
   doc.addEventListener('pearlite-language',updateLang);
   root.setAttribute('aria-label', '材料手册');
-  root.innerHTML = `<div class="pg-shell"><header class="pg-head"><button type="button" data-contents>目录与搜索</button><button type="button" data-back hidden title="回到上一处">返回</button>
-    <span>珠熹 727 · 材料手册</span><button type="button" data-close>返回现场</button></header>
+  root.innerHTML = `<div class="pg-shell"><header class="pg-head"><button type="button" data-contents aria-label="目录与搜索" title="目录与搜索">目录与搜索</button><button type="button" data-back hidden title="回到上一处">返回</button>
+    <span>材料手册</span><button type="button" class="pg-info" aria-label="使用说明与版本" title="使用说明与版本">i</button><button type="button" data-close aria-label="返回现场" title="返回现场">返回现场</button></header>
     <div class="pg-body"><nav aria-label="手册目录" class="pg-nav"><label>搜索手册<input type="search" placeholder="术语或章节名"></label>
     <div class="pg-list"></div>
     <div class="pg-meta"><button type="button" class="pg-about">使用说明与版本</button><a class="pg-source" href="https://github.com/styayur/pearlite727/tree/main" target="_blank" rel="noopener noreferrer">AGPL-3.0-only · <span>源码</span></a></div></nav><article class="pg-article"></article></div></div>`;
   root.querySelector('[data-close]').before(languageControl());
   host.replaceChildren(root);
   const article = root.querySelector('article');
-  const nav = root.querySelector('nav');
+  const nav = root.querySelector('.pg-nav');
+  refreshSpaces=workspaces(root.querySelector('.pg-head'),'book');
+  refreshSpaces(mode);
   const search = nav.querySelector('input');
   const list = nav.querySelector('.pg-list');
   const resize=new ResizeObserver(reveal);
@@ -178,7 +183,7 @@ export function openGuide(host, { anchor, item = null, scene, world, onCommit, s
     const previous=trail.pop();
     if(previous)go(previous.id,true,previous);
   };
-  root.querySelector('.pg-about').onclick=()=>go('boundaries');
+  root.querySelector('.pg-info').onclick=root.querySelector('.pg-about').onclick=()=>go('boundaries');
   let releaseFigure;
   let disposed = false;
   const collapsed=new Set();

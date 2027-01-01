@@ -3,8 +3,11 @@ import {add,button,download,link} from './research-ui.js';
 import {setLanguage} from './i18n.js';
 import {active,limit,serialize} from './specimens.js';
 import {entryURL,watchVersion} from './revision.js';
+import {workspaces,helpShortcut,explainHere} from './workspaces.js';
 
 const $=s=>document.getElementById(s);
+const refreshSpaces=workspaces($('lab-head'),'research');
+helpShortcut($('info'));
 const titles={datasets:['实验数据','Data'],personal:['实验台','Laboratory'],metal:['数字金相','Metallography'],
   calibration:['模型标定','Calibration'],fields:['数值实验','Simulation'],reliability:['轮机研究','Marine']};
 const recovered=new Set();
@@ -70,9 +73,9 @@ function navigation(){
   setLanguage(lang==='both'?'bi':lang);
   document.documentElement.dataset.lang=lang;
   $('locale').value=lang;
-  $('home').title=t('打开材料台面','Open bench');
-  $('home').href=entryURL('./',lang);
-  $('home').setAttribute('aria-label','727 · '+$('home').title);
+  refreshSpaces(lang);
+  $('info').title=t('说明与快捷键','Help and shortcuts')+' (I)';
+  $('labs').setAttribute('aria-label',t('选择实验','Experiment'));
   $('info').setAttribute('aria-label',t('说明与快捷键','Help and shortcuts'));
   $('dismiss').setAttribute('aria-label',t('关闭','Close'));
   const nav=$('labs'),menu=$('small-labs');
@@ -173,6 +176,7 @@ $('info').onpointerdown=()=>{
 $('info').onpointercancel=()=>{pointerFocus=null};
 $('info').onclick=()=>{
   drawer(t('研究实验室','Research lab'));
+  explainHere(content,current,$('specimens').textContent+' · '+t(...titles[current]),lang);
   add(content,'strong','Pearlite727 · '+document.querySelector('[name=application-version]').content);
   add(content,'p',t('选择数据，核对单位，再打开实验。保留原始值，记录假设、排除原因和处理过程。数值与图像留在浏览器，项目可导出到本机。','Choose data, check units and open a lab. Preserve observations and document exclusions and assumptions. Files stay in this browser. Export a local backup from Project.'));
   add(content,'p',t('Ctrl / ⌘ + S 保存，Esc 关闭。切换实验保留当前项目。新窗口从空项目开始，打开项目可恢复本地记录。','Ctrl / ⌘ + S saves. Esc closes this panel. Labs share a project. New windows start blank. Open a local project to resume.'));

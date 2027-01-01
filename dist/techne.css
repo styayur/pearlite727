@@ -1,7 +1,7 @@
 :root{
-  --paper:#faf9f3;--ink:#19332d;--green:#205d49;--line:#c9d2c7;--muted:#50645b;--rust:#963d26;
+  --paper:#fcfbf7;--ink:#19332d;--green:var(--accent);--line:#c9d2c7;--muted:#50645b;--rust:#8d4231;
   color:var(--ink);background:var(--paper);font:15px/1.55 system-ui,"Segoe UI","Noto Sans CJK SC",sans-serif;
-  color-scheme:light;accent-color:var(--green);scrollbar-color:#99aca2 transparent;scrollbar-width:thin
+  color-scheme:light;accent-color:var(--green)
 }
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -13,7 +13,7 @@ h1{font:600 1.45rem Georgia,serif}
 h2{font-size:1.14rem;line-height:1.4}
 h3{font-size:1rem;margin:.65rem 0 .35rem}
 p+p{margin-top:.55rem}
-button,select,input,textarea{min-width:0;max-width:100%;font:inherit;font-size:.94rem;color:var(--ink);border:1px solid #82988e;
+button,select,input,textarea{min-width:0;max-width:100%;font:inherit;font-size:.94rem;color:var(--ink);border:1px solid var(--control-edge);
   background:#fffefa;border-radius:5px;min-height:36px;padding:.32rem .6rem}
 button,select,summary,input[type=file]{cursor:pointer}
 button{font-weight:510;line-height:1.4;color:#1b4c3c;background:transparent;overflow-wrap:anywhere}
@@ -21,26 +21,20 @@ button:enabled:hover,summary:hover{background:#e4ede4}
 button:disabled{opacity:.56;cursor:default}
 button.tech-main,button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
 button.tech-main:enabled:hover,button[aria-pressed=true]:enabled:hover{background:#174335}
-select{appearance:none;padding-right:1.8rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' stroke='%23235643' fill='none' stroke-width='1.6'/%3E%3C/svg%3E");background-position:right 7px center;background-repeat:no-repeat;background-size:14px}
 :focus-visible{outline:2px solid #aa541b;outline-offset:3px}
 label{display:grid;gap:4px;min-width:0;font-size:.9rem;color:#37564b}
 label:has(>input:is([type=checkbox],[type=radio])){display:flex;align-items:center;gap:7px}
 input:is([type=checkbox],[type=radio]){min-height:auto;width:17px;height:17px}
 input[type=range]{width:100%;padding:0}
-input[type=number]{appearance:textfield;font-variant-numeric:tabular-nums}
-input[type=number]::-webkit-inner-spin-button{appearance:none}
+input[type=number]{font-variant-numeric:tabular-nums}
 details{border-top:1px solid var(--line);margin-top:.8rem;padding:.2rem 0}
-summary{list-style:none;display:flex;align-items:center;gap:10px;padding:.55rem 0;font-weight:540}
-summary::before{content:'+';color:var(--green);font-size:1.1em;line-height:1}
-details[open]>summary::before{content:'−'}
-summary::-webkit-details-marker{display:none}
+summary{padding:.55rem 0;font-weight:540}
 table{width:100%;border-collapse:collapse;font-size:.9rem;text-align:left;font-variant-numeric:tabular-nums}
 th,td{border-bottom:1px solid var(--line);padding:.44rem .5rem;vertical-align:top}
 th{font-weight:530;color:var(--muted)}
 svg,img,canvas{max-width:100%}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem}
 #top{display:flex;align-items:center;gap:16px;padding:10px max(16px,calc((100% - 1450px)/2));border-bottom:1px solid var(--line);background:#f2f3eb;flex-wrap:wrap}
-.wordmark{color:var(--green);font:italic 700 1.5rem Georgia,serif;text-decoration:none;border-right:1px solid #a2b3a7;padding-right:16px}
 .util,#tools,.tech-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .util,#tools{margin-left:auto}
 #info,#dismiss{border-radius:50%;width:37px;min-height:37px;padding:0;font:italic 600 1.12rem Georgia,serif}
@@ -93,7 +87,6 @@ footer{display:flex;justify-content:space-between;gap:1rem;padding:1rem 0;margin
 }
 @media(max-width:720px){
   #top{gap:8px 12px;padding:8px 10px}
-  .wordmark{padding-right:11px}
   main{padding-inline:10px}
   .util{gap:5px;align-items:center}
   #stations{gap:0;display:grid;grid-template-columns:repeat(5,1fr)}
@@ -115,7 +108,6 @@ footer{display:flex;justify-content:space-between;gap:1rem;padding:1rem 0;margin
   #top .util button{padding-inline:5px}
   #top .util #info{flex-shrink:0}
   #top h1{font-size:1.22rem}
-  #lab{margin-left:auto}
   .tech-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tech-grid{gap:14px}
 }

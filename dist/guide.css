@@ -289,3 +289,22 @@
   .ds-scroll td {min-width:8rem}
   .ds-actions button {flex-grow:1}
 }
+/* Compact navigation keeps the chapter and the last reading position in view. */
+@media(max-width:760px) {
+  [data-lang] .pg-guide .pg-head,
+  [data-lang] .pg-guide .pg-head:has([data-back]:not([hidden])) {
+    display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center
+  }
+  [data-lang] .pg-guide .pg-head [data-language] {width:100px}
+}
+@media(max-width:540px) {
+  [data-lang] .pg-guide .pg-head {padding-inline:4px;gap:2px}
+  [data-lang] .pg-guide .pg-head :is([data-contents],[data-close],[data-back]) {
+    flex:none;width:44px;font-size:0;display:grid;place-items:center
+  }
+  .pg-guide .pg-head [data-contents]::before {content:"";width:19px;height:15px;border-block:2px solid currentColor;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat}
+  .pg-guide .pg-head [data-close]::before {content:"×";font:24px/1 system-ui,sans-serif}
+  .pg-guide .pg-head [data-back]::before {content:"←";font:21px/1 system-ui,sans-serif}
+  [data-lang] .pg-guide .pg-head button.pg-info {font:italic 600 20px/1 Georgia,serif}
+  [data-lang] .pg-guide .pg-head button.spaces-trigger {font:italic 700 19px/1.2 Georgia,serif}
+}

@@ -48,3 +48,47 @@ details[open]>summary::before {transform:rotate(45deg);vertical-align:.22em}
   body select,input[type=number] {appearance:auto}
   [aria-current],[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-2px}
 }
+
+/* Use the top layer, so laboratory grids and drawing panes cannot clip links. */
+:root {--accent:#245e49;--control-edge:#6f8478;--control-radius:5px}
+:is(#learning,#lab-head,#top,.pg-head) button.spaces-trigger {
+  display:inline-flex;align-items:center;justify-content:center;flex:none;gap:.42rem;
+  min-height:40px;min-width:58px;background:transparent;border:1px solid transparent;
+  padding:3px 6px;color:var(--accent);font:italic 700 22px/1.2 Georgia,serif
+}
+:is(#learning,#lab-head,#top,.pg-head) button.spaces-trigger:hover {background:#e4ede4}
+button.spaces-trigger::after {
+  content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;
+  transform:translateY(-2px) rotate(45deg)
+}
+.spaces-panel {
+  box-sizing:border-box;position:fixed;margin:0;inset:min(var(--menu-origin,52px),20dvh) auto auto max(8px,env(safe-area-inset-left));
+  width:min(20rem,100vw - 16px);max-height:calc(80dvh - 12px);padding:6px 12px;
+  border:1px solid var(--control-edge);border-radius:var(--control-radius);overflow:auto;
+  color:var(--ink);background:var(--paper);font:15px/1.5 system-ui,sans-serif;box-shadow:0 4px 15px #23372d1a
+}
+:is(#learning,#lab-head,#top,.pg-head) .spaces-panel .spaces-route {
+  display:flex;gap:.55rem;align-items:center;justify-content:space-between;width:100%;min-height:44px;
+  border:0;background:transparent;text-align:left;color:var(--accent);text-decoration:none;
+  font:inherit;padding:5px 8px;white-space:normal
+}
+.spaces-panel a::after {content:"↗" / "";font-weight:450}
+.spaces-panel .spaces-route:focus-visible {outline-offset:-1px}
+:is(#learning,#lab-head,#top,.pg-head) .spaces-panel [aria-current] {
+  border-left:3px solid var(--accent);padding-left:5px;background:#e3ece2;
+  color:var(--ink);font-weight:650
+}
+:is(#learning,#lab-head,#top,.pg-head) .spaces-panel :is(a,button):hover {text-decoration:underline;text-underline-offset:4px}
+.spaces-panel .spaces-note {display:block;padding:9px 8px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+:is(#lab-head,#top,.pg-head) :is(#info,.pg-info) {
+  min-height:38px;width:38px;height:38px;border-radius:50%;font:italic 600 20px/1 Georgia,serif;
+  flex:none;display:grid;place-items:center;padding:0;color:var(--accent)
+}
+:is(#lab-head,#top,.pg-head) :is(#info,.pg-info):hover {background:#e4ede4}
+:where(output,dd,td,svg text) {font-variant-numeric:tabular-nums}
+:where(.tech-scroll,.rp-box,.ds-scroll,.pg-article math[display=block]) {overscroll-behavior-inline:contain}
+@media(pointer:coarse),(max-width:520px) {
+  :is(#learning,#lab-head,#top,.pg-head) button.spaces-trigger {min-height:44px;font-size:19px;padding-inline:3px;gap:5px}
+  :is(#lab-head,#top,.pg-head) :is(#info,.pg-info) {min-height:44px;height:44px;width:44px}
+}
+@media print {.spaces-panel,.spaces-trigger{display:none!important}}

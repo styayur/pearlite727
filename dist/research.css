@@ -22,7 +22,6 @@ a {color:var(--accent);text-underline-offset:.2em}
 :where(summary){font-weight:600;padding-block:.5em;color:var(--accent)}
 #lab-head,#drawer>header {display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px clamp(12px,2vw,34px);background:#f6f7f1}
 #lab-head {min-height:56px}
-#home {font:italic bold 22px Georgia,serif;letter-spacing:-.03em;text-decoration:none;margin-right:1vw}
 #labs {display:flex;gap:clamp(9px,1.6vw,28px);align-self:stretch;align-items:stretch}
 #labs a {display:flex;align-items:center;min-height:36px;text-decoration:none;border-block:2px solid transparent;color:var(--ink)}
 #labs a[aria-current] {border-bottom-color:var(--accent);font-weight:650;color:var(--accent)}
@@ -53,7 +52,6 @@ a {color:var(--accent);text-underline-offset:.2em}
 @media(max-width:520px) {
   #lab-head {gap:5px;padding:7px 8px;font-size:14px}
   #lab-head :is(select,button){padding-inline:5px;min-height:40px}
-  #home {font-size:17px;margin:0}
   #locale{width:64px}
   #projects {max-width:23vw}
   #drawer-content {padding:12px}
