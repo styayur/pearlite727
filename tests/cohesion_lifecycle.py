@@ -78,10 +78,23 @@ def exercise(browser,base,revision):
         assert not set(files).intersection({'rapier.mjs','guide-atlas-plots.js','workshop.js'})
         result['indexFiles']=files
         p.goto(base+'techne.html?lang=en#measure')
-        p.wait_for_selector('body[data-ready=measure]')
+        p.wait_for_selector('body[data-ready=measure] [data-geo=canvas][data-view=iso]')
         files=p.evaluate("performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname.split('/').pop())")
-        assert not set(files).intersection({'tech-geometry-view.js','tech-assembly-view.js','tech-library.js','workshop.js','rapier.mjs'})
+        # Metrology shows the measured solid in the shared viewport, without
+        # loading the design editor or other workspaces.
+        assert {'tech-measure-view.js','tech-geometry-view.js'}<=set(files),files
+        assert not set(files).intersection({'tech-geometry-design.js','tech-assembly-view.js',
+                                            'tech-library.js','workshop.js','rapier.mjs'}),files
         result['measureFiles']=files
+        # A hash-only navigation keeps the module graph. Use a new document
+        # to verify the reciprocal restriction on direct design entry.
+        p.goto(base+'techne.html?lang=zh#design')
+        p.wait_for_selector('body[data-ready=design] [data-geo=canvas][data-view=iso]')
+        files=p.evaluate("performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname.split('/').pop())")
+        assert {'tech-geometry-design.js','tech-geometry-view.js'}<=set(files),files
+        assert not set(files).intersection({'tech-measure-view.js','tech-assembly-view.js',
+                                            'tech-library.js','workshop.js','rapier.mjs'}),files
+        result['designFiles']=files
     assert not errors,errors
     return result
 

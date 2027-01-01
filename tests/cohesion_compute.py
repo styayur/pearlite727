@@ -20,8 +20,12 @@ SETUP="""async()=>{
   };
   window.parseProbe=async format=>{
     const frames=[],frame=()=>new Promise(requestAnimationFrame);
-    let active=true,last=await frame();
-    const record=t=>{
+    await frame();
+    let active=true,last=performance.now();
+    // Record when the callback actually runs. Its supplied timestamp can
+    // precede a long synchronous JSON parse in the same rendering step.
+    const record=()=>{
+      const t=performance.now();
       frames.push(t-last);last=t;
       if(active)requestAnimationFrame(record);
     };
